@@ -45,8 +45,8 @@ List<StudyQuestion> parseQuestionPack(String source) {
     requiredText('topic');
     requiredText('questionText');
     requiredText('explanation');
-    requiredText('source');
-    requiredText('license');
+    final sourceLabel = requiredText('source');
+    final licenseLabel = requiredText('license');
 
     final rawOptions = raw['options'];
     if (rawOptions is! List || rawOptions.length != 4) {
@@ -81,7 +81,7 @@ List<StudyQuestion> parseQuestionPack(String source) {
       options: List.unmodifiable(options),
       correctOptionId: correctOptionId,
       explanation: raw['explanation'] as String,
-      sourceLabel: raw['source'] as String,
+      sourceLabel: '$sourceLabel ($licenseLabel)',
     ));
   }
   return List.unmodifiable(questions);
