@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../data/study_repository.dart';
 import '../models/study_models.dart';
+import 'mock_setup_screen.dart';
 import 'practice_session_screen.dart';
 import 'subject_picker_screen.dart';
 
@@ -65,6 +66,13 @@ class _PrepAheadHomeState extends State<PrepAheadHome> {
     if (subjectId != null && mounted) {
       await _start(resume: false, subjectId: subjectId);
     }
+  }
+
+  Future<void> _openMockSetup() async {
+    await Navigator.of(context).push(MaterialPageRoute<void>(
+      builder: (_) => MockSetupScreen(repository: widget.repository),
+    ));
+    if (mounted) setState(_refresh);
   }
 
   @override
@@ -131,6 +139,11 @@ class _PrepAheadHomeState extends State<PrepAheadHome> {
                     ],
                     _MixedPracticeCard(
                       onTap: _starting ? null : () => _start(resume: false),
+                      busy: _starting,
+                    ),
+                    const SizedBox(height: 11),
+                    _MockExamCard(
+                      onTap: _starting ? null : _openMockSetup,
                       busy: _starting,
                     ),
                     const SizedBox(height: 11),
@@ -279,6 +292,50 @@ class _MixedPracticeCard extends StatelessWidget {
                         color: Colors.white, strokeWidth: 2))
               else
                 const Icon(Icons.arrow_forward_rounded, color: Colors.white),
+            ]),
+          ),
+        ),
+      );
+}
+
+class _MockExamCard extends StatelessWidget {
+  const _MockExamCard({required this.onTap, required this.busy});
+  final VoidCallback? onTap;
+  final bool busy;
+
+  @override
+  Widget build(BuildContext context) => Card(
+        color: const Color(0xFF172A3A),
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(18),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 17),
+            child: Row(children: [
+              const Expanded(
+                  child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                    Text('Timed mock exam',
+                        style: TextStyle(
+                            color: Colors.white,
+                            fontSize: 19,
+                            fontWeight: FontWeight.w700)),
+                    SizedBox(height: 5),
+                    Text(
+                        'Exam conditions: countdown, navigator, scored result',
+                        style:
+                            TextStyle(color: Color(0xFFB9C6CF), fontSize: 13))
+                  ])),
+              const SizedBox(width: 12),
+              if (busy)
+                const SizedBox(
+                    width: 22,
+                    height: 22,
+                    child: CircularProgressIndicator(
+                        color: Colors.white, strokeWidth: 2))
+              else
+                const Icon(Icons.timer_outlined, color: Colors.white),
             ]),
           ),
         ),
