@@ -4,10 +4,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:prepahead_mobile/data/question_pack_validator.dart';
 import 'package:prepahead_mobile/models/study_models.dart';
 
-StudyQuestion sample(String id, String correct) => StudyQuestion(
+StudyQuestion sample(String id, String correct, {String topic = 'Algebra'}) =>
+    StudyQuestion(
       id: id,
       subjectId: 'mathematics',
-      topic: 'Algebra',
+      topic: topic,
       prompt: 'Choose an answer',
       options: const [
         QuestionOption(id: 'A', text: 'One'),
@@ -38,6 +39,28 @@ void main() {
 
     test('returns zero percent for an empty session', () {
       expect(calculateScore([], {}).percentage, 0);
+    });
+  });
+
+  group('calculateTopicScores', () {
+    test('groups scores by topic so weak topics stand out', () {
+      final topics = calculateTopicScores([
+        sample('q1', 'A', topic: 'Algebra'),
+        sample('q2', 'B', topic: 'Algebra'),
+        sample('q3', 'A', topic: 'Indices'),
+      ], {
+        'q1': 'A',
+        'q2': 'D',
+      });
+      expect(topics.keys, containsAll(['Algebra', 'Indices']));
+      expect(topics['Algebra']!.correct, 1);
+      expect(topics['Algebra']!.incorrect, 1);
+      expect(topics['Indices']!.unanswered, 1);
+      expect(topics['Indices']!.total, 1);
+    });
+
+    test('returns an empty breakdown for an empty session', () {
+      expect(calculateTopicScores([], {}), isEmpty);
     });
   });
 
