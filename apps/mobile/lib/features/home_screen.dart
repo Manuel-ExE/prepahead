@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../data/study_repository.dart';
 import '../models/study_models.dart';
+import 'coverage_screen.dart';
 import 'mock_setup_screen.dart';
 import 'practice_session_screen.dart';
 import 'subject_picker_screen.dart';
@@ -76,6 +77,13 @@ class _PrepAheadHomeState extends State<PrepAheadHome> {
   Future<void> _openMockSetup() async {
     await Navigator.of(context).push(MaterialPageRoute<void>(
       builder: (_) => MockSetupScreen(repository: widget.repository),
+    ));
+    if (mounted) setState(_refresh);
+  }
+
+  Future<void> _openCoverage() async {
+    await Navigator.of(context).push(MaterialPageRoute<void>(
+      builder: (_) => CoverageScreen(repository: widget.repository),
     ));
     if (mounted) setState(_refresh);
   }
@@ -190,6 +198,8 @@ class _PrepAheadHomeState extends State<PrepAheadHome> {
                       onTap: _starting ? null : _chooseSubject,
                       busy: _starting,
                     ),
+                    const SizedBox(height: 11),
+                    _CoverageCard(onTap: _openCoverage),
                     const SizedBox(height: 22),
                     Text('Available offline',
                         style: Theme.of(context)
@@ -468,6 +478,41 @@ class _SubjectBrowseCard extends StatelessWidget {
                     child: CircularProgressIndicator(strokeWidth: 2))
               else
                 const Icon(Icons.chevron_right_rounded),
+            ]),
+          ),
+        ),
+      );
+}
+
+class _CoverageCard extends StatelessWidget {
+  const _CoverageCard({required this.onTap});
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Card(
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(18),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+            child: Row(children: [
+              const CircleAvatar(
+                  backgroundColor: Color(0xFFE2F4EF),
+                  child: Icon(Icons.fact_check_outlined,
+                      color: Color(0xFF0A8F72))),
+              const SizedBox(width: 12),
+              const Expanded(
+                  child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                    Text('Syllabus coverage',
+                        style: TextStyle(fontWeight: FontWeight.w700)),
+                    SizedBox(height: 3),
+                    Text('See every topic and what you have practised',
+                        style:
+                            TextStyle(fontSize: 12, color: Color(0xFF71808A)))
+                  ])),
+              const Icon(Icons.chevron_right_rounded),
             ]),
           ),
         ),

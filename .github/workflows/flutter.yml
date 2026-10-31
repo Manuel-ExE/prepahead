@@ -26,6 +26,7 @@ jobs:
           channel: stable
           cache: true
       - run: cmp ../../content/sample-questions/questions.json assets/questions.json
+      - run: cmp ../../content/syllabus.json assets/syllabus.json
       - run: flutter pub get
       - run: dart run build_runner build
       - run: dart format --output=none --set-exit-if-changed lib test
