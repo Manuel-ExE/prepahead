@@ -1,0 +1,359 @@
+import 'package:flutter/material.dart';
+
+import '../data/study_repository.dart';
+import '../models/study_models.dart';
+
+class PracticeSessionScreen extends StatefulWidget {
+  const PracticeSessionScreen(
+      {super.key, required this.repository, required this.sessionId});
+  final StudyRepository repository;
+  final String sessionId;
+
+  @override
+  State<PracticeSessionScreen> createState() => _PracticeSessionScreenState();
+}
+
+class _PracticeSessionScreenState extends State<PracticeSessionScreen> {
+  late Future<SessionSnapshot?> _future;
+  bool _busy = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _reload();
+  }
+
+  void _reload() => _future = widget.repository.loadSession(widget.sessionId);
+
+  Future<void> _answer(
+      SessionSnapshot session, StudyQuestion question, String optionId) async {
+    setState(() => _busy = true);
+    try {
+      await widget.repository.saveAnswer(
+          sessionId: session.id, questionId: question.id, optionId: optionId);
+      if (mounted) setState(_reload);
+    } catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text('Answer was not saved: $error')));
+      }
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _move(SessionSnapshot session, int nextIndex) async {
+    if (nextIndex < 0 || nextIndex >= session.questions.length || _busy) return;
+    setState(() => _busy = true);
+    try {
+      await widget.repository
+          .updateCurrentIndex(sessionId: session.id, index: nextIndex);
+      if (mounted) setState(_reload);
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _finish(SessionSnapshot session) async {
+    final shouldFinish = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Finish this practice?'),
+        content: const Text(
+            'Your answers are saved on this device. You can review them after finishing.'),
+        actions: [
+          TextButton(
+              onPressed: () => Navigator.pop(context, false),
+              child: const Text('Keep practicing')),
+          FilledButton(
+              onPressed: () => Navigator.pop(context, true),
+              child: const Text('Finish')),
+        ],
+      ),
+    );
+    if (shouldFinish != true || !mounted) return;
+    setState(() => _busy = true);
+    try {
+      await widget.repository.completeSession(session.id);
+      final complete = await widget.repository.loadSession(session.id);
+      if (!mounted || complete == null) return;
+      await Navigator.of(context).pushReplacement(MaterialPageRoute<void>(
+        builder: (_) => PracticeResultsScreen(session: complete),
+      ));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+        appBar: AppBar(
+          title: const Text('Practice'),
+          actions: [
+            TextButton.icon(
+              onPressed: () => Navigator.of(context).pop(),
+              icon: const Icon(Icons.bookmark_border_rounded, size: 18),
+              label: const Text('Save & exit'),
+            ),
+          ],
+        ),
+        body: FutureBuilder<SessionSnapshot?>(
+          future: _future,
+          builder: (context, snapshot) {
+            if (snapshot.hasError) {
+              return Center(
+                  child:
+                      Text('Could not load this session. ${snapshot.error}'));
+            }
+            if (!snapshot.hasData) {
+              return const Center(child: CircularProgressIndicator());
+            }
+            final session = snapshot.data;
+            if (session == null || session.questions.isEmpty) {
+              return const Center(
+                  child: Text('This practice session is no longer available.'));
+            }
+            final index = session.currentIndex;
+            final question = session.questions[index];
+            final selected = session.answers[question.id];
+            final answered =
+                session.answers.values.where((answer) => answer != null).length;
+            final progress = (index + 1) / session.questions.length;
+
+            return Column(children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 4, 20, 12),
+                child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(children: [
+                        Text('Question ${index + 1}',
+                            style: Theme.of(context).textTheme.titleLarge),
+                        const Spacer(),
+                        Text('${session.questions.length} total',
+                            style: const TextStyle(color: Color(0xFF71808A)))
+                      ]),
+                      const SizedBox(height: 10),
+                      LinearProgressIndicator(
+                          value: progress,
+                          minHeight: 6,
+                          borderRadius: BorderRadius.circular(10)),
+                      const SizedBox(height: 7),
+                      Text('$answered answered · saved on this device',
+                          style: const TextStyle(
+                              color: Color(0xFF71808A), fontSize: 12)),
+                    ]),
+              ),
+              Expanded(
+                child: ListView(
+                    padding: const EdgeInsets.fromLTRB(20, 6, 20, 16),
+                    children: [
+                      Text(
+                          question.subjectId.replaceAll('-', ' ').toUpperCase(),
+                          style: const TextStyle(
+                              color: Color(0xFF0A8F72),
+                              fontWeight: FontWeight.w700,
+                              fontSize: 12,
+                              letterSpacing: .7)),
+                      const SizedBox(height: 8),
+                      Text(question.topic,
+                          style: const TextStyle(
+                              color: Color(0xFF71808A), fontSize: 13)),
+                      const SizedBox(height: 14),
+                      Text(question.prompt,
+                          style: const TextStyle(
+                              fontSize: 21,
+                              fontWeight: FontWeight.w700,
+                              height: 1.3,
+                              color: Color(0xFF172A3A))),
+                      const SizedBox(height: 18),
+                      RadioGroup<String>(
+                        groupValue: selected,
+                        onChanged: _busy
+                            ? (_) {}
+                            : (value) {
+                                if (value != null) {
+                                  _answer(session, question, value);
+                                }
+                              },
+                        child: Column(children: [
+                          for (final option in question.options)
+                            Padding(
+                              padding: const EdgeInsets.only(bottom: 9),
+                              child: Card(
+                                child: RadioListTile<String>(
+                                  value: option.id,
+                                  title: Text(option.text),
+                                  secondary: CircleAvatar(
+                                      radius: 15,
+                                      backgroundColor: const Color(0xFFF0F3F2),
+                                      child: Text(option.id,
+                                          style: const TextStyle(
+                                              fontSize: 12,
+                                              fontWeight: FontWeight.w700))),
+                                  contentPadding: const EdgeInsets.symmetric(
+                                      horizontal: 12, vertical: 3),
+                                  activeColor: const Color(0xFF0A8F72),
+                                ),
+                              ),
+                            ),
+                        ]),
+                      ),
+                      if (selected != null) ...[
+                        const SizedBox(height: 6),
+                        Container(
+                          padding: const EdgeInsets.all(15),
+                          decoration: BoxDecoration(
+                            color: selected == question.correctOptionId
+                                ? const Color(0xFFE7F6F0)
+                                : const Color(0xFFFFF3E8),
+                            borderRadius: BorderRadius.circular(16),
+                          ),
+                          child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                    selected == question.correctOptionId
+                                        ? 'That’s right'
+                                        : 'Not quite',
+                                    style: TextStyle(
+                                        fontWeight: FontWeight.w700,
+                                        color:
+                                            selected == question.correctOptionId
+                                                ? const Color(0xFF08745D)
+                                                : const Color(0xFFA65A1A))),
+                                const SizedBox(height: 5),
+                                Text(question.explanation,
+                                    style: const TextStyle(height: 1.4)),
+                              ]),
+                        ),
+                      ],
+                    ]),
+              ),
+              SafeArea(
+                top: false,
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
+                  child: Row(children: [
+                    OutlinedButton.icon(
+                        onPressed: index > 0 && !_busy
+                            ? () => _move(session, index - 1)
+                            : null,
+                        icon: const Icon(Icons.arrow_back_rounded),
+                        label: const Text('Previous')),
+                    const Spacer(),
+                    if (index < session.questions.length - 1)
+                      FilledButton.icon(
+                          onPressed:
+                              _busy ? null : () => _move(session, index + 1),
+                          icon: const Icon(Icons.arrow_forward_rounded),
+                          label: const Text('Next'))
+                    else
+                      FilledButton(
+                          onPressed: _busy ? null : () => _finish(session),
+                          child: const Text('Finish practice')),
+                  ]),
+                ),
+              ),
+            ]);
+          },
+        ),
+      );
+}
+
+class PracticeResultsScreen extends StatelessWidget {
+  const PracticeResultsScreen({super.key, required this.session});
+  final SessionSnapshot session;
+
+  @override
+  Widget build(BuildContext context) {
+    final score = calculateScore(session.questions, session.answers);
+    return Scaffold(
+      appBar: AppBar(title: const Text('Practice review')),
+      body: ListView(
+          padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
+          children: [
+            Card(
+                child: Padding(
+                    padding: const EdgeInsets.all(22),
+                    child: Column(children: [
+                      const Text('Session complete',
+                          style: TextStyle(
+                              fontWeight: FontWeight.w700, fontSize: 19)),
+                      const SizedBox(height: 8),
+                      Text('${score.correct} / ${score.total}',
+                          style: const TextStyle(
+                              fontSize: 42,
+                              fontWeight: FontWeight.w800,
+                              color: Color(0xFF0A8F72))),
+                      Text(
+                          '${score.percentage.toStringAsFixed(0)}% · ${score.incorrect} incorrect · ${score.unanswered} unanswered',
+                          textAlign: TextAlign.center,
+                          style: const TextStyle(color: Color(0xFF62717B))),
+                      const SizedBox(height: 10),
+                      const Text(
+                          'Practice result only — not an official JAMB score.',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                              fontSize: 12, color: Color(0xFF71808A))),
+                    ]))),
+            const SizedBox(height: 18),
+            const Text('Review answers',
+                style: TextStyle(fontSize: 19, fontWeight: FontWeight.w700)),
+            const SizedBox(height: 8),
+            for (var i = 0; i < session.questions.length; i++)
+              _ReviewQuestion(
+                  index: i + 1,
+                  question: session.questions[i],
+                  selectedOptionId: session.answers[session.questions[i].id]),
+            const SizedBox(height: 12),
+            FilledButton(
+                onPressed: () =>
+                    Navigator.of(context).popUntil((route) => route.isFirst),
+                child: const Text('Back to home')),
+          ]),
+    );
+  }
+}
+
+class _ReviewQuestion extends StatelessWidget {
+  const _ReviewQuestion(
+      {required this.index,
+      required this.question,
+      required this.selectedOptionId});
+  final int index;
+  final StudyQuestion question;
+  final String? selectedOptionId;
+
+  @override
+  Widget build(BuildContext context) {
+    final correct = selectedOptionId == question.correctOptionId;
+    return Card(
+      margin: const EdgeInsets.symmetric(vertical: 5),
+      child: Padding(
+          padding: const EdgeInsets.all(15),
+          child:
+              Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text('$index. ${question.prompt}',
+                style:
+                    const TextStyle(fontWeight: FontWeight.w600, height: 1.35)),
+            const SizedBox(height: 8),
+            Text(
+                selectedOptionId == null
+                    ? 'Not answered'
+                    : correct
+                        ? 'Your answer is correct'
+                        : 'Your answer: $selectedOptionId · Correct answer: ${question.correctOptionId}',
+                style: TextStyle(
+                    color: correct
+                        ? const Color(0xFF08745D)
+                        : const Color(0xFFA65A1A),
+                    fontWeight: FontWeight.w600,
+                    fontSize: 13)),
+            const SizedBox(height: 6),
+            Text(question.explanation,
+                style: const TextStyle(height: 1.4, color: Color(0xFF62717B))),
+          ])),
+    );
+  }
+}

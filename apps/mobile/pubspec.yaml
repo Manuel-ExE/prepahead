@@ -1,0 +1,24 @@
+name: prepahead_mobile
+description: Offline-first examination preparation for Nigerian students.
+publish_to: 'none'
+version: 0.1.0+1
+environment:
+  sdk: '>=3.4.0 <4.0.0'
+dependencies:
+  flutter:
+    sdk: flutter
+  drift: ^2.28.1
+  drift_flutter: ^0.2.4
+  uuid: ^4.5.1
+  cupertino_icons: ^1.0.8
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  drift_dev: ^2.28.1
+  build_runner: ^2.7.1
+  sqlite3: ^2.9.4
+  flutter_lints: ^5.0.0
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/questions.json

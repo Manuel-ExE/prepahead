@@ -1,0 +1,139 @@
+import 'dart:convert';
+
+import '../data/database.dart';
+
+class StudyQuestion {
+  const StudyQuestion({
+    required this.id,
+    required this.subjectId,
+    required this.topic,
+    required this.prompt,
+    required this.options,
+    required this.correctOptionId,
+    required this.explanation,
+    required this.sourceLabel,
+  });
+
+  final String id;
+  final String subjectId;
+  final String topic;
+  final String prompt;
+  final List<QuestionOption> options;
+  final String correctOptionId;
+  final String explanation;
+  final String sourceLabel;
+
+  factory StudyQuestion.fromJson(Map<String, dynamic> json) {
+    return StudyQuestion(
+      id: json['id'] as String,
+      subjectId: json['subjectId'] as String,
+      topic: json['topic'] as String,
+      prompt: json['questionText'] as String,
+      options: (json['options'] as List<dynamic>)
+          .map((item) => QuestionOption.fromJson(item as Map<String, dynamic>))
+          .toList(growable: false),
+      correctOptionId: json['correctOptionId'] as String,
+      explanation: json['explanation'] as String,
+      sourceLabel: json['source'] as String,
+    );
+  }
+
+  factory StudyQuestion.fromRow(Question row) {
+    final options = (jsonDecode(row.optionsJson) as List<dynamic>)
+        .map((item) => QuestionOption.fromJson(item as Map<String, dynamic>))
+        .toList(growable: false);
+    return StudyQuestion(
+      id: row.id,
+      subjectId: row.subjectId,
+      topic: row.topic,
+      prompt: row.prompt,
+      options: options,
+      correctOptionId: row.correctOptionId,
+      explanation: row.explanation,
+      sourceLabel: row.sourceLabel,
+    );
+  }
+}
+
+class QuestionOption {
+  const QuestionOption({required this.id, required this.text});
+
+  final String id;
+  final String text;
+
+  factory QuestionOption.fromJson(Map<String, dynamic> json) => QuestionOption(
+        id: json['id'] as String,
+        text: json['text'] as String,
+      );
+
+  Map<String, String> toJson() => {'id': id, 'text': text};
+}
+
+class SessionSnapshot {
+  const SessionSnapshot({
+    required this.id,
+    required this.questions,
+    required this.currentIndex,
+    required this.answers,
+    required this.status,
+    required this.startedAt,
+  });
+
+  final String id;
+  final List<StudyQuestion> questions;
+  final int currentIndex;
+  final Map<String, String?> answers;
+  final String status;
+  final DateTime startedAt;
+}
+
+class StudyScore {
+  const StudyScore(
+      {required this.correct,
+      required this.incorrect,
+      required this.unanswered});
+
+  final int correct;
+  final int incorrect;
+  final int unanswered;
+
+  int get total => correct + incorrect + unanswered;
+  double get percentage => total == 0 ? 0 : correct * 100 / total;
+}
+
+class SubjectInfo {
+  const SubjectInfo(
+      {required this.id, required this.name, required this.questionCount});
+
+  final String id;
+  final String name;
+  final int questionCount;
+}
+
+String displaySubjectName(String subjectId) {
+  if (subjectId == 'use-of-english') return 'Use of English';
+  return subjectId
+      .split('-')
+      .map((word) =>
+          word.isEmpty ? word : '${word[0].toUpperCase()}${word.substring(1)}')
+      .join(' ');
+}
+
+StudyScore calculateScore(
+    List<StudyQuestion> questions, Map<String, String?> answers) {
+  var correct = 0;
+  var incorrect = 0;
+  var unanswered = 0;
+  for (final question in questions) {
+    final answer = answers[question.id];
+    if (answer == null) {
+      unanswered++;
+    } else if (answer == question.correctOptionId) {
+      correct++;
+    } else {
+      incorrect++;
+    }
+  }
+  return StudyScore(
+      correct: correct, incorrect: incorrect, unanswered: unanswered);
+}
