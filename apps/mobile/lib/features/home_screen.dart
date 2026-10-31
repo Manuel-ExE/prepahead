@@ -29,10 +29,15 @@ class _PrepAheadHomeState extends State<PrepAheadHome> {
       widget.repository.questionCount(),
       widget.repository.findActiveSession(),
       widget.repository.availableSubjects(),
+      widget.repository.topicPerformance(),
     ]).then((values) => _HomeState(
           questionCount: values[0] as int,
           activeSession: values[1] as SessionSnapshot?,
           subjectCount: (values[2] as List<SubjectInfo>).length,
+          weakTopics: (values[3] as List<TopicStat>)
+              .where((stat) => stat.isWeak)
+              .take(3)
+              .toList(),
         ));
   }
 
@@ -75,6 +80,26 @@ class _PrepAheadHomeState extends State<PrepAheadHome> {
     if (mounted) setState(_refresh);
   }
 
+  Future<void> _practiseWeakTopics(List<String> topics) async {
+    setState(() => _starting = true);
+    try {
+      final session = await widget.repository
+          .startSession(topics: topics.toSet());
+      if (!mounted) return;
+      await Navigator.of(context).push(MaterialPageRoute<void>(
+        builder: (_) => PracticeSessionScreen(
+            repository: widget.repository, sessionId: session.id),
+      ));
+      if (mounted) setState(_refresh);
+    } catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Could not open practice: $error')));
+    } finally {
+      if (mounted) setState(() => _starting = false);
+    }
+  }
+
   @override
   Widget build(BuildContext context) => Scaffold(
         body: SafeArea(
@@ -91,6 +116,7 @@ class _PrepAheadHomeState extends State<PrepAheadHome> {
               }
               final home = snapshot.data!;
               final active = home.activeSession;
+              final weakTopics = home.weakTopics;
               return RefreshIndicator(
                 onRefresh: () async => setState(_refresh),
                 child: ListView(
@@ -146,6 +172,19 @@ class _PrepAheadHomeState extends State<PrepAheadHome> {
                       onTap: _starting ? null : _openMockSetup,
                       busy: _starting,
                     ),
+                    if (weakTopics.isNotEmpty) ...[
+                      const SizedBox(height: 11),
+                      _WeakTopicsCard(
+                        onTap: _starting
+                            ? null
+                            : () => _practiseWeakTopics(
+                                [for (final stat in weakTopics) stat.topic]),
+                        busy: _starting,
+                        topics: [
+                          for (final stat in weakTopics) stat.topic,
+                        ],
+                      ),
+                    ],
                     const SizedBox(height: 11),
                     _SubjectBrowseCard(
                       onTap: _starting ? null : _chooseSubject,
@@ -178,11 +217,13 @@ class _HomeState {
     required this.questionCount,
     required this.activeSession,
     required this.subjectCount,
+    required this.weakTopics,
   });
 
   final int questionCount;
   final SessionSnapshot? activeSession;
   final int subjectCount;
+  final List<TopicStat> weakTopics;
 }
 
 class _OfflineBadge extends StatelessWidget {
@@ -336,6 +377,56 @@ class _MockExamCard extends StatelessWidget {
                         color: Colors.white, strokeWidth: 2))
               else
                 const Icon(Icons.timer_outlined, color: Colors.white),
+            ]),
+          ),
+        ),
+      );
+}
+
+class _WeakTopicsCard extends StatelessWidget {
+  const _WeakTopicsCard(
+      {required this.onTap, required this.busy, required this.topics});
+
+  final VoidCallback? onTap;
+  final bool busy;
+  final List<String> topics;
+
+  @override
+  Widget build(BuildContext context) => Card(
+        color: const Color(0xFFFFF5E5),
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(18),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 17),
+            child: Row(children: [
+              const CircleAvatar(
+                  backgroundColor: Colors.white,
+                  child: Icon(Icons.trending_down_rounded,
+                      color: Color(0xFF9A6500))),
+              const SizedBox(width: 12),
+              Expanded(
+                  child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                    const Text('Practise your weak topics',
+                        style: TextStyle(
+                            fontSize: 17, fontWeight: FontWeight.w700)),
+                    const SizedBox(height: 4),
+                    Text(
+                        topics.join(' · '),
+                        style: const TextStyle(
+                            fontSize: 12, color: Color(0xFF6F531B))),
+                  ])),
+              const SizedBox(width: 12),
+              if (busy)
+                const SizedBox(
+                    width: 20,
+                    height: 20,
+                    child: CircularProgressIndicator(strokeWidth: 2))
+              else
+                const Icon(Icons.chevron_right_rounded,
+                    color: Color(0xFF9A6500)),
             ]),
           ),
         ),
