@@ -58,7 +58,7 @@ void main() {
           'correctOptionId': 'B',
           'explanation': 'Adding one and one gives two.',
           'source': 'Original PrepAhead demonstration content',
-          'license': 'Original demonstration content',
+          'license': 'CC BY demonstration content',
           'schemaVersion': 1,
         };
 
@@ -66,6 +66,10 @@ void main() {
       final questions = parseQuestionPack(jsonEncode([validQuestion('q1')]));
       expect(questions.single.id, 'q1');
       expect(questions.single.options, hasLength(4));
+      expect(
+          questions.single.sourceLabel,
+          'Original PrepAhead demonstration content '
+          '(CC BY demonstration content)');
     });
 
     test('rejects an answer key that is not one of the options', () {
@@ -83,6 +87,12 @@ void main() {
 
     test('rejects packs with fewer than four options', () {
       final question = validQuestion('q1')..['options'] = [];
+      expect(() => parseQuestionPack(jsonEncode([question])),
+          throwsFormatException);
+    });
+
+    test('rejects questions missing a license label', () {
+      final question = validQuestion('q1')..remove('license');
       expect(() => parseQuestionPack(jsonEncode([question])),
           throwsFormatException);
     });
