@@ -4,7 +4,7 @@ import 'package:drift/drift.dart';
 import 'package:uuid/uuid.dart';
 
 import '../models/study_models.dart';
-import 'database.dart';
+import 'syllabus.dart';
 
 class StudyRepository {
   StudyRepository(this.database);
@@ -112,6 +112,46 @@ class StudyRepository {
     ]..sort((a, b) => a.accuracy.compareTo(b.accuracy));
   }
 
+  /// Coverage of every topic in the syllabus registry: how many
+  /// questions exist in the local pack and how much was attempted.
+  Future<List<TopicCoverage>> syllabusCoverage(
+      List<SyllabusSubject> syllabus) async {
+    final subjectExp = database.questions.subjectId;
+    final topicExp = database.questions.topic;
+    final countExp = database.questions.id.count();
+    final availableRows = await (database.selectOnly(database.questions)
+          ..addColumns([subjectExp, topicExp, countExp])
+          ..groupBy([subjectExp, topicExp]))
+        .get();
+    final availableByTopic = <String, int>{
+      for (final row in availableRows)
+        '${row.read(subjectExp)!.toLowerCase()}|${row.read(topicExp)!.toLowerCase()}':
+            row.read(countExp) ?? 0,
+    };
+    final performance = await topicPerformance();
+    final performanceByTopic = <String, TopicStat>{
+      for (final stat in performance)
+        '${stat.subjectId.toLowerCase()}|${stat.topic.toLowerCase()}': stat,
+    };
+    TopicCoverage entryFor(SyllabusSubject subject, SyllabusTopic topic) {
+      final key = '${subject.id.toLowerCase()}|${topic.name.toLowerCase()}';
+      final stat = performanceByTopic[key];
+      return TopicCoverage(
+        subjectId: subject.id,
+        subjectName: subject.name,
+        topic: topic.name,
+        available: availableByTopic[key] ?? 0,
+        attempted: stat?.attempted ?? 0,
+        correct: stat?.correct ?? 0,
+      );
+    }
+
+    return [
+      for (final subject in syllabus)
+        for (final syllabusTopic in subject.topics)
+          entryFor(subject, syllabusTopic),
+    ];
+  }
   Future<SessionSnapshot?> findActiveSession() async {
     final session = await (database.select(database.studySessions)
           ..where((table) => table.status.equals('in_progress'))
