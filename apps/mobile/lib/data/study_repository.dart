@@ -13,30 +13,41 @@ class StudyRepository {
   final Uuid _uuid = const Uuid();
 
   Future<void> seedQuestionsIfEmpty(List<StudyQuestion> samples) async {
-    if ((await database.select(database.questions).get()).isNotEmpty) return;
-    await database.batch((batch) {
-      batch.insertAll(
-        database.questions,
-        samples.map((question) => QuestionsCompanion.insert(
-              id: question.id,
-              exam: const Value('JAMB_UTME'),
-              subjectId: question.subjectId,
-              topic: question.topic,
-              prompt: question.prompt,
-              optionsJson: jsonEncode(
-                  question.options.map((option) => option.toJson()).toList()),
-              correctOptionId: question.correctOptionId,
-              explanation: question.explanation,
-              sourceLabel: question.sourceLabel,
-              schemaVersion: const Value(1),
-            )),
-        mode: InsertMode.insertOrIgnore,
-      );
+    await database.transaction(() async {
+      final countExp = database.questions.id.count();
+      final row = await (database.selectOnly(database.questions)
+            ..addColumns([countExp]))
+          .getSingle();
+      if ((row.read(countExp) ?? 0) > 0) return;
+      await database.batch((batch) {
+        batch.insertAll(
+          database.questions,
+          samples.map((question) => QuestionsCompanion.insert(
+                id: question.id,
+                exam: const Value('JAMB_UTME'),
+                subjectId: question.subjectId,
+                topic: question.topic,
+                prompt: question.prompt,
+                optionsJson: jsonEncode(
+                    question.options.map((option) => option.toJson()).toList()),
+                correctOptionId: question.correctOptionId,
+                explanation: question.explanation,
+                sourceLabel: question.sourceLabel,
+                schemaVersion: const Value(1),
+              )),
+          mode: InsertMode.insertOrIgnore,
+        );
+      });
     });
   }
 
-  Future<int> questionCount() async =>
-      (await database.select(database.questions).get()).length;
+  Future<int> questionCount() async {
+    final countExp = database.questions.id.count();
+    final row = await (database.selectOnly(database.questions)
+          ..addColumns([countExp]))
+        .getSingle();
+    return row.read(countExp) ?? 0;
+  }
 
   Future<bool> hasCompletedWelcome() async {
     final setting = await (database.select(database.appSettings)
@@ -52,19 +63,19 @@ class StudyRepository {
   }
 
   Future<List<SubjectInfo>> availableSubjects() async {
-    final rows = await (database.select(database.questions)
-          ..orderBy([(table) => OrderingTerm.asc(table.subjectId)]))
+    final subjectExp = database.questions.subjectId;
+    final countExp = database.questions.id.count();
+    final rows = await (database.selectOnly(database.questions)
+          ..addColumns([subjectExp, countExp])
+          ..groupBy([subjectExp])
+          ..orderBy([OrderingTerm.asc(subjectExp)]))
         .get();
-    final counts = <String, int>{};
-    for (final row in rows) {
-      counts.update(row.subjectId, (count) => count + 1, ifAbsent: () => 1);
-    }
     return [
-      for (final entry in counts.entries)
+      for (final row in rows)
         SubjectInfo(
-          id: entry.key,
-          name: displaySubjectName(entry.key),
-          questionCount: entry.value,
+          id: row.read(subjectExp)!,
+          name: displaySubjectName(row.read(subjectExp)!),
+          questionCount: row.read(countExp) ?? 0,
         ),
     ];
   }
@@ -82,17 +93,25 @@ class StudyRepository {
     int questionLimit = 10,
     String? subjectId,
   }) async {
-    final query = database.select(database.questions);
+    final idExp = database.questions.id;
+    final idQuery = database.selectOnly(database.questions)
+      ..addColumns([idExp]);
     if (subjectId != null) {
-      query.where((table) => table.subjectId.equals(subjectId));
+      idQuery.where(database.questions.subjectId.equals(subjectId));
     }
-    final rows = await (query
-          ..orderBy([(table) => OrderingTerm.asc(table.id)])
-          ..limit(questionLimit))
-        .get();
-    if (rows.isEmpty) {
+    final idRows = await idQuery.get();
+    if (idRows.isEmpty) {
       throw StateError('No downloaded questions are available.');
     }
+
+    final selectedIds = ([for (final row in idRows) row.read(idExp)!]..shuffle())
+        .take(questionLimit)
+        .toList();
+    final rows = (await (database.select(database.questions)
+            ..where((table) => table.id.isIn(selectedIds)))
+          .get())
+        .toList()
+      ..shuffle();
 
     final id = _uuid.v4();
     final now = DateTime.now().millisecondsSinceEpoch;
@@ -166,17 +185,19 @@ class StudyRepository {
     required String? optionId,
   }) async {
     final now = DateTime.now().millisecondsSinceEpoch;
-    await database.into(database.sessionAnswers).insertOnConflictUpdate(
-          SessionAnswersCompanion.insert(
-            sessionId: sessionId,
-            questionId: questionId,
-            selectedOptionId: Value(optionId),
-            updatedAtMs: now,
-          ),
-        );
-    await (database.update(database.studySessions)
-          ..where((table) => table.id.equals(sessionId)))
-        .write(StudySessionsCompanion(updatedAtMs: Value(now)));
+    await database.transaction(() async {
+      await database.into(database.sessionAnswers).insertOnConflictUpdate(
+            SessionAnswersCompanion.insert(
+              sessionId: sessionId,
+              questionId: questionId,
+              selectedOptionId: Value(optionId),
+              updatedAtMs: now,
+            ),
+          );
+      await (database.update(database.studySessions)
+            ..where((table) => table.id.equals(sessionId)))
+          .write(StudySessionsCompanion(updatedAtMs: Value(now)));
+    });
   }
 
   Future<void> updateCurrentIndex(
