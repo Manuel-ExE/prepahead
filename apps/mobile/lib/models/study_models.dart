@@ -34,7 +34,7 @@ class StudyQuestion {
           .toList(growable: false),
       correctOptionId: json['correctOptionId'] as String,
       explanation: json['explanation'] as String,
-      sourceLabel: json['source'] as String,
+      sourceLabel: '${json['source']} (${json['license']})',
     );
   }
 
