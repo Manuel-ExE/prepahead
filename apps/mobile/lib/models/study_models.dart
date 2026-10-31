@@ -137,3 +137,15 @@ StudyScore calculateScore(
   return StudyScore(
       correct: correct, incorrect: incorrect, unanswered: unanswered);
 }
+
+Map<String, StudyScore> calculateTopicScores(
+    List<StudyQuestion> questions, Map<String, String?> answers) {
+  final byTopic = <String, List<StudyQuestion>>{};
+  for (final question in questions) {
+    byTopic.putIfAbsent(question.topic, () => []).add(question);
+  }
+  return {
+    for (final entry in byTopic.entries)
+      entry.key: calculateScore(entry.value, answers)
+  };
+}
