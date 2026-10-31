@@ -101,6 +101,24 @@ class StudyScore {
   double get percentage => total == 0 ? 0 : correct * 100 / total;
 }
 
+class SubjectInfo {
+  const SubjectInfo(
+      {required this.id, required this.name, required this.questionCount});
+
+  final String id;
+  final String name;
+  final int questionCount;
+}
+
+String displaySubjectName(String subjectId) {
+  if (subjectId == 'use-of-english') return 'Use of English';
+  return subjectId
+      .split('-')
+      .map((word) =>
+          word.isEmpty ? word : '${word[0].toUpperCase()}${word.substring(1)}')
+      .join(' ');
+}
+
 StudyScore calculateScore(
     List<StudyQuestion> questions, Map<String, String?> answers) {
   var correct = 0;

@@ -51,12 +51,35 @@ class SessionAnswers extends Table {
   Set<Column<Object>> get primaryKey => {sessionId, questionId};
 }
 
-@DriftDatabase(
-    tables: [Questions, StudySessions, SessionQuestions, SessionAnswers])
+class AppSettings extends Table {
+  TextColumn get key => text()();
+  TextColumn get value => text()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {key};
+}
+
+@DriftDatabase(tables: [
+  Questions,
+  StudySessions,
+  SessionQuestions,
+  SessionAnswers,
+  AppSettings
+])
 class AppDatabase extends _$AppDatabase {
   AppDatabase() : super(driftDatabase(name: 'prepahead.sqlite'));
   AppDatabase.forTesting(super.executor);
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
+
+  @override
+  MigrationStrategy get migration => MigrationStrategy(
+        onCreate: (m) => m.createAll(),
+        onUpgrade: (m, from, to) async {
+          if (from < 2) {
+            await m.createTable(appSettings);
+          }
+        },
+      );
 }

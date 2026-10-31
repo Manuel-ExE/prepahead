@@ -38,6 +38,37 @@ class StudyRepository {
   Future<int> questionCount() async =>
       (await database.select(database.questions).get()).length;
 
+  Future<bool> hasCompletedWelcome() async {
+    final setting = await (database.select(database.appSettings)
+          ..where((table) => table.key.equals('welcome_completed')))
+        .getSingleOrNull();
+    return setting?.value == 'true';
+  }
+
+  Future<void> completeWelcome() async {
+    await database.into(database.appSettings).insertOnConflictUpdate(
+          AppSettingsCompanion.insert(key: 'welcome_completed', value: 'true'),
+        );
+  }
+
+  Future<List<SubjectInfo>> availableSubjects() async {
+    final rows = await (database.select(database.questions)
+          ..orderBy([(table) => OrderingTerm.asc(table.subjectId)]))
+        .get();
+    final counts = <String, int>{};
+    for (final row in rows) {
+      counts.update(row.subjectId, (count) => count + 1, ifAbsent: () => 1);
+    }
+    return [
+      for (final entry in counts.entries)
+        SubjectInfo(
+          id: entry.key,
+          name: displaySubjectName(entry.key),
+          questionCount: entry.value,
+        ),
+    ];
+  }
+
   Future<SessionSnapshot?> findActiveSession() async {
     final session = await (database.select(database.studySessions)
           ..where((table) => table.status.equals('in_progress'))
@@ -47,8 +78,15 @@ class StudyRepository {
     return session == null ? null : loadSession(session.id);
   }
 
-  Future<SessionSnapshot> startSession({int questionLimit = 10}) async {
-    final rows = await (database.select(database.questions)
+  Future<SessionSnapshot> startSession({
+    int questionLimit = 10,
+    String? subjectId,
+  }) async {
+    final query = database.select(database.questions);
+    if (subjectId != null) {
+      query.where((table) => table.subjectId.equals(subjectId));
+    }
+    final rows = await (query
           ..orderBy([(table) => OrderingTerm.asc(table.id)])
           ..limit(questionLimit))
         .get();

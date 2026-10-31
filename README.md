@@ -2,21 +2,23 @@
 
 **Prepare today. Be ready tomorrow.**
 
-PrepAhead is an offline-first examination-preparation platform for Nigerian students. This repository currently contains the first student-app increment: a native Flutter Android app with original demonstration questions, a local SQLite store, resumable practice sessions, answer explanations, and score review. It is a development starter—not a complete product or an official JAMB question bank.
+PrepAhead is an offline-first examination-preparation platform for Nigerian students. This repository currently contains the first student-app increment: a native Flutter Android app with a one-time welcome screen, searchable local subjects, original demonstration questions, a local SQLite store, resumable practice sessions, answer explanations, and score review. It is a development starter—not a complete product or an official JAMB question bank.
 
 ## Implemented now
 
 - Flutter Android app under `apps/mobile/`.
+- One-time welcome screen with the official motto; completion is saved locally.
 - Local SQLite persistence via Drift for bundled questions, practice sessions, and answers.
 - Original demonstration questions in Use of English, Mathematics, Physics, and Chemistry.
 - Pack schema validation before first-run seeding.
 - Offline practice with answer persistence, previous/next navigation, resume after app restart, explanations, and session review.
+- Data-backed, searchable subject picker that starts a session using the chosen subject's questions.
 - Score derived only from saved answers, clearly labeled as a practice result rather than an official JAMB score.
 - Flutter static analysis, unit tests, and a GitHub Actions workflow.
 
 ## Not implemented yet
 
-There is no Firebase backend, account system, cloud synchronization, timed CBT simulator, question-pack download/update flow, web administration dashboard, role-based publishing workflow, or released APK. Android build tools and a connected Android device are not part of the current sandbox. These capabilities remain future increments and must not be treated as available.
+There is no Firebase backend, account system, cloud synchronization, timed CBT simulator, question-pack download/update flow, web administration dashboard, role-based publishing workflow, or store-ready release. The debug APK is built by GitHub Actions; this sandbox does not include Android build tools or a connected Android device. Deferred capabilities must not be treated as available.
 
 ## Repository structure
 
@@ -24,7 +26,7 @@ There is no Firebase backend, account system, cloud synchronization, timed CBT s
 apps/mobile/                 Flutter Android student app
   assets/questions.json      Bundled copy of the original demo pack
   lib/data/                  Drift database, repository, pack validation
-  lib/features/              Home, practice, results
+  lib/features/              Welcome, home, subject picker, practice, results
   lib/models/                 Question/session/score models
   test/                       Unit tests
 content/sample-questions/    Canonical original demo question data

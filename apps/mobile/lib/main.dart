@@ -5,6 +5,7 @@ import 'data/database.dart';
 import 'data/question_pack_validator.dart';
 import 'data/study_repository.dart';
 import 'features/home_screen.dart';
+import 'features/welcome_screen.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -49,9 +50,66 @@ class PrepAheadApp extends StatelessWidget {
             shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(20))),
       ),
-      home: PrepAheadHome(repository: repository),
+      home: PrepAheadRoot(repository: repository),
     );
   }
+}
+
+class PrepAheadRoot extends StatefulWidget {
+  const PrepAheadRoot({super.key, required this.repository});
+
+  final StudyRepository repository;
+
+  @override
+  State<PrepAheadRoot> createState() => _PrepAheadRootState();
+}
+
+class _PrepAheadRootState extends State<PrepAheadRoot> {
+  late Future<bool> _welcomeCompleted;
+  bool _savingWelcome = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _welcomeCompleted = widget.repository.hasCompletedWelcome();
+  }
+
+  Future<void> _continue() async {
+    setState(() => _savingWelcome = true);
+    try {
+      await widget.repository.completeWelcome();
+      if (mounted) setState(() => _welcomeCompleted = Future.value(true));
+    } catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text('Could not save this setting: $error')));
+      }
+    } finally {
+      if (mounted) setState(() => _savingWelcome = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => FutureBuilder<bool>(
+        future: _welcomeCompleted,
+        builder: (context, snapshot) {
+          if (snapshot.hasError) {
+            return StartupErrorApp(
+                message:
+                    'PrepAhead could not open local settings. ${snapshot.error}');
+          }
+          if (!snapshot.hasData) {
+            return const Scaffold(
+                body: Center(child: CircularProgressIndicator()));
+          }
+          if (snapshot.data!) {
+            return PrepAheadHome(repository: widget.repository);
+          }
+          return WelcomeScreen(
+            onContinue: _savingWelcome ? null : _continue,
+          );
+        },
+      );
 }
 
 class StartupErrorApp extends StatelessWidget {
