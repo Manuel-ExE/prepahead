@@ -1,0 +1,2115 @@
+// GENERATED CODE - DO NOT MODIFY BY HAND
+
+part of 'database.dart';
+
+// ignore_for_file: type=lint
+class $QuestionsTable extends Questions
+    with TableInfo<$QuestionsTable, Question> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $QuestionsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+      'id', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _examMeta = const VerificationMeta('exam');
+  @override
+  late final GeneratedColumn<String> exam = GeneratedColumn<String>(
+      'exam', aliasedName, false,
+      type: DriftSqlType.string,
+      requiredDuringInsert: false,
+      defaultValue: const Constant('JAMB_UTME'));
+  static const VerificationMeta _subjectIdMeta =
+      const VerificationMeta('subjectId');
+  @override
+  late final GeneratedColumn<String> subjectId = GeneratedColumn<String>(
+      'subject_id', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _topicMeta = const VerificationMeta('topic');
+  @override
+  late final GeneratedColumn<String> topic = GeneratedColumn<String>(
+      'topic', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _promptMeta = const VerificationMeta('prompt');
+  @override
+  late final GeneratedColumn<String> prompt = GeneratedColumn<String>(
+      'prompt', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _optionsJsonMeta =
+      const VerificationMeta('optionsJson');
+  @override
+  late final GeneratedColumn<String> optionsJson = GeneratedColumn<String>(
+      'options_json', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _correctOptionIdMeta =
+      const VerificationMeta('correctOptionId');
+  @override
+  late final GeneratedColumn<String> correctOptionId = GeneratedColumn<String>(
+      'correct_option_id', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _explanationMeta =
+      const VerificationMeta('explanation');
+  @override
+  late final GeneratedColumn<String> explanation = GeneratedColumn<String>(
+      'explanation', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _sourceLabelMeta =
+      const VerificationMeta('sourceLabel');
+  @override
+  late final GeneratedColumn<String> sourceLabel = GeneratedColumn<String>(
+      'source_label', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _schemaVersionMeta =
+      const VerificationMeta('schemaVersion');
+  @override
+  late final GeneratedColumn<int> schemaVersion = GeneratedColumn<int>(
+      'schema_version', aliasedName, false,
+      type: DriftSqlType.int,
+      requiredDuringInsert: false,
+      defaultValue: const Constant(1));
+  @override
+  List<GeneratedColumn> get $columns => [
+        id,
+        exam,
+        subjectId,
+        topic,
+        prompt,
+        optionsJson,
+        correctOptionId,
+        explanation,
+        sourceLabel,
+        schemaVersion
+      ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'questions';
+  @override
+  VerificationContext validateIntegrity(Insertable<Question> instance,
+      {bool isInserting = false}) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('exam')) {
+      context.handle(
+          _examMeta, exam.isAcceptableOrUnknown(data['exam']!, _examMeta));
+    }
+    if (data.containsKey('subject_id')) {
+      context.handle(_subjectIdMeta,
+          subjectId.isAcceptableOrUnknown(data['subject_id']!, _subjectIdMeta));
+    } else if (isInserting) {
+      context.missing(_subjectIdMeta);
+    }
+    if (data.containsKey('topic')) {
+      context.handle(
+          _topicMeta, topic.isAcceptableOrUnknown(data['topic']!, _topicMeta));
+    } else if (isInserting) {
+      context.missing(_topicMeta);
+    }
+    if (data.containsKey('prompt')) {
+      context.handle(_promptMeta,
+          prompt.isAcceptableOrUnknown(data['prompt']!, _promptMeta));
+    } else if (isInserting) {
+      context.missing(_promptMeta);
+    }
+    if (data.containsKey('options_json')) {
+      context.handle(
+          _optionsJsonMeta,
+          optionsJson.isAcceptableOrUnknown(
+              data['options_json']!, _optionsJsonMeta));
+    } else if (isInserting) {
+      context.missing(_optionsJsonMeta);
+    }
+    if (data.containsKey('correct_option_id')) {
+      context.handle(
+          _correctOptionIdMeta,
+          correctOptionId.isAcceptableOrUnknown(
+              data['correct_option_id']!, _correctOptionIdMeta));
+    } else if (isInserting) {
+      context.missing(_correctOptionIdMeta);
+    }
+    if (data.containsKey('explanation')) {
+      context.handle(
+          _explanationMeta,
+          explanation.isAcceptableOrUnknown(
+              data['explanation']!, _explanationMeta));
+    } else if (isInserting) {
+      context.missing(_explanationMeta);
+    }
+    if (data.containsKey('source_label')) {
+      context.handle(
+          _sourceLabelMeta,
+          sourceLabel.isAcceptableOrUnknown(
+              data['source_label']!, _sourceLabelMeta));
+    } else if (isInserting) {
+      context.missing(_sourceLabelMeta);
+    }
+    if (data.containsKey('schema_version')) {
+      context.handle(
+          _schemaVersionMeta,
+          schemaVersion.isAcceptableOrUnknown(
+              data['schema_version']!, _schemaVersionMeta));
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  Question map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return Question(
+      id: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}id'])!,
+      exam: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}exam'])!,
+      subjectId: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}subject_id'])!,
+      topic: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}topic'])!,
+      prompt: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}prompt'])!,
+      optionsJson: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}options_json'])!,
+      correctOptionId: attachedDatabase.typeMapping.read(
+          DriftSqlType.string, data['${effectivePrefix}correct_option_id'])!,
+      explanation: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}explanation'])!,
+      sourceLabel: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}source_label'])!,
+      schemaVersion: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}schema_version'])!,
+    );
+  }
+
+  @override
+  $QuestionsTable createAlias(String alias) {
+    return $QuestionsTable(attachedDatabase, alias);
+  }
+}
+
+class Question extends DataClass implements Insertable<Question> {
+  final String id;
+  final String exam;
+  final String subjectId;
+  final String topic;
+  final String prompt;
+  final String optionsJson;
+  final String correctOptionId;
+  final String explanation;
+  final String sourceLabel;
+  final int schemaVersion;
+  const Question(
+      {required this.id,
+      required this.exam,
+      required this.subjectId,
+      required this.topic,
+      required this.prompt,
+      required this.optionsJson,
+      required this.correctOptionId,
+      required this.explanation,
+      required this.sourceLabel,
+      required this.schemaVersion});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['exam'] = Variable<String>(exam);
+    map['subject_id'] = Variable<String>(subjectId);
+    map['topic'] = Variable<String>(topic);
+    map['prompt'] = Variable<String>(prompt);
+    map['options_json'] = Variable<String>(optionsJson);
+    map['correct_option_id'] = Variable<String>(correctOptionId);
+    map['explanation'] = Variable<String>(explanation);
+    map['source_label'] = Variable<String>(sourceLabel);
+    map['schema_version'] = Variable<int>(schemaVersion);
+    return map;
+  }
+
+  QuestionsCompanion toCompanion(bool nullToAbsent) {
+    return QuestionsCompanion(
+      id: Value(id),
+      exam: Value(exam),
+      subjectId: Value(subjectId),
+      topic: Value(topic),
+      prompt: Value(prompt),
+      optionsJson: Value(optionsJson),
+      correctOptionId: Value(correctOptionId),
+      explanation: Value(explanation),
+      sourceLabel: Value(sourceLabel),
+      schemaVersion: Value(schemaVersion),
+    );
+  }
+
+  factory Question.fromJson(Map<String, dynamic> json,
+      {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return Question(
+      id: serializer.fromJson<String>(json['id']),
+      exam: serializer.fromJson<String>(json['exam']),
+      subjectId: serializer.fromJson<String>(json['subjectId']),
+      topic: serializer.fromJson<String>(json['topic']),
+      prompt: serializer.fromJson<String>(json['prompt']),
+      optionsJson: serializer.fromJson<String>(json['optionsJson']),
+      correctOptionId: serializer.fromJson<String>(json['correctOptionId']),
+      explanation: serializer.fromJson<String>(json['explanation']),
+      sourceLabel: serializer.fromJson<String>(json['sourceLabel']),
+      schemaVersion: serializer.fromJson<int>(json['schemaVersion']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'exam': serializer.toJson<String>(exam),
+      'subjectId': serializer.toJson<String>(subjectId),
+      'topic': serializer.toJson<String>(topic),
+      'prompt': serializer.toJson<String>(prompt),
+      'optionsJson': serializer.toJson<String>(optionsJson),
+      'correctOptionId': serializer.toJson<String>(correctOptionId),
+      'explanation': serializer.toJson<String>(explanation),
+      'sourceLabel': serializer.toJson<String>(sourceLabel),
+      'schemaVersion': serializer.toJson<int>(schemaVersion),
+    };
+  }
+
+  Question copyWith(
+          {String? id,
+          String? exam,
+          String? subjectId,
+          String? topic,
+          String? prompt,
+          String? optionsJson,
+          String? correctOptionId,
+          String? explanation,
+          String? sourceLabel,
+          int? schemaVersion}) =>
+      Question(
+        id: id ?? this.id,
+        exam: exam ?? this.exam,
+        subjectId: subjectId ?? this.subjectId,
+        topic: topic ?? this.topic,
+        prompt: prompt ?? this.prompt,
+        optionsJson: optionsJson ?? this.optionsJson,
+        correctOptionId: correctOptionId ?? this.correctOptionId,
+        explanation: explanation ?? this.explanation,
+        sourceLabel: sourceLabel ?? this.sourceLabel,
+        schemaVersion: schemaVersion ?? this.schemaVersion,
+      );
+  Question copyWithCompanion(QuestionsCompanion data) {
+    return Question(
+      id: data.id.present ? data.id.value : this.id,
+      exam: data.exam.present ? data.exam.value : this.exam,
+      subjectId: data.subjectId.present ? data.subjectId.value : this.subjectId,
+      topic: data.topic.present ? data.topic.value : this.topic,
+      prompt: data.prompt.present ? data.prompt.value : this.prompt,
+      optionsJson:
+          data.optionsJson.present ? data.optionsJson.value : this.optionsJson,
+      correctOptionId: data.correctOptionId.present
+          ? data.correctOptionId.value
+          : this.correctOptionId,
+      explanation:
+          data.explanation.present ? data.explanation.value : this.explanation,
+      sourceLabel:
+          data.sourceLabel.present ? data.sourceLabel.value : this.sourceLabel,
+      schemaVersion: data.schemaVersion.present
+          ? data.schemaVersion.value
+          : this.schemaVersion,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('Question(')
+          ..write('id: $id, ')
+          ..write('exam: $exam, ')
+          ..write('subjectId: $subjectId, ')
+          ..write('topic: $topic, ')
+          ..write('prompt: $prompt, ')
+          ..write('optionsJson: $optionsJson, ')
+          ..write('correctOptionId: $correctOptionId, ')
+          ..write('explanation: $explanation, ')
+          ..write('sourceLabel: $sourceLabel, ')
+          ..write('schemaVersion: $schemaVersion')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, exam, subjectId, topic, prompt,
+      optionsJson, correctOptionId, explanation, sourceLabel, schemaVersion);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is Question &&
+          other.id == this.id &&
+          other.exam == this.exam &&
+          other.subjectId == this.subjectId &&
+          other.topic == this.topic &&
+          other.prompt == this.prompt &&
+          other.optionsJson == this.optionsJson &&
+          other.correctOptionId == this.correctOptionId &&
+          other.explanation == this.explanation &&
+          other.sourceLabel == this.sourceLabel &&
+          other.schemaVersion == this.schemaVersion);
+}
+
+class QuestionsCompanion extends UpdateCompanion<Question> {
+  final Value<String> id;
+  final Value<String> exam;
+  final Value<String> subjectId;
+  final Value<String> topic;
+  final Value<String> prompt;
+  final Value<String> optionsJson;
+  final Value<String> correctOptionId;
+  final Value<String> explanation;
+  final Value<String> sourceLabel;
+  final Value<int> schemaVersion;
+  final Value<int> rowid;
+  const QuestionsCompanion({
+    this.id = const Value.absent(),
+    this.exam = const Value.absent(),
+    this.subjectId = const Value.absent(),
+    this.topic = const Value.absent(),
+    this.prompt = const Value.absent(),
+    this.optionsJson = const Value.absent(),
+    this.correctOptionId = const Value.absent(),
+    this.explanation = const Value.absent(),
+    this.sourceLabel = const Value.absent(),
+    this.schemaVersion = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  QuestionsCompanion.insert({
+    required String id,
+    this.exam = const Value.absent(),
+    required String subjectId,
+    required String topic,
+    required String prompt,
+    required String optionsJson,
+    required String correctOptionId,
+    required String explanation,
+    required String sourceLabel,
+    this.schemaVersion = const Value.absent(),
+    this.rowid = const Value.absent(),
+  })  : id = Value(id),
+        subjectId = Value(subjectId),
+        topic = Value(topic),
+        prompt = Value(prompt),
+        optionsJson = Value(optionsJson),
+        correctOptionId = Value(correctOptionId),
+        explanation = Value(explanation),
+        sourceLabel = Value(sourceLabel);
+  static Insertable<Question> custom({
+    Expression<String>? id,
+    Expression<String>? exam,
+    Expression<String>? subjectId,
+    Expression<String>? topic,
+    Expression<String>? prompt,
+    Expression<String>? optionsJson,
+    Expression<String>? correctOptionId,
+    Expression<String>? explanation,
+    Expression<String>? sourceLabel,
+    Expression<int>? schemaVersion,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (exam != null) 'exam': exam,
+      if (subjectId != null) 'subject_id': subjectId,
+      if (topic != null) 'topic': topic,
+      if (prompt != null) 'prompt': prompt,
+      if (optionsJson != null) 'options_json': optionsJson,
+      if (correctOptionId != null) 'correct_option_id': correctOptionId,
+      if (explanation != null) 'explanation': explanation,
+      if (sourceLabel != null) 'source_label': sourceLabel,
+      if (schemaVersion != null) 'schema_version': schemaVersion,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  QuestionsCompanion copyWith(
+      {Value<String>? id,
+      Value<String>? exam,
+      Value<String>? subjectId,
+      Value<String>? topic,
+      Value<String>? prompt,
+      Value<String>? optionsJson,
+      Value<String>? correctOptionId,
+      Value<String>? explanation,
+      Value<String>? sourceLabel,
+      Value<int>? schemaVersion,
+      Value<int>? rowid}) {
+    return QuestionsCompanion(
+      id: id ?? this.id,
+      exam: exam ?? this.exam,
+      subjectId: subjectId ?? this.subjectId,
+      topic: topic ?? this.topic,
+      prompt: prompt ?? this.prompt,
+      optionsJson: optionsJson ?? this.optionsJson,
+      correctOptionId: correctOptionId ?? this.correctOptionId,
+      explanation: explanation ?? this.explanation,
+      sourceLabel: sourceLabel ?? this.sourceLabel,
+      schemaVersion: schemaVersion ?? this.schemaVersion,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (exam.present) {
+      map['exam'] = Variable<String>(exam.value);
+    }
+    if (subjectId.present) {
+      map['subject_id'] = Variable<String>(subjectId.value);
+    }
+    if (topic.present) {
+      map['topic'] = Variable<String>(topic.value);
+    }
+    if (prompt.present) {
+      map['prompt'] = Variable<String>(prompt.value);
+    }
+    if (optionsJson.present) {
+      map['options_json'] = Variable<String>(optionsJson.value);
+    }
+    if (correctOptionId.present) {
+      map['correct_option_id'] = Variable<String>(correctOptionId.value);
+    }
+    if (explanation.present) {
+      map['explanation'] = Variable<String>(explanation.value);
+    }
+    if (sourceLabel.present) {
+      map['source_label'] = Variable<String>(sourceLabel.value);
+    }
+    if (schemaVersion.present) {
+      map['schema_version'] = Variable<int>(schemaVersion.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('QuestionsCompanion(')
+          ..write('id: $id, ')
+          ..write('exam: $exam, ')
+          ..write('subjectId: $subjectId, ')
+          ..write('topic: $topic, ')
+          ..write('prompt: $prompt, ')
+          ..write('optionsJson: $optionsJson, ')
+          ..write('correctOptionId: $correctOptionId, ')
+          ..write('explanation: $explanation, ')
+          ..write('sourceLabel: $sourceLabel, ')
+          ..write('schemaVersion: $schemaVersion, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $StudySessionsTable extends StudySessions
+    with TableInfo<$StudySessionsTable, StudySession> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $StudySessionsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+      'id', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _startedAtMsMeta =
+      const VerificationMeta('startedAtMs');
+  @override
+  late final GeneratedColumn<int> startedAtMs = GeneratedColumn<int>(
+      'started_at_ms', aliasedName, false,
+      type: DriftSqlType.int, requiredDuringInsert: true);
+  static const VerificationMeta _updatedAtMsMeta =
+      const VerificationMeta('updatedAtMs');
+  @override
+  late final GeneratedColumn<int> updatedAtMs = GeneratedColumn<int>(
+      'updated_at_ms', aliasedName, false,
+      type: DriftSqlType.int, requiredDuringInsert: true);
+  static const VerificationMeta _currentIndexMeta =
+      const VerificationMeta('currentIndex');
+  @override
+  late final GeneratedColumn<int> currentIndex = GeneratedColumn<int>(
+      'current_index', aliasedName, false,
+      type: DriftSqlType.int,
+      requiredDuringInsert: false,
+      defaultValue: const Constant(0));
+  static const VerificationMeta _statusMeta = const VerificationMeta('status');
+  @override
+  late final GeneratedColumn<String> status = GeneratedColumn<String>(
+      'status', aliasedName, false,
+      type: DriftSqlType.string,
+      requiredDuringInsert: false,
+      defaultValue: const Constant('in_progress'));
+  @override
+  List<GeneratedColumn> get $columns =>
+      [id, startedAtMs, updatedAtMs, currentIndex, status];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'study_sessions';
+  @override
+  VerificationContext validateIntegrity(Insertable<StudySession> instance,
+      {bool isInserting = false}) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('started_at_ms')) {
+      context.handle(
+          _startedAtMsMeta,
+          startedAtMs.isAcceptableOrUnknown(
+              data['started_at_ms']!, _startedAtMsMeta));
+    } else if (isInserting) {
+      context.missing(_startedAtMsMeta);
+    }
+    if (data.containsKey('updated_at_ms')) {
+      context.handle(
+          _updatedAtMsMeta,
+          updatedAtMs.isAcceptableOrUnknown(
+              data['updated_at_ms']!, _updatedAtMsMeta));
+    } else if (isInserting) {
+      context.missing(_updatedAtMsMeta);
+    }
+    if (data.containsKey('current_index')) {
+      context.handle(
+          _currentIndexMeta,
+          currentIndex.isAcceptableOrUnknown(
+              data['current_index']!, _currentIndexMeta));
+    }
+    if (data.containsKey('status')) {
+      context.handle(_statusMeta,
+          status.isAcceptableOrUnknown(data['status']!, _statusMeta));
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  StudySession map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return StudySession(
+      id: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}id'])!,
+      startedAtMs: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}started_at_ms'])!,
+      updatedAtMs: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}updated_at_ms'])!,
+      currentIndex: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}current_index'])!,
+      status: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}status'])!,
+    );
+  }
+
+  @override
+  $StudySessionsTable createAlias(String alias) {
+    return $StudySessionsTable(attachedDatabase, alias);
+  }
+}
+
+class StudySession extends DataClass implements Insertable<StudySession> {
+  final String id;
+  final int startedAtMs;
+  final int updatedAtMs;
+  final int currentIndex;
+  final String status;
+  const StudySession(
+      {required this.id,
+      required this.startedAtMs,
+      required this.updatedAtMs,
+      required this.currentIndex,
+      required this.status});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['started_at_ms'] = Variable<int>(startedAtMs);
+    map['updated_at_ms'] = Variable<int>(updatedAtMs);
+    map['current_index'] = Variable<int>(currentIndex);
+    map['status'] = Variable<String>(status);
+    return map;
+  }
+
+  StudySessionsCompanion toCompanion(bool nullToAbsent) {
+    return StudySessionsCompanion(
+      id: Value(id),
+      startedAtMs: Value(startedAtMs),
+      updatedAtMs: Value(updatedAtMs),
+      currentIndex: Value(currentIndex),
+      status: Value(status),
+    );
+  }
+
+  factory StudySession.fromJson(Map<String, dynamic> json,
+      {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return StudySession(
+      id: serializer.fromJson<String>(json['id']),
+      startedAtMs: serializer.fromJson<int>(json['startedAtMs']),
+      updatedAtMs: serializer.fromJson<int>(json['updatedAtMs']),
+      currentIndex: serializer.fromJson<int>(json['currentIndex']),
+      status: serializer.fromJson<String>(json['status']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'startedAtMs': serializer.toJson<int>(startedAtMs),
+      'updatedAtMs': serializer.toJson<int>(updatedAtMs),
+      'currentIndex': serializer.toJson<int>(currentIndex),
+      'status': serializer.toJson<String>(status),
+    };
+  }
+
+  StudySession copyWith(
+          {String? id,
+          int? startedAtMs,
+          int? updatedAtMs,
+          int? currentIndex,
+          String? status}) =>
+      StudySession(
+        id: id ?? this.id,
+        startedAtMs: startedAtMs ?? this.startedAtMs,
+        updatedAtMs: updatedAtMs ?? this.updatedAtMs,
+        currentIndex: currentIndex ?? this.currentIndex,
+        status: status ?? this.status,
+      );
+  StudySession copyWithCompanion(StudySessionsCompanion data) {
+    return StudySession(
+      id: data.id.present ? data.id.value : this.id,
+      startedAtMs:
+          data.startedAtMs.present ? data.startedAtMs.value : this.startedAtMs,
+      updatedAtMs:
+          data.updatedAtMs.present ? data.updatedAtMs.value : this.updatedAtMs,
+      currentIndex: data.currentIndex.present
+          ? data.currentIndex.value
+          : this.currentIndex,
+      status: data.status.present ? data.status.value : this.status,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('StudySession(')
+          ..write('id: $id, ')
+          ..write('startedAtMs: $startedAtMs, ')
+          ..write('updatedAtMs: $updatedAtMs, ')
+          ..write('currentIndex: $currentIndex, ')
+          ..write('status: $status')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(id, startedAtMs, updatedAtMs, currentIndex, status);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is StudySession &&
+          other.id == this.id &&
+          other.startedAtMs == this.startedAtMs &&
+          other.updatedAtMs == this.updatedAtMs &&
+          other.currentIndex == this.currentIndex &&
+          other.status == this.status);
+}
+
+class StudySessionsCompanion extends UpdateCompanion<StudySession> {
+  final Value<String> id;
+  final Value<int> startedAtMs;
+  final Value<int> updatedAtMs;
+  final Value<int> currentIndex;
+  final Value<String> status;
+  final Value<int> rowid;
+  const StudySessionsCompanion({
+    this.id = const Value.absent(),
+    this.startedAtMs = const Value.absent(),
+    this.updatedAtMs = const Value.absent(),
+    this.currentIndex = const Value.absent(),
+    this.status = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  StudySessionsCompanion.insert({
+    required String id,
+    required int startedAtMs,
+    required int updatedAtMs,
+    this.currentIndex = const Value.absent(),
+    this.status = const Value.absent(),
+    this.rowid = const Value.absent(),
+  })  : id = Value(id),
+        startedAtMs = Value(startedAtMs),
+        updatedAtMs = Value(updatedAtMs);
+  static Insertable<StudySession> custom({
+    Expression<String>? id,
+    Expression<int>? startedAtMs,
+    Expression<int>? updatedAtMs,
+    Expression<int>? currentIndex,
+    Expression<String>? status,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (startedAtMs != null) 'started_at_ms': startedAtMs,
+      if (updatedAtMs != null) 'updated_at_ms': updatedAtMs,
+      if (currentIndex != null) 'current_index': currentIndex,
+      if (status != null) 'status': status,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  StudySessionsCompanion copyWith(
+      {Value<String>? id,
+      Value<int>? startedAtMs,
+      Value<int>? updatedAtMs,
+      Value<int>? currentIndex,
+      Value<String>? status,
+      Value<int>? rowid}) {
+    return StudySessionsCompanion(
+      id: id ?? this.id,
+      startedAtMs: startedAtMs ?? this.startedAtMs,
+      updatedAtMs: updatedAtMs ?? this.updatedAtMs,
+      currentIndex: currentIndex ?? this.currentIndex,
+      status: status ?? this.status,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (startedAtMs.present) {
+      map['started_at_ms'] = Variable<int>(startedAtMs.value);
+    }
+    if (updatedAtMs.present) {
+      map['updated_at_ms'] = Variable<int>(updatedAtMs.value);
+    }
+    if (currentIndex.present) {
+      map['current_index'] = Variable<int>(currentIndex.value);
+    }
+    if (status.present) {
+      map['status'] = Variable<String>(status.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('StudySessionsCompanion(')
+          ..write('id: $id, ')
+          ..write('startedAtMs: $startedAtMs, ')
+          ..write('updatedAtMs: $updatedAtMs, ')
+          ..write('currentIndex: $currentIndex, ')
+          ..write('status: $status, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $SessionQuestionsTable extends SessionQuestions
+    with TableInfo<$SessionQuestionsTable, SessionQuestion> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $SessionQuestionsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _sessionIdMeta =
+      const VerificationMeta('sessionId');
+  @override
+  late final GeneratedColumn<String> sessionId = GeneratedColumn<String>(
+      'session_id', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _questionIdMeta =
+      const VerificationMeta('questionId');
+  @override
+  late final GeneratedColumn<String> questionId = GeneratedColumn<String>(
+      'question_id', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _positionMeta =
+      const VerificationMeta('position');
+  @override
+  late final GeneratedColumn<int> position = GeneratedColumn<int>(
+      'position', aliasedName, false,
+      type: DriftSqlType.int, requiredDuringInsert: true);
+  @override
+  List<GeneratedColumn> get $columns => [sessionId, questionId, position];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'session_questions';
+  @override
+  VerificationContext validateIntegrity(Insertable<SessionQuestion> instance,
+      {bool isInserting = false}) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('session_id')) {
+      context.handle(_sessionIdMeta,
+          sessionId.isAcceptableOrUnknown(data['session_id']!, _sessionIdMeta));
+    } else if (isInserting) {
+      context.missing(_sessionIdMeta);
+    }
+    if (data.containsKey('question_id')) {
+      context.handle(
+          _questionIdMeta,
+          questionId.isAcceptableOrUnknown(
+              data['question_id']!, _questionIdMeta));
+    } else if (isInserting) {
+      context.missing(_questionIdMeta);
+    }
+    if (data.containsKey('position')) {
+      context.handle(_positionMeta,
+          position.isAcceptableOrUnknown(data['position']!, _positionMeta));
+    } else if (isInserting) {
+      context.missing(_positionMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {sessionId, questionId};
+  @override
+  SessionQuestion map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return SessionQuestion(
+      sessionId: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}session_id'])!,
+      questionId: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}question_id'])!,
+      position: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}position'])!,
+    );
+  }
+
+  @override
+  $SessionQuestionsTable createAlias(String alias) {
+    return $SessionQuestionsTable(attachedDatabase, alias);
+  }
+}
+
+class SessionQuestion extends DataClass implements Insertable<SessionQuestion> {
+  final String sessionId;
+  final String questionId;
+  final int position;
+  const SessionQuestion(
+      {required this.sessionId,
+      required this.questionId,
+      required this.position});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['session_id'] = Variable<String>(sessionId);
+    map['question_id'] = Variable<String>(questionId);
+    map['position'] = Variable<int>(position);
+    return map;
+  }
+
+  SessionQuestionsCompanion toCompanion(bool nullToAbsent) {
+    return SessionQuestionsCompanion(
+      sessionId: Value(sessionId),
+      questionId: Value(questionId),
+      position: Value(position),
+    );
+  }
+
+  factory SessionQuestion.fromJson(Map<String, dynamic> json,
+      {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return SessionQuestion(
+      sessionId: serializer.fromJson<String>(json['sessionId']),
+      questionId: serializer.fromJson<String>(json['questionId']),
+      position: serializer.fromJson<int>(json['position']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'sessionId': serializer.toJson<String>(sessionId),
+      'questionId': serializer.toJson<String>(questionId),
+      'position': serializer.toJson<int>(position),
+    };
+  }
+
+  SessionQuestion copyWith(
+          {String? sessionId, String? questionId, int? position}) =>
+      SessionQuestion(
+        sessionId: sessionId ?? this.sessionId,
+        questionId: questionId ?? this.questionId,
+        position: position ?? this.position,
+      );
+  SessionQuestion copyWithCompanion(SessionQuestionsCompanion data) {
+    return SessionQuestion(
+      sessionId: data.sessionId.present ? data.sessionId.value : this.sessionId,
+      questionId:
+          data.questionId.present ? data.questionId.value : this.questionId,
+      position: data.position.present ? data.position.value : this.position,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SessionQuestion(')
+          ..write('sessionId: $sessionId, ')
+          ..write('questionId: $questionId, ')
+          ..write('position: $position')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(sessionId, questionId, position);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is SessionQuestion &&
+          other.sessionId == this.sessionId &&
+          other.questionId == this.questionId &&
+          other.position == this.position);
+}
+
+class SessionQuestionsCompanion extends UpdateCompanion<SessionQuestion> {
+  final Value<String> sessionId;
+  final Value<String> questionId;
+  final Value<int> position;
+  final Value<int> rowid;
+  const SessionQuestionsCompanion({
+    this.sessionId = const Value.absent(),
+    this.questionId = const Value.absent(),
+    this.position = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  SessionQuestionsCompanion.insert({
+    required String sessionId,
+    required String questionId,
+    required int position,
+    this.rowid = const Value.absent(),
+  })  : sessionId = Value(sessionId),
+        questionId = Value(questionId),
+        position = Value(position);
+  static Insertable<SessionQuestion> custom({
+    Expression<String>? sessionId,
+    Expression<String>? questionId,
+    Expression<int>? position,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (sessionId != null) 'session_id': sessionId,
+      if (questionId != null) 'question_id': questionId,
+      if (position != null) 'position': position,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  SessionQuestionsCompanion copyWith(
+      {Value<String>? sessionId,
+      Value<String>? questionId,
+      Value<int>? position,
+      Value<int>? rowid}) {
+    return SessionQuestionsCompanion(
+      sessionId: sessionId ?? this.sessionId,
+      questionId: questionId ?? this.questionId,
+      position: position ?? this.position,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (sessionId.present) {
+      map['session_id'] = Variable<String>(sessionId.value);
+    }
+    if (questionId.present) {
+      map['question_id'] = Variable<String>(questionId.value);
+    }
+    if (position.present) {
+      map['position'] = Variable<int>(position.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SessionQuestionsCompanion(')
+          ..write('sessionId: $sessionId, ')
+          ..write('questionId: $questionId, ')
+          ..write('position: $position, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $SessionAnswersTable extends SessionAnswers
+    with TableInfo<$SessionAnswersTable, SessionAnswer> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $SessionAnswersTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _sessionIdMeta =
+      const VerificationMeta('sessionId');
+  @override
+  late final GeneratedColumn<String> sessionId = GeneratedColumn<String>(
+      'session_id', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _questionIdMeta =
+      const VerificationMeta('questionId');
+  @override
+  late final GeneratedColumn<String> questionId = GeneratedColumn<String>(
+      'question_id', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _selectedOptionIdMeta =
+      const VerificationMeta('selectedOptionId');
+  @override
+  late final GeneratedColumn<String> selectedOptionId = GeneratedColumn<String>(
+      'selected_option_id', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _updatedAtMsMeta =
+      const VerificationMeta('updatedAtMs');
+  @override
+  late final GeneratedColumn<int> updatedAtMs = GeneratedColumn<int>(
+      'updated_at_ms', aliasedName, false,
+      type: DriftSqlType.int, requiredDuringInsert: true);
+  @override
+  List<GeneratedColumn> get $columns =>
+      [sessionId, questionId, selectedOptionId, updatedAtMs];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'session_answers';
+  @override
+  VerificationContext validateIntegrity(Insertable<SessionAnswer> instance,
+      {bool isInserting = false}) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('session_id')) {
+      context.handle(_sessionIdMeta,
+          sessionId.isAcceptableOrUnknown(data['session_id']!, _sessionIdMeta));
+    } else if (isInserting) {
+      context.missing(_sessionIdMeta);
+    }
+    if (data.containsKey('question_id')) {
+      context.handle(
+          _questionIdMeta,
+          questionId.isAcceptableOrUnknown(
+              data['question_id']!, _questionIdMeta));
+    } else if (isInserting) {
+      context.missing(_questionIdMeta);
+    }
+    if (data.containsKey('selected_option_id')) {
+      context.handle(
+          _selectedOptionIdMeta,
+          selectedOptionId.isAcceptableOrUnknown(
+              data['selected_option_id']!, _selectedOptionIdMeta));
+    }
+    if (data.containsKey('updated_at_ms')) {
+      context.handle(
+          _updatedAtMsMeta,
+          updatedAtMs.isAcceptableOrUnknown(
+              data['updated_at_ms']!, _updatedAtMsMeta));
+    } else if (isInserting) {
+      context.missing(_updatedAtMsMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {sessionId, questionId};
+  @override
+  SessionAnswer map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return SessionAnswer(
+      sessionId: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}session_id'])!,
+      questionId: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}question_id'])!,
+      selectedOptionId: attachedDatabase.typeMapping.read(
+          DriftSqlType.string, data['${effectivePrefix}selected_option_id']),
+      updatedAtMs: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}updated_at_ms'])!,
+    );
+  }
+
+  @override
+  $SessionAnswersTable createAlias(String alias) {
+    return $SessionAnswersTable(attachedDatabase, alias);
+  }
+}
+
+class SessionAnswer extends DataClass implements Insertable<SessionAnswer> {
+  final String sessionId;
+  final String questionId;
+  final String? selectedOptionId;
+  final int updatedAtMs;
+  const SessionAnswer(
+      {required this.sessionId,
+      required this.questionId,
+      this.selectedOptionId,
+      required this.updatedAtMs});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['session_id'] = Variable<String>(sessionId);
+    map['question_id'] = Variable<String>(questionId);
+    if (!nullToAbsent || selectedOptionId != null) {
+      map['selected_option_id'] = Variable<String>(selectedOptionId);
+    }
+    map['updated_at_ms'] = Variable<int>(updatedAtMs);
+    return map;
+  }
+
+  SessionAnswersCompanion toCompanion(bool nullToAbsent) {
+    return SessionAnswersCompanion(
+      sessionId: Value(sessionId),
+      questionId: Value(questionId),
+      selectedOptionId: selectedOptionId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(selectedOptionId),
+      updatedAtMs: Value(updatedAtMs),
+    );
+  }
+
+  factory SessionAnswer.fromJson(Map<String, dynamic> json,
+      {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return SessionAnswer(
+      sessionId: serializer.fromJson<String>(json['sessionId']),
+      questionId: serializer.fromJson<String>(json['questionId']),
+      selectedOptionId: serializer.fromJson<String?>(json['selectedOptionId']),
+      updatedAtMs: serializer.fromJson<int>(json['updatedAtMs']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'sessionId': serializer.toJson<String>(sessionId),
+      'questionId': serializer.toJson<String>(questionId),
+      'selectedOptionId': serializer.toJson<String?>(selectedOptionId),
+      'updatedAtMs': serializer.toJson<int>(updatedAtMs),
+    };
+  }
+
+  SessionAnswer copyWith(
+          {String? sessionId,
+          String? questionId,
+          Value<String?> selectedOptionId = const Value.absent(),
+          int? updatedAtMs}) =>
+      SessionAnswer(
+        sessionId: sessionId ?? this.sessionId,
+        questionId: questionId ?? this.questionId,
+        selectedOptionId: selectedOptionId.present
+            ? selectedOptionId.value
+            : this.selectedOptionId,
+        updatedAtMs: updatedAtMs ?? this.updatedAtMs,
+      );
+  SessionAnswer copyWithCompanion(SessionAnswersCompanion data) {
+    return SessionAnswer(
+      sessionId: data.sessionId.present ? data.sessionId.value : this.sessionId,
+      questionId:
+          data.questionId.present ? data.questionId.value : this.questionId,
+      selectedOptionId: data.selectedOptionId.present
+          ? data.selectedOptionId.value
+          : this.selectedOptionId,
+      updatedAtMs:
+          data.updatedAtMs.present ? data.updatedAtMs.value : this.updatedAtMs,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SessionAnswer(')
+          ..write('sessionId: $sessionId, ')
+          ..write('questionId: $questionId, ')
+          ..write('selectedOptionId: $selectedOptionId, ')
+          ..write('updatedAtMs: $updatedAtMs')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(sessionId, questionId, selectedOptionId, updatedAtMs);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is SessionAnswer &&
+          other.sessionId == this.sessionId &&
+          other.questionId == this.questionId &&
+          other.selectedOptionId == this.selectedOptionId &&
+          other.updatedAtMs == this.updatedAtMs);
+}
+
+class SessionAnswersCompanion extends UpdateCompanion<SessionAnswer> {
+  final Value<String> sessionId;
+  final Value<String> questionId;
+  final Value<String?> selectedOptionId;
+  final Value<int> updatedAtMs;
+  final Value<int> rowid;
+  const SessionAnswersCompanion({
+    this.sessionId = const Value.absent(),
+    this.questionId = const Value.absent(),
+    this.selectedOptionId = const Value.absent(),
+    this.updatedAtMs = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  SessionAnswersCompanion.insert({
+    required String sessionId,
+    required String questionId,
+    this.selectedOptionId = const Value.absent(),
+    required int updatedAtMs,
+    this.rowid = const Value.absent(),
+  })  : sessionId = Value(sessionId),
+        questionId = Value(questionId),
+        updatedAtMs = Value(updatedAtMs);
+  static Insertable<SessionAnswer> custom({
+    Expression<String>? sessionId,
+    Expression<String>? questionId,
+    Expression<String>? selectedOptionId,
+    Expression<int>? updatedAtMs,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (sessionId != null) 'session_id': sessionId,
+      if (questionId != null) 'question_id': questionId,
+      if (selectedOptionId != null) 'selected_option_id': selectedOptionId,
+      if (updatedAtMs != null) 'updated_at_ms': updatedAtMs,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  SessionAnswersCompanion copyWith(
+      {Value<String>? sessionId,
+      Value<String>? questionId,
+      Value<String?>? selectedOptionId,
+      Value<int>? updatedAtMs,
+      Value<int>? rowid}) {
+    return SessionAnswersCompanion(
+      sessionId: sessionId ?? this.sessionId,
+      questionId: questionId ?? this.questionId,
+      selectedOptionId: selectedOptionId ?? this.selectedOptionId,
+      updatedAtMs: updatedAtMs ?? this.updatedAtMs,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (sessionId.present) {
+      map['session_id'] = Variable<String>(sessionId.value);
+    }
+    if (questionId.present) {
+      map['question_id'] = Variable<String>(questionId.value);
+    }
+    if (selectedOptionId.present) {
+      map['selected_option_id'] = Variable<String>(selectedOptionId.value);
+    }
+    if (updatedAtMs.present) {
+      map['updated_at_ms'] = Variable<int>(updatedAtMs.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SessionAnswersCompanion(')
+          ..write('sessionId: $sessionId, ')
+          ..write('questionId: $questionId, ')
+          ..write('selectedOptionId: $selectedOptionId, ')
+          ..write('updatedAtMs: $updatedAtMs, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+abstract class _$AppDatabase extends GeneratedDatabase {
+  _$AppDatabase(QueryExecutor e) : super(e);
+  $AppDatabaseManager get managers => $AppDatabaseManager(this);
+  late final $QuestionsTable questions = $QuestionsTable(this);
+  late final $StudySessionsTable studySessions = $StudySessionsTable(this);
+  late final $SessionQuestionsTable sessionQuestions =
+      $SessionQuestionsTable(this);
+  late final $SessionAnswersTable sessionAnswers = $SessionAnswersTable(this);
+  @override
+  Iterable<TableInfo<Table, Object?>> get allTables =>
+      allSchemaEntities.whereType<TableInfo<Table, Object?>>();
+  @override
+  List<DatabaseSchemaEntity> get allSchemaEntities =>
+      [questions, studySessions, sessionQuestions, sessionAnswers];
+}
+
+typedef $$QuestionsTableCreateCompanionBuilder = QuestionsCompanion Function({
+  required String id,
+  Value<String> exam,
+  required String subjectId,
+  required String topic,
+  required String prompt,
+  required String optionsJson,
+  required String correctOptionId,
+  required String explanation,
+  required String sourceLabel,
+  Value<int> schemaVersion,
+  Value<int> rowid,
+});
+typedef $$QuestionsTableUpdateCompanionBuilder = QuestionsCompanion Function({
+  Value<String> id,
+  Value<String> exam,
+  Value<String> subjectId,
+  Value<String> topic,
+  Value<String> prompt,
+  Value<String> optionsJson,
+  Value<String> correctOptionId,
+  Value<String> explanation,
+  Value<String> sourceLabel,
+  Value<int> schemaVersion,
+  Value<int> rowid,
+});
+
+class $$QuestionsTableFilterComposer
+    extends Composer<_$AppDatabase, $QuestionsTable> {
+  $$QuestionsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+      column: $table.id, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get exam => $composableBuilder(
+      column: $table.exam, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get subjectId => $composableBuilder(
+      column: $table.subjectId, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get topic => $composableBuilder(
+      column: $table.topic, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get prompt => $composableBuilder(
+      column: $table.prompt, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get optionsJson => $composableBuilder(
+      column: $table.optionsJson, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get correctOptionId => $composableBuilder(
+      column: $table.correctOptionId,
+      builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get explanation => $composableBuilder(
+      column: $table.explanation, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get sourceLabel => $composableBuilder(
+      column: $table.sourceLabel, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get schemaVersion => $composableBuilder(
+      column: $table.schemaVersion, builder: (column) => ColumnFilters(column));
+}
+
+class $$QuestionsTableOrderingComposer
+    extends Composer<_$AppDatabase, $QuestionsTable> {
+  $$QuestionsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+      column: $table.id, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get exam => $composableBuilder(
+      column: $table.exam, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get subjectId => $composableBuilder(
+      column: $table.subjectId, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get topic => $composableBuilder(
+      column: $table.topic, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get prompt => $composableBuilder(
+      column: $table.prompt, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get optionsJson => $composableBuilder(
+      column: $table.optionsJson, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get correctOptionId => $composableBuilder(
+      column: $table.correctOptionId,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get explanation => $composableBuilder(
+      column: $table.explanation, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get sourceLabel => $composableBuilder(
+      column: $table.sourceLabel, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get schemaVersion => $composableBuilder(
+      column: $table.schemaVersion,
+      builder: (column) => ColumnOrderings(column));
+}
+
+class $$QuestionsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $QuestionsTable> {
+  $$QuestionsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get exam =>
+      $composableBuilder(column: $table.exam, builder: (column) => column);
+
+  GeneratedColumn<String> get subjectId =>
+      $composableBuilder(column: $table.subjectId, builder: (column) => column);
+
+  GeneratedColumn<String> get topic =>
+      $composableBuilder(column: $table.topic, builder: (column) => column);
+
+  GeneratedColumn<String> get prompt =>
+      $composableBuilder(column: $table.prompt, builder: (column) => column);
+
+  GeneratedColumn<String> get optionsJson => $composableBuilder(
+      column: $table.optionsJson, builder: (column) => column);
+
+  GeneratedColumn<String> get correctOptionId => $composableBuilder(
+      column: $table.correctOptionId, builder: (column) => column);
+
+  GeneratedColumn<String> get explanation => $composableBuilder(
+      column: $table.explanation, builder: (column) => column);
+
+  GeneratedColumn<String> get sourceLabel => $composableBuilder(
+      column: $table.sourceLabel, builder: (column) => column);
+
+  GeneratedColumn<int> get schemaVersion => $composableBuilder(
+      column: $table.schemaVersion, builder: (column) => column);
+}
+
+class $$QuestionsTableTableManager extends RootTableManager<
+    _$AppDatabase,
+    $QuestionsTable,
+    Question,
+    $$QuestionsTableFilterComposer,
+    $$QuestionsTableOrderingComposer,
+    $$QuestionsTableAnnotationComposer,
+    $$QuestionsTableCreateCompanionBuilder,
+    $$QuestionsTableUpdateCompanionBuilder,
+    (Question, BaseReferences<_$AppDatabase, $QuestionsTable, Question>),
+    Question,
+    PrefetchHooks Function()> {
+  $$QuestionsTableTableManager(_$AppDatabase db, $QuestionsTable table)
+      : super(TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$QuestionsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$QuestionsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$QuestionsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback: ({
+            Value<String> id = const Value.absent(),
+            Value<String> exam = const Value.absent(),
+            Value<String> subjectId = const Value.absent(),
+            Value<String> topic = const Value.absent(),
+            Value<String> prompt = const Value.absent(),
+            Value<String> optionsJson = const Value.absent(),
+            Value<String> correctOptionId = const Value.absent(),
+            Value<String> explanation = const Value.absent(),
+            Value<String> sourceLabel = const Value.absent(),
+            Value<int> schemaVersion = const Value.absent(),
+            Value<int> rowid = const Value.absent(),
+          }) =>
+              QuestionsCompanion(
+            id: id,
+            exam: exam,
+            subjectId: subjectId,
+            topic: topic,
+            prompt: prompt,
+            optionsJson: optionsJson,
+            correctOptionId: correctOptionId,
+            explanation: explanation,
+            sourceLabel: sourceLabel,
+            schemaVersion: schemaVersion,
+            rowid: rowid,
+          ),
+          createCompanionCallback: ({
+            required String id,
+            Value<String> exam = const Value.absent(),
+            required String subjectId,
+            required String topic,
+            required String prompt,
+            required String optionsJson,
+            required String correctOptionId,
+            required String explanation,
+            required String sourceLabel,
+            Value<int> schemaVersion = const Value.absent(),
+            Value<int> rowid = const Value.absent(),
+          }) =>
+              QuestionsCompanion.insert(
+            id: id,
+            exam: exam,
+            subjectId: subjectId,
+            topic: topic,
+            prompt: prompt,
+            optionsJson: optionsJson,
+            correctOptionId: correctOptionId,
+            explanation: explanation,
+            sourceLabel: sourceLabel,
+            schemaVersion: schemaVersion,
+            rowid: rowid,
+          ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ));
+}
+
+typedef $$QuestionsTableProcessedTableManager = ProcessedTableManager<
+    _$AppDatabase,
+    $QuestionsTable,
+    Question,
+    $$QuestionsTableFilterComposer,
+    $$QuestionsTableOrderingComposer,
+    $$QuestionsTableAnnotationComposer,
+    $$QuestionsTableCreateCompanionBuilder,
+    $$QuestionsTableUpdateCompanionBuilder,
+    (Question, BaseReferences<_$AppDatabase, $QuestionsTable, Question>),
+    Question,
+    PrefetchHooks Function()>;
+typedef $$StudySessionsTableCreateCompanionBuilder = StudySessionsCompanion
+    Function({
+  required String id,
+  required int startedAtMs,
+  required int updatedAtMs,
+  Value<int> currentIndex,
+  Value<String> status,
+  Value<int> rowid,
+});
+typedef $$StudySessionsTableUpdateCompanionBuilder = StudySessionsCompanion
+    Function({
+  Value<String> id,
+  Value<int> startedAtMs,
+  Value<int> updatedAtMs,
+  Value<int> currentIndex,
+  Value<String> status,
+  Value<int> rowid,
+});
+
+class $$StudySessionsTableFilterComposer
+    extends Composer<_$AppDatabase, $StudySessionsTable> {
+  $$StudySessionsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+      column: $table.id, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get startedAtMs => $composableBuilder(
+      column: $table.startedAtMs, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get updatedAtMs => $composableBuilder(
+      column: $table.updatedAtMs, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get currentIndex => $composableBuilder(
+      column: $table.currentIndex, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get status => $composableBuilder(
+      column: $table.status, builder: (column) => ColumnFilters(column));
+}
+
+class $$StudySessionsTableOrderingComposer
+    extends Composer<_$AppDatabase, $StudySessionsTable> {
+  $$StudySessionsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+      column: $table.id, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get startedAtMs => $composableBuilder(
+      column: $table.startedAtMs, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get updatedAtMs => $composableBuilder(
+      column: $table.updatedAtMs, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get currentIndex => $composableBuilder(
+      column: $table.currentIndex,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get status => $composableBuilder(
+      column: $table.status, builder: (column) => ColumnOrderings(column));
+}
+
+class $$StudySessionsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $StudySessionsTable> {
+  $$StudySessionsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<int> get startedAtMs => $composableBuilder(
+      column: $table.startedAtMs, builder: (column) => column);
+
+  GeneratedColumn<int> get updatedAtMs => $composableBuilder(
+      column: $table.updatedAtMs, builder: (column) => column);
+
+  GeneratedColumn<int> get currentIndex => $composableBuilder(
+      column: $table.currentIndex, builder: (column) => column);
+
+  GeneratedColumn<String> get status =>
+      $composableBuilder(column: $table.status, builder: (column) => column);
+}
+
+class $$StudySessionsTableTableManager extends RootTableManager<
+    _$AppDatabase,
+    $StudySessionsTable,
+    StudySession,
+    $$StudySessionsTableFilterComposer,
+    $$StudySessionsTableOrderingComposer,
+    $$StudySessionsTableAnnotationComposer,
+    $$StudySessionsTableCreateCompanionBuilder,
+    $$StudySessionsTableUpdateCompanionBuilder,
+    (
+      StudySession,
+      BaseReferences<_$AppDatabase, $StudySessionsTable, StudySession>
+    ),
+    StudySession,
+    PrefetchHooks Function()> {
+  $$StudySessionsTableTableManager(_$AppDatabase db, $StudySessionsTable table)
+      : super(TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$StudySessionsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$StudySessionsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$StudySessionsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback: ({
+            Value<String> id = const Value.absent(),
+            Value<int> startedAtMs = const Value.absent(),
+            Value<int> updatedAtMs = const Value.absent(),
+            Value<int> currentIndex = const Value.absent(),
+            Value<String> status = const Value.absent(),
+            Value<int> rowid = const Value.absent(),
+          }) =>
+              StudySessionsCompanion(
+            id: id,
+            startedAtMs: startedAtMs,
+            updatedAtMs: updatedAtMs,
+            currentIndex: currentIndex,
+            status: status,
+            rowid: rowid,
+          ),
+          createCompanionCallback: ({
+            required String id,
+            required int startedAtMs,
+            required int updatedAtMs,
+            Value<int> currentIndex = const Value.absent(),
+            Value<String> status = const Value.absent(),
+            Value<int> rowid = const Value.absent(),
+          }) =>
+              StudySessionsCompanion.insert(
+            id: id,
+            startedAtMs: startedAtMs,
+            updatedAtMs: updatedAtMs,
+            currentIndex: currentIndex,
+            status: status,
+            rowid: rowid,
+          ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ));
+}
+
+typedef $$StudySessionsTableProcessedTableManager = ProcessedTableManager<
+    _$AppDatabase,
+    $StudySessionsTable,
+    StudySession,
+    $$StudySessionsTableFilterComposer,
+    $$StudySessionsTableOrderingComposer,
+    $$StudySessionsTableAnnotationComposer,
+    $$StudySessionsTableCreateCompanionBuilder,
+    $$StudySessionsTableUpdateCompanionBuilder,
+    (
+      StudySession,
+      BaseReferences<_$AppDatabase, $StudySessionsTable, StudySession>
+    ),
+    StudySession,
+    PrefetchHooks Function()>;
+typedef $$SessionQuestionsTableCreateCompanionBuilder
+    = SessionQuestionsCompanion Function({
+  required String sessionId,
+  required String questionId,
+  required int position,
+  Value<int> rowid,
+});
+typedef $$SessionQuestionsTableUpdateCompanionBuilder
+    = SessionQuestionsCompanion Function({
+  Value<String> sessionId,
+  Value<String> questionId,
+  Value<int> position,
+  Value<int> rowid,
+});
+
+class $$SessionQuestionsTableFilterComposer
+    extends Composer<_$AppDatabase, $SessionQuestionsTable> {
+  $$SessionQuestionsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get sessionId => $composableBuilder(
+      column: $table.sessionId, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get questionId => $composableBuilder(
+      column: $table.questionId, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get position => $composableBuilder(
+      column: $table.position, builder: (column) => ColumnFilters(column));
+}
+
+class $$SessionQuestionsTableOrderingComposer
+    extends Composer<_$AppDatabase, $SessionQuestionsTable> {
+  $$SessionQuestionsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get sessionId => $composableBuilder(
+      column: $table.sessionId, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get questionId => $composableBuilder(
+      column: $table.questionId, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get position => $composableBuilder(
+      column: $table.position, builder: (column) => ColumnOrderings(column));
+}
+
+class $$SessionQuestionsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $SessionQuestionsTable> {
+  $$SessionQuestionsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get sessionId =>
+      $composableBuilder(column: $table.sessionId, builder: (column) => column);
+
+  GeneratedColumn<String> get questionId => $composableBuilder(
+      column: $table.questionId, builder: (column) => column);
+
+  GeneratedColumn<int> get position =>
+      $composableBuilder(column: $table.position, builder: (column) => column);
+}
+
+class $$SessionQuestionsTableTableManager extends RootTableManager<
+    _$AppDatabase,
+    $SessionQuestionsTable,
+    SessionQuestion,
+    $$SessionQuestionsTableFilterComposer,
+    $$SessionQuestionsTableOrderingComposer,
+    $$SessionQuestionsTableAnnotationComposer,
+    $$SessionQuestionsTableCreateCompanionBuilder,
+    $$SessionQuestionsTableUpdateCompanionBuilder,
+    (
+      SessionQuestion,
+      BaseReferences<_$AppDatabase, $SessionQuestionsTable, SessionQuestion>
+    ),
+    SessionQuestion,
+    PrefetchHooks Function()> {
+  $$SessionQuestionsTableTableManager(
+      _$AppDatabase db, $SessionQuestionsTable table)
+      : super(TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$SessionQuestionsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$SessionQuestionsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$SessionQuestionsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback: ({
+            Value<String> sessionId = const Value.absent(),
+            Value<String> questionId = const Value.absent(),
+            Value<int> position = const Value.absent(),
+            Value<int> rowid = const Value.absent(),
+          }) =>
+              SessionQuestionsCompanion(
+            sessionId: sessionId,
+            questionId: questionId,
+            position: position,
+            rowid: rowid,
+          ),
+          createCompanionCallback: ({
+            required String sessionId,
+            required String questionId,
+            required int position,
+            Value<int> rowid = const Value.absent(),
+          }) =>
+              SessionQuestionsCompanion.insert(
+            sessionId: sessionId,
+            questionId: questionId,
+            position: position,
+            rowid: rowid,
+          ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ));
+}
+
+typedef $$SessionQuestionsTableProcessedTableManager = ProcessedTableManager<
+    _$AppDatabase,
+    $SessionQuestionsTable,
+    SessionQuestion,
+    $$SessionQuestionsTableFilterComposer,
+    $$SessionQuestionsTableOrderingComposer,
+    $$SessionQuestionsTableAnnotationComposer,
+    $$SessionQuestionsTableCreateCompanionBuilder,
+    $$SessionQuestionsTableUpdateCompanionBuilder,
+    (
+      SessionQuestion,
+      BaseReferences<_$AppDatabase, $SessionQuestionsTable, SessionQuestion>
+    ),
+    SessionQuestion,
+    PrefetchHooks Function()>;
+typedef $$SessionAnswersTableCreateCompanionBuilder = SessionAnswersCompanion
+    Function({
+  required String sessionId,
+  required String questionId,
+  Value<String?> selectedOptionId,
+  required int updatedAtMs,
+  Value<int> rowid,
+});
+typedef $$SessionAnswersTableUpdateCompanionBuilder = SessionAnswersCompanion
+    Function({
+  Value<String> sessionId,
+  Value<String> questionId,
+  Value<String?> selectedOptionId,
+  Value<int> updatedAtMs,
+  Value<int> rowid,
+});
+
+class $$SessionAnswersTableFilterComposer
+    extends Composer<_$AppDatabase, $SessionAnswersTable> {
+  $$SessionAnswersTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get sessionId => $composableBuilder(
+      column: $table.sessionId, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get questionId => $composableBuilder(
+      column: $table.questionId, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get selectedOptionId => $composableBuilder(
+      column: $table.selectedOptionId,
+      builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get updatedAtMs => $composableBuilder(
+      column: $table.updatedAtMs, builder: (column) => ColumnFilters(column));
+}
+
+class $$SessionAnswersTableOrderingComposer
+    extends Composer<_$AppDatabase, $SessionAnswersTable> {
+  $$SessionAnswersTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get sessionId => $composableBuilder(
+      column: $table.sessionId, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get questionId => $composableBuilder(
+      column: $table.questionId, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get selectedOptionId => $composableBuilder(
+      column: $table.selectedOptionId,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get updatedAtMs => $composableBuilder(
+      column: $table.updatedAtMs, builder: (column) => ColumnOrderings(column));
+}
+
+class $$SessionAnswersTableAnnotationComposer
+    extends Composer<_$AppDatabase, $SessionAnswersTable> {
+  $$SessionAnswersTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get sessionId =>
+      $composableBuilder(column: $table.sessionId, builder: (column) => column);
+
+  GeneratedColumn<String> get questionId => $composableBuilder(
+      column: $table.questionId, builder: (column) => column);
+
+  GeneratedColumn<String> get selectedOptionId => $composableBuilder(
+      column: $table.selectedOptionId, builder: (column) => column);
+
+  GeneratedColumn<int> get updatedAtMs => $composableBuilder(
+      column: $table.updatedAtMs, builder: (column) => column);
+}
+
+class $$SessionAnswersTableTableManager extends RootTableManager<
+    _$AppDatabase,
+    $SessionAnswersTable,
+    SessionAnswer,
+    $$SessionAnswersTableFilterComposer,
+    $$SessionAnswersTableOrderingComposer,
+    $$SessionAnswersTableAnnotationComposer,
+    $$SessionAnswersTableCreateCompanionBuilder,
+    $$SessionAnswersTableUpdateCompanionBuilder,
+    (
+      SessionAnswer,
+      BaseReferences<_$AppDatabase, $SessionAnswersTable, SessionAnswer>
+    ),
+    SessionAnswer,
+    PrefetchHooks Function()> {
+  $$SessionAnswersTableTableManager(
+      _$AppDatabase db, $SessionAnswersTable table)
+      : super(TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$SessionAnswersTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$SessionAnswersTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$SessionAnswersTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback: ({
+            Value<String> sessionId = const Value.absent(),
+            Value<String> questionId = const Value.absent(),
+            Value<String?> selectedOptionId = const Value.absent(),
+            Value<int> updatedAtMs = const Value.absent(),
+            Value<int> rowid = const Value.absent(),
+          }) =>
+              SessionAnswersCompanion(
+            sessionId: sessionId,
+            questionId: questionId,
+            selectedOptionId: selectedOptionId,
+            updatedAtMs: updatedAtMs,
+            rowid: rowid,
+          ),
+          createCompanionCallback: ({
+            required String sessionId,
+            required String questionId,
+            Value<String?> selectedOptionId = const Value.absent(),
+            required int updatedAtMs,
+            Value<int> rowid = const Value.absent(),
+          }) =>
+              SessionAnswersCompanion.insert(
+            sessionId: sessionId,
+            questionId: questionId,
+            selectedOptionId: selectedOptionId,
+            updatedAtMs: updatedAtMs,
+            rowid: rowid,
+          ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ));
+}
+
+typedef $$SessionAnswersTableProcessedTableManager = ProcessedTableManager<
+    _$AppDatabase,
+    $SessionAnswersTable,
+    SessionAnswer,
+    $$SessionAnswersTableFilterComposer,
+    $$SessionAnswersTableOrderingComposer,
+    $$SessionAnswersTableAnnotationComposer,
+    $$SessionAnswersTableCreateCompanionBuilder,
+    $$SessionAnswersTableUpdateCompanionBuilder,
+    (
+      SessionAnswer,
+      BaseReferences<_$AppDatabase, $SessionAnswersTable, SessionAnswer>
+    ),
+    SessionAnswer,
+    PrefetchHooks Function()>;
+
+class $AppDatabaseManager {
+  final _$AppDatabase _db;
+  $AppDatabaseManager(this._db);
+  $$QuestionsTableTableManager get questions =>
+      $$QuestionsTableTableManager(_db, _db.questions);
+  $$StudySessionsTableTableManager get studySessions =>
+      $$StudySessionsTableTableManager(_db, _db.studySessions);
+  $$SessionQuestionsTableTableManager get sessionQuestions =>
+      $$SessionQuestionsTableTableManager(_db, _db.sessionQuestions);
+  $$SessionAnswersTableTableManager get sessionAnswers =>
+      $$SessionAnswersTableTableManager(_db, _db.sessionAnswers);
+}

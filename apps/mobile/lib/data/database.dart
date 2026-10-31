@@ -1,0 +1,62 @@
+import 'package:drift/drift.dart';
+import 'package:drift_flutter/drift_flutter.dart';
+
+part 'database.g.dart';
+
+class Questions extends Table {
+  TextColumn get id => text()();
+  TextColumn get exam => text().withDefault(const Constant('JAMB_UTME'))();
+  TextColumn get subjectId => text()();
+  TextColumn get topic => text()();
+  TextColumn get prompt => text()();
+  TextColumn get optionsJson => text()();
+  TextColumn get correctOptionId => text()();
+  TextColumn get explanation => text()();
+  TextColumn get sourceLabel => text()();
+  IntColumn get schemaVersion => integer().withDefault(const Constant(1))();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+class StudySessions extends Table {
+  TextColumn get id => text()();
+  IntColumn get startedAtMs => integer()();
+  IntColumn get updatedAtMs => integer()();
+  IntColumn get currentIndex => integer().withDefault(const Constant(0))();
+  TextColumn get status => text().withDefault(const Constant('in_progress'))();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+class SessionQuestions extends Table {
+  TextColumn get sessionId =>
+      text().references(StudySessions, #id, onDelete: KeyAction.cascade)();
+  TextColumn get questionId => text().references(Questions, #id)();
+  IntColumn get position => integer()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {sessionId, questionId};
+}
+
+class SessionAnswers extends Table {
+  TextColumn get sessionId =>
+      text().references(StudySessions, #id, onDelete: KeyAction.cascade)();
+  TextColumn get questionId => text().references(Questions, #id)();
+  TextColumn get selectedOptionId => text().nullable()();
+  IntColumn get updatedAtMs => integer()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {sessionId, questionId};
+}
+
+@DriftDatabase(
+    tables: [Questions, StudySessions, SessionQuestions, SessionAnswers])
+class AppDatabase extends _$AppDatabase {
+  AppDatabase() : super(driftDatabase(name: 'prepahead.sqlite'));
+  AppDatabase.forTesting(super.executor);
+
+  @override
+  int get schemaVersion => 1;
+}
