@@ -80,6 +80,38 @@ class StudyRepository {
     ];
   }
 
+  Future<List<TopicStat>> topicPerformance() async {
+    final answerRows = await (database.select(database.sessionAnswers)
+          ..where((table) => table.selectedOptionId.isNotNull()))
+        .get();
+    if (answerRows.isEmpty) return const [];
+    final questionIds = answerRows.map((row) => row.questionId).toSet();
+    final questionRows = await (database.select(database.questions)
+          ..where((table) => table.id.isIn(questionIds)))
+        .get();
+    final questionById = {for (final row in questionRows) row.id: row};
+    final accuracy = <String, _TopicAccumulator>{};
+    for (final answer in answerRows) {
+      final question = questionById[answer.questionId];
+      if (question == null) continue;
+      final stats = accuracy.putIfAbsent(
+          question.topic, () => _TopicAccumulator(question.subjectId));
+      stats.attempted++;
+      if (answer.selectedOptionId == question.correctOptionId) {
+        stats.correct++;
+      }
+    }
+    return [
+      for (final entry in accuracy.entries)
+        TopicStat(
+          topic: entry.key,
+          subjectId: entry.value.subjectId,
+          attempted: entry.value.attempted,
+          correct: entry.value.correct,
+        ),
+    ]..sort((a, b) => a.accuracy.compareTo(b.accuracy));
+  }
+
   Future<SessionSnapshot?> findActiveSession() async {
     final session = await (database.select(database.studySessions)
           ..where((table) => table.status.equals('in_progress'))
@@ -92,12 +124,16 @@ class StudyRepository {
   Future<SessionSnapshot> startSession({
     int questionLimit = 10,
     String? subjectId,
+    Set<String>? topics,
   }) async {
     final idExp = database.questions.id;
     final idQuery = database.selectOnly(database.questions)
       ..addColumns([idExp]);
     if (subjectId != null) {
       idQuery.where(database.questions.subjectId.equals(subjectId));
+    }
+    if (topics != null && topics.isNotEmpty) {
+      idQuery.where(database.questions.topic.isIn(topics));
     }
     final idRows = await idQuery.get();
     if (idRows.isEmpty) {
@@ -218,4 +254,12 @@ class StudyRepository {
       updatedAtMs: Value(DateTime.now().millisecondsSinceEpoch),
     ));
   }
+}
+
+class _TopicAccumulator {
+  _TopicAccumulator(this.subjectId);
+
+  final String subjectId;
+  int attempted = 0;
+  int correct = 0;
 }

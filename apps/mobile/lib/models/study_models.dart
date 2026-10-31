@@ -101,6 +101,23 @@ class StudyScore {
   double get percentage => total == 0 ? 0 : correct * 100 / total;
 }
 
+class TopicStat {
+  const TopicStat({
+    required this.topic,
+    required this.subjectId,
+    required this.attempted,
+    required this.correct,
+  });
+
+  final String topic;
+  final String subjectId;
+  final int attempted;
+  final int correct;
+
+  double get accuracy => attempted == 0 ? 0 : correct * 100 / attempted;
+  bool get isWeak => attempted >= 2 && accuracy < 70;
+}
+
 class SubjectInfo {
   const SubjectInfo(
       {required this.id, required this.name, required this.questionCount});
