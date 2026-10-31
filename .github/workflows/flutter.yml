@@ -6,6 +6,14 @@ on:
   pull_request:
 
 jobs:
+  content:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dart-lang/setup-dart@v1
+        with:
+          sdk: stable
+      - run: dart run tools/pack_lint.dart --pack content/sample-questions/questions.json --syllabus content/syllabus.json
   mobile:
     runs-on: ubuntu-latest
     defaults:
