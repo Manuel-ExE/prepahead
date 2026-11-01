@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../app_palette.dart';
 import '../data/study_repository.dart';
 import '../models/study_models.dart';
 
@@ -50,14 +51,14 @@ class _SubjectPickerScreenState extends State<SubjectPickerScreen> {
                     children: [
                       const Text('Find a subject to practise',
                           style: TextStyle(
-                              color: Color(0xFF172A3A),
+                              color: AppPalette.ink,
                               fontSize: 22,
                               fontWeight: FontWeight.w700)),
                       const SizedBox(height: 7),
                       const Text(
                           'Choose from the subjects available in your offline question pack.',
-                          style:
-                              TextStyle(color: Color(0xFF62717B), height: 1.4)),
+                          style: TextStyle(
+                              color: AppPalette.mutedInk, height: 1.4)),
                       const SizedBox(height: 16),
                       TextField(
                         onChanged: (value) => setState(() => _query = value),
@@ -100,9 +101,9 @@ class _SubjectPickerScreenState extends State<SubjectPickerScreen> {
                                 onTap: () =>
                                     Navigator.of(context).pop(subject.id),
                                 leading: CircleAvatar(
-                                  backgroundColor: const Color(0xFFE9F6F1),
+                                  backgroundColor: AppPalette.oliveTint,
                                   child: Icon(_iconForSubject(subject.id),
-                                      color: const Color(0xFF0A8F72)),
+                                      color: AppPalette.oliveInk),
                                 ),
                                 title: Text(subject.name,
                                     style: const TextStyle(
@@ -123,7 +124,7 @@ class _SubjectPickerScreenState extends State<SubjectPickerScreen> {
                   child: Text(
                     'These are original demonstration questions, not official JAMB past questions.',
                     style: TextStyle(
-                        color: Color(0xFF71808A), fontSize: 12, height: 1.35),
+                        color: AppPalette.mutedInk, fontSize: 12, height: 1.35),
                   ),
                 ),
               ],

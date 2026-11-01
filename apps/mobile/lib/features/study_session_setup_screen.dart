@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../app_palette.dart';
 import '../models/study_models.dart';
 
 class StudySessionSetupScreen extends StatelessWidget {
@@ -21,7 +22,7 @@ class StudySessionSetupScreen extends StatelessWidget {
             const SizedBox(height: 7),
             const Text(
               'Pick a focus block. PrepAhead will keep the timer with your saved session and guide you into breaks.',
-              style: TextStyle(height: 1.4, color: Color(0xFF62717B)),
+              style: TextStyle(height: 1.4, color: AppPalette.mutedInk),
             ),
             const SizedBox(height: 20),
             for (final preset in PomodoroPreset.values) ...[
@@ -35,7 +36,7 @@ class StudySessionSetupScreen extends StatelessWidget {
             const Text(
               'The timer continues while the app is in the background. During a break, your answers stay saved and you can skip ahead to focus early.',
               style: TextStyle(
-                  fontSize: 12, height: 1.4, color: Color(0xFF71808A)),
+                  fontSize: 12, height: 1.4, color: AppPalette.mutedInk),
             ),
           ],
         ),
@@ -51,9 +52,8 @@ class _PresetCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isLong = preset == PomodoroPreset.longStudy;
-    final color = isLong ? const Color(0xFF332D27) : const Color(0xFF0A8F72);
-    final softColor =
-        isLong ? const Color(0xFFEDE3D8) : const Color(0xFFD7F1E9);
+    final color = isLong ? AppPalette.deepBlue : AppPalette.oliveInk;
+    final softColor = isLong ? AppPalette.orangeTint : AppPalette.oliveTint;
     return Card(
       color: color,
       child: InkWell(

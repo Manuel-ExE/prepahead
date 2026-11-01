@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../app_palette.dart';
 import '../data/study_repository.dart';
 import '../models/study_models.dart';
 import 'mock_results_screen.dart';
@@ -225,7 +226,7 @@ class _MockExamScreenState extends State<MockExamScreen>
               const SizedBox(height: 6),
               const Text(
                 'Green means answered.',
-                style: TextStyle(fontSize: 12, color: Color(0xFF62717B)),
+                style: TextStyle(fontSize: 12, color: AppPalette.mutedInk),
               ),
               const SizedBox(height: 12),
               Flexible(
@@ -301,7 +302,7 @@ class _MockExamScreenState extends State<MockExamScreen>
                         style: const TextStyle(
                           fontWeight: FontWeight.w700,
                           fontSize: 13,
-                          color: Color(0xFF62717B),
+                          color: AppPalette.mutedInk,
                         ),
                       ),
                       const SizedBox(height: 4),
@@ -310,7 +311,7 @@ class _MockExamScreenState extends State<MockExamScreen>
                         style: const TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w600,
-                          color: Color(0xFF0A8F72),
+                          color: AppPalette.oliveInk,
                         ),
                       ),
                       const SizedBox(height: 12),
@@ -338,7 +339,8 @@ class _MockExamScreenState extends State<MockExamScreen>
                     padding: const EdgeInsets.fromLTRB(16, 10, 16, 14),
                     decoration: const BoxDecoration(
                       color: Colors.white,
-                      border: Border(top: BorderSide(color: Color(0xFFE3E9E7))),
+                      border:
+                          Border(top: BorderSide(color: AppPalette.outline)),
                     ),
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
@@ -418,7 +420,7 @@ class _TimerChip extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
       decoration: BoxDecoration(
-        color: urgent ? const Color(0xFFFDECEC) : const Color(0xFFE2F4EF),
+        color: urgent ? AppPalette.orangeTint : AppPalette.blueTint,
         borderRadius: BorderRadius.circular(30),
       ),
       child: Row(
@@ -427,7 +429,7 @@ class _TimerChip extends StatelessWidget {
           Icon(
             Icons.timer_outlined,
             size: 18,
-            color: urgent ? const Color(0xFFB3261E) : const Color(0xFF08745D),
+            color: urgent ? AppPalette.orangeInk : AppPalette.oliveInk,
           ),
           const SizedBox(width: 6),
           Text(
@@ -435,7 +437,7 @@ class _TimerChip extends StatelessWidget {
             style: TextStyle(
               fontWeight: FontWeight.w800,
               fontSize: 15,
-              color: urgent ? const Color(0xFFB3261E) : const Color(0xFF08745D),
+              color: urgent ? AppPalette.orangeInk : AppPalette.oliveInk,
             ),
           ),
         ],
@@ -461,7 +463,7 @@ class _OptionTile extends StatelessWidget {
   Widget build(BuildContext context) => Padding(
         padding: const EdgeInsets.only(bottom: 10),
         child: Material(
-          color: selected ? const Color(0xFFE2F4EF) : Colors.white,
+          color: selected ? AppPalette.blueTint : Colors.white,
           borderRadius: BorderRadius.circular(14),
           child: InkWell(
             onTap: busy ? null : onTap,
@@ -471,9 +473,7 @@ class _OptionTile extends StatelessWidget {
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(14),
                 border: Border.all(
-                  color: selected
-                      ? const Color(0xFF0A8F72)
-                      : const Color(0xFFE3E9E7),
+                  color: selected ? AppPalette.oliveInk : AppPalette.outline,
                   width: selected ? 2 : 1,
                 ),
               ),
@@ -481,16 +481,14 @@ class _OptionTile extends StatelessWidget {
                 children: [
                   CircleAvatar(
                     radius: 15,
-                    backgroundColor: selected
-                        ? const Color(0xFF0A8F72)
-                        : const Color(0xFFF0F3F2),
+                    backgroundColor:
+                        selected ? AppPalette.oliveInk : AppPalette.blueTint,
                     child: Text(
                       option.id,
                       style: TextStyle(
                         fontWeight: FontWeight.w800,
                         fontSize: 13,
-                        color:
-                            selected ? Colors.white : const Color(0xFF172A3A),
+                        color: selected ? Colors.white : AppPalette.ink,
                       ),
                     ),
                   ),
@@ -531,11 +529,10 @@ class _NavigatorBox extends StatelessWidget {
           height: 44,
           alignment: Alignment.center,
           decoration: BoxDecoration(
-            color: answered ? const Color(0xFF0A8F72) : Colors.white,
+            color: answered ? AppPalette.oliveInk : Colors.white,
             borderRadius: BorderRadius.circular(10),
             border: Border.all(
-              color:
-                  current ? const Color(0xFF172A3A) : const Color(0xFFE3E9E7),
+              color: current ? AppPalette.ink : AppPalette.outline,
               width: current ? 2 : 1,
             ),
           ),
@@ -543,7 +540,7 @@ class _NavigatorBox extends StatelessWidget {
             '$number',
             style: TextStyle(
               fontWeight: FontWeight.w700,
-              color: answered ? Colors.white : const Color(0xFF172A3A),
+              color: answered ? Colors.white : AppPalette.ink,
             ),
           ),
         ),

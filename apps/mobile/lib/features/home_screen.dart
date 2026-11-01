@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../app_palette.dart';
 import '../data/firestore_leaderboard_service.dart';
 import '../data/study_repository.dart';
 import '../models/study_models.dart';
@@ -322,12 +323,12 @@ class _PrepAheadHomeState extends State<PrepAheadHome> {
                           width: 40,
                           height: 40,
                           decoration: BoxDecoration(
-                            color: const Color(0xFFE2F4EF),
+                            color: AppPalette.blueTint,
                             borderRadius: BorderRadius.circular(13),
                           ),
                           child: const Icon(
                             Icons.menu_book_rounded,
-                            color: Color(0xFF0A8F72),
+                            color: AppPalette.oliveInk,
                           ),
                         ),
                         const SizedBox(width: 11),
@@ -363,7 +364,8 @@ class _PrepAheadHomeState extends State<PrepAheadHome> {
                     const SizedBox(height: 8),
                     const Text(
                       'Choose what you want to practise today.',
-                      style: TextStyle(fontSize: 15, color: Color(0xFF62717B)),
+                      style:
+                          TextStyle(fontSize: 15, color: AppPalette.mutedInk),
                     ),
                     const SizedBox(height: 20),
                     for (final active in activeSessions) ...[
@@ -389,7 +391,7 @@ class _PrepAheadHomeState extends State<PrepAheadHome> {
                       const Text(
                         'Resume or finish an existing session before starting another.',
                         style:
-                            TextStyle(fontSize: 12, color: Color(0xFF62717B)),
+                            TextStyle(fontSize: 12, color: AppPalette.mutedInk),
                       ),
                       const SizedBox(height: 12),
                     ],
@@ -541,7 +543,7 @@ class _ExamGoalCard extends StatelessWidget {
       _ => '$days days to go',
     };
     return Card(
-      color: const Color(0xFFFFE8D5),
+      color: AppPalette.orangeTint,
       child: InkWell(
         onTap: onTap,
         borderRadius: BorderRadius.circular(20),
@@ -552,7 +554,8 @@ class _ExamGoalCard extends StatelessWidget {
             children: [
               const Row(
                 children: [
-                  Icon(Icons.event_available_rounded, color: Color(0xFFDB5A25)),
+                  Icon(Icons.event_available_rounded,
+                      color: AppPalette.orangeInk),
                   SizedBox(width: 8),
                   Expanded(
                     child: Text('YOUR JAMB COUNTDOWN',
@@ -560,9 +563,10 @@ class _ExamGoalCard extends StatelessWidget {
                             fontWeight: FontWeight.w800,
                             fontSize: 11,
                             letterSpacing: 1,
-                            color: Color(0xFF76513D))),
+                            color: AppPalette.deepBlueAlt)),
                   ),
-                  Icon(Icons.edit_rounded, color: Color(0xFF9A5A35), size: 17),
+                  Icon(Icons.edit_rounded,
+                      color: AppPalette.orangeInk, size: 17),
                 ],
               ),
               const SizedBox(height: 8),
@@ -571,7 +575,7 @@ class _ExamGoalCard extends StatelessWidget {
                       fontSize: 26,
                       fontWeight: FontWeight.w900,
                       letterSpacing: -0.6,
-                      color: Color(0xFF38291F))),
+                      color: AppPalette.ink)),
               if (goals.targetScore != null || goals.schoolChoice != null) ...[
                 const SizedBox(height: 10),
                 Wrap(
@@ -593,7 +597,8 @@ class _ExamGoalCard extends StatelessWidget {
               ] else ...[
                 const SizedBox(height: 3),
                 const Text('Add your target score and school of choice',
-                    style: TextStyle(color: Color(0xFF76513D), fontSize: 13)),
+                    style:
+                        TextStyle(color: AppPalette.deepBlueAlt, fontSize: 13)),
               ],
             ],
           ),
@@ -617,7 +622,7 @@ class _GoalPill extends StatelessWidget {
           borderRadius: BorderRadius.circular(20),
         ),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
-          Icon(icon, size: 15, color: const Color(0xFF99512D)),
+          Icon(icon, size: 15, color: AppPalette.orangeInk),
           const SizedBox(width: 5),
           Flexible(
               child: Text(label,
@@ -636,7 +641,7 @@ class _StudyProgressLoadingCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Card(
-        color: const Color(0xFF332D27),
+        color: AppPalette.deepBlue,
         child: Padding(
           padding: const EdgeInsets.all(16),
           child: Column(
@@ -645,7 +650,7 @@ class _StudyProgressLoadingCard extends StatelessWidget {
               const Row(
                 children: [
                   Icon(Icons.local_fire_department_rounded,
-                      color: Color(0xFFFFA25C), size: 25),
+                      color: AppPalette.fadedOrange, size: 25),
                   SizedBox(width: 8),
                   Text(
                     'Your study momentum',
@@ -661,13 +666,15 @@ class _StudyProgressLoadingCard extends StatelessWidget {
               const LinearProgressIndicator(
                 value: 0.15,
                 minHeight: 7,
-                backgroundColor: Color(0xFF5E554C),
-                valueColor: AlwaysStoppedAnimation<Color>(Color(0xFFFFA25C)),
+                backgroundColor: AppPalette.deepBlueAlt,
+                valueColor:
+                    AlwaysStoppedAnimation<Color>(AppPalette.fadedOrange),
               ),
               const SizedBox(height: 8),
               Text(
                 message,
-                style: const TextStyle(color: Color(0xFFFFBE8D), fontSize: 12),
+                style: const TextStyle(
+                    color: AppPalette.fadedOrange, fontSize: 12),
               ),
             ],
           ),
@@ -685,13 +692,13 @@ class _StudyMomentumCard extends StatelessWidget {
     final progressInLevel = (progress.xp % 100) / 100;
     final nextStreakReward = progress.nextStreakReward;
     return Card(
-      color: const Color(0xFF332D27),
+      color: AppPalette.deepBlue,
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Row(children: [
             const Icon(Icons.local_fire_department_rounded,
-                color: Color(0xFFFFA25C), size: 25),
+                color: AppPalette.fadedOrange, size: 25),
             const SizedBox(width: 8),
             const Expanded(
               child: Text('Your study momentum',
@@ -702,7 +709,8 @@ class _StudyMomentumCard extends StatelessWidget {
             ),
             Text('${progress.xp} XP',
                 style: const TextStyle(
-                    color: Color(0xFFFFBE8D), fontWeight: FontWeight.w800)),
+                    color: AppPalette.fadedOrange,
+                    fontWeight: FontWeight.w800)),
           ]),
           const SizedBox(height: 12),
           Row(children: [
@@ -722,18 +730,18 @@ class _StudyMomentumCard extends StatelessWidget {
             child: LinearProgressIndicator(
               value: progressInLevel,
               minHeight: 7,
-              backgroundColor: const Color(0xFF5E554C),
+              backgroundColor: AppPalette.deepBlueAlt,
               valueColor:
-                  const AlwaysStoppedAnimation<Color>(Color(0xFFFFA25C)),
+                  const AlwaysStoppedAnimation<Color>(AppPalette.fadedOrange),
             ),
           ),
           const SizedBox(height: 5),
           Text('${nextLevel - progress.xp} XP to your next level',
-              style: const TextStyle(color: Color(0xFFD8C8B9), fontSize: 11)),
+              style: const TextStyle(color: AppPalette.outline, fontSize: 11)),
           const SizedBox(height: 4),
           const Text(
             'Earn XP with correct answers, finished sets and topics you understand.',
-            style: TextStyle(color: Color(0xFFBEB0A3), fontSize: 11),
+            style: TextStyle(color: AppPalette.outline, fontSize: 11),
           ),
           if (progress.bestStreakDays > 0) ...[
             const SizedBox(height: 5),
@@ -741,7 +749,7 @@ class _StudyMomentumCard extends StatelessWidget {
               'Personal best: ${progress.bestStreakDays} days · '
               '${progress.streakBonusXp} reward XP earned',
               style: const TextStyle(
-                  color: Color(0xFFFFBE8D),
+                  color: AppPalette.fadedOrange,
                   fontSize: 11,
                   fontWeight: FontWeight.w700),
             ),
@@ -751,7 +759,7 @@ class _StudyMomentumCard extends StatelessWidget {
             Row(
               children: [
                 const Icon(Icons.card_giftcard_rounded,
-                    size: 16, color: Color(0xFFFFBE8D)),
+                    size: 16, color: AppPalette.fadedOrange),
                 const SizedBox(width: 6),
                 Expanded(
                   child: Text(
@@ -759,7 +767,7 @@ class _StudyMomentumCard extends StatelessWidget {
                     '+${nextStreakReward.bonusXp} XP at '
                     '${nextStreakReward.daysRequired} days',
                     style: const TextStyle(
-                        color: Color(0xFFE7DDD4),
+                        color: AppPalette.orangeTint,
                         fontSize: 11,
                         fontWeight: FontWeight.w700),
                   ),
@@ -774,9 +782,9 @@ class _StudyMomentumCard extends StatelessWidget {
                     .clamp(0.0, 1.0)
                     .toDouble(),
                 minHeight: 5,
-                backgroundColor: const Color(0xFF5E554C),
+                backgroundColor: AppPalette.deepBlueAlt,
                 valueColor:
-                    const AlwaysStoppedAnimation<Color>(Color(0xFFFFBE8D)),
+                    const AlwaysStoppedAnimation<Color>(AppPalette.fadedOrange),
               ),
             ),
           ] else ...[
@@ -784,7 +792,7 @@ class _StudyMomentumCard extends StatelessWidget {
             const Text(
               'You have unlocked every streak reward. Keep your best alive!',
               style: TextStyle(
-                  color: Color(0xFFFFBE8D),
+                  color: AppPalette.fadedOrange,
                   fontSize: 11,
                   fontWeight: FontWeight.w700),
             ),
@@ -806,7 +814,7 @@ class _LeaderboardShortcutCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Card(
-        color: const Color(0xFFE8F1F6),
+        color: AppPalette.blueTint,
         child: InkWell(
           onTap: onTap,
           borderRadius: BorderRadius.circular(20),
@@ -815,9 +823,9 @@ class _LeaderboardShortcutCard extends StatelessWidget {
             child: Row(
               children: [
                 const CircleAvatar(
-                  backgroundColor: Color(0xFFD4E5EF),
+                  backgroundColor: AppPalette.blueTint,
                   child: Icon(Icons.emoji_events_rounded,
-                      color: Color(0xFF365F78)),
+                      color: AppPalette.regentBlue),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
@@ -832,7 +840,7 @@ class _LeaderboardShortcutCard extends StatelessWidget {
                             ? 'See student standings · join only if you choose'
                             : 'Firebase setup needed to compare scores online',
                         style: const TextStyle(
-                            fontSize: 12, color: Color(0xFF62717B)),
+                            fontSize: 12, color: AppPalette.mutedInk),
                       ),
                     ],
                   ),
@@ -853,10 +861,10 @@ class _MomentumMetric extends StatelessWidget {
   @override
   Widget build(BuildContext context) =>
       Row(mainAxisSize: MainAxisSize.min, children: [
-        Icon(icon, color: const Color(0xFFD8C7B8), size: 15),
+        Icon(icon, color: AppPalette.outline, size: 15),
         const SizedBox(width: 5),
         Text(label,
-            style: const TextStyle(color: Color(0xFFE7DDD4), fontSize: 12)),
+            style: const TextStyle(color: AppPalette.orangeTint, fontSize: 12)),
       ]);
 }
 
@@ -880,8 +888,9 @@ class _TopicChecklistPreviewCard extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
             child: Row(children: [
               const CircleAvatar(
-                backgroundColor: Color(0xFFF7E8D9),
-                child: Icon(Icons.checklist_rounded, color: Color(0xFFDB5A25)),
+                backgroundColor: AppPalette.orangeTint,
+                child:
+                    Icon(Icons.checklist_rounded, color: AppPalette.orangeInk),
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -893,7 +902,7 @@ class _TopicChecklistPreviewCard extends StatelessWidget {
                       const SizedBox(height: 4),
                       Text('$confident understood · $needsWork to revisit',
                           style: const TextStyle(
-                              fontSize: 12, color: Color(0xFF78685E))),
+                              fontSize: 12, color: AppPalette.mutedInk)),
                     ]),
               ),
               const Icon(Icons.chevron_right_rounded),
@@ -928,9 +937,9 @@ class _ContinueCard extends StatelessWidget {
             child: Row(
               children: [
                 const CircleAvatar(
-                  backgroundColor: Color(0xFFEAF5F1),
-                  child:
-                      Icon(Icons.play_arrow_rounded, color: Color(0xFF0A8F72)),
+                  backgroundColor: AppPalette.oliveTint,
+                  child: Icon(Icons.play_arrow_rounded,
+                      color: AppPalette.oliveInk),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
@@ -945,7 +954,7 @@ class _ContinueCard extends StatelessWidget {
                       Text(
                         'Question $current of $total · saved on this device',
                         style: const TextStyle(
-                          color: Color(0xFF62717B),
+                          color: AppPalette.mutedInk,
                           fontSize: 12,
                         ),
                       ),
@@ -974,7 +983,7 @@ class _MixedPracticeCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Card(
-        color: const Color(0xFF0A8F72),
+        color: AppPalette.oliveInk,
         child: InkWell(
           onTap: onTap,
           borderRadius: BorderRadius.circular(18),
@@ -997,8 +1006,8 @@ class _MixedPracticeCard extends StatelessWidget {
                       SizedBox(height: 5),
                       Text(
                         'Choose a short or long focus block with guided breaks',
-                        style:
-                            TextStyle(color: Color(0xFFD7F1E9), fontSize: 13),
+                        style: TextStyle(
+                            color: AppPalette.oliveTint, fontSize: 13),
                       ),
                     ],
                   ),
@@ -1029,7 +1038,7 @@ class _MockExamCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Card(
-        color: const Color(0xFF172A3A),
+        color: AppPalette.ink,
         child: InkWell(
           onTap: onTap,
           borderRadius: BorderRadius.circular(18),
@@ -1052,8 +1061,8 @@ class _MockExamCard extends StatelessWidget {
                       SizedBox(height: 5),
                       Text(
                         'Exam conditions: countdown, navigator, scored result',
-                        style:
-                            TextStyle(color: Color(0xFFB9C6CF), fontSize: 13),
+                        style: TextStyle(
+                            color: AppPalette.softSlate, fontSize: 13),
                       ),
                     ],
                   ),
@@ -1090,7 +1099,7 @@ class _WeakTopicsCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Card(
-        color: const Color(0xFFFFF5E5),
+        color: AppPalette.orangeTint,
         child: InkWell(
           onTap: onTap,
           borderRadius: BorderRadius.circular(18),
@@ -1102,7 +1111,7 @@ class _WeakTopicsCard extends StatelessWidget {
                   backgroundColor: Colors.white,
                   child: Icon(
                     Icons.trending_down_rounded,
-                    color: Color(0xFF9A6500),
+                    color: AppPalette.oliveInk,
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -1120,7 +1129,7 @@ class _WeakTopicsCard extends StatelessWidget {
                         topics.join(' · '),
                         style: const TextStyle(
                           fontSize: 12,
-                          color: Color(0xFF6F531B),
+                          color: AppPalette.oliveInk,
                         ),
                       ),
                     ],
@@ -1135,7 +1144,7 @@ class _WeakTopicsCard extends StatelessWidget {
                   )
                 else
                   const Icon(Icons.chevron_right_rounded,
-                      color: Color(0xFF9A6500)),
+                      color: AppPalette.oliveInk),
               ],
             ),
           ),
@@ -1158,8 +1167,8 @@ class _SubjectBrowseCard extends StatelessWidget {
             child: Row(
               children: [
                 const CircleAvatar(
-                  backgroundColor: Color(0xFFF0F3F2),
-                  child: Icon(Icons.search_rounded, color: Color(0xFF0A8F72)),
+                  backgroundColor: AppPalette.blueTint,
+                  child: Icon(Icons.search_rounded, color: AppPalette.oliveInk),
                 ),
                 const SizedBox(width: 12),
                 const Expanded(
@@ -1174,7 +1183,7 @@ class _SubjectBrowseCard extends StatelessWidget {
                       Text(
                         'Search the available subjects',
                         style:
-                            TextStyle(fontSize: 12, color: Color(0xFF71808A)),
+                            TextStyle(fontSize: 12, color: AppPalette.mutedInk),
                       ),
                     ],
                   ),
@@ -1208,9 +1217,9 @@ class _CoverageCard extends StatelessWidget {
             child: Row(
               children: [
                 CircleAvatar(
-                  backgroundColor: Color(0xFFE2F4EF),
-                  child:
-                      Icon(Icons.fact_check_outlined, color: Color(0xFF0A8F72)),
+                  backgroundColor: AppPalette.blueTint,
+                  child: Icon(Icons.fact_check_outlined,
+                      color: AppPalette.oliveInk),
                 ),
                 SizedBox(width: 12),
                 Expanded(
@@ -1225,7 +1234,7 @@ class _CoverageCard extends StatelessWidget {
                       Text(
                         'See every topic and what you have practised',
                         style:
-                            TextStyle(fontSize: 12, color: Color(0xFF71808A)),
+                            TextStyle(fontSize: 12, color: AppPalette.mutedInk),
                       ),
                     ],
                   ),
@@ -1255,7 +1264,7 @@ class _QuestionPackSummary extends StatelessWidget {
             children: [
               const Icon(
                 Icons.download_done_rounded,
-                color: Color(0xFF0A8F72),
+                color: AppPalette.oliveInk,
                 size: 22,
               ),
               const SizedBox(width: 12),
@@ -1267,7 +1276,7 @@ class _QuestionPackSummary extends StatelessWidget {
               ),
               const Text(
                 'Available offline',
-                style: TextStyle(fontSize: 11, color: Color(0xFF71808A)),
+                style: TextStyle(fontSize: 11, color: AppPalette.mutedInk),
               ),
             ],
           ),
@@ -1282,20 +1291,20 @@ class _DemoNotice extends StatelessWidget {
   Widget build(BuildContext context) => Container(
         padding: const EdgeInsets.all(13),
         decoration: BoxDecoration(
-          color: const Color(0xFFFFF5E5),
+          color: AppPalette.orangeTint,
           borderRadius: BorderRadius.circular(15),
         ),
         child: const Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Icon(Icons.info_outline_rounded,
-                color: Color(0xFF9A6500), size: 19),
+                color: AppPalette.oliveInk, size: 19),
             SizedBox(width: 9),
             Expanded(
               child: Text(
                 'Original demonstration questions only — not official JAMB past questions.',
                 style: TextStyle(
-                  color: Color(0xFF6F531B),
+                  color: AppPalette.oliveInk,
                   height: 1.35,
                   fontSize: 12,
                 ),

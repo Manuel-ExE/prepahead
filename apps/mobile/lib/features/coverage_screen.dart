@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show rootBundle;
 
+import '../app_palette.dart';
 import '../data/study_repository.dart';
 import '../data/syllabus.dart';
 import '../models/student_progress.dart';
@@ -157,7 +158,8 @@ class _CoverageScreenState extends State<CoverageScreen> {
                     const Text(
                       'Track what feels solid and what still needs a little '
                       'work. Your checklist stays on this device.',
-                      style: TextStyle(color: Color(0xFF62717B), fontSize: 13),
+                      style:
+                          TextStyle(color: AppPalette.mutedInk, fontSize: 13),
                     ),
                     const SizedBox(height: 14),
                     const Text('YOUR TOPIC CHECKLISTS',
@@ -165,14 +167,14 @@ class _CoverageScreenState extends State<CoverageScreen> {
                             fontSize: 12,
                             fontWeight: FontWeight.w800,
                             letterSpacing: 1,
-                            color: Color(0xFF78685E))),
+                            color: AppPalette.mutedInk)),
                     const SizedBox(height: 8),
                     _TopicChecklistCard(
                       title: 'I understand this',
                       subtitle: 'Topics you feel ready to answer',
                       topics: confident,
                       icon: Icons.check_circle_rounded,
-                      color: const Color(0xFF13765D),
+                      color: AppPalette.oliveInk,
                     ),
                     const SizedBox(height: 8),
                     _TopicChecklistCard(
@@ -180,7 +182,7 @@ class _CoverageScreenState extends State<CoverageScreen> {
                       subtitle: 'Your personal list of topics to revisit',
                       topics: needsWork,
                       icon: Icons.refresh_rounded,
-                      color: const Color(0xFFDB5A25),
+                      color: AppPalette.orangeInk,
                     ),
                     const SizedBox(height: 14),
                     const Text('FULL JAMB SYLLABUS',
@@ -188,14 +190,14 @@ class _CoverageScreenState extends State<CoverageScreen> {
                             fontSize: 12,
                             fontWeight: FontWeight.w800,
                             letterSpacing: 1,
-                            color: Color(0xFF78685E))),
+                            color: AppPalette.mutedInk)),
                     const SizedBox(height: 8),
                     if (!widget.canStartSession) ...[
                       const SizedBox(height: 8),
                       const Text(
                         'Resume or finish your current session before starting more practice.',
                         style:
-                            TextStyle(fontSize: 12, color: Color(0xFF62717B)),
+                            TextStyle(fontSize: 12, color: AppPalette.mutedInk),
                       ),
                     ],
                     const SizedBox(height: 12),
@@ -300,7 +302,7 @@ class _UntouchedCard extends StatelessWidget {
       for (final name in {for (final entry in topics) entry.subjectName}) name,
     ];
     return Card(
-      color: const Color(0xFFE2F4EF),
+      color: AppPalette.blueTint,
       child: InkWell(
         onTap: onTap,
         borderRadius: BorderRadius.circular(18),
@@ -312,7 +314,7 @@ class _UntouchedCard extends StatelessWidget {
                 backgroundColor: Colors.white,
                 child: Icon(
                   Icons.auto_awesome_outlined,
-                  color: Color(0xFF0A8F72),
+                  color: AppPalette.oliveInk,
                 ),
               ),
               const SizedBox(width: 12),
@@ -330,7 +332,7 @@ class _UntouchedCard extends StatelessWidget {
                       'across ${subjectNames.join(", ")}',
                       style: const TextStyle(
                         fontSize: 12,
-                        color: Color(0xFF5A7268),
+                        color: AppPalette.mutedInk,
                       ),
                     ),
                   ],
@@ -394,7 +396,7 @@ class _SubjectCard extends StatelessWidget {
                   '$covered of ${topics.length} topics in your pack',
                   style: const TextStyle(
                     fontSize: 12,
-                    color: Color(0xFF62717B),
+                    color: AppPalette.mutedInk,
                   ),
                 ),
               ],
@@ -402,7 +404,7 @@ class _SubjectCard extends StatelessWidget {
             const SizedBox(height: 4),
             Text(
               '$practised practised',
-              style: const TextStyle(fontSize: 11, color: Color(0xFF71808A)),
+              style: const TextStyle(fontSize: 11, color: AppPalette.mutedInk),
             ),
             const SizedBox(height: 10),
             for (final topic in topics) ...[
@@ -435,10 +437,10 @@ class _TopicRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final barColor = !topic.hasQuestions
-        ? const Color(0xFFD9E1DE)
+        ? AppPalette.blueTint
         : topic.isAttempted
-            ? const Color(0xFF0A8F72)
-            : const Color(0xFFE0A93B);
+            ? AppPalette.oliveInk
+            : AppPalette.asparagus;
     final status = !topic.hasQuestions
         ? 'No questions yet'
         : topic.isAttempted
@@ -479,10 +481,10 @@ class _TopicRow extends StatelessWidget {
                           ? Icons.refresh_rounded
                           : Icons.radio_button_unchecked_rounded,
                   color: confidence == TopicConfidence.confident
-                      ? const Color(0xFF13765D)
+                      ? AppPalette.oliveInk
                       : confidence == TopicConfidence.needsWork
-                          ? const Color(0xFFDB5A25)
-                          : const Color(0xFF9A8D84),
+                          ? AppPalette.orangeInk
+                          : AppPalette.mutedInk,
                   size: 20,
                 ),
               ),
@@ -502,7 +504,7 @@ class _TopicRow extends StatelessWidget {
           padding: const EdgeInsets.only(left: 48),
           child: Text(
             status,
-            style: const TextStyle(fontSize: 11, color: Color(0xFF71808A)),
+            style: const TextStyle(fontSize: 11, color: AppPalette.mutedInk),
           ),
         ),
         const SizedBox(height: 6),
@@ -512,7 +514,7 @@ class _TopicRow extends StatelessWidget {
             value:
                 topic.hasQuestions ? topic.practisedRatio.clamp(0.0, 1.0) : 0,
             minHeight: 6,
-            backgroundColor: const Color(0xFFE3E9E7),
+            backgroundColor: AppPalette.outline,
             valueColor: AlwaysStoppedAnimation<Color>(barColor),
           ),
         ),

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../app_palette.dart';
 import '../data/firebase_backend_config.dart';
 import '../data/firestore_leaderboard_service.dart';
 import '../data/leaderboard_entry.dart';
@@ -323,7 +324,7 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
                               'Choose a nickname that does not identify you. '
                               'Do not use your real name, school, phone number or email.',
                               style: TextStyle(
-                                  fontSize: 12, color: Color(0xFF62717B)),
+                                  fontSize: 12, color: AppPalette.mutedInk),
                             ),
                             const SizedBox(height: 12),
                             TextField(
@@ -381,8 +382,8 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
                                 style: TextStyle(
                                   fontSize: 12,
                                   color: _messageIsError
-                                      ? const Color(0xFFB3261E)
-                                      : const Color(0xFF28745F),
+                                      ? AppPalette.orangeInk
+                                      : AppPalette.oliveInk,
                                 ),
                               ),
                             ],
@@ -414,7 +415,8 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
                     const Text(
                       'This is a friendly, self-reported leaderboard. XP is '
                       'calculated on each device and is not independently verified.',
-                      style: TextStyle(fontSize: 11, color: Color(0xFF78685E)),
+                      style:
+                          TextStyle(fontSize: 11, color: AppPalette.mutedInk),
                     ),
                   ],
                 ),
@@ -459,14 +461,15 @@ class _LeaderboardIntro extends StatelessWidget {
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(22),
           gradient: const LinearGradient(
-            colors: [Color(0xFF332D27), Color(0xFF66503B)],
+            colors: [AppPalette.deepBlue, AppPalette.deepBlueAlt],
           ),
         ),
         child: Row(
           children: [
             const CircleAvatar(
-              backgroundColor: Color(0xFFFFE2C8),
-              child: Icon(Icons.emoji_events_rounded, color: Color(0xFF99512D)),
+              backgroundColor: AppPalette.orangeTint,
+              child:
+                  Icon(Icons.emoji_events_rounded, color: AppPalette.orangeInk),
             ),
             const SizedBox(width: 13),
             Expanded(
@@ -481,7 +484,7 @@ class _LeaderboardIntro extends StatelessWidget {
                   const SizedBox(height: 4),
                   Text(weekLabel,
                       style: const TextStyle(
-                          color: Color(0xFFE8D8C8), fontSize: 12)),
+                          color: AppPalette.orangeTint, fontSize: 12)),
                 ],
               ),
             ),
@@ -498,13 +501,14 @@ class _PrivacyNotice extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Card(
-        color: const Color(0xFFEAF5F1),
+        color: AppPalette.oliveTint,
         child: Padding(
           padding: const EdgeInsets.all(14),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Icon(Icons.lock_outline_rounded, color: Color(0xFF0A8F72)),
+              const Icon(Icons.lock_outline_rounded,
+                  color: AppPalette.oliveInk),
               const SizedBox(width: 10),
               Expanded(
                 child: Text(
@@ -527,7 +531,7 @@ class _FirebaseSetupCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => const Card(
-        color: Color(0xFFFFE8D5),
+        color: AppPalette.orangeTint,
         child: Padding(
           padding: EdgeInsets.all(15),
           child: Column(
@@ -557,7 +561,7 @@ class _OfflineLeaderboardNotice extends StatelessWidget {
           padding: EdgeInsets.all(16),
           child: Row(
             children: [
-              Icon(Icons.cloud_off_rounded, color: Color(0xFF62717B)),
+              Icon(Icons.cloud_off_rounded, color: AppPalette.mutedInk),
               SizedBox(width: 10),
               Expanded(
                 child: Text(
@@ -608,7 +612,7 @@ class _LeaderboardList extends StatelessWidget {
               padding: EdgeInsets.all(18),
               child: Text(
                 'No students have joined this week yet. Opt in to set the first score.',
-                style: TextStyle(color: Color(0xFF62717B)),
+                style: TextStyle(color: AppPalette.mutedInk),
               ),
             ),
           );
@@ -640,9 +644,8 @@ class _LeaderboardRow extends StatelessWidget {
             children: [
               CircleAvatar(
                 radius: 18,
-                backgroundColor: rank == 1
-                    ? const Color(0xFFFFE2C8)
-                    : const Color(0xFFF3EEE7),
+                backgroundColor:
+                    rank == 1 ? AppPalette.orangeTint : AppPalette.surface,
                 child: Text(
                   '$rank',
                   style: const TextStyle(fontWeight: FontWeight.w800),
@@ -663,7 +666,7 @@ class _LeaderboardRow extends StatelessWidget {
                           ? '1-day study streak'
                           : '${entry.currentStreak}-day study streak',
                       style: const TextStyle(
-                          fontSize: 11, color: Color(0xFF78685E)),
+                          fontSize: 11, color: AppPalette.mutedInk),
                     ),
                   ],
                 ),
@@ -671,7 +674,8 @@ class _LeaderboardRow extends StatelessWidget {
               const SizedBox(width: 8),
               Text('${entry.weeklyXp} XP',
                   style: const TextStyle(
-                      fontWeight: FontWeight.w800, color: Color(0xFFDB5A25))),
+                      fontWeight: FontWeight.w800,
+                      color: AppPalette.orangeInk)),
             ],
           ),
         ),

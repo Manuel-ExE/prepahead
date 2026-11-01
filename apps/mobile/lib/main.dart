@@ -1,3 +1,4 @@
+import 'app_palette.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -74,41 +75,47 @@ class _PrepAheadAppState extends State<PrepAheadApp> {
 
   @override
   Widget build(BuildContext context) {
-    const ink = Color(0xFF172A3A);
-    const orange = Color(0xFFDB5A25);
-    const paper = Color(0xFFFBF5EB);
     return MaterialApp(
       title: 'PrepAhead',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
         useMaterial3: true,
         colorScheme: ColorScheme.fromSeed(
-            seedColor: orange, primary: orange, surface: paper),
-        scaffoldBackgroundColor: paper,
+          seedColor: AppPalette.limedSpruce,
+          primary: AppPalette.oliveInk,
+          secondary: AppPalette.regentBlue,
+          tertiary: AppPalette.fadedOrange,
+          surface: AppPalette.surface,
+        ),
+        scaffoldBackgroundColor: AppPalette.paper,
         textTheme: const TextTheme(
           headlineMedium: TextStyle(
-              fontWeight: FontWeight.w800, color: ink, letterSpacing: -0.7),
-          titleLarge: TextStyle(fontWeight: FontWeight.w700, color: ink),
-          bodyLarge: TextStyle(color: ink, height: 1.45),
+              fontWeight: FontWeight.w800,
+              color: AppPalette.ink,
+              letterSpacing: -0.7),
+          titleLarge:
+              TextStyle(fontWeight: FontWeight.w700, color: AppPalette.ink),
+          bodyLarge: TextStyle(color: AppPalette.ink, height: 1.45),
         ),
         cardTheme: CardThemeData(
-            color: const Color(0xFFFFFEFC),
+            color: AppPalette.surface,
             elevation: 0,
             shape:
                 RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
             margin: EdgeInsets.zero),
         inputDecorationTheme: InputDecorationTheme(
           filled: true,
-          fillColor: const Color(0xFFFFFEFC),
+          fillColor: AppPalette.surface,
           border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(16),
-              borderSide: const BorderSide(color: Color(0xFFE8DCCB))),
+              borderSide: const BorderSide(color: AppPalette.outline)),
           enabledBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(16),
-              borderSide: const BorderSide(color: Color(0xFFE8DCCB))),
+              borderSide: const BorderSide(color: AppPalette.outline)),
           focusedBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(16),
-              borderSide: const BorderSide(color: orange, width: 1.7)),
+              borderSide:
+                  const BorderSide(color: AppPalette.orangeInk, width: 1.7)),
         ),
       ),
       home: PrepAheadRoot(
@@ -220,12 +227,12 @@ class _StartupLoadingScreen extends StatelessWidget {
                 width: 54,
                 height: 54,
                 decoration: BoxDecoration(
-                  color: const Color(0xFFE2F4EF),
+                  color: AppPalette.blueTint,
                   borderRadius: BorderRadius.circular(18),
                 ),
                 child: const Icon(
                   Icons.menu_book_rounded,
-                  color: Color(0xFF0A8F72),
+                  color: AppPalette.oliveInk,
                   size: 30,
                 ),
               ),

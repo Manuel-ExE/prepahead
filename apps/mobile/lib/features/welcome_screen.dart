@@ -1,3 +1,4 @@
+import '../app_palette.dart';
 import 'package:flutter/material.dart';
 
 class WelcomeScreen extends StatelessWidget {
@@ -18,30 +19,30 @@ class WelcomeScreen extends StatelessWidget {
                   width: 64,
                   height: 64,
                   decoration: BoxDecoration(
-                    color: const Color(0xFFE2F4EF),
+                    color: AppPalette.blueTint,
                     borderRadius: BorderRadius.circular(20),
                   ),
                   child: const Icon(Icons.menu_book_rounded,
-                      color: Color(0xFF0A8F72), size: 31),
+                      color: AppPalette.oliveInk, size: 31),
                 ),
                 const SizedBox(height: 22),
                 const Text('PrepAhead',
                     style: TextStyle(
-                        color: Color(0xFF172A3A),
+                        color: AppPalette.ink,
                         fontWeight: FontWeight.w800,
                         fontSize: 34,
                         letterSpacing: -1)),
                 const SizedBox(height: 10),
                 const Text('Prepare today. Be ready tomorrow.',
                     style: TextStyle(
-                        color: Color(0xFF0A8F72),
+                        color: AppPalette.oliveInk,
                         fontSize: 18,
                         fontWeight: FontWeight.w700)),
                 const SizedBox(height: 18),
                 const Text(
                   'Build confidence with focused practice. Your answers stay on this device, so you can keep learning offline.',
                   style: TextStyle(
-                      color: Color(0xFF62717B), fontSize: 16, height: 1.5),
+                      color: AppPalette.mutedInk, fontSize: 16, height: 1.5),
                 ),
                 const SizedBox(height: 28),
                 const _WelcomeBenefit(
@@ -73,7 +74,8 @@ class WelcomeScreen extends StatelessWidget {
                 const SizedBox(height: 12),
                 const Center(
                   child: Text('No account or internet connection required',
-                      style: TextStyle(color: Color(0xFF71808A), fontSize: 12)),
+                      style:
+                          TextStyle(color: AppPalette.mutedInk, fontSize: 12)),
                 ),
               ],
             ),
@@ -94,7 +96,7 @@ class _WelcomeBenefit extends StatelessWidget {
   Widget build(BuildContext context) => Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(icon, color: const Color(0xFF0A8F72), size: 22),
+          Icon(icon, color: AppPalette.oliveInk, size: 22),
           const SizedBox(width: 13),
           Expanded(
             child: Column(
@@ -102,11 +104,11 @@ class _WelcomeBenefit extends StatelessWidget {
               children: [
                 Text(title,
                     style: const TextStyle(
-                        color: Color(0xFF172A3A), fontWeight: FontWeight.w700)),
+                        color: AppPalette.ink, fontWeight: FontWeight.w700)),
                 const SizedBox(height: 3),
                 Text(detail,
                     style: const TextStyle(
-                        color: Color(0xFF71808A), height: 1.35)),
+                        color: AppPalette.mutedInk, height: 1.35)),
               ],
             ),
           ),

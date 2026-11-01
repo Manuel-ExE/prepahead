@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../app_palette.dart';
 import '../data/study_repository.dart';
 import '../models/study_models.dart';
 import 'mock_exam_screen.dart';
@@ -84,7 +85,7 @@ class _MockSetupScreenState extends State<MockSetupScreen> {
                   const SizedBox(height: 6),
                   const Text(
                     'A countdown timer, a question navigator, and your score at the end — like the real CBT.',
-                    style: TextStyle(color: Color(0xFF62717B), height: 1.4),
+                    style: TextStyle(color: AppPalette.mutedInk, height: 1.4),
                   ),
                   const SizedBox(height: 22),
                   const _SectionLabel('Subject'),
@@ -155,7 +156,7 @@ class _SectionLabel extends StatelessWidget {
         style: const TextStyle(
           fontWeight: FontWeight.w700,
           fontSize: 13,
-          color: Color(0xFF172A3A),
+          color: AppPalette.ink,
         ),
       );
 }
@@ -166,10 +167,10 @@ final _fieldDecoration = InputDecoration(
   contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
   border: OutlineInputBorder(
     borderRadius: BorderRadius.circular(14),
-    borderSide: const BorderSide(color: Color(0xFFE3E9E7)),
+    borderSide: const BorderSide(color: AppPalette.outline),
   ),
   enabledBorder: OutlineInputBorder(
     borderRadius: BorderRadius.circular(14),
-    borderSide: const BorderSide(color: Color(0xFFE3E9E7)),
+    borderSide: const BorderSide(color: AppPalette.outline),
   ),
 );

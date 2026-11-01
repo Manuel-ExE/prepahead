@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../app_palette.dart';
 import '../data/study_repository.dart';
 import '../models/study_models.dart';
 import 'assessment_analytics_panel.dart';
@@ -61,7 +62,7 @@ class _MockResultsScreenState extends State<MockResultsScreen> {
                   Container(
                     padding: const EdgeInsets.all(22),
                     decoration: BoxDecoration(
-                      color: const Color(0xFF172A3A),
+                      color: AppPalette.ink,
                       borderRadius: BorderRadius.circular(22),
                     ),
                     child: Column(
@@ -80,7 +81,7 @@ class _MockResultsScreenState extends State<MockResultsScreen> {
                         Text(
                           '${score.correct} of ${score.total} questions correct',
                           style: const TextStyle(
-                            color: Color(0xFFB9C6CF),
+                            color: AppPalette.softSlate,
                             fontSize: 14,
                             fontWeight: FontWeight.w600,
                           ),
@@ -92,15 +93,15 @@ class _MockResultsScreenState extends State<MockResultsScreen> {
                           children: [
                             _ResultChip(
                               label: '${score.correct} correct',
-                              color: const Color(0xFF0A8F72),
+                              color: AppPalette.oliveInk,
                             ),
                             _ResultChip(
                               label: '${score.incorrect} incorrect',
-                              color: const Color(0xFFA65A1A),
+                              color: AppPalette.orangeInk,
                             ),
                             _ResultChip(
                               label: '${score.unanswered} unanswered',
-                              color: const Color(0xFF71808A),
+                              color: AppPalette.mutedInk,
                             ),
                           ],
                         ),
@@ -108,7 +109,7 @@ class _MockResultsScreenState extends State<MockResultsScreen> {
                         Text(
                           'Time used: $_timeLabel',
                           style: const TextStyle(
-                            color: Color(0xFFB9C6CF),
+                            color: AppPalette.softSlate,
                             fontSize: 13,
                           ),
                         ),
@@ -209,8 +210,7 @@ class _ReviewCard extends StatelessWidget {
                       ? 'Your answer is correct'
                       : 'Your answer: $selectedOptionId · Correct answer: ${question.correctOptionId}',
               style: TextStyle(
-                color:
-                    correct ? const Color(0xFF08745D) : const Color(0xFFA65A1A),
+                color: correct ? AppPalette.oliveInk : AppPalette.orangeInk,
                 fontWeight: FontWeight.w600,
                 fontSize: 13,
               ),
@@ -218,13 +218,14 @@ class _ReviewCard extends StatelessWidget {
             const SizedBox(height: 6),
             Text(
               question.explanation,
-              style: const TextStyle(height: 1.4, color: Color(0xFF62717B)),
+              style: const TextStyle(height: 1.4, color: AppPalette.mutedInk),
             ),
             if (question.sourceLabel.isNotEmpty) ...[
               const SizedBox(height: 6),
               Text(
                 'Source: ${question.sourceLabel}',
-                style: const TextStyle(fontSize: 11, color: Color(0xFF9AA7B0)),
+                style:
+                    const TextStyle(fontSize: 11, color: AppPalette.regentBlue),
               ),
             ],
           ],

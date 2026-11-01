@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../app_palette.dart';
 import '../data/study_repository.dart';
 import '../models/study_models.dart';
 import 'assessment_analytics_panel.dart';
@@ -232,7 +233,7 @@ class _PracticeSessionScreenState extends State<PracticeSessionScreen>
                             style: Theme.of(context).textTheme.titleLarge),
                         const Spacer(),
                         Text('${session.questions.length} total',
-                            style: const TextStyle(color: Color(0xFF71808A)))
+                            style: const TextStyle(color: AppPalette.mutedInk))
                       ]),
                       const SizedBox(height: 10),
                       LinearProgressIndicator(
@@ -242,7 +243,7 @@ class _PracticeSessionScreenState extends State<PracticeSessionScreen>
                       const SizedBox(height: 7),
                       Text('$answered answered · saved on this device',
                           style: const TextStyle(
-                              color: Color(0xFF71808A), fontSize: 12)),
+                              color: AppPalette.mutedInk, fontSize: 12)),
                     ]),
               ),
               if (session.hasPomodoro)
@@ -266,21 +267,21 @@ class _PracticeSessionScreenState extends State<PracticeSessionScreen>
                       Text(
                           question.subjectId.replaceAll('-', ' ').toUpperCase(),
                           style: const TextStyle(
-                              color: Color(0xFF0A8F72),
+                              color: AppPalette.oliveInk,
                               fontWeight: FontWeight.w700,
                               fontSize: 12,
                               letterSpacing: .7)),
                       const SizedBox(height: 8),
                       Text(question.topic,
                           style: const TextStyle(
-                              color: Color(0xFF71808A), fontSize: 13)),
+                              color: AppPalette.mutedInk, fontSize: 13)),
                       const SizedBox(height: 14),
                       Text(question.prompt,
                           style: const TextStyle(
                               fontSize: 21,
                               fontWeight: FontWeight.w700,
                               height: 1.3,
-                              color: Color(0xFF172A3A))),
+                              color: AppPalette.ink)),
                       const SizedBox(height: 18),
                       RadioGroup<String>(
                         groupValue: selected,
@@ -303,14 +304,14 @@ class _PracticeSessionScreenState extends State<PracticeSessionScreen>
                                   title: Text(option.text),
                                   secondary: CircleAvatar(
                                       radius: 15,
-                                      backgroundColor: const Color(0xFFF0F3F2),
+                                      backgroundColor: AppPalette.blueTint,
                                       child: Text(option.id,
                                           style: const TextStyle(
                                               fontSize: 12,
                                               fontWeight: FontWeight.w700))),
                                   contentPadding: const EdgeInsets.symmetric(
                                       horizontal: 12, vertical: 3),
-                                  activeColor: const Color(0xFF0A8F72),
+                                  activeColor: AppPalette.oliveInk,
                                 ),
                               ),
                             ),
@@ -322,8 +323,8 @@ class _PracticeSessionScreenState extends State<PracticeSessionScreen>
                           padding: const EdgeInsets.all(15),
                           decoration: BoxDecoration(
                             color: selected == question.correctOptionId
-                                ? const Color(0xFFE7F6F0)
-                                : const Color(0xFFFFF3E8),
+                                ? AppPalette.oliveTint
+                                : AppPalette.orangeTint,
                             borderRadius: BorderRadius.circular(16),
                           ),
                           child: Column(
@@ -337,8 +338,8 @@ class _PracticeSessionScreenState extends State<PracticeSessionScreen>
                                         fontWeight: FontWeight.w700,
                                         color:
                                             selected == question.correctOptionId
-                                                ? const Color(0xFF08745D)
-                                                : const Color(0xFFA65A1A))),
+                                                ? AppPalette.oliveInk
+                                                : AppPalette.orangeInk)),
                                 if (selected != question.correctOptionId) ...[
                                   const SizedBox(height: 5),
                                   Text(
@@ -356,7 +357,7 @@ class _PracticeSessionScreenState extends State<PracticeSessionScreen>
                                   style: TextStyle(
                                       fontSize: 12,
                                       fontStyle: FontStyle.italic,
-                                      color: Color(0xFF62717B)),
+                                      color: AppPalette.mutedInk),
                                 ),
                               ]),
                         ),
@@ -420,9 +421,8 @@ class _PomodoroBanner extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final onBreak = phase == PomodoroPhase.breakTime;
-    final color = onBreak ? const Color(0xFF365F78) : const Color(0xFF08745D);
-    final background =
-        onBreak ? const Color(0xFFE8F1F6) : const Color(0xFFE5F4EE);
+    final color = onBreak ? AppPalette.regentBlue : AppPalette.oliveInk;
+    final background = onBreak ? AppPalette.blueTint : AppPalette.oliveTint;
     final minutes = remainingSeconds ~/ 60;
     final seconds = remainingSeconds % 60;
     return Card(
@@ -458,14 +458,14 @@ class _PomodoroBanner extends StatelessWidget {
                         ? 'Questions pause while you reset. Your answers are saved.'
                         : 'Stay with your practice; the timer keeps running in the background.',
                     style: const TextStyle(
-                      color: Color(0xFF62717B),
+                      color: AppPalette.mutedInk,
                       fontSize: 10,
                     ),
                   ),
                   if (error != null)
                     Text(error!,
                         style: const TextStyle(
-                            color: Color(0xFFB3261E), fontSize: 10)),
+                            color: AppPalette.orangeInk, fontSize: 10)),
                   if (onSkipBreak != null)
                     TextButton(
                       onPressed: busy ? null : onSkipBreak,
@@ -519,18 +519,18 @@ class PracticeResultsScreen extends StatelessWidget {
                           style: const TextStyle(
                               fontSize: 42,
                               fontWeight: FontWeight.w800,
-                              color: Color(0xFF0A8F72))),
+                              color: AppPalette.oliveInk)),
                       Text(
                           '${score.percentage.toStringAsFixed(0)}% · ${score.incorrect} incorrect · ${score.unanswered} unanswered',
                           textAlign: TextAlign.center,
-                          style: const TextStyle(color: Color(0xFF62717B))),
+                          style: const TextStyle(color: AppPalette.mutedInk)),
                       if (session.pomodoroFocusSeconds != null) ...[
                         const SizedBox(height: 6),
                         Text(
                           '${session.pomodoroCyclesCompleted} Pomodoro focus blocks completed',
                           textAlign: TextAlign.center,
                           style: const TextStyle(
-                              fontSize: 12, color: Color(0xFF62717B)),
+                              fontSize: 12, color: AppPalette.mutedInk),
                         ),
                       ],
                       const SizedBox(height: 10),
@@ -538,7 +538,7 @@ class PracticeResultsScreen extends StatelessWidget {
                           'Practice result only — not an official JAMB score.',
                           textAlign: TextAlign.center,
                           style: TextStyle(
-                              fontSize: 12, color: Color(0xFF71808A))),
+                              fontSize: 12, color: AppPalette.mutedInk)),
                     ]))),
             const SizedBox(height: 18),
             AssessmentAnalyticsPanel(
@@ -593,14 +593,13 @@ class _ReviewQuestion extends StatelessWidget {
                         ? 'Your answer is correct'
                         : 'Your answer: $selectedOptionId · Correct answer: ${question.correctOptionId}',
                 style: TextStyle(
-                    color: correct
-                        ? const Color(0xFF08745D)
-                        : const Color(0xFFA65A1A),
+                    color: correct ? AppPalette.oliveInk : AppPalette.orangeInk,
                     fontWeight: FontWeight.w600,
                     fontSize: 13)),
             const SizedBox(height: 6),
             Text(question.explanation,
-                style: const TextStyle(height: 1.4, color: Color(0xFF62717B))),
+                style:
+                    const TextStyle(height: 1.4, color: AppPalette.mutedInk)),
           ])),
     );
   }

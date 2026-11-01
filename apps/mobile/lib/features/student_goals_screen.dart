@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../app_palette.dart';
 import '../data/study_repository.dart';
 import '../models/student_progress.dart';
 
@@ -127,21 +128,21 @@ class _StudentGoalsScreenState extends State<StudentGoalsScreen> {
                     Container(
                       padding: const EdgeInsets.all(20),
                       decoration: BoxDecoration(
-                        color: const Color(0xFFFFE8D5),
+                        color: AppPalette.orangeTint,
                         borderRadius: BorderRadius.circular(24),
                       ),
                       child: const Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Icon(Icons.flag_rounded,
-                              color: Color(0xFFDB5A25), size: 28),
+                              color: AppPalette.orangeInk, size: 28),
                           SizedBox(height: 12),
                           Text(
                             'Your destination. Your pace.',
                             style: TextStyle(
                               fontSize: 21,
                               fontWeight: FontWeight.w800,
-                              color: Color(0xFF38291F),
+                              color: AppPalette.ink,
                             ),
                           ),
                           SizedBox(height: 6),
@@ -158,15 +159,15 @@ class _StudentGoalsScreenState extends State<StudentGoalsScreen> {
                             fontSize: 12,
                             fontWeight: FontWeight.w800,
                             letterSpacing: 1,
-                            color: Color(0xFF78685E))),
+                            color: AppPalette.mutedInk)),
                     const SizedBox(height: 8),
                     Card(
                       child: ListTile(
                         onTap: _pickExamDate,
                         leading: const CircleAvatar(
-                          backgroundColor: Color(0xFFFFE8D5),
+                          backgroundColor: AppPalette.orangeTint,
                           child: Icon(Icons.calendar_month_rounded,
-                              color: Color(0xFFDB5A25)),
+                              color: AppPalette.orangeInk),
                         ),
                         title: Text(_dateLabel(_examDate)),
                         subtitle: Text(_examDate == null
@@ -190,7 +191,7 @@ class _StudentGoalsScreenState extends State<StudentGoalsScreen> {
                             fontSize: 12,
                             fontWeight: FontWeight.w800,
                             letterSpacing: 1,
-                            color: Color(0xFF78685E))),
+                            color: AppPalette.mutedInk)),
                     const SizedBox(height: 8),
                     TextFormField(
                       controller: _scoreController,
@@ -220,7 +221,7 @@ class _StudentGoalsScreenState extends State<StudentGoalsScreen> {
                             fontSize: 12,
                             fontWeight: FontWeight.w800,
                             letterSpacing: 1,
-                            color: Color(0xFF78685E))),
+                            color: AppPalette.mutedInk)),
                     const SizedBox(height: 8),
                     TextFormField(
                       controller: _schoolController,
@@ -244,7 +245,7 @@ class _StudentGoalsScreenState extends State<StudentGoalsScreen> {
                           : const Icon(Icons.check_rounded),
                       label: Text(_saving ? 'Saving…' : 'Save my goals'),
                       style: FilledButton.styleFrom(
-                        backgroundColor: const Color(0xFFDB5A25),
+                        backgroundColor: AppPalette.orangeInk,
                         minimumSize: const Size.fromHeight(54),
                       ),
                     ),
@@ -252,7 +253,8 @@ class _StudentGoalsScreenState extends State<StudentGoalsScreen> {
                     const Text(
                       'Goals are personal planning aids, not a guarantee of admission or a predicted official score.',
                       textAlign: TextAlign.center,
-                      style: TextStyle(fontSize: 12, color: Color(0xFF78685E)),
+                      style:
+                          TextStyle(fontSize: 12, color: AppPalette.mutedInk),
                     ),
                   ],
                 ),

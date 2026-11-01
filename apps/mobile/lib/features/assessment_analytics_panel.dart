@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../app_palette.dart';
 import '../models/assessment_analytics.dart';
 import '../models/study_models.dart';
 
@@ -20,7 +21,7 @@ class AssessmentAnalyticsPanel extends StatelessWidget {
     final focus = analytics.focusTopic;
 
     return Card(
-      color: const Color(0xFFF7F4ED),
+      color: AppPalette.surface,
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
@@ -33,13 +34,13 @@ class AssessmentAnalyticsPanel extends StatelessWidget {
             const SizedBox(height: 4),
             const Text(
               'A breakdown of this session, not a permanent label.',
-              style: TextStyle(fontSize: 12, color: Color(0xFF62717B)),
+              style: TextStyle(fontSize: 12, color: AppPalette.mutedInk),
             ),
             const SizedBox(height: 14),
             if (analytics.score.correct + analytics.score.incorrect == 0)
               const Text(
                 'Answer at least one question to see performance insights.',
-                style: TextStyle(color: Color(0xFF62717B)),
+                style: TextStyle(color: AppPalette.mutedInk),
               )
             else ...[
               if (strongest != null)
@@ -47,8 +48,8 @@ class AssessmentAnalyticsPanel extends StatelessWidget {
                   icon: Icons.trending_up_rounded,
                   title: 'Strength this session',
                   stat: strongest,
-                  color: const Color(0xFF08745D),
-                  background: const Color(0xFFE5F4EE),
+                  color: AppPalette.oliveInk,
+                  background: AppPalette.oliveTint,
                 )
               else
                 const _NoSignal(
@@ -62,8 +63,8 @@ class AssessmentAnalyticsPanel extends StatelessWidget {
                   icon: Icons.lightbulb_outline_rounded,
                   title: 'Focus next',
                   stat: focus,
-                  color: const Color(0xFFA65A1A),
-                  background: const Color(0xFFFFF0DF),
+                  color: AppPalette.orangeInk,
+                  background: AppPalette.orangeTint,
                 )
               else
                 const _NoSignal(
@@ -94,7 +95,7 @@ class AssessmentAnalyticsPanel extends StatelessWidget {
               style: TextStyle(
                 fontSize: 11,
                 height: 1.35,
-                color: Color(0xFF71808A),
+                color: AppPalette.mutedInk,
               ),
             ),
           ],
@@ -150,7 +151,8 @@ class _HeadlineSignal extends StatelessWidget {
                 ),
                 if (stat.isEarlySignal)
                   const Text('Early signal · practise more for confidence',
-                      style: TextStyle(fontSize: 10, color: Color(0xFF62717B))),
+                      style:
+                          TextStyle(fontSize: 10, color: AppPalette.mutedInk)),
               ],
             ),
           ),
@@ -178,7 +180,7 @@ class _NoSignal extends StatelessWidget {
           borderRadius: BorderRadius.circular(14),
         ),
         child: Text('$title · $message',
-            style: const TextStyle(fontSize: 12, color: Color(0xFF62717B))),
+            style: const TextStyle(fontSize: 12, color: AppPalette.mutedInk)),
       );
 }
 
@@ -197,7 +199,8 @@ class _SkillRow extends StatelessWidget {
         children: [
           if (stat.subjectName != null)
             Text(stat.subjectName!,
-                style: const TextStyle(fontSize: 10, color: Color(0xFF71808A))),
+                style:
+                    const TextStyle(fontSize: 10, color: AppPalette.mutedInk)),
           Row(
             children: [
               Expanded(
@@ -215,14 +218,14 @@ class _SkillRow extends StatelessWidget {
             child: LinearProgressIndicator(
               value: stat.accuracy,
               minHeight: 6,
-              backgroundColor: const Color(0xFFE6E9E7),
+              backgroundColor: AppPalette.outline,
               valueColor: AlwaysStoppedAnimation<Color>(color),
             ),
           ),
           const SizedBox(height: 3),
           Text(
             '${stat.correct} correct · ${stat.incorrect} wrong · ${stat.unanswered} unanswered',
-            style: const TextStyle(fontSize: 10, color: Color(0xFF71808A)),
+            style: const TextStyle(fontSize: 10, color: AppPalette.mutedInk),
           ),
         ],
       ),
@@ -256,8 +259,8 @@ class _CompactSkillRow extends StatelessWidget {
 }
 
 Color _signalColor(SkillSignal signal) => switch (signal) {
-      SkillSignal.strength => const Color(0xFF08745D),
-      SkillSignal.needsWork => const Color(0xFFA65A1A),
-      SkillSignal.developing => const Color(0xFF365F78),
-      SkillSignal.notMeasured => const Color(0xFF71808A),
+      SkillSignal.strength => AppPalette.oliveInk,
+      SkillSignal.needsWork => AppPalette.orangeInk,
+      SkillSignal.developing => AppPalette.regentBlue,
+      SkillSignal.notMeasured => AppPalette.mutedInk,
     };
