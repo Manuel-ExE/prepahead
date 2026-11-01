@@ -1,6 +1,6 @@
 # Phase 4 Plan — Content & Syllabus Coverage
 
-Status: planning · Owner: PrepAhead
+Status: in progress · Owner: PrepAhead
 
 ## Goal
 
@@ -12,6 +12,12 @@ Two workstreams:
 1. **Content pipeline** — how questions get created, reviewed, licensed, and shipped.
 2. **Syllabus coverage** — how a student (and the app) can see what has and has not
    been practised.
+
+> **Update (Nov 2026):** Milestones 4.1, 4.2, 4.4 and 4.6 are complete and merged.
+> 4.3 shipped as a first batch of 32 authored questions (44 total with the demo
+> pack) rather than 100; scaling to M1 (4.5) needs human authoring capacity.
+> Since this plan was written, additional features landed outside the original
+> scope — see "Scope changes" below.
 
 ---
 
@@ -31,8 +37,8 @@ validator enforces the fields; the pipeline must enforce the meaning:
 - **No "leaked papers"** — nothing that claims to be a leaked current-year paper.
   This is a common scam category in Nigeria; PrepAhead must be visibly clean of it.
 - **Every pack edit re-validated** — `parseQuestionPack` already runs at app
-  start; CI already compares the canonical pack with the bundled asset. Extend CI to
-  also run a pack-lint script (below).
+  start; CI already compares the canonical pack with the bundled asset. CI also
+  runs `tools/pack_lint.dart` on every change (done, see 4.2).
 
 ### Authoring workflow
 
@@ -42,7 +48,7 @@ validator enforces the fields; the pipeline must enforce the meaning:
    difficulty guess, explanation, source, license.
 3. A second reviewer checks: the correct answer is actually correct, the explanation
    teaches the concept, the question is unambiguous, and the English is clear.
-4. Pack lint in CI (new `tools/pack_lint.dart`, run via `dart`):
+4. Pack lint in CI (`tools/pack_lint.dart`, run via `dart`): done.
    - validates against the same rules as the in-app validator
    - rejects syllabus topics not in the topic registry
    - flags duplicate questions (same prompt modulo whitespace)
@@ -58,7 +64,9 @@ validator enforces the fields; the pipeline must enforce the meaning:
 | M3 | 1,000+ | Full JAMB subject list | Depth: 20+ per topic |
 
 M1 is the near-term target: with 200+ real questions the mock exam and weak-topic
-engine become genuinely useful.
+engine become genuinely useful. **Current pack: 44 questions (12 demo + 32 authored
+across the four core subjects).** 4.5 is now the main content workstream and is
+bottlenecked on authoring capacity, not tooling.
 
 ---
 
@@ -66,47 +74,52 @@ engine become genuinely useful.
 
 ### Data model
 
-- Add `content/syllabus.json`: per subject, the official JAMB topic list, each
-  with a stable `topicId` and display name. Bundled as an asset like the
-  question pack.
-- Question packs reference the same `topicId`s. Pack lint rejects unknown
+- `content/syllabus.json`: per subject, the official JAMB topic list, each
+  with a stable `topicId` and display name. Bundled as `assets/syllabus.json`;
+  CI verifies the asset matches the canonical registry (`cmp` step). Done.
+- Question packs reference the same topic names. Pack lint rejects unknown
   topics, so coverage is always computable.
 
 ### App features (build order)
 
 1. **Coverage repository method** — `syllabusCoverage()`: for each subject
-   and topic, questions available vs. attempted vs. correct. SQL counts, no full loads.
+   and topic, questions available vs. attempted vs. correct. SQL counts, no full
+   loads. Done.
 2. **Coverage screen** — per subject: progress bars per topic
    (grey = no questions, amber = available but unattempted, green = practised, with
-   accuracy %). Reuses the topic-row pattern from the results screen.
-3. **Home screen link** — a "Syllabus coverage" card under "Available offline".
-4. **Weak-topic integration** — an untouched topic with available questions also
-   counts as weak (never practised = unknown mastery).
+   accuracy %). Done. Now also hosts the personal topic checklist
+   ("understands" / "needs work").
+3. **Home screen link** — a "Syllabus coverage" card. Done.
+4. **Weak-topic integration** — untouched topics with available questions are
+   surfaced as "Never practised" and practisable in one tap via the topic-filtered
+   session engine. Done (PR #8).
 
 ### Acceptance criteria
 
-- A student can answer: "Which topics have I practised, and how well?"
-- Coverage reflects reality even if the question pack grows or changes.
+- A student can answer: "Which topics have I practised, and how well?" — met.
+- Coverage reflects reality even if the question pack grows or changes — met
+  (counts computed from the live database; pack sync runs at startup).
 - No schema migration unless on-device counting proves too slow at M1 scale —
-  measure first.
+  measure first. Still open at M1 scale.
 
 ---
 
 ## 3. Milestones & order
 
-| # | Deliverable | Depends on |
-|---|---|---|
-| 4.1 | `content/syllabus.json` for the 4 core subjects + topic registry | — |
-| 4.2 | Pack lint script + CI job | 4.1 |
-| 4.3 | First 100 original questions (2 subjects) through the authoring workflow | 4.1 |
-| 4.4 | `syllabusCoverage()` + coverage screen + home link | 4.1 |
-| 4.5 | Scale to M1 (200 questions, 4 subjects) | 4.3 |
-| 4.6 | Coverage ↔ weak-topic integration | 4.4 |
+| # | Deliverable | Depends on | Status |
+|---|---|---|---|
+| 4.1 | `content/syllabus.json` for the 4 core subjects + topic registry | — | ✅ Done (PR #6) |
+| 4.2 | Pack lint script + CI job | 4.1 | ✅ Done (PR #6) |
+| 4.3 | First authored questions through the authoring workflow | 4.1 | ✅ First batch done: 32 questions (PR #7); 100+ still to author |
+| 4.4 | `syllabusCoverage()` + coverage screen + home link | 4.1 | ✅ Done (PR #7) |
+| 4.5 | Scale to M1 (200 questions, 4 subjects) | 4.3 | ⏳ Open — needs human authors; pipeline + lint ready |
+| 4.6 | Coverage ↔ weak-topic integration | 4.4 | ✅ Done (PR #8) |
 
 ### Risks
 
 - **Content is the hard part.** 200 reviewed questions is roughly 3–5 teacher-weeks.
-  Plan authoring capacity before promising launch dates.
+  Plan authoring capacity before promising launch dates. This is now the critical
+  path for the whole project.
 - **Syllabus drift.** JAMB adjusts syllabi; give `syllabus.json` a version and
   a reviewed-at date, and re-check each exam cycle.
 - **Quality regressions at scale.** Keep the two-person review rule even when tempted
@@ -114,7 +127,29 @@ engine become genuinely useful.
 
 ---
 
-## 4. Deferred (not Phase 4)
+## 4. Scope changes since this plan was written
 
-Accounts/cloud sync, AI explanations, video lessons, recommended-novel content,
-gamification. Revisit only after M1 proves the core loop with real content.
+The features below were built after the original plan (originally listed as
+"deferred"). They are now part of the app and should be maintained with the same
+quality bar; the plan defers only what is still listed under "Deferred".
+
+- **Student goals dashboard** (PR #9) — JAMB exam-date countdown, target score,
+  school of choice; personal topic checklists with confidence labels.
+- **Optional online leaderboard** (direct commits) — pseudonymous, opt-in weekly
+  XP leaderboard on Firebase (anonymous auth, random public IDs, strict Firestore
+  rules, config via `--dart-define`). Offline study is unaffected when Firebase is
+  not configured. Streak rewards and XP are local-first.
+- **Pomodoro study sessions** (PR #11) — short/long focus blocks with guided breaks,
+  persisted deadlines so sessions resume correctly.
+- **Assessment insights** (PR #11) — per-session analytics panel.
+- **App shell** (PR #13, in review) — six-tab navigation (Home, Practice, Analytics,
+  Syllabus, Leaderboard, Account).
+- **Robustness fixes** (PRs #10, #12) — setState-after-dispose popups, startup
+  speed, timed-exam resume from persisted deadlines.
+
+### Still deferred
+
+Accounts/cloud sync of study data, AI explanations, video lessons,
+recommended-novel content. Revisit only after M1 proves the core loop with real
+content. The leaderboard is deliberately *not* cloud sync: it shares only a
+nickname, weekly XP and a streak for students who opt in.
