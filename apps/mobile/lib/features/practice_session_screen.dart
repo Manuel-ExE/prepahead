@@ -279,7 +279,7 @@ class _PracticeSessionScreenState extends State<PracticeSessionScreen>
                         onChanged: _busy ||
                                 _changingPomodoroPhase ||
                                 _isOnPomodoroBreak(session)
-                            ? null
+                            ? (_) {}
                             : (value) {
                                 if (value != null) {
                                   _answer(session, question, value);
