@@ -31,12 +31,19 @@ class PrepAheadHome extends StatefulWidget {
 
 class _PrepAheadHomeState extends State<PrepAheadHome> {
   late Future<_HomeState> _state;
+  final ScrollController _homeScrollController = ScrollController();
   bool _starting = false;
 
   @override
   void initState() {
     super.initState();
     _refresh();
+  }
+
+  @override
+  void dispose() {
+    _homeScrollController.dispose();
+    super.dispose();
   }
 
   @override
@@ -250,6 +257,21 @@ class _PrepAheadHomeState extends State<PrepAheadHome> {
     }
   }
 
+  Future<void> _openCoverageFromMenu() async {
+    final activeSessions = await widget.repository.findActiveSessions();
+    if (!mounted) return;
+    await _openCoverage(canStartSession: activeSessions.isEmpty);
+  }
+
+  void _returnToHomeTop() {
+    if (!_homeScrollController.hasClients) return;
+    _homeScrollController.animateTo(
+      0,
+      duration: const Duration(milliseconds: 320),
+      curve: Curves.easeOutCubic,
+    );
+  }
+
   Future<void> _practiseWeakTopics(List<TopicStat> topics) async {
     setState(() => _starting = true);
     try {
@@ -288,6 +310,13 @@ class _PrepAheadHomeState extends State<PrepAheadHome> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
+        bottomNavigationBar: _HomeBottomMenu(
+          onHome: _returnToHomeTop,
+          onBrowse: _chooseSubject,
+          onMockExam: _openMockSetup,
+          onCoverage: _openCoverageFromMenu,
+          onGoals: _openGoals,
+        ),
         body: SafeArea(
           child: FutureBuilder<_HomeState>(
             future: _state,
@@ -315,6 +344,7 @@ class _PrepAheadHomeState extends State<PrepAheadHome> {
                   }
                 },
                 child: ListView(
+                  controller: _homeScrollController,
                   padding: const EdgeInsets.fromLTRB(20, 16, 20, 28),
                   children: [
                     Row(
@@ -495,6 +525,105 @@ class _PrepAheadHomeState extends State<PrepAheadHome> {
                 ),
               );
             },
+          ),
+        ),
+      );
+}
+
+class _HomeBottomMenu extends StatelessWidget {
+  const _HomeBottomMenu({
+    required this.onHome,
+    required this.onBrowse,
+    required this.onMockExam,
+    required this.onCoverage,
+    required this.onGoals,
+  });
+
+  final VoidCallback onHome;
+  final VoidCallback onBrowse;
+  final VoidCallback onMockExam;
+  final VoidCallback onCoverage;
+  final VoidCallback onGoals;
+
+  @override
+  Widget build(BuildContext context) => SafeArea(
+        top: false,
+        minimum: const EdgeInsets.fromLTRB(14, 0, 14, 8),
+        child: Container(
+          height: 58,
+          decoration: BoxDecoration(
+            color: AppPalette.surface,
+            borderRadius: BorderRadius.circular(30),
+            border: Border.all(color: AppPalette.limedSpruce, width: 1.4),
+            boxShadow: [
+              BoxShadow(
+                color: AppPalette.limedSpruce.withValues(alpha: 0.12),
+                blurRadius: 5,
+                offset: const Offset(0, 3),
+              ),
+            ],
+          ),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+            children: [
+              _MenuIconButton(
+                tooltip: 'Home',
+                icon: Icons.home_outlined,
+                onPressed: onHome,
+              ),
+              _MenuIconButton(
+                tooltip: 'Browse subjects',
+                icon: Icons.search_rounded,
+                onPressed: onBrowse,
+              ),
+              _MenuIconButton(
+                tooltip: 'Mock exam',
+                icon: Icons.event_note_outlined,
+                onPressed: onMockExam,
+              ),
+              _MenuIconButton(
+                tooltip: 'Syllabus coverage',
+                icon: Icons.checklist_rounded,
+                onPressed: onCoverage,
+              ),
+              _MenuIconButton(
+                tooltip: 'My goals',
+                icon: Icons.person_outline_rounded,
+                onPressed: onGoals,
+                highlighted: true,
+              ),
+            ],
+          ),
+        ),
+      );
+}
+
+class _MenuIconButton extends StatelessWidget {
+  const _MenuIconButton({
+    required this.tooltip,
+    required this.icon,
+    required this.onPressed,
+    this.highlighted = false,
+  });
+
+  final String tooltip;
+  final IconData icon;
+  final VoidCallback onPressed;
+  final bool highlighted;
+
+  @override
+  Widget build(BuildContext context) => Expanded(
+        child: IconButton(
+          tooltip: tooltip,
+          onPressed: onPressed,
+          icon: Icon(icon, size: 21),
+          color: highlighted ? AppPalette.orangeInk : AppPalette.ink,
+          style: IconButton.styleFrom(
+            backgroundColor:
+                highlighted ? AppPalette.orangeTint : Colors.transparent,
+            shape: const CircleBorder(),
+            minimumSize: const Size(44, 44),
+            maximumSize: const Size(52, 52),
           ),
         ),
       );
