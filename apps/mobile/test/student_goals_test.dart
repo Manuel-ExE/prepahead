@@ -36,6 +36,8 @@ void main() {
       await tester.pumpAndSettle();
 
       await tester.enterText(find.byType(TextFormField).first, '450');
+      await tester.ensureVisible(find.text('Save my goals'));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Save my goals'));
       await tester.pumpAndSettle();
       expect(find.text('Enter a score from 0 to 400'), findsOneWidget);
@@ -43,6 +45,8 @@ void main() {
       await tester.enterText(find.byType(TextFormField).first, '285');
       await tester.enterText(
           find.byType(TextFormField).last, 'University of Lagos');
+      await tester.ensureVisible(find.text('Save my goals'));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Save my goals'));
       await tester.pumpAndSettle();
 

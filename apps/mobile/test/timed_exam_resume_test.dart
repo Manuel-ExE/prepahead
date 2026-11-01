@@ -9,6 +9,7 @@ import 'package:prepahead_mobile/features/home_screen.dart';
 import 'package:prepahead_mobile/features/mock_exam_screen.dart';
 import 'package:prepahead_mobile/features/mock_results_screen.dart';
 import 'package:prepahead_mobile/models/study_models.dart';
+import 'package:prepahead_mobile/models/student_progress.dart';
 
 StudyQuestion _question(String id) => StudyQuestion(
       id: id,
@@ -85,6 +86,20 @@ class _FakeStudyRepository extends StudyRepository {
 
   @override
   Future<List<TopicStat>> topicPerformance() async => const [];
+
+  @override
+  Future<StudentGoals> loadStudentGoals() async => const StudentGoals();
+
+  @override
+  Future<StudyProgress> loadStudyProgress() async => const StudyProgress(
+        xp: 0,
+        streakDays: 0,
+        completedSessions: 0,
+        correctAnswers: 0,
+      );
+
+  @override
+  Future<Map<String, TopicConfidence>> loadTopicConfidence() async => const {};
 
   @override
   Future<SessionSnapshot?> loadSession(String sessionId) async {
