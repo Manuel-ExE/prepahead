@@ -29,17 +29,21 @@ void main() {
     expect(subject.id, 'mathematics');
     expect(subject.name, 'Mathematics');
     expect(
-        subject.topics.map((topic) => topic.name).toList(),
-        containsAll(<String>['Indices', 'Sets']));
+      subject.topics.map((topic) => topic.name).toList(),
+      containsAll(<String>['Indices', 'Sets']),
+    );
   });
 
   test('rejects malformed syllabus JSON', () {
-    expect(() => parseSyllabus('not json'),
-        throwsA(isA<FormatException>()));
-    expect(() => parseSyllabus('{"other": 1}'),
-        throwsA(isA<FormatException>()));
-    expect(() => parseSyllabus('{"subjects": [{"id": "x"}]}'),
-        throwsA(isA<FormatException>()));
+    expect(() => parseSyllabus('not json'), throwsA(isA<FormatException>()));
+    expect(
+      () => parseSyllabus('{"other": 1}'),
+      throwsA(isA<FormatException>()),
+    );
+    expect(
+      () => parseSyllabus('{"subjects": [{"id": "x"}]}'),
+      throwsA(isA<FormatException>()),
+    );
   });
 
   test('coverage getters reflect practice state', () {

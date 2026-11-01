@@ -55,8 +55,7 @@ class TopicCoverage {
   bool get hasQuestions => available > 0;
   bool get isAttempted => attempted > 0;
 
-  double get accuracy =>
-      attempted == 0 ? 0 : correct * 100 / attempted;
+  double get accuracy => attempted == 0 ? 0 : correct * 100 / attempted;
 
   /// Fraction of the available questions the student has attempted.
   double get practisedRatio {
@@ -90,16 +89,20 @@ Syllabus parseSyllabus(String source) {
           rawTopic['name'] is! String) {
         throw const FormatException('Syllabus topic entry is malformed.');
       }
-      topics.add(SyllabusTopic(
-        id: rawTopic['id'] as String,
-        name: rawTopic['name'] as String,
-      ));
+      topics.add(
+        SyllabusTopic(
+          id: rawTopic['id'] as String,
+          name: rawTopic['name'] as String,
+        ),
+      );
     }
-    subjects.add(SyllabusSubject(
-      id: rawSubject['id'] as String,
-      name: rawSubject['name'] as String,
-      topics: topics,
-    ));
+    subjects.add(
+      SyllabusSubject(
+        id: rawSubject['id'] as String,
+        name: rawSubject['name'] as String,
+        topics: topics,
+      ),
+    );
   }
   return Syllabus(
     schemaVersion: (decoded['schemaVersion'] as num?)?.toInt() ?? 1,

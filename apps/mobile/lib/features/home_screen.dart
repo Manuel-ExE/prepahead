@@ -31,15 +31,17 @@ class _PrepAheadHomeState extends State<PrepAheadHome> {
       widget.repository.findActiveSession(),
       widget.repository.availableSubjects(),
       widget.repository.topicPerformance(),
-    ]).then((values) => _HomeState(
-          questionCount: values[0] as int,
-          activeSession: values[1] as SessionSnapshot?,
-          subjectCount: (values[2] as List<SubjectInfo>).length,
-          weakTopics: (values[3] as List<TopicStat>)
-              .where((stat) => stat.isWeak)
-              .take(3)
-              .toList(),
-        ));
+    ]).then(
+      (values) => _HomeState(
+        questionCount: values[0] as int,
+        activeSession: values[1] as SessionSnapshot?,
+        subjectCount: (values[2] as List<SubjectInfo>).length,
+        weakTopics: (values[3] as List<TopicStat>)
+            .where((stat) => stat.isWeak)
+            .take(3)
+            .toList(),
+      ),
+    );
   }
 
   Future<void> _start({required bool resume, String? subjectId}) async {
@@ -49,15 +51,20 @@ class _PrepAheadHomeState extends State<PrepAheadHome> {
           ? await widget.repository.findActiveSession()
           : await widget.repository.startSession(subjectId: subjectId);
       if (session == null || !mounted) return;
-      await Navigator.of(context).push(MaterialPageRoute<void>(
-        builder: (_) => PracticeSessionScreen(
-            repository: widget.repository, sessionId: session.id),
-      ));
+      await Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) => PracticeSessionScreen(
+            repository: widget.repository,
+            sessionId: session.id,
+          ),
+        ),
+      );
       if (mounted) setState(_refresh);
     } catch (error) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Could not open practice: $error')));
+        SnackBar(content: Text('Could not open practice: $error')),
+      );
     } finally {
       if (mounted) setState(() => _starting = false);
     }
@@ -75,34 +82,44 @@ class _PrepAheadHomeState extends State<PrepAheadHome> {
   }
 
   Future<void> _openMockSetup() async {
-    await Navigator.of(context).push(MaterialPageRoute<void>(
-      builder: (_) => MockSetupScreen(repository: widget.repository),
-    ));
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => MockSetupScreen(repository: widget.repository),
+      ),
+    );
     if (mounted) setState(_refresh);
   }
 
   Future<void> _openCoverage() async {
-    await Navigator.of(context).push(MaterialPageRoute<void>(
-      builder: (_) => CoverageScreen(repository: widget.repository),
-    ));
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => CoverageScreen(repository: widget.repository),
+      ),
+    );
     if (mounted) setState(_refresh);
   }
 
   Future<void> _practiseWeakTopics(List<String> topics) async {
     setState(() => _starting = true);
     try {
-      final session = await widget.repository
-          .startSession(topics: topics.toSet());
+      final session = await widget.repository.startSession(
+        topics: topics.toSet(),
+      );
       if (!mounted) return;
-      await Navigator.of(context).push(MaterialPageRoute<void>(
-        builder: (_) => PracticeSessionScreen(
-            repository: widget.repository, sessionId: session.id),
-      ));
+      await Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) => PracticeSessionScreen(
+            repository: widget.repository,
+            sessionId: session.id,
+          ),
+        ),
+      );
       if (mounted) setState(_refresh);
     } catch (error) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Could not open practice: $error')));
+        SnackBar(content: Text('Could not open practice: $error')),
+      );
     } finally {
       if (mounted) setState(() => _starting = false);
     }
@@ -116,8 +133,9 @@ class _PrepAheadHomeState extends State<PrepAheadHome> {
             builder: (context, snapshot) {
               if (snapshot.hasError) {
                 return Center(
-                    child: Text(
-                        'Could not open your study data. ${snapshot.error}'));
+                  child:
+                      Text('Could not open your study data. ${snapshot.error}'),
+                );
               }
               if (!snapshot.hasData) {
                 return const Center(child: CircularProgressIndicator());
@@ -136,31 +154,40 @@ class _PrepAheadHomeState extends State<PrepAheadHome> {
                           width: 40,
                           height: 40,
                           decoration: BoxDecoration(
-                              color: const Color(0xFFE2F4EF),
-                              borderRadius: BorderRadius.circular(13)),
-                          child: const Icon(Icons.menu_book_rounded,
-                              color: Color(0xFF0A8F72)),
+                            color: const Color(0xFFE2F4EF),
+                            borderRadius: BorderRadius.circular(13),
+                          ),
+                          child: const Icon(
+                            Icons.menu_book_rounded,
+                            color: Color(0xFF0A8F72),
+                          ),
                         ),
                         const SizedBox(width: 11),
-                        const Text('PrepAhead',
-                            style: TextStyle(
-                                fontWeight: FontWeight.w800,
-                                fontSize: 20,
-                                letterSpacing: -0.5)),
+                        const Text(
+                          'PrepAhead',
+                          style: TextStyle(
+                            fontWeight: FontWeight.w800,
+                            fontSize: 20,
+                            letterSpacing: -0.5,
+                          ),
+                        ),
                         const Spacer(),
                         const _OfflineBadge(),
                       ],
                     ),
                     const SizedBox(height: 24),
-                    Text('Ready for a short study session?',
-                        style: Theme.of(context)
-                            .textTheme
-                            .headlineMedium
-                            ?.copyWith(fontSize: 27, height: 1.12)),
+                    Text(
+                      'Ready for a short study session?',
+                      style: Theme.of(context)
+                          .textTheme
+                          .headlineMedium
+                          ?.copyWith(fontSize: 27, height: 1.12),
+                    ),
                     const SizedBox(height: 8),
-                    const Text('Choose what you want to practise today.',
-                        style:
-                            TextStyle(fontSize: 15, color: Color(0xFF62717B))),
+                    const Text(
+                      'Choose what you want to practise today.',
+                      style: TextStyle(fontSize: 15, color: Color(0xFF62717B)),
+                    ),
                     const SizedBox(height: 20),
                     if (active != null) ...[
                       _ContinueCard(
@@ -185,12 +212,11 @@ class _PrepAheadHomeState extends State<PrepAheadHome> {
                       _WeakTopicsCard(
                         onTap: _starting
                             ? null
-                            : () => _practiseWeakTopics(
-                                [for (final stat in weakTopics) stat.topic]),
+                            : () => _practiseWeakTopics([
+                                  for (final stat in weakTopics) stat.topic,
+                                ]),
                         busy: _starting,
-                        topics: [
-                          for (final stat in weakTopics) stat.topic,
-                        ],
+                        topics: [for (final stat in weakTopics) stat.topic],
                       ),
                     ],
                     const SizedBox(height: 11),
@@ -201,11 +227,13 @@ class _PrepAheadHomeState extends State<PrepAheadHome> {
                     const SizedBox(height: 11),
                     _CoverageCard(onTap: _openCoverage),
                     const SizedBox(height: 22),
-                    Text('Available offline',
-                        style: Theme.of(context)
-                            .textTheme
-                            .titleLarge
-                            ?.copyWith(fontSize: 18)),
+                    Text(
+                      'Available offline',
+                      style: Theme.of(context)
+                          .textTheme
+                          .titleLarge
+                          ?.copyWith(fontSize: 18),
+                    ),
                     const SizedBox(height: 10),
                     _QuestionPackSummary(
                       questionCount: home.questionCount,
@@ -243,26 +271,34 @@ class _OfflineBadge extends StatelessWidget {
   Widget build(BuildContext context) => Container(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
         decoration: BoxDecoration(
-            color: const Color(0xFFE9F6F1),
-            borderRadius: BorderRadius.circular(30)),
-        child: const Row(mainAxisSize: MainAxisSize.min, children: [
-          Icon(Icons.cloud_off_rounded, size: 15, color: Color(0xFF08745D)),
-          SizedBox(width: 5),
-          Text('On this device',
+          color: const Color(0xFFE9F6F1),
+          borderRadius: BorderRadius.circular(30),
+        ),
+        child: const Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(Icons.cloud_off_rounded, size: 15, color: Color(0xFF08745D)),
+            SizedBox(width: 5),
+            Text(
+              'On this device',
               style: TextStyle(
-                  fontWeight: FontWeight.w600,
-                  fontSize: 12,
-                  color: Color(0xFF08745D)))
-        ]),
+                fontWeight: FontWeight.w600,
+                fontSize: 12,
+                color: Color(0xFF08745D),
+              ),
+            ),
+          ],
+        ),
       );
 }
 
 class _ContinueCard extends StatelessWidget {
-  const _ContinueCard(
-      {required this.onTap,
-      required this.current,
-      required this.total,
-      required this.busy});
+  const _ContinueCard({
+    required this.onTap,
+    required this.current,
+    required this.total,
+    required this.busy,
+  });
 
   final VoidCallback? onTap;
   final int current;
@@ -276,31 +312,43 @@ class _ContinueCard extends StatelessWidget {
           borderRadius: BorderRadius.circular(18),
           child: Padding(
             padding: const EdgeInsets.all(15),
-            child: Row(children: [
-              const CircleAvatar(
+            child: Row(
+              children: [
+                const CircleAvatar(
                   backgroundColor: Color(0xFFEAF5F1),
                   child:
-                      Icon(Icons.play_arrow_rounded, color: Color(0xFF0A8F72))),
-              const SizedBox(width: 12),
-              Expanded(
+                      Icon(Icons.play_arrow_rounded, color: Color(0xFF0A8F72)),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
                   child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                    const Text('Continue practice',
-                        style: TextStyle(fontWeight: FontWeight.w700)),
-                    const SizedBox(height: 3),
-                    Text('Question $current of $total · saved on this device',
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text(
+                        'Continue practice',
+                        style: TextStyle(fontWeight: FontWeight.w700),
+                      ),
+                      const SizedBox(height: 3),
+                      Text(
+                        'Question $current of $total · saved on this device',
                         style: const TextStyle(
-                            color: Color(0xFF62717B), fontSize: 12))
-                  ])),
-              if (busy)
-                const SizedBox(
+                          color: Color(0xFF62717B),
+                          fontSize: 12,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                if (busy)
+                  const SizedBox(
                     width: 20,
                     height: 20,
-                    child: CircularProgressIndicator(strokeWidth: 2))
-              else
-                const Icon(Icons.chevron_right_rounded),
-            ]),
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  )
+                else
+                  const Icon(Icons.chevron_right_rounded),
+              ],
+            ),
           ),
         ),
       );
@@ -319,31 +367,43 @@ class _MixedPracticeCard extends StatelessWidget {
           borderRadius: BorderRadius.circular(18),
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 17),
-            child: Row(children: [
-              const Expanded(
+            child: Row(
+              children: [
+                const Expanded(
                   child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                    Text('Mixed practice',
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Mixed practice',
                         style: TextStyle(
-                            color: Colors.white,
-                            fontSize: 19,
-                            fontWeight: FontWeight.w700)),
-                    SizedBox(height: 5),
-                    Text('A short set from the local question pack',
+                          color: Colors.white,
+                          fontSize: 19,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      SizedBox(height: 5),
+                      Text(
+                        'A short set from the local question pack',
                         style:
-                            TextStyle(color: Color(0xFFD7F1E9), fontSize: 13))
-                  ])),
-              const SizedBox(width: 12),
-              if (busy)
-                const SizedBox(
+                            TextStyle(color: Color(0xFFD7F1E9), fontSize: 13),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 12),
+                if (busy)
+                  const SizedBox(
                     width: 22,
                     height: 22,
                     child: CircularProgressIndicator(
-                        color: Colors.white, strokeWidth: 2))
-              else
-                const Icon(Icons.arrow_forward_rounded, color: Colors.white),
-            ]),
+                      color: Colors.white,
+                      strokeWidth: 2,
+                    ),
+                  )
+                else
+                  const Icon(Icons.arrow_forward_rounded, color: Colors.white),
+              ],
+            ),
           ),
         ),
       );
@@ -362,40 +422,54 @@ class _MockExamCard extends StatelessWidget {
           borderRadius: BorderRadius.circular(18),
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 17),
-            child: Row(children: [
-              const Expanded(
+            child: Row(
+              children: [
+                const Expanded(
                   child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                    Text('Timed mock exam',
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Timed mock exam',
                         style: TextStyle(
-                            color: Colors.white,
-                            fontSize: 19,
-                            fontWeight: FontWeight.w700)),
-                    SizedBox(height: 5),
-                    Text(
+                          color: Colors.white,
+                          fontSize: 19,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      SizedBox(height: 5),
+                      Text(
                         'Exam conditions: countdown, navigator, scored result',
                         style:
-                            TextStyle(color: Color(0xFFB9C6CF), fontSize: 13))
-                  ])),
-              const SizedBox(width: 12),
-              if (busy)
-                const SizedBox(
+                            TextStyle(color: Color(0xFFB9C6CF), fontSize: 13),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 12),
+                if (busy)
+                  const SizedBox(
                     width: 22,
                     height: 22,
                     child: CircularProgressIndicator(
-                        color: Colors.white, strokeWidth: 2))
-              else
-                const Icon(Icons.timer_outlined, color: Colors.white),
-            ]),
+                      color: Colors.white,
+                      strokeWidth: 2,
+                    ),
+                  )
+                else
+                  const Icon(Icons.timer_outlined, color: Colors.white),
+              ],
+            ),
           ),
         ),
       );
 }
 
 class _WeakTopicsCard extends StatelessWidget {
-  const _WeakTopicsCard(
-      {required this.onTap, required this.busy, required this.topics});
+  const _WeakTopicsCard({
+    required this.onTap,
+    required this.busy,
+    required this.topics,
+  });
 
   final VoidCallback? onTap;
   final bool busy;
@@ -409,35 +483,48 @@ class _WeakTopicsCard extends StatelessWidget {
           borderRadius: BorderRadius.circular(18),
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 17),
-            child: Row(children: [
-              const CircleAvatar(
+            child: Row(
+              children: [
+                const CircleAvatar(
                   backgroundColor: Colors.white,
-                  child: Icon(Icons.trending_down_rounded,
-                      color: Color(0xFF9A6500))),
-              const SizedBox(width: 12),
-              Expanded(
+                  child: Icon(
+                    Icons.trending_down_rounded,
+                    color: Color(0xFF9A6500),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
                   child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                    const Text('Practise your weak topics',
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text(
+                        'Practise your weak topics',
                         style: TextStyle(
-                            fontSize: 17, fontWeight: FontWeight.w700)),
-                    const SizedBox(height: 4),
-                    Text(
+                            fontSize: 17, fontWeight: FontWeight.w700),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
                         topics.join(' · '),
                         style: const TextStyle(
-                            fontSize: 12, color: Color(0xFF6F531B))),
-                  ])),
-              const SizedBox(width: 12),
-              if (busy)
-                const SizedBox(
+                          fontSize: 12,
+                          color: Color(0xFF6F531B),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 12),
+                if (busy)
+                  const SizedBox(
                     width: 20,
                     height: 20,
-                    child: CircularProgressIndicator(strokeWidth: 2))
-              else
-                const Icon(Icons.chevron_right_rounded,
-                    color: Color(0xFF9A6500)),
-            ]),
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  )
+                else
+                  const Icon(Icons.chevron_right_rounded,
+                      color: Color(0xFF9A6500)),
+              ],
+            ),
           ),
         ),
       );
@@ -455,30 +542,40 @@ class _SubjectBrowseCard extends StatelessWidget {
           borderRadius: BorderRadius.circular(18),
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-            child: Row(children: [
-              const CircleAvatar(
+            child: Row(
+              children: [
+                const CircleAvatar(
                   backgroundColor: Color(0xFFF0F3F2),
-                  child: Icon(Icons.search_rounded, color: Color(0xFF0A8F72))),
-              const SizedBox(width: 12),
-              const Expanded(
+                  child: Icon(Icons.search_rounded, color: Color(0xFF0A8F72)),
+                ),
+                const SizedBox(width: 12),
+                const Expanded(
                   child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                    Text('Practise by subject',
-                        style: TextStyle(fontWeight: FontWeight.w700)),
-                    SizedBox(height: 3),
-                    Text('Search the available subjects',
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Practise by subject',
+                        style: TextStyle(fontWeight: FontWeight.w700),
+                      ),
+                      SizedBox(height: 3),
+                      Text(
+                        'Search the available subjects',
                         style:
-                            TextStyle(fontSize: 12, color: Color(0xFF71808A)))
-                  ])),
-              if (busy)
-                const SizedBox(
+                            TextStyle(fontSize: 12, color: Color(0xFF71808A)),
+                      ),
+                    ],
+                  ),
+                ),
+                if (busy)
+                  const SizedBox(
                     width: 20,
                     height: 20,
-                    child: CircularProgressIndicator(strokeWidth: 2))
-              else
-                const Icon(Icons.chevron_right_rounded),
-            ]),
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  )
+                else
+                  const Icon(Icons.chevron_right_rounded),
+              ],
+            ),
           ),
         ),
       );
@@ -493,35 +590,46 @@ class _CoverageCard extends StatelessWidget {
         child: InkWell(
           onTap: onTap,
           borderRadius: BorderRadius.circular(18),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-            child: Row(children: [
-              const CircleAvatar(
+          child: const Padding(
+            padding: EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+            child: Row(
+              children: [
+                CircleAvatar(
                   backgroundColor: Color(0xFFE2F4EF),
-                  child: Icon(Icons.fact_check_outlined,
-                      color: Color(0xFF0A8F72))),
-              const SizedBox(width: 12),
-              const Expanded(
+                  child:
+                      Icon(Icons.fact_check_outlined, color: Color(0xFF0A8F72)),
+                ),
+                SizedBox(width: 12),
+                Expanded(
                   child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                    Text('Syllabus coverage',
-                        style: TextStyle(fontWeight: FontWeight.w700)),
-                    SizedBox(height: 3),
-                    Text('See every topic and what you have practised',
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Syllabus coverage',
+                        style: TextStyle(fontWeight: FontWeight.w700),
+                      ),
+                      SizedBox(height: 3),
+                      Text(
+                        'See every topic and what you have practised',
                         style:
-                            TextStyle(fontSize: 12, color: Color(0xFF71808A)))
-                  ])),
-              const Icon(Icons.chevron_right_rounded),
-            ]),
+                            TextStyle(fontSize: 12, color: Color(0xFF71808A)),
+                      ),
+                    ],
+                  ),
+                ),
+                Icon(Icons.chevron_right_rounded),
+              ],
+            ),
           ),
         ),
       );
 }
 
 class _QuestionPackSummary extends StatelessWidget {
-  const _QuestionPackSummary(
-      {required this.questionCount, required this.subjectCount});
+  const _QuestionPackSummary({
+    required this.questionCount,
+    required this.subjectCount,
+  });
 
   final int questionCount;
   final int subjectCount;
@@ -530,17 +638,26 @@ class _QuestionPackSummary extends StatelessWidget {
   Widget build(BuildContext context) => Card(
         child: Padding(
           padding: const EdgeInsets.all(15),
-          child: Row(children: [
-            const Icon(Icons.download_done_rounded,
-                color: Color(0xFF0A8F72), size: 22),
-            const SizedBox(width: 12),
-            Expanded(
+          child: Row(
+            children: [
+              const Icon(
+                Icons.download_done_rounded,
+                color: Color(0xFF0A8F72),
+                size: 22,
+              ),
+              const SizedBox(width: 12),
+              Expanded(
                 child: Text(
-                    '$questionCount demo questions across $subjectCount subjects',
-                    style: const TextStyle(fontWeight: FontWeight.w600))),
-            const Text('Available offline',
-                style: TextStyle(fontSize: 11, color: Color(0xFF71808A))),
-          ]),
+                  '$questionCount demo questions across $subjectCount subjects',
+                  style: const TextStyle(fontWeight: FontWeight.w600),
+                ),
+              ),
+              const Text(
+                'Available offline',
+                style: TextStyle(fontSize: 11, color: Color(0xFF71808A)),
+              ),
+            ],
+          ),
         ),
       );
 }
@@ -552,17 +669,26 @@ class _DemoNotice extends StatelessWidget {
   Widget build(BuildContext context) => Container(
         padding: const EdgeInsets.all(13),
         decoration: BoxDecoration(
-            color: const Color(0xFFFFF5E5),
-            borderRadius: BorderRadius.circular(15)),
-        child:
-            const Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Icon(Icons.info_outline_rounded, color: Color(0xFF9A6500), size: 19),
-          SizedBox(width: 9),
-          Expanded(
+          color: const Color(0xFFFFF5E5),
+          borderRadius: BorderRadius.circular(15),
+        ),
+        child: const Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Icon(Icons.info_outline_rounded,
+                color: Color(0xFF9A6500), size: 19),
+            SizedBox(width: 9),
+            Expanded(
               child: Text(
-                  'Original demonstration questions only — not official JAMB past questions.',
-                  style: TextStyle(
-                      color: Color(0xFF6F531B), height: 1.35, fontSize: 12)))
-        ]),
+                'Original demonstration questions only — not official JAMB past questions.',
+                style: TextStyle(
+                  color: Color(0xFF6F531B),
+                  height: 1.35,
+                  fontSize: 12,
+                ),
+              ),
+            ),
+          ],
+        ),
       );
 }

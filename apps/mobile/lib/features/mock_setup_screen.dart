@@ -30,20 +30,25 @@ class _MockSetupScreenState extends State<MockSetupScreen> {
     setState(() => _starting = true);
     try {
       final session = await widget.repository.startSession(
-          questionLimit: _questionCount, subjectId: _subjectId);
+        questionLimit: _questionCount,
+        subjectId: _subjectId,
+      );
       if (!mounted) return;
-      await Navigator.of(context).push(MaterialPageRoute<void>(
-        builder: (_) => MockExamScreen(
-          repository: widget.repository,
-          sessionId: session.id,
-          durationSeconds: _durationMinutes * 60,
+      await Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) => MockExamScreen(
+            repository: widget.repository,
+            sessionId: session.id,
+            durationSeconds: _durationMinutes * 60,
+          ),
         ),
-      ));
+      );
       if (mounted) Navigator.of(context).pop();
     } catch (error) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Could not start the mock exam: $error')));
+        SnackBar(content: Text('Could not start the mock exam: $error')),
+      );
     } finally {
       if (mounted) setState(() => _starting = false);
     }
@@ -58,7 +63,8 @@ class _MockSetupScreenState extends State<MockSetupScreen> {
             builder: (context, snapshot) {
               if (snapshot.hasError) {
                 return Center(
-                    child: Text('Could not load subjects. ${snapshot.error}'));
+                  child: Text('Could not load subjects. ${snapshot.error}'),
+                );
               }
               if (!snapshot.hasData) {
                 return const Center(child: CircularProgressIndicator());
@@ -67,28 +73,34 @@ class _MockSetupScreenState extends State<MockSetupScreen> {
               return ListView(
                 padding: const EdgeInsets.fromLTRB(20, 8, 20, 28),
                 children: [
-                  Text('Practise under exam conditions.',
-                      style: Theme.of(context)
-                          .textTheme
-                          .headlineMedium
-                          ?.copyWith(fontSize: 24)),
+                  Text(
+                    'Practise under exam conditions.',
+                    style: Theme.of(context)
+                        .textTheme
+                        .headlineMedium
+                        ?.copyWith(fontSize: 24),
+                  ),
                   const SizedBox(height: 6),
                   const Text(
-                      'A countdown timer, a question navigator, and your score at the end — like the real CBT.',
-                      style:
-                          TextStyle(color: Color(0xFF62717B), height: 1.4)),
+                    'A countdown timer, a question navigator, and your score at the end — like the real CBT.',
+                    style: TextStyle(color: Color(0xFF62717B), height: 1.4),
+                  ),
                   const SizedBox(height: 22),
                   const _SectionLabel('Subject'),
                   const SizedBox(height: 8),
                   DropdownButtonFormField<String?>(
-                    value: _subjectId,
+                    initialValue: _subjectId,
                     decoration: _fieldDecoration,
                     items: [
                       const DropdownMenuItem<String?>(
-                          value: null, child: Text('All subjects')),
+                        value: null,
+                        child: Text('All subjects'),
+                      ),
                       for (final subject in subjects)
                         DropdownMenuItem<String?>(
-                            value: subject.id, child: Text(subject.name)),
+                          value: subject.id,
+                          child: Text(subject.name),
+                        ),
                     ],
                     onChanged: (value) => setState(() => _subjectId = value),
                   ),
@@ -137,9 +149,14 @@ class _SectionLabel extends StatelessWidget {
   final String text;
 
   @override
-  Widget build(BuildContext context) => Text(text,
-      style: const TextStyle(
-          fontWeight: FontWeight.w700, fontSize: 13, color: Color(0xFF172A3A)));
+  Widget build(BuildContext context) => Text(
+        text,
+        style: const TextStyle(
+          fontWeight: FontWeight.w700,
+          fontSize: 13,
+          color: Color(0xFF172A3A),
+        ),
+      );
 }
 
 final _fieldDecoration = InputDecoration(
@@ -147,9 +164,11 @@ final _fieldDecoration = InputDecoration(
   fillColor: Colors.white,
   contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
   border: OutlineInputBorder(
-      borderRadius: BorderRadius.circular(14),
-      borderSide: const BorderSide(color: Color(0xFFE3E9E7))),
+    borderRadius: BorderRadius.circular(14),
+    borderSide: const BorderSide(color: Color(0xFFE3E9E7)),
+  ),
   enabledBorder: OutlineInputBorder(
-      borderRadius: BorderRadius.circular(14),
-      borderSide: const BorderSide(color: Color(0xFFE3E9E7))),
+    borderRadius: BorderRadius.circular(14),
+    borderSide: const BorderSide(color: Color(0xFFE3E9E7)),
+  ),
 );

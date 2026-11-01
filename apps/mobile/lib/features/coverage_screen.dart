@@ -25,10 +25,11 @@ class _CoverageScreenState extends State<CoverageScreen> {
   }
 
   void _load() {
-    _coverage = rootBundle
-        .loadString('assets/syllabus.json')
-        .then((source) =>
-            widget.repository.syllabusCoverage(parseSyllabus(source).subjects));
+    _coverage = rootBundle.loadString('assets/syllabus.json').then(
+          (source) => widget.repository.syllabusCoverage(
+            parseSyllabus(source).subjects,
+          ),
+        );
   }
 
   @override
@@ -41,8 +42,9 @@ class _CoverageScreenState extends State<CoverageScreen> {
               if (snapshot.hasError) {
                 return Center(
                   child: Text(
-                      'Could not load the syllabus. ${snapshot.error}',
-                      textAlign: TextAlign.center),
+                    'Could not load the syllabus. ${snapshot.error}',
+                    textAlign: TextAlign.center,
+                  ),
                 );
               }
               if (!snapshot.hasData) {
@@ -51,7 +53,8 @@ class _CoverageScreenState extends State<CoverageScreen> {
               final coverage = snapshot.data!;
               if (coverage.isEmpty) {
                 return const Center(
-                    child: Text('No syllabus topics are available yet.'));
+                  child: Text('No syllabus topics are available yet.'),
+                );
               }
               final bySubject = <String, List<TopicCoverage>>{};
               for (final entry in coverage) {
@@ -63,16 +66,13 @@ class _CoverageScreenState extends State<CoverageScreen> {
                   padding: const EdgeInsets.fromLTRB(16, 12, 16, 28),
                   children: [
                     const Text(
-                        'Every JAMB topic for your four subjects, and how '
-                        'much of it you have practised.',
-                        style: TextStyle(
-                            color: Color(0xFF62717B), fontSize: 13)),
+                      'Every JAMB topic for your four subjects, and how '
+                      'much of it you have practised.',
+                      style: TextStyle(color: Color(0xFF62717B), fontSize: 13),
+                    ),
                     const SizedBox(height: 12),
                     for (final entry in bySubject.entries) ...[
-                      _SubjectCard(
-                        subjectName: entry.key,
-                        topics: entry.value,
-                      ),
+                      _SubjectCard(subjectName: entry.key, topics: entry.value),
                       const SizedBox(height: 12),
                     ],
                   ],
@@ -100,21 +100,31 @@ class _SubjectCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Row(children: [
-              Expanded(
-                child: Text(subjectName,
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    subjectName,
                     style: const TextStyle(
-                        fontWeight: FontWeight.w700, fontSize: 16)),
-              ),
-              Text(
+                      fontWeight: FontWeight.w700,
+                      fontSize: 16,
+                    ),
+                  ),
+                ),
+                Text(
                   '$covered of ${topics.length} topics in your pack',
                   style: const TextStyle(
-                      fontSize: 12, color: Color(0xFF62717B))),
-            ]),
+                    fontSize: 12,
+                    color: Color(0xFF62717B),
+                  ),
+                ),
+              ],
+            ),
             const SizedBox(height: 4),
-            Text('$practised practised',
-                style: const TextStyle(
-                    fontSize: 11, color: Color(0xFF71808A))),
+            Text(
+              '$practised practised',
+              style: const TextStyle(fontSize: 11, color: Color(0xFF71808A)),
+            ),
             const SizedBox(height: 10),
             for (final topic in topics) ...[
               _TopicRow(topic: topic),
@@ -150,22 +160,29 @@ class _TopicRow extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Row(children: [
-          Expanded(
-            child: Text(topic.topic,
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                topic.topic,
                 style: const TextStyle(
-                    fontWeight: FontWeight.w600, fontSize: 13)),
-          ),
-          Text(status,
-              style: const TextStyle(fontSize: 11, color: Color(0xFF71808A))),
-        ]),
+                  fontWeight: FontWeight.w600,
+                  fontSize: 13,
+                ),
+              ),
+            ),
+            Text(
+              status,
+              style: const TextStyle(fontSize: 11, color: Color(0xFF71808A)),
+            ),
+          ],
+        ),
         const SizedBox(height: 6),
         ClipRRect(
           borderRadius: BorderRadius.circular(6),
           child: LinearProgressIndicator(
-            value: topic.hasQuestions
-                ? topic.practisedRatio.clamp(0.0, 1.0)
-                : 0,
+            value:
+                topic.hasQuestions ? topic.practisedRatio.clamp(0.0, 1.0) : 0,
             minHeight: 6,
             backgroundColor: const Color(0xFFE3E9E7),
             valueColor: AlwaysStoppedAnimation<Color>(barColor),
