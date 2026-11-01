@@ -1,5 +1,2 @@
-package com.example.prepahead_mobile
-
-import io.flutter.embedding.android.FlutterActivity
-
-class MainActivity : FlutterActivity()
+// Moved to com.prepahead.app.MainActivity
+// This file is intentionally left as a stub so the old directory can be deleted in a follow-up.
