@@ -103,7 +103,11 @@ class _MockExamScreenState extends State<MockExamScreen>
     _pendingAnswerSave = save;
     try {
       await save;
-      if (mounted) setState(_reload);
+      if (mounted) {
+        setState(() {
+          _reload();
+        });
+      }
     } catch (error) {
       if (mounted) {
         ScaffoldMessenger.of(
@@ -124,7 +128,11 @@ class _MockExamScreenState extends State<MockExamScreen>
         sessionId: widget.sessionId,
         index: index,
       );
-      if (mounted) setState(_reload);
+      if (mounted) {
+        setState(() {
+          _reload();
+        });
+      }
     } catch (error) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(

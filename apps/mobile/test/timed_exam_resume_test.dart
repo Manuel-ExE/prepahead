@@ -9,6 +9,7 @@ import 'package:prepahead_mobile/features/home_screen.dart';
 import 'package:prepahead_mobile/features/mock_exam_screen.dart';
 import 'package:prepahead_mobile/features/mock_results_screen.dart';
 import 'package:prepahead_mobile/features/practice_session_screen.dart';
+import 'package:prepahead_mobile/main.dart' show PrepAheadRoot;
 import 'package:prepahead_mobile/models/study_models.dart';
 import 'package:prepahead_mobile/models/student_progress.dart';
 
@@ -83,8 +84,17 @@ class _FakeStudyRepository extends StudyRepository {
   final Future<void>? pendingAnswerSave;
   final Future<void>? pendingCompletion;
   bool _completed = false;
+  bool welcomeCompleted = false;
   int completionCount = 0;
   int savedAnswerCount = 0;
+
+  @override
+  Future<bool> hasCompletedWelcome() async => welcomeCompleted;
+
+  @override
+  Future<void> completeWelcome() async {
+    welcomeCompleted = true;
+  }
 
   @override
   Future<int> questionCount() async => session.questions.length;
@@ -179,6 +189,35 @@ void main() {
     expect(find.text('Long study'), findsOneWidget);
     expect(find.text('25 min focus'), findsOneWidget);
     expect(find.text('50 min focus'), findsOneWidget);
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
+  testWidgets('startup renders promptly and onboarding avoids setState errors',
+      (tester) async {
+    final now = DateTime.now();
+    final repository = _FakeStudyRepository(
+      _session(
+        questions: [_question('startup-q1')],
+        startedAt: now,
+        deadlineAt: now,
+      ),
+    );
+    final startup = Completer<void>();
+    await tester.pumpWidget(
+      MaterialApp(
+        home: PrepAheadRoot(
+          repository: repository,
+          questionPackStartup: startup.future,
+        ),
+      ),
+    );
+
+    expect(find.text('Getting your study space ready'), findsOneWidget);
+    startup.complete();
+    await _pumpUntil(tester, find.text('Start learning'));
+    await tester.tap(find.text('Start learning'));
+    await _pumpUntil(tester, find.text('Ready for your next study session?'));
+    expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox.shrink());
   });
 

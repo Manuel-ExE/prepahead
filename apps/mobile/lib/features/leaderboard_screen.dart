@@ -110,7 +110,9 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
         await widget.repository.clearLeaderboardOptOutPending();
         final refreshed = await widget.repository.loadLeaderboardPreferences();
         if (mounted) {
-          setState(() => _preferences = Future.value(refreshed));
+          setState(() {
+            _preferences = Future.value(refreshed);
+          });
         }
         return;
       }

@@ -38,40 +38,52 @@ class _PrepAheadHomeState extends State<PrepAheadHome> {
     _refresh();
   }
 
+  @override
+  void didUpdateWidget(covariant PrepAheadHome oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.leaderboardService != widget.leaderboardService) _refresh();
+  }
+
   void _refresh() {
     _state = Future.wait<Object?>([
       widget.repository.questionCount(),
       widget.repository.findActiveSessions(),
       widget.repository.availableSubjects(),
-      widget.repository.topicPerformance(),
       widget.repository.loadStudentGoals(),
-      widget.repository.loadStudyProgress(),
       widget.repository.loadTopicConfidence(),
     ]).then(
       (values) {
-        final progress = values[5] as StudyProgress;
-        unawaited(_syncLeaderboard(progress));
+        final progress = widget.repository.loadStudyProgress();
+        final weakTopics = widget.repository.topicPerformance();
+        unawaited(_syncLeaderboardWhenReady(progress));
         return _HomeState(
           questionCount: values[0] as int,
           activeSessions: values[1] as List<SessionSnapshot>,
           subjectCount: (values[2] as List<SubjectInfo>).length,
-          weakTopics: (values[3] as List<TopicStat>)
-              .where((stat) => stat.isWeak)
-              .take(3)
-              .toList(),
-          goals: values[4] as StudentGoals,
+          weakTopics: weakTopics,
+          goals: values[3] as StudentGoals,
           progress: progress,
-          confidentTopics: (values[6] as Map<String, TopicConfidence>)
+          confidentTopics: (values[4] as Map<String, TopicConfidence>)
               .values
               .where((status) => status == TopicConfidence.confident)
               .length,
-          needsWorkTopics: (values[6] as Map<String, TopicConfidence>)
+          needsWorkTopics: (values[4] as Map<String, TopicConfidence>)
               .values
               .where((status) => status == TopicConfidence.needsWork)
               .length,
         );
       },
     );
+  }
+
+  Future<void> _syncLeaderboardWhenReady(
+    Future<StudyProgress> progressFuture,
+  ) async {
+    try {
+      await _syncLeaderboard(await progressFuture);
+    } catch (error) {
+      debugPrint('Could not load study progress: $error');
+    }
   }
 
   Future<void> _syncLeaderboard(StudyProgress progress) async {
@@ -142,7 +154,11 @@ class _PrepAheadHomeState extends State<PrepAheadHome> {
                 ),
         ),
       );
-      if (mounted) setState(_refresh);
+      if (mounted) {
+        setState(() {
+          _refresh();
+        });
+      }
     } catch (error) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
@@ -181,7 +197,11 @@ class _PrepAheadHomeState extends State<PrepAheadHome> {
         builder: (_) => MockSetupScreen(repository: widget.repository),
       ),
     );
-    if (mounted) setState(_refresh);
+    if (mounted) {
+      setState(() {
+        _refresh();
+      });
+    }
   }
 
   Future<void> _openGoals() async {
@@ -190,7 +210,11 @@ class _PrepAheadHomeState extends State<PrepAheadHome> {
         builder: (_) => StudentGoalsScreen(repository: widget.repository),
       ),
     );
-    if (mounted) setState(_refresh);
+    if (mounted) {
+      setState(() {
+        _refresh();
+      });
+    }
   }
 
   Future<void> _openLeaderboard() async {
@@ -202,7 +226,11 @@ class _PrepAheadHomeState extends State<PrepAheadHome> {
         ),
       ),
     );
-    if (mounted) setState(_refresh);
+    if (mounted) {
+      setState(() {
+        _refresh();
+      });
+    }
   }
 
   Future<void> _openCoverage({required bool canStartSession}) async {
@@ -214,7 +242,11 @@ class _PrepAheadHomeState extends State<PrepAheadHome> {
         ),
       ),
     );
-    if (mounted) setState(_refresh);
+    if (mounted) {
+      setState(() {
+        _refresh();
+      });
+    }
   }
 
   Future<void> _practiseWeakTopics(List<String> topics) async {
@@ -232,7 +264,11 @@ class _PrepAheadHomeState extends State<PrepAheadHome> {
           ),
         ),
       );
-      if (mounted) setState(_refresh);
+      if (mounted) {
+        setState(() {
+          _refresh();
+        });
+      }
     } catch (error) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
@@ -260,9 +296,17 @@ class _PrepAheadHomeState extends State<PrepAheadHome> {
               }
               final home = snapshot.data!;
               final activeSessions = home.activeSessions;
-              final weakTopics = home.weakTopics;
               return RefreshIndicator(
-                onRefresh: () async => setState(_refresh),
+                onRefresh: () async {
+                  setState(() {
+                    _refresh();
+                  });
+                  try {
+                    await _state;
+                  } catch (_) {
+                    // FutureBuilder renders the refresh error in the page.
+                  }
+                },
                 child: ListView(
                   padding: const EdgeInsets.fromLTRB(20, 16, 20, 28),
                   children: [
@@ -345,7 +389,21 @@ class _PrepAheadHomeState extends State<PrepAheadHome> {
                     ],
                     _ExamGoalCard(goals: home.goals, onTap: _openGoals),
                     const SizedBox(height: 11),
-                    _StudyMomentumCard(progress: home.progress),
+                    FutureBuilder<StudyProgress>(
+                      future: home.progress,
+                      builder: (context, snapshot) {
+                        if (snapshot.hasData) {
+                          return _StudyMomentumCard(
+                            progress: snapshot.data!,
+                          );
+                        }
+                        return _StudyProgressLoadingCard(
+                          message: snapshot.hasError
+                              ? 'Progress is temporarily unavailable.'
+                              : 'Loading your study progress…',
+                        );
+                      },
+                    ),
                     const SizedBox(height: 11),
                     _LeaderboardShortcutCard(
                       onlineReady: widget.leaderboardService != null,
@@ -373,18 +431,31 @@ class _PrepAheadHomeState extends State<PrepAheadHome> {
                           : _openMockSetup,
                       busy: _starting,
                     ),
-                    if (weakTopics.isNotEmpty) ...[
-                      const SizedBox(height: 11),
-                      _WeakTopicsCard(
-                        onTap: _starting || activeSessions.isNotEmpty
-                            ? null
-                            : () => _practiseWeakTopics([
-                                  for (final stat in weakTopics) stat.topic,
-                                ]),
-                        busy: _starting,
-                        topics: [for (final stat in weakTopics) stat.topic],
-                      ),
-                    ],
+                    FutureBuilder<List<TopicStat>>(
+                      future: home.weakTopics,
+                      builder: (context, snapshot) {
+                        final weakTopics = snapshot.data
+                                ?.where((stat) => stat.isWeak)
+                                .take(3)
+                                .toList() ??
+                            const <TopicStat>[];
+                        if (weakTopics.isEmpty) return const SizedBox.shrink();
+                        return Padding(
+                          padding: const EdgeInsets.only(top: 11),
+                          child: _WeakTopicsCard(
+                            onTap: _starting || activeSessions.isNotEmpty
+                                ? null
+                                : () => _practiseWeakTopics([
+                                      for (final stat in weakTopics) stat.topic,
+                                    ]),
+                            busy: _starting,
+                            topics: [
+                              for (final stat in weakTopics) stat.topic,
+                            ],
+                          ),
+                        );
+                      },
+                    ),
                     const SizedBox(height: 11),
                     _SubjectBrowseCard(
                       onTap: _starting || activeSessions.isNotEmpty
@@ -437,9 +508,9 @@ class _HomeState {
   final int questionCount;
   final List<SessionSnapshot> activeSessions;
   final int subjectCount;
-  final List<TopicStat> weakTopics;
+  final Future<List<TopicStat>> weakTopics;
   final StudentGoals goals;
-  final StudyProgress progress;
+  final Future<StudyProgress> progress;
   final int confidentTopics;
   final int needsWorkTopics;
 }
@@ -550,6 +621,52 @@ class _GoalPill extends StatelessWidget {
                   style: const TextStyle(
                       fontSize: 12, fontWeight: FontWeight.w700))),
         ]),
+      );
+}
+
+class _StudyProgressLoadingCard extends StatelessWidget {
+  const _StudyProgressLoadingCard({required this.message});
+
+  final String message;
+
+  @override
+  Widget build(BuildContext context) => Card(
+        color: const Color(0xFF332D27),
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Row(
+                children: [
+                  Icon(Icons.local_fire_department_rounded,
+                      color: Color(0xFFFFA25C), size: 25),
+                  SizedBox(width: 8),
+                  Text(
+                    'Your study momentum',
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontWeight: FontWeight.w800,
+                      fontSize: 16,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 12),
+              const LinearProgressIndicator(
+                value: 0.15,
+                minHeight: 7,
+                backgroundColor: Color(0xFF5E554C),
+                valueColor: AlwaysStoppedAnimation<Color>(Color(0xFFFFA25C)),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                message,
+                style: const TextStyle(color: Color(0xFFFFBE8D), fontSize: 12),
+              ),
+            ],
+          ),
+        ),
       );
 }
 

@@ -55,7 +55,11 @@ class _CoverageScreenState extends State<CoverageScreen> {
       topic: topic.topic,
       confidence: confidence,
     );
-    if (mounted) setState(_load);
+    if (mounted) {
+      setState(() {
+        _load();
+      });
+    }
   }
 
   Future<void> _practiseUntouched(List<TopicCoverage> topics) async {
@@ -73,7 +77,11 @@ class _CoverageScreenState extends State<CoverageScreen> {
           ),
         ),
       );
-      if (mounted) setState(_load);
+      if (mounted) {
+        setState(() {
+          _load();
+        });
+      }
     } catch (error) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
@@ -127,7 +135,16 @@ class _CoverageScreenState extends State<CoverageScreen> {
               }
               final untouched = untouchedTopics(coverage);
               return RefreshIndicator(
-                onRefresh: () async => setState(_load),
+                onRefresh: () async {
+                  setState(() {
+                    _load();
+                  });
+                  try {
+                    await _coverage;
+                  } catch (_) {
+                    // FutureBuilder renders the refresh error in the page.
+                  }
+                },
                 child: ListView(
                   padding: const EdgeInsets.fromLTRB(16, 12, 16, 28),
                   children: [
