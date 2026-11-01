@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:isolate';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -22,12 +23,17 @@ void main() {
   ));
 }
 
+/// Imports the bundled question pack without blocking the UI thread.
+///
+/// Warm launches skip the work entirely: the fingerprint check only needs a
+/// single cheap pass over the asset string, and the JSON is decoded on a
+/// background isolate so cold launches never jank or ANR on low-end devices.
 Future<void> _syncQuestionPack(StudyRepository repository) async {
   final source = await rootBundle.loadString('assets/questions.json');
-  await repository.syncBundledQuestionsIfChanged(
-    packSource: source,
-    questions: parseQuestionPack(source),
-  );
+  if (await repository.isBundledPackSynced(packSource: source)) return;
+  final questions = await Isolate.run(() => parseQuestionPack(source));
+  await repository.syncBundledQuestions(questions);
+  await repository.markBundledPackSynced(packSource: source);
 }
 
 class PrepAheadApp extends StatefulWidget {
@@ -62,7 +68,9 @@ class _PrepAheadAppState extends State<PrepAheadApp> {
 
   Future<void> _initializeLeaderboard() async {
     try {
-      if (await FirebaseBackendConfig.initializeIfConfigured() == null) return;
+      if (await FirebaseBackendConfig.initializeIfConfigured() == null) {
+        return;
+      }
       if (mounted) {
         setState(() => _leaderboardService = FirestoreLeaderboardService());
       }
