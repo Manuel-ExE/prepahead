@@ -27,6 +27,11 @@ class StudySessions extends Table {
   TextColumn get status => text().withDefault(const Constant('in_progress'))();
   TextColumn get mode => text().withDefault(const Constant('practice'))();
   IntColumn get deadlineAtMs => integer().nullable()();
+  IntColumn get pomodoroFocusSeconds => integer().nullable()();
+  IntColumn get pomodoroBreakSeconds => integer().nullable()();
+  TextColumn get pomodoroPhase => text().nullable()();
+  IntColumn get pomodoroCyclesCompleted =>
+      integer().withDefault(const Constant(0))();
 
   @override
   Set<Column<Object>> get primaryKey => {id};
@@ -73,7 +78,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting(super.executor);
 
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 4;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -85,6 +90,15 @@ class AppDatabase extends _$AppDatabase {
           if (from < 3) {
             await m.addColumn(studySessions, studySessions.mode);
             await m.addColumn(studySessions, studySessions.deadlineAtMs);
+          }
+          if (from < 4) {
+            await m.addColumn(
+                studySessions, studySessions.pomodoroFocusSeconds);
+            await m.addColumn(
+                studySessions, studySessions.pomodoroBreakSeconds);
+            await m.addColumn(studySessions, studySessions.pomodoroPhase);
+            await m.addColumn(
+                studySessions, studySessions.pomodoroCyclesCompleted);
           }
         },
       );

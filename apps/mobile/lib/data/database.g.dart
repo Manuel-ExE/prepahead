@@ -571,9 +571,46 @@ class $StudySessionsTable extends StudySessions
   late final GeneratedColumn<int> deadlineAtMs = GeneratedColumn<int>(
       'deadline_at_ms', aliasedName, true,
       type: DriftSqlType.int, requiredDuringInsert: false);
+  static const VerificationMeta _pomodoroFocusSecondsMeta =
+      const VerificationMeta('pomodoroFocusSeconds');
   @override
-  List<GeneratedColumn> get $columns =>
-      [id, startedAtMs, updatedAtMs, currentIndex, status, mode, deadlineAtMs];
+  late final GeneratedColumn<int> pomodoroFocusSeconds = GeneratedColumn<int>(
+      'pomodoro_focus_seconds', aliasedName, true,
+      type: DriftSqlType.int, requiredDuringInsert: false);
+  static const VerificationMeta _pomodoroBreakSecondsMeta =
+      const VerificationMeta('pomodoroBreakSeconds');
+  @override
+  late final GeneratedColumn<int> pomodoroBreakSeconds = GeneratedColumn<int>(
+      'pomodoro_break_seconds', aliasedName, true,
+      type: DriftSqlType.int, requiredDuringInsert: false);
+  static const VerificationMeta _pomodoroPhaseMeta =
+      const VerificationMeta('pomodoroPhase');
+  @override
+  late final GeneratedColumn<String> pomodoroPhase = GeneratedColumn<String>(
+      'pomodoro_phase', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _pomodoroCyclesCompletedMeta =
+      const VerificationMeta('pomodoroCyclesCompleted');
+  @override
+  late final GeneratedColumn<int> pomodoroCyclesCompleted =
+      GeneratedColumn<int>('pomodoro_cycles_completed', aliasedName, false,
+          type: DriftSqlType.int,
+          requiredDuringInsert: false,
+          defaultValue: const Constant(0));
+  @override
+  List<GeneratedColumn> get $columns => [
+        id,
+        startedAtMs,
+        updatedAtMs,
+        currentIndex,
+        status,
+        mode,
+        deadlineAtMs,
+        pomodoroFocusSeconds,
+        pomodoroBreakSeconds,
+        pomodoroPhase,
+        pomodoroCyclesCompleted
+      ];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -625,6 +662,31 @@ class $StudySessionsTable extends StudySessions
           deadlineAtMs.isAcceptableOrUnknown(
               data['deadline_at_ms']!, _deadlineAtMsMeta));
     }
+    if (data.containsKey('pomodoro_focus_seconds')) {
+      context.handle(
+          _pomodoroFocusSecondsMeta,
+          pomodoroFocusSeconds.isAcceptableOrUnknown(
+              data['pomodoro_focus_seconds']!, _pomodoroFocusSecondsMeta));
+    }
+    if (data.containsKey('pomodoro_break_seconds')) {
+      context.handle(
+          _pomodoroBreakSecondsMeta,
+          pomodoroBreakSeconds.isAcceptableOrUnknown(
+              data['pomodoro_break_seconds']!, _pomodoroBreakSecondsMeta));
+    }
+    if (data.containsKey('pomodoro_phase')) {
+      context.handle(
+          _pomodoroPhaseMeta,
+          pomodoroPhase.isAcceptableOrUnknown(
+              data['pomodoro_phase']!, _pomodoroPhaseMeta));
+    }
+    if (data.containsKey('pomodoro_cycles_completed')) {
+      context.handle(
+          _pomodoroCyclesCompletedMeta,
+          pomodoroCyclesCompleted.isAcceptableOrUnknown(
+              data['pomodoro_cycles_completed']!,
+              _pomodoroCyclesCompletedMeta));
+    }
     return context;
   }
 
@@ -648,6 +710,15 @@ class $StudySessionsTable extends StudySessions
           .read(DriftSqlType.string, data['${effectivePrefix}mode'])!,
       deadlineAtMs: attachedDatabase.typeMapping
           .read(DriftSqlType.int, data['${effectivePrefix}deadline_at_ms']),
+      pomodoroFocusSeconds: attachedDatabase.typeMapping.read(
+          DriftSqlType.int, data['${effectivePrefix}pomodoro_focus_seconds']),
+      pomodoroBreakSeconds: attachedDatabase.typeMapping.read(
+          DriftSqlType.int, data['${effectivePrefix}pomodoro_break_seconds']),
+      pomodoroPhase: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}pomodoro_phase']),
+      pomodoroCyclesCompleted: attachedDatabase.typeMapping.read(
+          DriftSqlType.int,
+          data['${effectivePrefix}pomodoro_cycles_completed'])!,
     );
   }
 
@@ -665,6 +736,10 @@ class StudySession extends DataClass implements Insertable<StudySession> {
   final String status;
   final String mode;
   final int? deadlineAtMs;
+  final int? pomodoroFocusSeconds;
+  final int? pomodoroBreakSeconds;
+  final String? pomodoroPhase;
+  final int pomodoroCyclesCompleted;
   const StudySession(
       {required this.id,
       required this.startedAtMs,
@@ -672,7 +747,11 @@ class StudySession extends DataClass implements Insertable<StudySession> {
       required this.currentIndex,
       required this.status,
       required this.mode,
-      this.deadlineAtMs});
+      this.deadlineAtMs,
+      this.pomodoroFocusSeconds,
+      this.pomodoroBreakSeconds,
+      this.pomodoroPhase,
+      required this.pomodoroCyclesCompleted});
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
@@ -685,6 +764,16 @@ class StudySession extends DataClass implements Insertable<StudySession> {
     if (!nullToAbsent || deadlineAtMs != null) {
       map['deadline_at_ms'] = Variable<int>(deadlineAtMs);
     }
+    if (!nullToAbsent || pomodoroFocusSeconds != null) {
+      map['pomodoro_focus_seconds'] = Variable<int>(pomodoroFocusSeconds);
+    }
+    if (!nullToAbsent || pomodoroBreakSeconds != null) {
+      map['pomodoro_break_seconds'] = Variable<int>(pomodoroBreakSeconds);
+    }
+    if (!nullToAbsent || pomodoroPhase != null) {
+      map['pomodoro_phase'] = Variable<String>(pomodoroPhase);
+    }
+    map['pomodoro_cycles_completed'] = Variable<int>(pomodoroCyclesCompleted);
     return map;
   }
 
@@ -699,6 +788,16 @@ class StudySession extends DataClass implements Insertable<StudySession> {
       deadlineAtMs: deadlineAtMs == null && nullToAbsent
           ? const Value.absent()
           : Value(deadlineAtMs),
+      pomodoroFocusSeconds: pomodoroFocusSeconds == null && nullToAbsent
+          ? const Value.absent()
+          : Value(pomodoroFocusSeconds),
+      pomodoroBreakSeconds: pomodoroBreakSeconds == null && nullToAbsent
+          ? const Value.absent()
+          : Value(pomodoroBreakSeconds),
+      pomodoroPhase: pomodoroPhase == null && nullToAbsent
+          ? const Value.absent()
+          : Value(pomodoroPhase),
+      pomodoroCyclesCompleted: Value(pomodoroCyclesCompleted),
     );
   }
 
@@ -713,6 +812,13 @@ class StudySession extends DataClass implements Insertable<StudySession> {
       status: serializer.fromJson<String>(json['status']),
       mode: serializer.fromJson<String>(json['mode']),
       deadlineAtMs: serializer.fromJson<int?>(json['deadlineAtMs']),
+      pomodoroFocusSeconds:
+          serializer.fromJson<int?>(json['pomodoroFocusSeconds']),
+      pomodoroBreakSeconds:
+          serializer.fromJson<int?>(json['pomodoroBreakSeconds']),
+      pomodoroPhase: serializer.fromJson<String?>(json['pomodoroPhase']),
+      pomodoroCyclesCompleted:
+          serializer.fromJson<int>(json['pomodoroCyclesCompleted']),
     );
   }
   @override
@@ -726,6 +832,11 @@ class StudySession extends DataClass implements Insertable<StudySession> {
       'status': serializer.toJson<String>(status),
       'mode': serializer.toJson<String>(mode),
       'deadlineAtMs': serializer.toJson<int?>(deadlineAtMs),
+      'pomodoroFocusSeconds': serializer.toJson<int?>(pomodoroFocusSeconds),
+      'pomodoroBreakSeconds': serializer.toJson<int?>(pomodoroBreakSeconds),
+      'pomodoroPhase': serializer.toJson<String?>(pomodoroPhase),
+      'pomodoroCyclesCompleted':
+          serializer.toJson<int>(pomodoroCyclesCompleted),
     };
   }
 
@@ -736,7 +847,11 @@ class StudySession extends DataClass implements Insertable<StudySession> {
           int? currentIndex,
           String? status,
           String? mode,
-          Value<int?> deadlineAtMs = const Value.absent()}) =>
+          Value<int?> deadlineAtMs = const Value.absent(),
+          Value<int?> pomodoroFocusSeconds = const Value.absent(),
+          Value<int?> pomodoroBreakSeconds = const Value.absent(),
+          Value<String?> pomodoroPhase = const Value.absent(),
+          int? pomodoroCyclesCompleted}) =>
       StudySession(
         id: id ?? this.id,
         startedAtMs: startedAtMs ?? this.startedAtMs,
@@ -746,6 +861,16 @@ class StudySession extends DataClass implements Insertable<StudySession> {
         mode: mode ?? this.mode,
         deadlineAtMs:
             deadlineAtMs.present ? deadlineAtMs.value : this.deadlineAtMs,
+        pomodoroFocusSeconds: pomodoroFocusSeconds.present
+            ? pomodoroFocusSeconds.value
+            : this.pomodoroFocusSeconds,
+        pomodoroBreakSeconds: pomodoroBreakSeconds.present
+            ? pomodoroBreakSeconds.value
+            : this.pomodoroBreakSeconds,
+        pomodoroPhase:
+            pomodoroPhase.present ? pomodoroPhase.value : this.pomodoroPhase,
+        pomodoroCyclesCompleted:
+            pomodoroCyclesCompleted ?? this.pomodoroCyclesCompleted,
       );
   StudySession copyWithCompanion(StudySessionsCompanion data) {
     return StudySession(
@@ -762,6 +887,18 @@ class StudySession extends DataClass implements Insertable<StudySession> {
       deadlineAtMs: data.deadlineAtMs.present
           ? data.deadlineAtMs.value
           : this.deadlineAtMs,
+      pomodoroFocusSeconds: data.pomodoroFocusSeconds.present
+          ? data.pomodoroFocusSeconds.value
+          : this.pomodoroFocusSeconds,
+      pomodoroBreakSeconds: data.pomodoroBreakSeconds.present
+          ? data.pomodoroBreakSeconds.value
+          : this.pomodoroBreakSeconds,
+      pomodoroPhase: data.pomodoroPhase.present
+          ? data.pomodoroPhase.value
+          : this.pomodoroPhase,
+      pomodoroCyclesCompleted: data.pomodoroCyclesCompleted.present
+          ? data.pomodoroCyclesCompleted.value
+          : this.pomodoroCyclesCompleted,
     );
   }
 
@@ -774,14 +911,28 @@ class StudySession extends DataClass implements Insertable<StudySession> {
           ..write('currentIndex: $currentIndex, ')
           ..write('status: $status, ')
           ..write('mode: $mode, ')
-          ..write('deadlineAtMs: $deadlineAtMs')
+          ..write('deadlineAtMs: $deadlineAtMs, ')
+          ..write('pomodoroFocusSeconds: $pomodoroFocusSeconds, ')
+          ..write('pomodoroBreakSeconds: $pomodoroBreakSeconds, ')
+          ..write('pomodoroPhase: $pomodoroPhase, ')
+          ..write('pomodoroCyclesCompleted: $pomodoroCyclesCompleted')
           ..write(')'))
         .toString();
   }
 
   @override
   int get hashCode => Object.hash(
-      id, startedAtMs, updatedAtMs, currentIndex, status, mode, deadlineAtMs);
+      id,
+      startedAtMs,
+      updatedAtMs,
+      currentIndex,
+      status,
+      mode,
+      deadlineAtMs,
+      pomodoroFocusSeconds,
+      pomodoroBreakSeconds,
+      pomodoroPhase,
+      pomodoroCyclesCompleted);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -792,7 +943,11 @@ class StudySession extends DataClass implements Insertable<StudySession> {
           other.currentIndex == this.currentIndex &&
           other.status == this.status &&
           other.mode == this.mode &&
-          other.deadlineAtMs == this.deadlineAtMs);
+          other.deadlineAtMs == this.deadlineAtMs &&
+          other.pomodoroFocusSeconds == this.pomodoroFocusSeconds &&
+          other.pomodoroBreakSeconds == this.pomodoroBreakSeconds &&
+          other.pomodoroPhase == this.pomodoroPhase &&
+          other.pomodoroCyclesCompleted == this.pomodoroCyclesCompleted);
 }
 
 class StudySessionsCompanion extends UpdateCompanion<StudySession> {
@@ -803,6 +958,10 @@ class StudySessionsCompanion extends UpdateCompanion<StudySession> {
   final Value<String> status;
   final Value<String> mode;
   final Value<int?> deadlineAtMs;
+  final Value<int?> pomodoroFocusSeconds;
+  final Value<int?> pomodoroBreakSeconds;
+  final Value<String?> pomodoroPhase;
+  final Value<int> pomodoroCyclesCompleted;
   final Value<int> rowid;
   const StudySessionsCompanion({
     this.id = const Value.absent(),
@@ -812,6 +971,10 @@ class StudySessionsCompanion extends UpdateCompanion<StudySession> {
     this.status = const Value.absent(),
     this.mode = const Value.absent(),
     this.deadlineAtMs = const Value.absent(),
+    this.pomodoroFocusSeconds = const Value.absent(),
+    this.pomodoroBreakSeconds = const Value.absent(),
+    this.pomodoroPhase = const Value.absent(),
+    this.pomodoroCyclesCompleted = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   StudySessionsCompanion.insert({
@@ -822,6 +985,10 @@ class StudySessionsCompanion extends UpdateCompanion<StudySession> {
     this.status = const Value.absent(),
     this.mode = const Value.absent(),
     this.deadlineAtMs = const Value.absent(),
+    this.pomodoroFocusSeconds = const Value.absent(),
+    this.pomodoroBreakSeconds = const Value.absent(),
+    this.pomodoroPhase = const Value.absent(),
+    this.pomodoroCyclesCompleted = const Value.absent(),
     this.rowid = const Value.absent(),
   })  : id = Value(id),
         startedAtMs = Value(startedAtMs),
@@ -834,6 +1001,10 @@ class StudySessionsCompanion extends UpdateCompanion<StudySession> {
     Expression<String>? status,
     Expression<String>? mode,
     Expression<int>? deadlineAtMs,
+    Expression<int>? pomodoroFocusSeconds,
+    Expression<int>? pomodoroBreakSeconds,
+    Expression<String>? pomodoroPhase,
+    Expression<int>? pomodoroCyclesCompleted,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -844,6 +1015,13 @@ class StudySessionsCompanion extends UpdateCompanion<StudySession> {
       if (status != null) 'status': status,
       if (mode != null) 'mode': mode,
       if (deadlineAtMs != null) 'deadline_at_ms': deadlineAtMs,
+      if (pomodoroFocusSeconds != null)
+        'pomodoro_focus_seconds': pomodoroFocusSeconds,
+      if (pomodoroBreakSeconds != null)
+        'pomodoro_break_seconds': pomodoroBreakSeconds,
+      if (pomodoroPhase != null) 'pomodoro_phase': pomodoroPhase,
+      if (pomodoroCyclesCompleted != null)
+        'pomodoro_cycles_completed': pomodoroCyclesCompleted,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -856,6 +1034,10 @@ class StudySessionsCompanion extends UpdateCompanion<StudySession> {
       Value<String>? status,
       Value<String>? mode,
       Value<int?>? deadlineAtMs,
+      Value<int?>? pomodoroFocusSeconds,
+      Value<int?>? pomodoroBreakSeconds,
+      Value<String?>? pomodoroPhase,
+      Value<int>? pomodoroCyclesCompleted,
       Value<int>? rowid}) {
     return StudySessionsCompanion(
       id: id ?? this.id,
@@ -865,6 +1047,11 @@ class StudySessionsCompanion extends UpdateCompanion<StudySession> {
       status: status ?? this.status,
       mode: mode ?? this.mode,
       deadlineAtMs: deadlineAtMs ?? this.deadlineAtMs,
+      pomodoroFocusSeconds: pomodoroFocusSeconds ?? this.pomodoroFocusSeconds,
+      pomodoroBreakSeconds: pomodoroBreakSeconds ?? this.pomodoroBreakSeconds,
+      pomodoroPhase: pomodoroPhase ?? this.pomodoroPhase,
+      pomodoroCyclesCompleted:
+          pomodoroCyclesCompleted ?? this.pomodoroCyclesCompleted,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -893,6 +1080,19 @@ class StudySessionsCompanion extends UpdateCompanion<StudySession> {
     if (deadlineAtMs.present) {
       map['deadline_at_ms'] = Variable<int>(deadlineAtMs.value);
     }
+    if (pomodoroFocusSeconds.present) {
+      map['pomodoro_focus_seconds'] = Variable<int>(pomodoroFocusSeconds.value);
+    }
+    if (pomodoroBreakSeconds.present) {
+      map['pomodoro_break_seconds'] = Variable<int>(pomodoroBreakSeconds.value);
+    }
+    if (pomodoroPhase.present) {
+      map['pomodoro_phase'] = Variable<String>(pomodoroPhase.value);
+    }
+    if (pomodoroCyclesCompleted.present) {
+      map['pomodoro_cycles_completed'] =
+          Variable<int>(pomodoroCyclesCompleted.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -909,6 +1109,10 @@ class StudySessionsCompanion extends UpdateCompanion<StudySession> {
           ..write('status: $status, ')
           ..write('mode: $mode, ')
           ..write('deadlineAtMs: $deadlineAtMs, ')
+          ..write('pomodoroFocusSeconds: $pomodoroFocusSeconds, ')
+          ..write('pomodoroBreakSeconds: $pomodoroBreakSeconds, ')
+          ..write('pomodoroPhase: $pomodoroPhase, ')
+          ..write('pomodoroCyclesCompleted: $pomodoroCyclesCompleted, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -1899,6 +2103,10 @@ typedef $$StudySessionsTableCreateCompanionBuilder = StudySessionsCompanion
   Value<String> status,
   Value<String> mode,
   Value<int?> deadlineAtMs,
+  Value<int?> pomodoroFocusSeconds,
+  Value<int?> pomodoroBreakSeconds,
+  Value<String?> pomodoroPhase,
+  Value<int> pomodoroCyclesCompleted,
   Value<int> rowid,
 });
 typedef $$StudySessionsTableUpdateCompanionBuilder = StudySessionsCompanion
@@ -1910,6 +2118,10 @@ typedef $$StudySessionsTableUpdateCompanionBuilder = StudySessionsCompanion
   Value<String> status,
   Value<String> mode,
   Value<int?> deadlineAtMs,
+  Value<int?> pomodoroFocusSeconds,
+  Value<int?> pomodoroBreakSeconds,
+  Value<String?> pomodoroPhase,
+  Value<int> pomodoroCyclesCompleted,
   Value<int> rowid,
 });
 
@@ -1942,6 +2154,21 @@ class $$StudySessionsTableFilterComposer
 
   ColumnFilters<int> get deadlineAtMs => $composableBuilder(
       column: $table.deadlineAtMs, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get pomodoroFocusSeconds => $composableBuilder(
+      column: $table.pomodoroFocusSeconds,
+      builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get pomodoroBreakSeconds => $composableBuilder(
+      column: $table.pomodoroBreakSeconds,
+      builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get pomodoroPhase => $composableBuilder(
+      column: $table.pomodoroPhase, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get pomodoroCyclesCompleted => $composableBuilder(
+      column: $table.pomodoroCyclesCompleted,
+      builder: (column) => ColumnFilters(column));
 }
 
 class $$StudySessionsTableOrderingComposer
@@ -1975,6 +2202,22 @@ class $$StudySessionsTableOrderingComposer
   ColumnOrderings<int> get deadlineAtMs => $composableBuilder(
       column: $table.deadlineAtMs,
       builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get pomodoroFocusSeconds => $composableBuilder(
+      column: $table.pomodoroFocusSeconds,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get pomodoroBreakSeconds => $composableBuilder(
+      column: $table.pomodoroBreakSeconds,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get pomodoroPhase => $composableBuilder(
+      column: $table.pomodoroPhase,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get pomodoroCyclesCompleted => $composableBuilder(
+      column: $table.pomodoroCyclesCompleted,
+      builder: (column) => ColumnOrderings(column));
 }
 
 class $$StudySessionsTableAnnotationComposer
@@ -2006,6 +2249,18 @@ class $$StudySessionsTableAnnotationComposer
 
   GeneratedColumn<int> get deadlineAtMs => $composableBuilder(
       column: $table.deadlineAtMs, builder: (column) => column);
+
+  GeneratedColumn<int> get pomodoroFocusSeconds => $composableBuilder(
+      column: $table.pomodoroFocusSeconds, builder: (column) => column);
+
+  GeneratedColumn<int> get pomodoroBreakSeconds => $composableBuilder(
+      column: $table.pomodoroBreakSeconds, builder: (column) => column);
+
+  GeneratedColumn<String> get pomodoroPhase => $composableBuilder(
+      column: $table.pomodoroPhase, builder: (column) => column);
+
+  GeneratedColumn<int> get pomodoroCyclesCompleted => $composableBuilder(
+      column: $table.pomodoroCyclesCompleted, builder: (column) => column);
 }
 
 class $$StudySessionsTableTableManager extends RootTableManager<
@@ -2041,6 +2296,10 @@ class $$StudySessionsTableTableManager extends RootTableManager<
             Value<String> status = const Value.absent(),
             Value<String> mode = const Value.absent(),
             Value<int?> deadlineAtMs = const Value.absent(),
+            Value<int?> pomodoroFocusSeconds = const Value.absent(),
+            Value<int?> pomodoroBreakSeconds = const Value.absent(),
+            Value<String?> pomodoroPhase = const Value.absent(),
+            Value<int> pomodoroCyclesCompleted = const Value.absent(),
             Value<int> rowid = const Value.absent(),
           }) =>
               StudySessionsCompanion(
@@ -2051,6 +2310,10 @@ class $$StudySessionsTableTableManager extends RootTableManager<
             status: status,
             mode: mode,
             deadlineAtMs: deadlineAtMs,
+            pomodoroFocusSeconds: pomodoroFocusSeconds,
+            pomodoroBreakSeconds: pomodoroBreakSeconds,
+            pomodoroPhase: pomodoroPhase,
+            pomodoroCyclesCompleted: pomodoroCyclesCompleted,
             rowid: rowid,
           ),
           createCompanionCallback: ({
@@ -2061,6 +2324,10 @@ class $$StudySessionsTableTableManager extends RootTableManager<
             Value<String> status = const Value.absent(),
             Value<String> mode = const Value.absent(),
             Value<int?> deadlineAtMs = const Value.absent(),
+            Value<int?> pomodoroFocusSeconds = const Value.absent(),
+            Value<int?> pomodoroBreakSeconds = const Value.absent(),
+            Value<String?> pomodoroPhase = const Value.absent(),
+            Value<int> pomodoroCyclesCompleted = const Value.absent(),
             Value<int> rowid = const Value.absent(),
           }) =>
               StudySessionsCompanion.insert(
@@ -2071,6 +2338,10 @@ class $$StudySessionsTableTableManager extends RootTableManager<
             status: status,
             mode: mode,
             deadlineAtMs: deadlineAtMs,
+            pomodoroFocusSeconds: pomodoroFocusSeconds,
+            pomodoroBreakSeconds: pomodoroBreakSeconds,
+            pomodoroPhase: pomodoroPhase,
+            pomodoroCyclesCompleted: pomodoroCyclesCompleted,
             rowid: rowid,
           ),
           withReferenceMapper: (p0) => p0
