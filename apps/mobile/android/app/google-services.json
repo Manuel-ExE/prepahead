@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "466611908679",
+    "project_id": "prepahead-app",
+    "storage_bucket": "prepahead-app.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:466611908679:android:b3c3f56194219a9c8c4162",
+        "android_client_info": {
+          "package_name": "com.prepahead.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyClL-F3VbkvYF46X8buHDB_zMFd_btQqKQ"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

@@ -101,6 +101,26 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
     }
   }
 
+  Future<void> _joinWithGoogle() async {
+    if (!_isConfigured) return;
+    setState(() {
+      _busy = true;
+      _message = null;
+    });
+    try {
+      await widget.service!.signInWithGoogle();
+      await _joinOrUpdate();
+    } catch (error) {
+      if (mounted) {
+        setState(() {
+          _busy = false;
+          _message = _friendlyError(error);
+          _messageIsError = true;
+        });
+      }
+    }
+  }
+
   Future<void> _publishAfterOptIn(String alias, String publicEntryId) async {
     try {
       await _publishCurrentStanding(alias, publicEntryId);
@@ -345,15 +365,31 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
                             ),
                             const SizedBox(height: 10),
                             if (!preferences.optedIn)
-                              FilledButton.icon(
-                                onPressed: _busy ||
-                                        !_isConfigured ||
-                                        preferences.optOutPending
-                                    ? null
-                                    : _joinOrUpdate,
-                                icon: const Icon(Icons.emoji_events_rounded),
-                                label:
-                                    const Text('Join this week’s leaderboard'),
+                              Column(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
+                                  FilledButton.icon(
+                                    onPressed: _busy ||
+                                            !_isConfigured ||
+                                            preferences.optOutPending
+                                        ? null
+                                        : _joinOrUpdate,
+                                    icon: const Icon(
+                                      Icons.visibility_off_outlined,
+                                    ),
+                                    label: const Text('Join anonymously'),
+                                  ),
+                                  const SizedBox(height: 8),
+                                  OutlinedButton.icon(
+                                    onPressed: _busy ||
+                                            !_isConfigured ||
+                                            preferences.optOutPending
+                                        ? null
+                                        : _joinWithGoogle,
+                                    icon: const Icon(Icons.login_rounded),
+                                    label: const Text('Join with Google'),
+                                  ),
+                                ],
                               )
                             else ...[
                               FilledButton.tonal(
@@ -515,7 +551,7 @@ class _PrivacyNotice extends StatelessWidget {
                   configured
                       ? optedIn
                           ? 'You opted in. The shared entry contains only your nickname, this week’s XP and your current streak. You can remove it below.'
-                          : 'Joining is optional. Browsing uses a temporary anonymous Firebase account; your scores are not shared unless you join.'
+                          : 'Joining is optional. You can browse with a temporary anonymous Firebase account, or join with Google. Your scores are not shared unless you join.'
                       : 'Online participation is not active in this build. Your study progress remains on this device.',
                   style: const TextStyle(fontSize: 12, height: 1.35),
                 ),

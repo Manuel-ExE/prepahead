@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:google_sign_in/google_sign_in.dart';
 
 import 'leaderboard_entry.dart';
 
@@ -22,6 +23,7 @@ final class FirestoreLeaderboardService {
 
   final FirebaseFirestore? _firestoreOverride;
   final FirebaseAuth? _authOverride;
+  final GoogleSignIn _googleSignIn = GoogleSignIn();
   Future<void> _operationTail = Future<void>.value();
   Future<User>? _anonymousSignIn;
 
@@ -38,6 +40,50 @@ final class FirestoreLeaderboardService {
 
   CollectionReference<Map<String, dynamic>> get _owners =>
       _firestore.collection('leaderboardOwners');
+
+  User? get currentUser => _auth.currentUser;
+
+  /// Signs in anonymously for students who do not want to use Google.
+  Future<User> signInAnonymously() => _ensureAnonymousUser();
+
+  /// Signs in with Google, linking an existing anonymous account when possible.
+  /// Linking preserves a student's current leaderboard ownership document.
+  Future<User> signInWithGoogle() async {
+    final googleAccount = await _googleSignIn.signIn();
+    if (googleAccount == null) {
+      throw StateError('Google sign-in was cancelled.');
+    }
+    final googleAuthentication = await googleAccount.authentication;
+    final credential = GoogleAuthProvider.credential(
+      accessToken: googleAuthentication.accessToken,
+      idToken: googleAuthentication.idToken,
+    );
+    final current = _auth.currentUser;
+    if (current?.isAnonymous == true) {
+      try {
+        final linked = await current!.linkWithCredential(credential);
+        final user = linked.user;
+        if (user != null) return user;
+      } on FirebaseAuthException catch (error) {
+        if (error.code == 'provider-already-linked') {
+          return current!;
+        }
+        if (error.code == 'credential-already-in-use') {
+          throw StateError(
+            'This Google account is already linked to another PrepAhead '
+            'installation. Continue anonymously or opt out there first.',
+          );
+        }
+        rethrow;
+      }
+    }
+    final signedIn = await _auth.signInWithCredential(credential);
+    final user = signedIn.user;
+    if (user == null) {
+      throw StateError('Google sign-in did not return a Firebase user.');
+    }
+    return user;
+  }
 
   /// Returns the ISO Monday date (`YYYY-MM-DD`) for [date]'s calendar week.
   static String weekKeyFor(DateTime date) {
@@ -122,9 +168,6 @@ final class FirestoreLeaderboardService {
       _validatePublicId(publicEntryId);
       final user = _auth.currentUser;
       if (user == null) return;
-      if (!user.isAnonymous) {
-        throw StateError('Leaderboard operations require anonymous sign-in.');
-      }
 
       final ownerRef = _owners.doc(user.uid);
       final ownerSnapshot = await ownerRef.get();
@@ -151,11 +194,6 @@ final class FirestoreLeaderboardService {
   Future<User> _ensureAnonymousUser() {
     final currentUser = _auth.currentUser;
     if (currentUser != null) {
-      if (!currentUser.isAnonymous) {
-        return Future<User>.error(
-          StateError('Leaderboard operations require anonymous sign-in.'),
-        );
-      }
       return Future<User>.value(currentUser);
     }
 
