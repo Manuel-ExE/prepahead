@@ -43,6 +43,26 @@ class StudyRepository {
     });
   }
 
+  /// True when the bundled pack fingerprint matches the last import, so warm
+  /// launches can skip parsing and importing the asset entirely.
+  Future<bool> isBundledPackSynced({required String packSource}) async {
+    final setting = await (database.select(database.appSettings)
+          ..where((table) =>
+              table.key.equals('bundled_questions_fingerprint')))
+        .getSingleOrNull();
+    return setting?.value == _questionPackFingerprint(packSource);
+  }
+
+  /// Records that the currently bundled pack was imported.
+  Future<void> markBundledPackSynced({required String packSource}) async {
+    await database.into(database.appSettings).insertOnConflictUpdate(
+          AppSettingsCompanion.insert(
+            key: 'bundled_questions_fingerprint',
+            value: _questionPackFingerprint(packSource),
+          ),
+        );
+  }
+
   /// Imports bundled questions only when the asset pack changes or local rows
   /// are missing. This avoids a bulk SQLite write on every cold app launch.
   Future<void> syncBundledQuestionsIfChanged({
@@ -78,7 +98,7 @@ class StudyRepository {
 
   Future<int> questionCount() async {
     final countExp = database.questions.id.count();
-    final row = await (database.selectOnly(
+    final row = await (database.select(
       database.questions,
     )..addColumns([countExp]))
         .getSingle();
@@ -161,7 +181,7 @@ class StudyRepository {
       if (publicEntryId == null || publicEntryId.isEmpty) {
         publicEntryId = _uuid.v4();
         await database.into(database.appSettings).insertOnConflictUpdate(
-              AppSettingsCompanion.insert(
+              AppSettingsCompanion(
                 key: 'leaderboard_public_entry_id',
                 value: publicEntryId,
               ),
@@ -184,14 +204,14 @@ class StudyRepository {
     if (optedIn) _validateLeaderboardAlias(alias);
     await database.transaction(() async {
       await database.into(database.appSettings).insertOnConflictUpdate(
-            AppSettingsCompanion.insert(
+            AppSettingsCompanion(
               key: 'leaderboard_opted_in',
               value: optedIn.toString(),
             ),
           );
       if (alias.isNotEmpty) {
         await database.into(database.appSettings).insertOnConflictUpdate(
-              AppSettingsCompanion.insert(
+              AppSettingsCompanion(
                 key: 'leaderboard_display_name',
                 value: alias,
               ),
@@ -204,7 +224,7 @@ class StudyRepository {
             .go();
       } else {
         await database.into(database.appSettings).insertOnConflictUpdate(
-              AppSettingsCompanion.insert(
+              AppSettingsCompanion(
                 key: 'leaderboard_opt_out_pending',
                 value: 'true',
               ),
@@ -270,7 +290,7 @@ class StudyRepository {
         updated[key] = confidence;
       }
       await database.into(database.appSettings).insertOnConflictUpdate(
-            AppSettingsCompanion.insert(
+            AppSettingsCompanion(
               key: 'topic_confidence',
               value: jsonEncode({
                 for (final entry in updated.entries)
@@ -404,40 +424,36 @@ class StudyRepository {
     ];
   }
 
+  /// Per-topic accuracy, aggregated entirely in SQLite. This used to load
+  /// every answer and question row into memory, which grew without bound
+  /// as a student practised; the join keeps startup and home-refresh RAM
+  /// usage flat regardless of history size.
   Future<List<TopicStat>> topicPerformance() async {
-    final answerRows = await (database.select(
-      database.sessionAnswers,
-    )..where((table) => table.selectedOptionId.isNotNull()))
-        .get();
-    if (answerRows.isEmpty) return const [];
-    final questionIds = answerRows.map((row) => row.questionId).toSet();
-    final questionRows = await (database.select(
-      database.questions,
-    )..where((table) => table.id.isIn(questionIds)))
-        .get();
-    final questionById = {for (final row in questionRows) row.id: row};
-    final accuracy = <String, _TopicAccumulator>{};
-    for (final answer in answerRows) {
-      final question = questionById[answer.questionId];
-      if (question == null) continue;
-      final stats = accuracy.putIfAbsent(
-        question.topic,
-        () => _TopicAccumulator(question.subjectId),
-      );
-      stats.attempted++;
-      if (answer.selectedOptionId == question.correctOptionId) {
-        stats.correct++;
-      }
-    }
-    return [
-      for (final entry in accuracy.entries)
+    final answers = database.sessionAnswers;
+    final questions = database.questions;
+    final attemptedExp = answers.id.count();
+    final correctExp = answers.id.count(
+      filter: answers.selectedOptionId.equalsExp(questions.correctOptionId),
+    );
+    final query = database.select(answers).join([
+      innerJoin(questions, questions.id.equalsExp(answers.questionId)),
+    ]);
+    query
+      ..addColumns(
+          [questions.subjectId, questions.topic, attemptedExp, correctExp])
+      ..where(answers.selectedOptionId.isNotNull())
+      ..groupBy([questions.subjectId, questions.topic]);
+    final rows = await query.get();
+    final stats = [
+      for (final row in rows)
         TopicStat(
-          topic: entry.key,
-          subjectId: entry.value.subjectId,
-          attempted: entry.value.attempted,
-          correct: entry.value.correct,
+          topic: row.read(questions.topic)!,
+          subjectId: row.read(questions.subjectId)!,
+          attempted: row.read(attemptedExp) ?? 0,
+          correct: row.read(correctExp) ?? 0,
         ),
     ]..sort((a, b) => a.accuracy.compareTo(b.accuracy));
+    return stats;
   }
 
   /// Coverage of every topic in the syllabus registry: how many
@@ -819,12 +835,4 @@ class StudyRepository {
       ),
     );
   }
-}
-
-class _TopicAccumulator {
-  _TopicAccumulator(this.subjectId);
-
-  final String subjectId;
-  int attempted = 0;
-  int correct = 0;
 }
