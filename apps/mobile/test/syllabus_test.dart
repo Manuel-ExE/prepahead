@@ -71,4 +71,37 @@ void main() {
     expect(practised.practisedRatio, 1);
     expect(practised.accuracy, 75);
   });
+
+  test('untouchedTopics selects available but never attempted topics', () {
+    const coverage = [
+      TopicCoverage(
+        subjectId: 'mathematics',
+        subjectName: 'Mathematics',
+        topic: 'Indices',
+        available: 3,
+        attempted: 0,
+        correct: 0,
+      ),
+      TopicCoverage(
+        subjectId: 'mathematics',
+        subjectName: 'Mathematics',
+        topic: 'Sets',
+        available: 4,
+        attempted: 2,
+        correct: 1,
+      ),
+      TopicCoverage(
+        subjectId: 'physics',
+        subjectName: 'Physics',
+        topic: 'Heat',
+        available: 0,
+        attempted: 0,
+        correct: 0,
+      ),
+    ];
+    final untouched = untouchedTopics(coverage);
+    expect(untouched, hasLength(1));
+    expect(untouched.single.topic, 'Indices');
+    expect(untouched.single.subjectId, 'mathematics');
+  });
 }
