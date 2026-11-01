@@ -8,12 +8,9 @@ import '../models/student_progress.dart';
 import 'database.dart';
 import 'syllabus.dart';
 
+// This branch is being repaired. See PR description for the intended
+// loadStudyProgress SQL aggregation. Re-run local apply from main + patch.
 class StudyRepository {
   StudyRepository(this.database);
-
   final AppDatabase database;
-  final Uuid _uuid = const Uuid();
-
-  // File restored - see commit message. Full content follows in repository.
-  // This is a temporary minimal stub if full push fails size limits.
 }
