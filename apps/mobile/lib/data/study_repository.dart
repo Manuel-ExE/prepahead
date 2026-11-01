@@ -4,6 +4,7 @@ import 'package:drift/drift.dart';
 import 'package:uuid/uuid.dart';
 
 import '../models/study_models.dart';
+import '../models/student_progress.dart';
 import 'database.dart';
 import 'syllabus.dart';
 
@@ -13,14 +14,10 @@ class StudyRepository {
   final AppDatabase database;
   final Uuid _uuid = const Uuid();
 
-  Future<void> seedQuestionsIfEmpty(List<StudyQuestion> samples) async {
+  /// Adds newly bundled IDs without rewriting question rows used by attempts.
+  /// Content corrections should receive a new stable ID.
+  Future<void> syncBundledQuestions(List<StudyQuestion> samples) async {
     await database.transaction(() async {
-      final countExp = database.questions.id.count();
-      final row = await (database.selectOnly(
-        database.questions,
-      )..addColumns([countExp]))
-          .getSingle();
-      if ((row.read(countExp) ?? 0) > 0) return;
       await database.batch((batch) {
         batch.insertAll(
           database.questions,
@@ -66,6 +63,294 @@ class StudyRepository {
     await database.into(database.appSettings).insertOnConflictUpdate(
           AppSettingsCompanion.insert(key: 'welcome_completed', value: 'true'),
         );
+  }
+
+  Future<StudentGoals> loadStudentGoals() async {
+    final rows = await (database.select(database.appSettings)
+          ..where((table) => table.key.isIn([
+                'student_exam_date',
+                'student_target_score',
+                'student_school_choice',
+              ])))
+        .get();
+    final values = {for (final row in rows) row.key: row.value};
+    return StudentGoals(
+      examDate: DateTime.tryParse(values['student_exam_date'] ?? ''),
+      targetScore: int.tryParse(values['student_target_score'] ?? ''),
+      schoolChoice: values['student_school_choice'],
+    );
+  }
+
+  Future<void> saveStudentGoals(StudentGoals goals) async {
+    await database.transaction(() async {
+      Future<void> save(String key, String? value) async {
+        if (value == null || value.trim().isEmpty) {
+          await (database.delete(database.appSettings)
+                ..where((table) => table.key.equals(key)))
+              .go();
+        } else {
+          await database.into(database.appSettings).insertOnConflictUpdate(
+                AppSettingsCompanion.insert(key: key, value: value.trim()),
+              );
+        }
+      }
+
+      await save(
+        'student_exam_date',
+        goals.examDate == null
+            ? null
+            : DateTime(
+                goals.examDate!.year,
+                goals.examDate!.month,
+                goals.examDate!.day,
+              ).toIso8601String(),
+      );
+      await save('student_target_score', goals.targetScore?.toString());
+      await save('student_school_choice', goals.schoolChoice);
+    });
+  }
+
+  String createLeaderboardAlias() =>
+      'Learner-${_uuid.v4().substring(0, 4).toUpperCase()}';
+
+  Future<LeaderboardPreferences> loadLeaderboardPreferences() async {
+    return database.transaction(() async {
+      final rows = await (database.select(database.appSettings)
+            ..where((table) => table.key.isIn([
+                  'leaderboard_opted_in',
+                  'leaderboard_display_name',
+                  'leaderboard_opt_out_pending',
+                  'leaderboard_public_entry_id',
+                ])))
+          .get();
+      final values = {for (final row in rows) row.key: row.value};
+      var publicEntryId = values['leaderboard_public_entry_id'];
+      if (publicEntryId == null || publicEntryId.isEmpty) {
+        publicEntryId = _uuid.v4();
+        await database.into(database.appSettings).insertOnConflictUpdate(
+              AppSettingsCompanion.insert(
+                key: 'leaderboard_public_entry_id',
+                value: publicEntryId,
+              ),
+            );
+      }
+      return LeaderboardPreferences(
+        optedIn: values['leaderboard_opted_in'] == 'true',
+        displayName: values['leaderboard_display_name'],
+        optOutPending: values['leaderboard_opt_out_pending'] == 'true',
+        publicEntryId: publicEntryId,
+      );
+    });
+  }
+
+  Future<void> saveLeaderboardPreferences({
+    required bool optedIn,
+    required String displayName,
+  }) async {
+    final alias = displayName.trim();
+    if (optedIn) _validateLeaderboardAlias(alias);
+    await database.transaction(() async {
+      await database.into(database.appSettings).insertOnConflictUpdate(
+            AppSettingsCompanion.insert(
+              key: 'leaderboard_opted_in',
+              value: optedIn.toString(),
+            ),
+          );
+      if (alias.isNotEmpty) {
+        await database.into(database.appSettings).insertOnConflictUpdate(
+              AppSettingsCompanion.insert(
+                key: 'leaderboard_display_name',
+                value: alias,
+              ),
+            );
+      }
+      if (optedIn) {
+        await (database.delete(database.appSettings)
+              ..where(
+                  (table) => table.key.equals('leaderboard_opt_out_pending')))
+            .go();
+      } else {
+        await database.into(database.appSettings).insertOnConflictUpdate(
+              AppSettingsCompanion.insert(
+                key: 'leaderboard_opt_out_pending',
+                value: 'true',
+              ),
+            );
+      }
+    });
+  }
+
+  Future<void> clearLeaderboardOptOutPending() async {
+    await (database.delete(database.appSettings)
+          ..where((table) => table.key.equals('leaderboard_opt_out_pending')))
+        .go();
+  }
+
+  void _validateLeaderboardAlias(String alias) {
+    if (alias.length < 3 ||
+        alias.length > 24 ||
+        !RegExp(r'^[A-Za-z0-9][A-Za-z0-9 ._-]{0,22}[A-Za-z0-9]$')
+            .hasMatch(alias)) {
+      throw ArgumentError.value(
+        alias,
+        'displayName',
+        'Use 3–24 letters, numbers, spaces, dots, underscores or hyphens; '
+            'start and end with a letter or number.',
+      );
+    }
+  }
+
+  Future<Map<String, TopicConfidence>> loadTopicConfidence() async {
+    final setting = await (database.select(database.appSettings)
+          ..where((table) => table.key.equals('topic_confidence')))
+        .getSingleOrNull();
+    if (setting == null) return const {};
+    try {
+      final decoded = jsonDecode(setting.value);
+      if (decoded is! Map<String, dynamic>) return const {};
+      return {
+        for (final entry in decoded.entries)
+          if (entry.value == TopicConfidence.confident.name ||
+              entry.value == TopicConfidence.needsWork.name)
+            entry.key: TopicConfidence.values.byName(entry.value as String),
+      };
+    } on FormatException {
+      return const {};
+    } on ArgumentError {
+      return const {};
+    }
+  }
+
+  Future<void> setTopicConfidence({
+    required String subjectId,
+    required String topic,
+    required TopicConfidence? confidence,
+  }) async {
+    final key =
+        '${subjectId.trim().toLowerCase()}|${topic.trim().toLowerCase()}';
+    await database.transaction(() async {
+      final current = await loadTopicConfidence();
+      final updated = {...current};
+      if (confidence == null) {
+        updated.remove(key);
+      } else {
+        updated[key] = confidence;
+      }
+      await database.into(database.appSettings).insertOnConflictUpdate(
+            AppSettingsCompanion.insert(
+              key: 'topic_confidence',
+              value: jsonEncode({
+                for (final entry in updated.entries)
+                  entry.key: entry.value.name,
+              }),
+            ),
+          );
+    });
+  }
+
+  Future<StudyProgress> loadStudyProgress() async {
+    final answers = await (database.select(database.sessionAnswers)
+          ..where((table) => table.selectedOptionId.isNotNull()))
+        .get();
+    final answeredQuestionIds =
+        answers.map((answer) => answer.questionId).toSet();
+    final questionRows = answeredQuestionIds.isEmpty
+        ? <Question>[]
+        : await (database.select(database.questions)
+              ..where((table) => table.id.isIn(answeredQuestionIds)))
+            .get();
+    final correctByQuestion = {
+      for (final question in questionRows)
+        question.id: question.correctOptionId,
+    };
+    final correctAnswers = answers
+        .where((answer) =>
+            answer.selectedOptionId == correctByQuestion[answer.questionId])
+        .length;
+    final sessions = await (database.select(database.studySessions)
+          ..where((table) => table.status.equals('completed')))
+        .get();
+    final confidence = await loadTopicConfidence();
+    final activityDates = answers
+        .map(
+            (answer) => DateTime.fromMillisecondsSinceEpoch(answer.updatedAtMs))
+        .map((date) => DateTime(date.year, date.month, date.day))
+        .toSet();
+    final activitySetting = await (database.select(database.appSettings)
+          ..where((table) => table.key.equals('study_activity_dates')))
+        .getSingleOrNull();
+    if (activitySetting != null) {
+      try {
+        final decoded = jsonDecode(activitySetting.value);
+        if (decoded is List<dynamic>) {
+          for (final value in decoded.whereType<String>()) {
+            final date = DateTime.tryParse(value);
+            if (date != null) {
+              activityDates.add(DateTime(date.year, date.month, date.day));
+            }
+          }
+        }
+      } on FormatException {
+        // Answer timestamps remain available if the compact date ledger is bad.
+      }
+    }
+    var streak = 0;
+    var day = DateTime.now();
+    day = DateTime(day.year, day.month, day.day);
+    if (!activityDates.contains(day)) {
+      day = day.subtract(const Duration(days: 1));
+    }
+    while (activityDates.contains(day)) {
+      streak++;
+      day = day.subtract(const Duration(days: 1));
+    }
+    final bestStreakSetting = await (database.select(database.appSettings)
+          ..where((table) => table.key.equals('best_streak_days')))
+        .getSingleOrNull();
+    final savedBestStreak = int.tryParse(bestStreakSetting?.value ?? '') ?? 0;
+    final bestStreak = streak > savedBestStreak ? streak : savedBestStreak;
+    if (bestStreak > savedBestStreak) {
+      await database.into(database.appSettings).insertOnConflictUpdate(
+            AppSettingsCompanion.insert(
+              key: 'best_streak_days',
+              value: bestStreak.toString(),
+            ),
+          );
+    }
+    final now = DateTime.now();
+    final weekStartMs = DateTime(now.year, now.month, now.day)
+        .subtract(Duration(days: now.weekday - DateTime.monday))
+        .millisecondsSinceEpoch;
+    final weeklyCorrectAnswers = answers
+        .where((answer) =>
+            answer.updatedAtMs >= weekStartMs &&
+            answer.selectedOptionId == correctByQuestion[answer.questionId])
+        .length;
+    final weeklyAnsweredSessionIds = answers
+        .where((answer) => answer.updatedAtMs >= weekStartMs)
+        .map((answer) => answer.sessionId)
+        .toSet();
+    final weeklyCompletedSessions = sessions
+        .where((session) =>
+            session.updatedAtMs >= weekStartMs &&
+            weeklyAnsweredSessionIds.contains(session.id))
+        .length;
+    final confidentTopics = confidence.values
+        .where((state) => state == TopicConfidence.confident)
+        .length;
+    final streakBonusXp = StreakReward.bonusXpForBestStreak(bestStreak);
+    return StudyProgress(
+      xp: correctAnswers * 10 +
+          sessions.length * 25 +
+          confidentTopics * 15 +
+          streakBonusXp,
+      weeklyXp: weeklyCorrectAnswers * 10 + weeklyCompletedSessions * 25,
+      streakDays: streak,
+      bestStreakDays: bestStreak,
+      streakBonusXp: streakBonusXp,
+      completedSessions: sessions.length,
+      correctAnswers: correctAnswers,
+    );
   }
 
   Future<List<SubjectInfo>> availableSubjects() async {
@@ -164,13 +449,22 @@ class StudyRepository {
     ];
   }
 
-  Future<SessionSnapshot?> findActiveSession() async {
-    final session = await (database.select(database.studySessions)
+  Future<List<SessionSnapshot>> findActiveSessions() async {
+    final sessions = await (database.select(database.studySessions)
           ..where((table) => table.status.equals('in_progress'))
-          ..orderBy([(table) => OrderingTerm.desc(table.updatedAtMs)])
-          ..limit(1))
-        .getSingleOrNull();
-    return session == null ? null : loadSession(session.id);
+          ..orderBy([(table) => OrderingTerm.desc(table.updatedAtMs)]))
+        .get();
+    final snapshots = <SessionSnapshot>[];
+    for (final session in sessions) {
+      final snapshot = await loadSession(session.id);
+      if (snapshot != null) snapshots.add(snapshot);
+    }
+    return snapshots;
+  }
+
+  Future<SessionSnapshot?> findActiveSession() async {
+    final sessions = await findActiveSessions();
+    return sessions.isEmpty ? null : sessions.first;
   }
 
   Future<SessionSnapshot> startSession({
@@ -227,6 +521,14 @@ class StudyRepository {
     final deadlineAtMs =
         timeLimit == null ? null : now + timeLimit.inMilliseconds;
     await database.transaction(() async {
+      final activeSession = await (database.select(database.studySessions)
+            ..where((table) => table.status.equals('in_progress'))
+            ..limit(1))
+          .getSingleOrNull();
+      if (activeSession != null) {
+        throw StateError(
+            'Resume or finish your existing session before starting another.');
+      }
       await database.into(database.studySessions).insert(
             StudySessionsCompanion.insert(
               id: id,
@@ -317,8 +619,57 @@ class StudyRepository {
       await (database.update(database.studySessions)
             ..where((table) => table.id.equals(sessionId)))
           .write(StudySessionsCompanion(updatedAtMs: Value(now)));
+      if (optionId != null) await _recordStudyActivity(now);
     });
   }
+
+  Future<void> _recordStudyActivity(int timestampMs) async {
+    const key = 'study_activity_dates';
+    final existing = await (database.select(database.appSettings)
+          ..where((table) => table.key.equals(key)))
+        .getSingleOrNull();
+    final dates = <String>{};
+    if (existing != null) {
+      try {
+        final decoded = jsonDecode(existing.value);
+        if (decoded is List<dynamic>) {
+          for (final value in decoded.whereType<String>()) {
+            final parsed = DateTime.tryParse(value);
+            if (parsed != null) dates.add(_dateKey(parsed));
+          }
+        }
+      } on FormatException {
+        // Replace corrupted activity state with the date recorded below.
+      }
+    }
+    final date = DateTime.fromMillisecondsSinceEpoch(timestampMs);
+    dates.add(_dateKey(date));
+    final cutoff = DateTime(date.year, date.month, date.day)
+        .subtract(const Duration(days: 400));
+    final orderedDates = dates.toList()..sort();
+    var firstDayOfLatestRun = DateTime.parse(orderedDates.last);
+    while (dates.contains(
+      _dateKey(firstDayOfLatestRun.subtract(const Duration(days: 1))),
+    )) {
+      firstDayOfLatestRun =
+          firstDayOfLatestRun.subtract(const Duration(days: 1));
+    }
+    dates.removeWhere((value) {
+      final parsed = DateTime.tryParse(value);
+      return parsed == null ||
+          (parsed.isBefore(cutoff) && parsed.isBefore(firstDayOfLatestRun));
+    });
+    await database.into(database.appSettings).insertOnConflictUpdate(
+          AppSettingsCompanion.insert(
+            key: key,
+            value: jsonEncode(dates.toList()..sort()),
+          ),
+        );
+  }
+
+  String _dateKey(DateTime date) => '${date.year.toString().padLeft(4, '0')}-'
+      '${date.month.toString().padLeft(2, '0')}-'
+      '${date.day.toString().padLeft(2, '0')}';
 
   Future<void> updateCurrentIndex({
     required String sessionId,

@@ -1,16 +1,27 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
+import '../data/firestore_leaderboard_service.dart';
 import '../data/study_repository.dart';
 import '../models/study_models.dart';
+import '../models/student_progress.dart';
 import 'coverage_screen.dart';
+import 'leaderboard_screen.dart';
 import 'mock_exam_screen.dart';
 import 'mock_setup_screen.dart';
 import 'practice_session_screen.dart';
+import 'student_goals_screen.dart';
 import 'subject_picker_screen.dart';
 
 class PrepAheadHome extends StatefulWidget {
-  const PrepAheadHome({super.key, required this.repository});
+  const PrepAheadHome({
+    super.key,
+    required this.repository,
+    this.leaderboardService,
+  });
   final StudyRepository repository;
+  final FirestoreLeaderboardService? leaderboardService;
 
   @override
   State<PrepAheadHome> createState() => _PrepAheadHomeState();
@@ -29,27 +40,87 @@ class _PrepAheadHomeState extends State<PrepAheadHome> {
   void _refresh() {
     _state = Future.wait<Object?>([
       widget.repository.questionCount(),
-      widget.repository.findActiveSession(),
+      widget.repository.findActiveSessions(),
       widget.repository.availableSubjects(),
       widget.repository.topicPerformance(),
+      widget.repository.loadStudentGoals(),
+      widget.repository.loadStudyProgress(),
+      widget.repository.loadTopicConfidence(),
     ]).then(
-      (values) => _HomeState(
-        questionCount: values[0] as int,
-        activeSession: values[1] as SessionSnapshot?,
-        subjectCount: (values[2] as List<SubjectInfo>).length,
-        weakTopics: (values[3] as List<TopicStat>)
-            .where((stat) => stat.isWeak)
-            .take(3)
-            .toList(),
-      ),
+      (values) {
+        final progress = values[5] as StudyProgress;
+        unawaited(_syncLeaderboard(progress));
+        return _HomeState(
+          questionCount: values[0] as int,
+          activeSessions: values[1] as List<SessionSnapshot>,
+          subjectCount: (values[2] as List<SubjectInfo>).length,
+          weakTopics: (values[3] as List<TopicStat>)
+              .where((stat) => stat.isWeak)
+              .take(3)
+              .toList(),
+          goals: values[4] as StudentGoals,
+          progress: progress,
+          confidentTopics: (values[6] as Map<String, TopicConfidence>)
+              .values
+              .where((status) => status == TopicConfidence.confident)
+              .length,
+          needsWorkTopics: (values[6] as Map<String, TopicConfidence>)
+              .values
+              .where((status) => status == TopicConfidence.needsWork)
+              .length,
+        );
+      },
     );
   }
 
-  Future<void> _start({required bool resume, String? subjectId}) async {
+  Future<void> _syncLeaderboard(StudyProgress progress) async {
+    final service = widget.leaderboardService;
+    if (service == null) return;
+    try {
+      final preferences = await widget.repository.loadLeaderboardPreferences();
+      if (preferences.optOutPending) {
+        await service.deleteMyEntry(
+          publicEntryId: preferences.publicEntryId,
+        );
+        await widget.repository.clearLeaderboardOptOutPending();
+        return;
+      }
+      if (!preferences.optedIn) return;
+      final current = await widget.repository.loadLeaderboardPreferences();
+      if (current.optOutPending) {
+        await service.deleteMyEntry(publicEntryId: current.publicEntryId);
+        await widget.repository.clearLeaderboardOptOutPending();
+        return;
+      }
+      final alias = current.displayName;
+      if (!current.optedIn || alias == null || alias.isEmpty) return;
+      await service.publishOptInEntry(
+        publicEntryId: current.publicEntryId,
+        displayName: alias,
+        weeklyXp: progress.weeklyXp,
+        currentStreak: progress.streakDays,
+      );
+      final latest = await widget.repository.loadLeaderboardPreferences();
+      if (!latest.optedIn || latest.optOutPending) {
+        await service.deleteMyEntry(publicEntryId: latest.publicEntryId);
+        await widget.repository.clearLeaderboardOptOutPending();
+      }
+    } catch (error) {
+      debugPrint('Leaderboard sync will retry later: $error');
+    }
+  }
+
+  Future<void> _start({
+    required bool resume,
+    String? subjectId,
+    String? sessionId,
+  }) async {
     setState(() => _starting = true);
     try {
       final session = resume
-          ? await widget.repository.findActiveSession()
+          ? sessionId == null
+              ? await widget.repository.findActiveSession()
+              : await widget.repository.loadSession(sessionId)
           : await widget.repository.startSession(subjectId: subjectId);
       if (session == null || !mounted) return;
       await Navigator.of(context).push(
@@ -96,10 +167,34 @@ class _PrepAheadHomeState extends State<PrepAheadHome> {
     if (mounted) setState(_refresh);
   }
 
-  Future<void> _openCoverage() async {
+  Future<void> _openGoals() async {
+    await Navigator.of(context).push<bool>(
+      MaterialPageRoute(
+        builder: (_) => StudentGoalsScreen(repository: widget.repository),
+      ),
+    );
+    if (mounted) setState(_refresh);
+  }
+
+  Future<void> _openLeaderboard() async {
     await Navigator.of(context).push(
       MaterialPageRoute<void>(
-        builder: (_) => CoverageScreen(repository: widget.repository),
+        builder: (_) => LeaderboardScreen(
+          repository: widget.repository,
+          service: widget.leaderboardService,
+        ),
+      ),
+    );
+    if (mounted) setState(_refresh);
+  }
+
+  Future<void> _openCoverage({required bool canStartSession}) async {
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => CoverageScreen(
+          repository: widget.repository,
+          canStartSession: canStartSession,
+        ),
       ),
     );
     if (mounted) setState(_refresh);
@@ -147,7 +242,7 @@ class _PrepAheadHomeState extends State<PrepAheadHome> {
                 return const Center(child: CircularProgressIndicator());
               }
               final home = snapshot.data!;
-              final active = home.activeSession;
+              final activeSessions = home.activeSessions;
               final weakTopics = home.weakTopics;
               return RefreshIndicator(
                 onRefresh: () async => setState(_refresh),
@@ -178,7 +273,16 @@ class _PrepAheadHomeState extends State<PrepAheadHome> {
                           ),
                         ),
                         const Spacer(),
-                        const _OfflineBadge(),
+                        IconButton(
+                          tooltip: 'Weekly leaderboard',
+                          onPressed: _openLeaderboard,
+                          icon: const Icon(Icons.emoji_events_outlined),
+                        ),
+                        IconButton(
+                          tooltip: 'My JAMB goals',
+                          onPressed: _openGoals,
+                          icon: const Icon(Icons.person_outline_rounded),
+                        ),
                       ],
                     ),
                     const SizedBox(height: 24),
@@ -195,9 +299,14 @@ class _PrepAheadHomeState extends State<PrepAheadHome> {
                       style: TextStyle(fontSize: 15, color: Color(0xFF62717B)),
                     ),
                     const SizedBox(height: 20),
-                    if (active != null) ...[
+                    for (final active in activeSessions) ...[
                       _ContinueCard(
-                        onTap: _starting ? null : () => _start(resume: true),
+                        onTap: _starting
+                            ? null
+                            : () => _start(
+                                  resume: true,
+                                  sessionId: active.id,
+                                ),
                         title: active.mode == SessionMode.timedMock
                             ? 'Continue timed exam'
                             : 'Continue practice',
@@ -207,19 +316,48 @@ class _PrepAheadHomeState extends State<PrepAheadHome> {
                       ),
                       const SizedBox(height: 12),
                     ],
+                    if (activeSessions.isNotEmpty) ...[
+                      const Text(
+                        'Resume or finish an existing session before starting another.',
+                        style:
+                            TextStyle(fontSize: 12, color: Color(0xFF62717B)),
+                      ),
+                      const SizedBox(height: 12),
+                    ],
+                    _ExamGoalCard(goals: home.goals, onTap: _openGoals),
+                    const SizedBox(height: 11),
+                    _StudyMomentumCard(progress: home.progress),
+                    const SizedBox(height: 11),
+                    _LeaderboardShortcutCard(
+                      onlineReady: widget.leaderboardService != null,
+                      onTap: _openLeaderboard,
+                    ),
+                    const SizedBox(height: 11),
+                    _TopicChecklistPreviewCard(
+                      confident: home.confidentTopics,
+                      needsWork: home.needsWorkTopics,
+                      onTap: () => _openCoverage(
+                        canStartSession: activeSessions.isEmpty,
+                      ),
+                    ),
+                    const SizedBox(height: 20),
                     _MixedPracticeCard(
-                      onTap: _starting ? null : () => _start(resume: false),
+                      onTap: _starting || activeSessions.isNotEmpty
+                          ? null
+                          : () => _start(resume: false),
                       busy: _starting,
                     ),
                     const SizedBox(height: 11),
                     _MockExamCard(
-                      onTap: _starting ? null : _openMockSetup,
+                      onTap: _starting || activeSessions.isNotEmpty
+                          ? null
+                          : _openMockSetup,
                       busy: _starting,
                     ),
                     if (weakTopics.isNotEmpty) ...[
                       const SizedBox(height: 11),
                       _WeakTopicsCard(
-                        onTap: _starting
+                        onTap: _starting || activeSessions.isNotEmpty
                             ? null
                             : () => _practiseWeakTopics([
                                   for (final stat in weakTopics) stat.topic,
@@ -230,11 +368,17 @@ class _PrepAheadHomeState extends State<PrepAheadHome> {
                     ],
                     const SizedBox(height: 11),
                     _SubjectBrowseCard(
-                      onTap: _starting ? null : _chooseSubject,
+                      onTap: _starting || activeSessions.isNotEmpty
+                          ? null
+                          : _chooseSubject,
                       busy: _starting,
                     ),
                     const SizedBox(height: 11),
-                    _CoverageCard(onTap: _openCoverage),
+                    _CoverageCard(
+                      onTap: () => _openCoverage(
+                        canStartSession: activeSessions.isEmpty,
+                      ),
+                    ),
                     const SizedBox(height: 22),
                     Text(
                       'Available offline',
@@ -262,41 +406,358 @@ class _PrepAheadHomeState extends State<PrepAheadHome> {
 class _HomeState {
   const _HomeState({
     required this.questionCount,
-    required this.activeSession,
+    required this.activeSessions,
     required this.subjectCount,
     required this.weakTopics,
+    required this.goals,
+    required this.progress,
+    required this.confidentTopics,
+    required this.needsWorkTopics,
   });
 
   final int questionCount;
-  final SessionSnapshot? activeSession;
+  final List<SessionSnapshot> activeSessions;
   final int subjectCount;
   final List<TopicStat> weakTopics;
+  final StudentGoals goals;
+  final StudyProgress progress;
+  final int confidentTopics;
+  final int needsWorkTopics;
 }
 
-class _OfflineBadge extends StatelessWidget {
-  const _OfflineBadge();
+class _ExamGoalCard extends StatelessWidget {
+  const _ExamGoalCard({required this.goals, required this.onTap});
+
+  final StudentGoals goals;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final date = goals.examDate;
+    final days = date == null
+        ? null
+        : DateUtils.dateOnly(date)
+            .difference(DateUtils.dateOnly(DateTime.now()))
+            .inDays;
+    final headline = switch (days) {
+      null => 'Set your JAMB date',
+      < 0 => 'Your date has passed',
+      0 => 'Your exam is today',
+      _ => '$days days to go',
+    };
+    return Card(
+      color: const Color(0xFFFFE8D5),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(20),
+        child: Padding(
+          padding: const EdgeInsets.all(17),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Row(
+                children: [
+                  Icon(Icons.event_available_rounded, color: Color(0xFFDB5A25)),
+                  SizedBox(width: 8),
+                  Expanded(
+                    child: Text('YOUR JAMB COUNTDOWN',
+                        style: TextStyle(
+                            fontWeight: FontWeight.w800,
+                            fontSize: 11,
+                            letterSpacing: 1,
+                            color: Color(0xFF76513D))),
+                  ),
+                  Icon(Icons.edit_rounded, color: Color(0xFF9A5A35), size: 17),
+                ],
+              ),
+              const SizedBox(height: 8),
+              Text(headline,
+                  style: const TextStyle(
+                      fontSize: 26,
+                      fontWeight: FontWeight.w900,
+                      letterSpacing: -0.6,
+                      color: Color(0xFF38291F))),
+              if (goals.targetScore != null || goals.schoolChoice != null) ...[
+                const SizedBox(height: 10),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 6,
+                  children: [
+                    if (goals.targetScore != null)
+                      _GoalPill(
+                          icon: Icons.bolt_rounded,
+                          label: 'Target ${goals.targetScore}'),
+                    if (goals.schoolChoice != null &&
+                        goals.schoolChoice!.isNotEmpty)
+                      _GoalPill(
+                        icon: Icons.school_rounded,
+                        label: goals.schoolChoice!,
+                      ),
+                  ],
+                ),
+              ] else ...[
+                const SizedBox(height: 3),
+                const Text('Add your target score and school of choice',
+                    style: TextStyle(color: Color(0xFF76513D), fontSize: 13)),
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _GoalPill extends StatelessWidget {
+  const _GoalPill({required this.icon, required this.label});
+  final IconData icon;
+  final String label;
 
   @override
   Widget build(BuildContext context) => Container(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+        constraints: const BoxConstraints(maxWidth: 270),
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
         decoration: BoxDecoration(
-          color: const Color(0xFFE9F6F1),
-          borderRadius: BorderRadius.circular(30),
+          color: Colors.white.withValues(alpha: 0.72),
+          borderRadius: BorderRadius.circular(20),
         ),
-        child: const Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(Icons.cloud_off_rounded, size: 15, color: Color(0xFF08745D)),
-            SizedBox(width: 5),
+        child: Row(mainAxisSize: MainAxisSize.min, children: [
+          Icon(icon, size: 15, color: const Color(0xFF99512D)),
+          const SizedBox(width: 5),
+          Flexible(
+              child: Text(label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                      fontSize: 12, fontWeight: FontWeight.w700))),
+        ]),
+      );
+}
+
+class _StudyMomentumCard extends StatelessWidget {
+  const _StudyMomentumCard({required this.progress});
+  final StudyProgress progress;
+
+  @override
+  Widget build(BuildContext context) {
+    final nextLevel = ((progress.xp ~/ 100) + 1) * 100;
+    final progressInLevel = (progress.xp % 100) / 100;
+    final nextStreakReward = progress.nextStreakReward;
+    return Card(
+      color: const Color(0xFF332D27),
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Row(children: [
+            const Icon(Icons.local_fire_department_rounded,
+                color: Color(0xFFFFA25C), size: 25),
+            const SizedBox(width: 8),
+            const Expanded(
+              child: Text('Your study momentum',
+                  style: TextStyle(
+                      color: Colors.white,
+                      fontWeight: FontWeight.w800,
+                      fontSize: 16)),
+            ),
+            Text('${progress.xp} XP',
+                style: const TextStyle(
+                    color: Color(0xFFFFBE8D), fontWeight: FontWeight.w800)),
+          ]),
+          const SizedBox(height: 12),
+          Row(children: [
+            _MomentumMetric(
+                icon: Icons.local_fire_department_outlined,
+                label: progress.streakDays == 1
+                    ? '1 day streak'
+                    : '${progress.streakDays} day streak'),
+            const SizedBox(width: 16),
+            _MomentumMetric(
+                icon: Icons.task_alt_rounded,
+                label: '${progress.completedSessions} sets finished'),
+          ]),
+          const SizedBox(height: 11),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(8),
+            child: LinearProgressIndicator(
+              value: progressInLevel,
+              minHeight: 7,
+              backgroundColor: const Color(0xFF5E554C),
+              valueColor:
+                  const AlwaysStoppedAnimation<Color>(Color(0xFFFFA25C)),
+            ),
+          ),
+          const SizedBox(height: 5),
+          Text('${nextLevel - progress.xp} XP to your next level',
+              style: const TextStyle(color: Color(0xFFD8C8B9), fontSize: 11)),
+          const SizedBox(height: 4),
+          const Text(
+            'Earn XP with correct answers, finished sets and topics you understand.',
+            style: TextStyle(color: Color(0xFFBEB0A3), fontSize: 11),
+          ),
+          if (progress.bestStreakDays > 0) ...[
+            const SizedBox(height: 5),
             Text(
-              'On this device',
-              style: TextStyle(
-                fontWeight: FontWeight.w600,
-                fontSize: 12,
-                color: Color(0xFF08745D),
-              ),
+              'Personal best: ${progress.bestStreakDays} days · '
+              '${progress.streakBonusXp} reward XP earned',
+              style: const TextStyle(
+                  color: Color(0xFFFFBE8D),
+                  fontSize: 11,
+                  fontWeight: FontWeight.w700),
             ),
           ],
+          if (nextStreakReward != null) ...[
+            const SizedBox(height: 11),
+            Row(
+              children: [
+                const Icon(Icons.card_giftcard_rounded,
+                    size: 16, color: Color(0xFFFFBE8D)),
+                const SizedBox(width: 6),
+                Expanded(
+                  child: Text(
+                    'Next: ${nextStreakReward.title} · '
+                    '+${nextStreakReward.bonusXp} XP at '
+                    '${nextStreakReward.daysRequired} days',
+                    style: const TextStyle(
+                        color: Color(0xFFE7DDD4),
+                        fontSize: 11,
+                        fontWeight: FontWeight.w700),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 6),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(8),
+              child: LinearProgressIndicator(
+                value: (progress.bestStreakDays / nextStreakReward.daysRequired)
+                    .clamp(0.0, 1.0)
+                    .toDouble(),
+                minHeight: 5,
+                backgroundColor: const Color(0xFF5E554C),
+                valueColor:
+                    const AlwaysStoppedAnimation<Color>(Color(0xFFFFBE8D)),
+              ),
+            ),
+          ] else ...[
+            const SizedBox(height: 8),
+            const Text(
+              'You have unlocked every streak reward. Keep your best alive!',
+              style: TextStyle(
+                  color: Color(0xFFFFBE8D),
+                  fontSize: 11,
+                  fontWeight: FontWeight.w700),
+            ),
+          ],
+        ]),
+      ),
+    );
+  }
+}
+
+class _LeaderboardShortcutCard extends StatelessWidget {
+  const _LeaderboardShortcutCard({
+    required this.onlineReady,
+    required this.onTap,
+  });
+
+  final bool onlineReady;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Card(
+        color: const Color(0xFFE8F1F6),
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(20),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+            child: Row(
+              children: [
+                const CircleAvatar(
+                  backgroundColor: Color(0xFFD4E5EF),
+                  child: Icon(Icons.emoji_events_rounded,
+                      color: Color(0xFF365F78)),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text('Weekly leaderboard',
+                          style: TextStyle(fontWeight: FontWeight.w800)),
+                      const SizedBox(height: 4),
+                      Text(
+                        onlineReady
+                            ? 'See student standings · join only if you choose'
+                            : 'Firebase setup needed to compare scores online',
+                        style: const TextStyle(
+                            fontSize: 12, color: Color(0xFF62717B)),
+                      ),
+                    ],
+                  ),
+                ),
+                const Icon(Icons.chevron_right_rounded),
+              ],
+            ),
+          ),
+        ),
+      );
+}
+
+class _MomentumMetric extends StatelessWidget {
+  const _MomentumMetric({required this.icon, required this.label});
+  final IconData icon;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) =>
+      Row(mainAxisSize: MainAxisSize.min, children: [
+        Icon(icon, color: const Color(0xFFD8C7B8), size: 15),
+        const SizedBox(width: 5),
+        Text(label,
+            style: const TextStyle(color: Color(0xFFE7DDD4), fontSize: 12)),
+      ]);
+}
+
+class _TopicChecklistPreviewCard extends StatelessWidget {
+  const _TopicChecklistPreviewCard({
+    required this.confident,
+    required this.needsWork,
+    required this.onTap,
+  });
+
+  final int confident;
+  final int needsWork;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Card(
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(20),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+            child: Row(children: [
+              const CircleAvatar(
+                backgroundColor: Color(0xFFF7E8D9),
+                child: Icon(Icons.checklist_rounded, color: Color(0xFFDB5A25)),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text('My topic checklist',
+                          style: TextStyle(fontWeight: FontWeight.w800)),
+                      const SizedBox(height: 4),
+                      Text('$confident understood · $needsWork to revisit',
+                          style: const TextStyle(
+                              fontSize: 12, color: Color(0xFF78685E))),
+                    ]),
+              ),
+              const Icon(Icons.chevron_right_rounded),
+            ]),
+          ),
         ),
       );
 }

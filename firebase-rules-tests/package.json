@@ -1,0 +1,13 @@
+{
+  "name": "prepahead-firestore-rules-tests",
+  "private": true,
+  "version": "1.0.0",
+  "scripts": {
+    "test:rules": "node copy-rules.cjs && firebase emulators:exec --project demo-prepahead --only firestore --config firebase.json \"node rules.test.cjs\""
+  },
+  "devDependencies": {
+    "@firebase/rules-unit-testing": "^4.0.1",
+    "firebase": "^11.10.0",
+    "firebase-tools": "^14.11.0"
+  }
+}

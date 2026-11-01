@@ -41,10 +41,10 @@ List<StudyQuestion> parseQuestionPack(String source) {
     if (raw['schemaVersion'] != 1) {
       throw FormatException('$label has an unsupported schema version.');
     }
-    requiredText('subjectId');
-    requiredText('topic');
-    requiredText('questionText');
-    requiredText('explanation');
+    final subjectId = requiredText('subjectId');
+    final topic = requiredText('topic');
+    final prompt = requiredText('questionText');
+    final explanation = requiredText('explanation');
     final sourceLabel = requiredText('source');
     final licenseLabel = requiredText('license');
 
@@ -75,12 +75,12 @@ List<StudyQuestion> parseQuestionPack(String source) {
     }
     questions.add(StudyQuestion(
       id: id,
-      subjectId: raw['subjectId'] as String,
-      topic: raw['topic'] as String,
-      prompt: raw['questionText'] as String,
+      subjectId: subjectId,
+      topic: topic,
+      prompt: prompt,
       options: List.unmodifiable(options),
       correctOptionId: correctOptionId,
-      explanation: raw['explanation'] as String,
+      explanation: explanation,
       sourceLabel: '$sourceLabel ($licenseLabel)',
     ));
   }

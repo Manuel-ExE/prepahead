@@ -9,6 +9,11 @@ build/
 **/local.properties
 **/.gradle/
 
+# Node.js test tooling
+node_modules/
+firebase-rules-tests/firestore.rules
+firebase-rules-tests/*.log
+
 # IDE
 .idea/
 *.iml
@@ -18,7 +23,7 @@ build/
 .DS_Store
 Thumbs.db
 
-# Local Firebase credentials (future backend setup)
+# Local Firebase credentials
 **/firebase-adminsdk*.json
 **/service-account*.json
 .env
