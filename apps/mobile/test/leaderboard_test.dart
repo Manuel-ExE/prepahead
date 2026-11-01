@@ -78,7 +78,7 @@ void main() {
       await tester.scrollUntilVisible(
         offlineNotice,
         300,
-        scrollable: find.byType(Scrollable).last,
+        scrollable: find.byType(ListView),
       );
 
       expect(find.text('Firebase setup required'), findsOneWidget);
