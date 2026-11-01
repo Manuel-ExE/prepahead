@@ -8,9 +8,14 @@ import 'practice_session_screen.dart';
 /// Shows how much of the JAMB syllabus the local question pack covers
 /// and how much of it the student has practised.
 class CoverageScreen extends StatefulWidget {
-  const CoverageScreen({super.key, required this.repository});
+  const CoverageScreen({
+    super.key,
+    required this.repository,
+    this.canStartSession = true,
+  });
 
   final StudyRepository repository;
+  final bool canStartSession;
 
   @override
   State<CoverageScreen> createState() => _CoverageScreenState();
@@ -99,12 +104,20 @@ class _CoverageScreenState extends State<CoverageScreen> {
                       'much of it you have practised.',
                       style: TextStyle(color: Color(0xFF62717B), fontSize: 13),
                     ),
+                    if (!widget.canStartSession) ...[
+                      const SizedBox(height: 8),
+                      const Text(
+                        'Resume or finish your current session before starting more practice.',
+                        style:
+                            TextStyle(fontSize: 12, color: Color(0xFF62717B)),
+                      ),
+                    ],
                     const SizedBox(height: 12),
                     if (untouched.isNotEmpty) ...[
                       _UntouchedCard(
                         topics: untouched,
                         busy: _starting,
-                        onTap: _starting
+                        onTap: _starting || !widget.canStartSession
                             ? null
                             : () => _practiseUntouched(untouched),
                       ),

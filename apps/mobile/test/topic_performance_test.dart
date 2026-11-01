@@ -34,7 +34,7 @@ void main() {
       final database = AppDatabase.forTesting(NativeDatabase(file));
       final repository = StudyRepository(database);
 
-      await repository.seedQuestionsIfEmpty([
+      await repository.syncBundledQuestions([
         for (var i = 0; i < 4; i++) question('a$i', 'Algebra', 'B'),
         for (var i = 0; i < 4; i++) question('i$i', 'Indices', 'A'),
       ]);

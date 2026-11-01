@@ -13,14 +13,10 @@ class StudyRepository {
   final AppDatabase database;
   final Uuid _uuid = const Uuid();
 
-  Future<void> seedQuestionsIfEmpty(List<StudyQuestion> samples) async {
+  /// Adds newly bundled IDs without rewriting question rows used by attempts.
+  /// Content corrections should receive a new stable ID.
+  Future<void> syncBundledQuestions(List<StudyQuestion> samples) async {
     await database.transaction(() async {
-      final countExp = database.questions.id.count();
-      final row = await (database.selectOnly(
-        database.questions,
-      )..addColumns([countExp]))
-          .getSingle();
-      if ((row.read(countExp) ?? 0) > 0) return;
       await database.batch((batch) {
         batch.insertAll(
           database.questions,
@@ -164,13 +160,22 @@ class StudyRepository {
     ];
   }
 
-  Future<SessionSnapshot?> findActiveSession() async {
-    final session = await (database.select(database.studySessions)
+  Future<List<SessionSnapshot>> findActiveSessions() async {
+    final sessions = await (database.select(database.studySessions)
           ..where((table) => table.status.equals('in_progress'))
-          ..orderBy([(table) => OrderingTerm.desc(table.updatedAtMs)])
-          ..limit(1))
-        .getSingleOrNull();
-    return session == null ? null : loadSession(session.id);
+          ..orderBy([(table) => OrderingTerm.desc(table.updatedAtMs)]))
+        .get();
+    final snapshots = <SessionSnapshot>[];
+    for (final session in sessions) {
+      final snapshot = await loadSession(session.id);
+      if (snapshot != null) snapshots.add(snapshot);
+    }
+    return snapshots;
+  }
+
+  Future<SessionSnapshot?> findActiveSession() async {
+    final sessions = await findActiveSessions();
+    return sessions.isEmpty ? null : sessions.first;
   }
 
   Future<SessionSnapshot> startSession({
@@ -227,6 +232,14 @@ class StudyRepository {
     final deadlineAtMs =
         timeLimit == null ? null : now + timeLimit.inMilliseconds;
     await database.transaction(() async {
+      final activeSession = await (database.select(database.studySessions)
+            ..where((table) => table.status.equals('in_progress'))
+            ..limit(1))
+          .getSingleOrNull();
+      if (activeSession != null) {
+        throw StateError(
+            'Resume or finish your existing session before starting another.');
+      }
       await database.into(database.studySessions).insert(
             StudySessionsCompanion.insert(
               id: id,

@@ -39,7 +39,7 @@ void main() {
     var database = AppDatabase.forTesting(NativeDatabase(file));
     var repository = StudyRepository(database);
     expect(await repository.hasCompletedWelcome(), isFalse);
-    await repository.seedQuestionsIfEmpty(questions);
+    await repository.syncBundledQuestions(questions);
     final subjects = await repository.availableSubjects();
     expect(subjects, hasLength(4));
     expect(
@@ -48,6 +48,7 @@ void main() {
     final physicsSession = await repository.startSession(subjectId: 'physics');
     expect(physicsSession.questions, hasLength(1));
     expect(physicsSession.questions.single.subjectId, 'physics');
+    await repository.completeSession(physicsSession.id);
     final session = await repository.startSession(questionLimit: 4);
     await repository.saveAnswer(
         sessionId: session.id, questionId: 'q0', optionId: 'B');
@@ -90,7 +91,7 @@ void main() {
         explanation: 'Adding one and one gives two.',
         sourceLabel: 'Original demonstration content',
       );
-      await repository.seedQuestionsIfEmpty([question]);
+      await repository.syncBundledQuestions([question]);
       final session = await repository.startSession(
         questionLimit: 1,
         mode: SessionMode.timedMock,
@@ -144,7 +145,7 @@ void main() {
         explanation: 'Adding one and one gives two.',
         sourceLabel: 'Original demonstration content',
       );
-      await repository.seedQuestionsIfEmpty([question]);
+      await repository.syncBundledQuestions([question]);
       final session = await repository.startSession(
         questionLimit: 1,
         mode: SessionMode.timedMock,

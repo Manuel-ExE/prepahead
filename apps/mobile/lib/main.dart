@@ -13,7 +13,7 @@ Future<void> main() async {
   final repository = StudyRepository(database);
   try {
     final source = await rootBundle.loadString('assets/questions.json');
-    await repository.seedQuestionsIfEmpty(parseQuestionPack(source));
+    await repository.syncBundledQuestions(parseQuestionPack(source));
     runApp(PrepAheadApp(repository: repository));
   } catch (error) {
     runApp(StartupErrorApp(

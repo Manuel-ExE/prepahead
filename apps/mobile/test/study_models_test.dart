@@ -95,6 +95,21 @@ void main() {
           '(CC BY demonstration content)');
     });
 
+    test('trims validated text fields before storing them', () {
+      final question = validQuestion('q1')
+        ..['subjectId'] = '  mathematics  '
+        ..['topic'] = '  Algebra  '
+        ..['questionText'] = '  What is 1 + 1?  '
+        ..['explanation'] = '  Adding one and one gives two.  ';
+
+      final parsed = parseQuestionPack(jsonEncode([question])).single;
+
+      expect(parsed.subjectId, 'mathematics');
+      expect(parsed.topic, 'Algebra');
+      expect(parsed.prompt, 'What is 1 + 1?');
+      expect(parsed.explanation, 'Adding one and one gives two.');
+    });
+
     test('rejects an answer key that is not one of the options', () {
       final question = validQuestion('q1')..['correctOptionId'] = 'E';
       expect(() => parseQuestionPack(jsonEncode([question])),

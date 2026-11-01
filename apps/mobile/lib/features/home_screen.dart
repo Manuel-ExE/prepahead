@@ -29,13 +29,13 @@ class _PrepAheadHomeState extends State<PrepAheadHome> {
   void _refresh() {
     _state = Future.wait<Object?>([
       widget.repository.questionCount(),
-      widget.repository.findActiveSession(),
+      widget.repository.findActiveSessions(),
       widget.repository.availableSubjects(),
       widget.repository.topicPerformance(),
     ]).then(
       (values) => _HomeState(
         questionCount: values[0] as int,
-        activeSession: values[1] as SessionSnapshot?,
+        activeSessions: values[1] as List<SessionSnapshot>,
         subjectCount: (values[2] as List<SubjectInfo>).length,
         weakTopics: (values[3] as List<TopicStat>)
             .where((stat) => stat.isWeak)
@@ -45,11 +45,17 @@ class _PrepAheadHomeState extends State<PrepAheadHome> {
     );
   }
 
-  Future<void> _start({required bool resume, String? subjectId}) async {
+  Future<void> _start({
+    required bool resume,
+    String? subjectId,
+    String? sessionId,
+  }) async {
     setState(() => _starting = true);
     try {
       final session = resume
-          ? await widget.repository.findActiveSession()
+          ? sessionId == null
+              ? await widget.repository.findActiveSession()
+              : await widget.repository.loadSession(sessionId)
           : await widget.repository.startSession(subjectId: subjectId);
       if (session == null || !mounted) return;
       await Navigator.of(context).push(
@@ -96,10 +102,13 @@ class _PrepAheadHomeState extends State<PrepAheadHome> {
     if (mounted) setState(_refresh);
   }
 
-  Future<void> _openCoverage() async {
+  Future<void> _openCoverage({required bool canStartSession}) async {
     await Navigator.of(context).push(
       MaterialPageRoute<void>(
-        builder: (_) => CoverageScreen(repository: widget.repository),
+        builder: (_) => CoverageScreen(
+          repository: widget.repository,
+          canStartSession: canStartSession,
+        ),
       ),
     );
     if (mounted) setState(_refresh);
@@ -147,7 +156,7 @@ class _PrepAheadHomeState extends State<PrepAheadHome> {
                 return const Center(child: CircularProgressIndicator());
               }
               final home = snapshot.data!;
-              final active = home.activeSession;
+              final activeSessions = home.activeSessions;
               final weakTopics = home.weakTopics;
               return RefreshIndicator(
                 onRefresh: () async => setState(_refresh),
@@ -195,9 +204,14 @@ class _PrepAheadHomeState extends State<PrepAheadHome> {
                       style: TextStyle(fontSize: 15, color: Color(0xFF62717B)),
                     ),
                     const SizedBox(height: 20),
-                    if (active != null) ...[
+                    for (final active in activeSessions) ...[
                       _ContinueCard(
-                        onTap: _starting ? null : () => _start(resume: true),
+                        onTap: _starting
+                            ? null
+                            : () => _start(
+                                  resume: true,
+                                  sessionId: active.id,
+                                ),
                         title: active.mode == SessionMode.timedMock
                             ? 'Continue timed exam'
                             : 'Continue practice',
@@ -207,19 +221,31 @@ class _PrepAheadHomeState extends State<PrepAheadHome> {
                       ),
                       const SizedBox(height: 12),
                     ],
+                    if (activeSessions.isNotEmpty) ...[
+                      const Text(
+                        'Resume or finish an existing session before starting another.',
+                        style:
+                            TextStyle(fontSize: 12, color: Color(0xFF62717B)),
+                      ),
+                      const SizedBox(height: 12),
+                    ],
                     _MixedPracticeCard(
-                      onTap: _starting ? null : () => _start(resume: false),
+                      onTap: _starting || activeSessions.isNotEmpty
+                          ? null
+                          : () => _start(resume: false),
                       busy: _starting,
                     ),
                     const SizedBox(height: 11),
                     _MockExamCard(
-                      onTap: _starting ? null : _openMockSetup,
+                      onTap: _starting || activeSessions.isNotEmpty
+                          ? null
+                          : _openMockSetup,
                       busy: _starting,
                     ),
                     if (weakTopics.isNotEmpty) ...[
                       const SizedBox(height: 11),
                       _WeakTopicsCard(
-                        onTap: _starting
+                        onTap: _starting || activeSessions.isNotEmpty
                             ? null
                             : () => _practiseWeakTopics([
                                   for (final stat in weakTopics) stat.topic,
@@ -230,11 +256,17 @@ class _PrepAheadHomeState extends State<PrepAheadHome> {
                     ],
                     const SizedBox(height: 11),
                     _SubjectBrowseCard(
-                      onTap: _starting ? null : _chooseSubject,
+                      onTap: _starting || activeSessions.isNotEmpty
+                          ? null
+                          : _chooseSubject,
                       busy: _starting,
                     ),
                     const SizedBox(height: 11),
-                    _CoverageCard(onTap: _openCoverage),
+                    _CoverageCard(
+                      onTap: () => _openCoverage(
+                        canStartSession: activeSessions.isEmpty,
+                      ),
+                    ),
                     const SizedBox(height: 22),
                     Text(
                       'Available offline',
@@ -262,13 +294,13 @@ class _PrepAheadHomeState extends State<PrepAheadHome> {
 class _HomeState {
   const _HomeState({
     required this.questionCount,
-    required this.activeSession,
+    required this.activeSessions,
     required this.subjectCount,
     required this.weakTopics,
   });
 
   final int questionCount;
-  final SessionSnapshot? activeSession;
+  final List<SessionSnapshot> activeSessions;
   final int subjectCount;
   final List<TopicStat> weakTopics;
 }

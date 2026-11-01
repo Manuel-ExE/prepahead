@@ -10,15 +10,18 @@ PrepAhead is an offline-first examination-preparation platform for Nigerian stud
 - One-time welcome screen with the official motto; completion is saved locally.
 - Local SQLite persistence via Drift for bundled questions, practice sessions, and answers.
 - Original demonstration questions in Use of English, Mathematics, Physics, and Chemistry.
-- Pack schema validation before first-run seeding.
+- Pack schema validation before startup synchronization; new stable question IDs are inserted without rewriting existing question rows.
 - Offline practice with answer persistence, previous/next navigation, resume after app restart, explanations, and session review.
 - Data-backed, searchable subject picker that starts a session using the chosen subject's questions.
 - Score derived only from saved answers, clearly labeled as a practice result rather than an official JAMB score.
+- Timed mock exams with persisted deadlines, restart recovery, and answer review.
+- Syllabus coverage and topic-performance summaries based on the local question pack and saved attempts.
+- Startup synchronization that adds new bundled question IDs without rewriting questions used by saved attempts.
 - Flutter static analysis, unit tests, and a GitHub Actions workflow.
 
 ## Not implemented yet
 
-There is no Firebase backend, account system, cloud synchronization, timed CBT simulator, question-pack download/update flow, web administration dashboard, role-based publishing workflow, or store-ready release. The debug APK is built by GitHub Actions; this sandbox does not include Android build tools or a connected Android device. Deferred capabilities must not be treated as available.
+There is no Firebase backend, account system, cloud synchronization, full-length CBT simulator, remote question-pack download/update service, web administration dashboard, role-based publishing workflow, or store-ready release. The debug APK is built by GitHub Actions; this sandbox does not include Android build tools or a connected Android device. Deferred capabilities must not be treated as available.
 
 ## Repository structure
 

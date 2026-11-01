@@ -27,6 +27,7 @@ class _MockExamScreenState extends State<MockExamScreen>
   DateTime? _deadlineAt;
   int _durationSeconds = 0;
   int _remaining = 0;
+  Future<void>? _pendingAnswerSave;
   bool _busy = false;
   bool _submitting = false;
 
@@ -92,13 +93,16 @@ class _MockExamScreenState extends State<MockExamScreen>
     StudyQuestion question,
     String optionId,
   ) async {
+    if (_busy || _submitting) return;
     setState(() => _busy = true);
+    final save = widget.repository.saveAnswer(
+      sessionId: session.id,
+      questionId: question.id,
+      optionId: optionId,
+    );
+    _pendingAnswerSave = save;
     try {
-      await widget.repository.saveAnswer(
-        sessionId: session.id,
-        questionId: question.id,
-        optionId: optionId,
-      );
+      await save;
       if (mounted) setState(_reload);
     } catch (error) {
       if (mounted) {
@@ -107,11 +111,13 @@ class _MockExamScreenState extends State<MockExamScreen>
         ).showSnackBar(SnackBar(content: Text('Answer was not saved: $error')));
       }
     } finally {
+      if (identical(_pendingAnswerSave, save)) _pendingAnswerSave = null;
       if (mounted) setState(() => _busy = false);
     }
   }
 
   Future<void> _jump(int index) async {
+    if (_busy || _submitting) return;
     setState(() => _busy = true);
     try {
       await widget.repository.updateCurrentIndex(
@@ -137,6 +143,14 @@ class _MockExamScreenState extends State<MockExamScreen>
     final timeUsed =
         (_durationSeconds - _remaining).clamp(0, _durationSeconds).toInt();
     try {
+      final pendingSave = _pendingAnswerSave;
+      if (pendingSave != null) {
+        try {
+          await pendingSave;
+        } catch (_) {
+          // A failed answer write should not prevent submission.
+        }
+      }
       await widget.repository.completeSession(widget.sessionId);
       if (!mounted) return;
       await Navigator.of(context).pushReplacement(
@@ -158,6 +172,7 @@ class _MockExamScreenState extends State<MockExamScreen>
   }
 
   Future<void> _confirmSubmit(SessionSnapshot session) async {
+    if (_busy || _submitting) return;
     final unanswered = session.questions.length - session.answers.length;
     final confirmed = await showDialog<bool>(
       context: context,
@@ -235,7 +250,12 @@ class _MockExamScreenState extends State<MockExamScreen>
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
+  Widget build(BuildContext context) => PopScope(
+        canPop: !_submitting,
+        child: _buildScaffold(context),
+      );
+
+  Widget _buildScaffold(BuildContext context) => Scaffold(
         appBar:
             AppBar(title: _TimerChip(remaining: _remaining), centerTitle: true),
         body: FutureBuilder<SessionSnapshot?>(
@@ -299,7 +319,7 @@ class _MockExamScreenState extends State<MockExamScreen>
                         _OptionTile(
                           option: option,
                           selected: selected == option.id,
-                          busy: _busy,
+                          busy: _busy || _submitting,
                           onTap: () => _answer(session, question, option.id),
                         ),
                     ],
@@ -318,8 +338,9 @@ class _MockExamScreenState extends State<MockExamScreen>
                         Row(
                           children: [
                             OutlinedButton.icon(
-                              onPressed:
-                                  _busy ? null : () => _showNavigator(session),
+                              onPressed: _busy || _submitting
+                                  ? null
+                                  : () => _showNavigator(session),
                               icon:
                                   const Icon(Icons.grid_view_rounded, size: 18),
                               label: Text(
@@ -328,7 +349,7 @@ class _MockExamScreenState extends State<MockExamScreen>
                             ),
                             const Spacer(),
                             FilledButton(
-                              onPressed: _submitting
+                              onPressed: _submitting || _busy
                                   ? null
                                   : () => _confirmSubmit(session),
                               child:
@@ -341,7 +362,7 @@ class _MockExamScreenState extends State<MockExamScreen>
                           children: [
                             Expanded(
                               child: OutlinedButton(
-                                onPressed: index > 0 && !_busy
+                                onPressed: index > 0 && !_busy && !_submitting
                                     ? () => _jump(index - 1)
                                     : null,
                                 child: const Text('Previous'),
@@ -352,7 +373,8 @@ class _MockExamScreenState extends State<MockExamScreen>
                               child: FilledButton.tonal(
                                 onPressed:
                                     index < session.questions.length - 1 &&
-                                            !_busy
+                                            !_busy &&
+                                            !_submitting
                                         ? () => _jump(index + 1)
                                         : null,
                                 child: const Text('Next'),
