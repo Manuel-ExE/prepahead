@@ -47,8 +47,7 @@ class StudyRepository {
   /// launches can skip parsing and importing the asset entirely.
   Future<bool> isBundledPackSynced({required String packSource}) async {
     final setting = await (database.select(database.appSettings)
-          ..where((table) =>
-              table.key.equals('bundled_questions_fingerprint')))
+          ..where((table) => table.key.equals('bundled_questions_fingerprint')))
         .getSingleOrNull();
     return setting?.value == _questionPackFingerprint(packSource);
   }
@@ -219,8 +218,7 @@ class StudyRepository {
       }
       if (optedIn) {
         await (database.delete(database.appSettings)
-              ..where(
-                  (table) => table.key.equals('leaderboard_opt_out_pending')))
+              ..where((table) => table.key.equals('leaderboard_opt_out_pending')))
             .go();
       } else {
         await database.into(database.appSettings).insertOnConflictUpdate(
@@ -426,31 +424,26 @@ class StudyRepository {
 
   /// Per-topic accuracy, aggregated entirely in SQLite. This used to load
   /// every answer and question row into memory, which grew without bound
-  /// as a student practised; the join keeps startup and home-refresh RAM
-  /// usage flat regardless of history size.
+  /// as a student practised; the aggregate query keeps startup and
+  /// home-refresh RAM usage flat regardless of history size.
   Future<List<TopicStat>> topicPerformance() async {
-    final answers = database.sessionAnswers;
-    final questions = database.questions;
-    final attemptedExp = answers.id.count();
-    final correctExp = answers.id.count(
-      filter: answers.selectedOptionId.equalsExp(questions.correctOptionId),
-    );
-    final query = database.select(answers).join([
-      innerJoin(questions, questions.id.equalsExp(answers.questionId)),
-    ]);
-    query
-      ..addColumns(
-          [questions.subjectId, questions.topic, attemptedExp, correctExp])
-      ..where(answers.selectedOptionId.isNotNull())
-      ..groupBy([questions.subjectId, questions.topic]);
-    final rows = await query.get();
+    final rows = await database.customSelect(
+      'SELECT q.subject_id AS subjectId, q.topic AS topic, '
+      'COUNT(*) AS attempted, '
+      'SUM(CASE WHEN a.selected_option_id = q.correct_option_id '
+      'THEN 1 ELSE 0 END) AS correct '
+      'FROM session_answers AS a '
+      'INNER JOIN questions AS q ON q.id = a.question_id '
+      'WHERE a.selected_option_id IS NOT NULL '
+      'GROUP BY q.subject_id, q.topic',
+    ).get();
     final stats = [
       for (final row in rows)
         TopicStat(
-          topic: row.read(questions.topic)!,
-          subjectId: row.read(questions.subjectId)!,
-          attempted: row.read(attemptedExp) ?? 0,
-          correct: row.read(correctExp) ?? 0,
+          topic: row.read<String>('topic'),
+          subjectId: row.read<String>('subjectId'),
+          attempted: row.read<int>('attempted'),
+          correct: row.read<int>('correct'),
         ),
     ]..sort((a, b) => a.accuracy.compareTo(b.accuracy));
     return stats;
