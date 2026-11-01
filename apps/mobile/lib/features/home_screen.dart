@@ -178,10 +178,8 @@ class _PrepAheadHomeState extends State<PrepAheadHome> {
   }
 
   Future<void> _chooseSubject() async {
-    final subjectId = await Navigator.of(context).push<String>(
-      MaterialPageRoute(
-        builder: (_) => SubjectPickerScreen(repository: widget.repository),
-      ),
+    final subjectId = await _pushMenuPage<String>(
+      SubjectPickerScreen(repository: widget.repository),
     );
     if (subjectId != null && mounted) {
       await _start(resume: false, subjectId: subjectId);
@@ -200,10 +198,8 @@ class _PrepAheadHomeState extends State<PrepAheadHome> {
   }
 
   Future<void> _openMockSetup() async {
-    await Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) => MockSetupScreen(repository: widget.repository),
-      ),
+    await _pushMenuPage<void>(
+      MockSetupScreen(repository: widget.repository),
     );
     if (mounted) {
       setState(() {
@@ -213,10 +209,8 @@ class _PrepAheadHomeState extends State<PrepAheadHome> {
   }
 
   Future<void> _openGoals() async {
-    await Navigator.of(context).push<bool>(
-      MaterialPageRoute(
-        builder: (_) => StudentGoalsScreen(repository: widget.repository),
-      ),
+    await _pushMenuPage<bool>(
+      StudentGoalsScreen(repository: widget.repository),
     );
     if (mounted) {
       setState(() {
@@ -242,12 +236,10 @@ class _PrepAheadHomeState extends State<PrepAheadHome> {
   }
 
   Future<void> _openCoverage({required bool canStartSession}) async {
-    await Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) => CoverageScreen(
-          repository: widget.repository,
-          canStartSession: canStartSession,
-        ),
+    await _pushMenuPage<void>(
+      CoverageScreen(
+        repository: widget.repository,
+        canStartSession: canStartSession,
       ),
     );
     if (mounted) {
@@ -257,15 +249,38 @@ class _PrepAheadHomeState extends State<PrepAheadHome> {
     }
   }
 
+  Future<T?> _pushMenuPage<T>(Widget page) => Navigator.of(context).push<T>(
+        PageRouteBuilder<T>(
+          transitionDuration: const Duration(milliseconds: 300),
+          reverseTransitionDuration: const Duration(milliseconds: 240),
+          pageBuilder: (context, animation, secondaryAnimation) => page,
+          transitionsBuilder: (context, animation, secondaryAnimation, child) {
+            final opacity = animation.drive(
+              CurveTween(curve: Curves.easeOutCubic),
+            );
+            final slide = animation.drive(
+              Tween<Offset>(
+                begin: const Offset(0.035, 0),
+                end: Offset.zero,
+              ).chain(CurveTween(curve: Curves.easeOutCubic)),
+            );
+            return FadeTransition(
+              opacity: opacity,
+              child: SlideTransition(position: slide, child: child),
+            );
+          },
+        ),
+      );
+
   Future<void> _openCoverageFromMenu() async {
     final activeSessions = await widget.repository.findActiveSessions();
     if (!mounted) return;
     await _openCoverage(canStartSession: activeSessions.isEmpty);
   }
 
-  void _returnToHomeTop() {
+  Future<void> _returnToHomeTop() async {
     if (!_homeScrollController.hasClients) return;
-    _homeScrollController.animateTo(
+    await _homeScrollController.animateTo(
       0,
       duration: const Duration(milliseconds: 320),
       curve: Curves.easeOutCubic,
@@ -530,7 +545,7 @@ class _PrepAheadHomeState extends State<PrepAheadHome> {
       );
 }
 
-class _HomeBottomMenu extends StatelessWidget {
+class _HomeBottomMenu extends StatefulWidget {
   const _HomeBottomMenu({
     required this.onHome,
     required this.onBrowse,
@@ -539,11 +554,27 @@ class _HomeBottomMenu extends StatelessWidget {
     required this.onGoals,
   });
 
-  final VoidCallback onHome;
-  final VoidCallback onBrowse;
-  final VoidCallback onMockExam;
-  final VoidCallback onCoverage;
-  final VoidCallback onGoals;
+  final Future<void> Function() onHome;
+  final Future<void> Function() onBrowse;
+  final Future<void> Function() onMockExam;
+  final Future<void> Function() onCoverage;
+  final Future<void> Function() onGoals;
+
+  @override
+  State<_HomeBottomMenu> createState() => _HomeBottomMenuState();
+}
+
+class _HomeBottomMenuState extends State<_HomeBottomMenu> {
+  int _selectedIndex = 0;
+
+  Future<void> _activate(int index, Future<void> Function() action) async {
+    setState(() => _selectedIndex = index);
+    try {
+      await action();
+    } finally {
+      if (mounted) setState(() => _selectedIndex = 0);
+    }
+  }
 
   @override
   Widget build(BuildContext context) => SafeArea(
@@ -569,28 +600,32 @@ class _HomeBottomMenu extends StatelessWidget {
               _MenuIconButton(
                 tooltip: 'Home',
                 icon: Icons.home_outlined,
-                onPressed: onHome,
+                selected: _selectedIndex == 0,
+                onPressed: () => unawaited(_activate(0, widget.onHome)),
               ),
               _MenuIconButton(
                 tooltip: 'Browse subjects',
                 icon: Icons.search_rounded,
-                onPressed: onBrowse,
+                selected: _selectedIndex == 1,
+                onPressed: () => unawaited(_activate(1, widget.onBrowse)),
               ),
               _MenuIconButton(
                 tooltip: 'Mock exam',
                 icon: Icons.event_note_outlined,
-                onPressed: onMockExam,
+                selected: _selectedIndex == 2,
+                onPressed: () => unawaited(_activate(2, widget.onMockExam)),
               ),
               _MenuIconButton(
                 tooltip: 'Syllabus coverage',
                 icon: Icons.checklist_rounded,
-                onPressed: onCoverage,
+                selected: _selectedIndex == 3,
+                onPressed: () => unawaited(_activate(3, widget.onCoverage)),
               ),
               _MenuIconButton(
                 tooltip: 'My goals',
                 icon: Icons.person_outline_rounded,
-                onPressed: onGoals,
-                highlighted: true,
+                selected: _selectedIndex == 4,
+                onPressed: () => unawaited(_activate(4, widget.onGoals)),
               ),
             ],
           ),
@@ -603,24 +638,40 @@ class _MenuIconButton extends StatelessWidget {
     required this.tooltip,
     required this.icon,
     required this.onPressed,
-    this.highlighted = false,
+    required this.selected,
   });
 
   final String tooltip;
   final IconData icon;
   final VoidCallback onPressed;
-  final bool highlighted;
+  final bool selected;
 
   @override
   Widget build(BuildContext context) => Expanded(
         child: IconButton(
           tooltip: tooltip,
           onPressed: onPressed,
-          icon: Icon(icon, size: 21),
-          color: highlighted ? AppPalette.orangeInk : AppPalette.ink,
+          icon: AnimatedScale(
+            scale: selected ? 1.08 : 1,
+            duration: const Duration(milliseconds: 180),
+            curve: Curves.easeOutBack,
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 180),
+              curve: Curves.easeOutCubic,
+              width: 40,
+              height: 40,
+              decoration: BoxDecoration(
+                color: selected ? AppPalette.orangeTint : Colors.transparent,
+                shape: BoxShape.circle,
+              ),
+              child: Icon(
+                icon,
+                size: 21,
+                color: selected ? AppPalette.orangeInk : AppPalette.ink,
+              ),
+            ),
+          ),
           style: IconButton.styleFrom(
-            backgroundColor:
-                highlighted ? AppPalette.orangeTint : Colors.transparent,
             shape: const CircleBorder(),
             minimumSize: const Size(44, 44),
             maximumSize: const Size(52, 52),
