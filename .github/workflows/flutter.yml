@@ -43,7 +43,9 @@ jobs:
       - run: cmp ../../content/sample-questions/questions.json assets/questions.json
       - run: cmp ../../content/syllabus.json assets/syllabus.json
       - run: flutter pub get
-      - run: dart run build_runner build
+      # The committed drift generated file was produced by an older drift_dev;
+      # regenerate over it instead of failing on conflicting outputs.
+      - run: dart run build_runner build --delete-conflicting-outputs
       # TODO(content): the codebase is formatted in the pre-Dart-3.7 style.
       # Re-enable the format gate after a dedicated migration to the tall
       # style: dart format --output=none --set-exit-if-changed lib test
