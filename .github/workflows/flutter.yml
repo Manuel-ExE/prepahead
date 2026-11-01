@@ -6,6 +6,19 @@ on:
   pull_request:
 
 jobs:
+  firestore-rules:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: firebase-rules-tests/package-lock.json
+      - run: npm ci
+        working-directory: firebase-rules-tests
+      - run: npm run test:rules
+        working-directory: firebase-rules-tests
   content:
     runs-on: ubuntu-latest
     steps:
@@ -32,10 +45,26 @@ jobs:
       - run: dart format --output=none --set-exit-if-changed lib test
       - run: flutter analyze
       - run: flutter test
-      - run: flutter build apk --debug
+      - run: >-
+          flutter build apk --debug
+          --dart-define=FIREBASE_API_KEY="$FIREBASE_API_KEY"
+          --dart-define=FIREBASE_APP_ID="$FIREBASE_APP_ID"
+          --dart-define=FIREBASE_PROJECT_ID="$FIREBASE_PROJECT_ID"
+          --dart-define=FIREBASE_MESSAGING_SENDER_ID="$FIREBASE_MESSAGING_SENDER_ID"
+        env:
+          FIREBASE_API_KEY: ${{ secrets.FIREBASE_API_KEY }}
+          FIREBASE_APP_ID: ${{ secrets.FIREBASE_APP_ID }}
+          FIREBASE_PROJECT_ID: ${{ secrets.FIREBASE_PROJECT_ID }}
+          FIREBASE_MESSAGING_SENDER_ID: ${{ secrets.FIREBASE_MESSAGING_SENDER_ID }}
       - uses: actions/upload-artifact@v4
         with:
           name: prepahead-android-debug-apk
           path: apps/mobile/build/app/outputs/flutter-apk/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14
+      - uses: actions/upload-artifact@v4
+        with:
+          name: prepahead-mobile-pubspec-lock
+          path: apps/mobile/pubspec.lock
           if-no-files-found: error
           retention-days: 14

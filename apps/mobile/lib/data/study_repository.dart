@@ -110,6 +110,96 @@ class StudyRepository {
     });
   }
 
+  String createLeaderboardAlias() =>
+      'Learner-${_uuid.v4().substring(0, 4).toUpperCase()}';
+
+  Future<LeaderboardPreferences> loadLeaderboardPreferences() async {
+    return database.transaction(() async {
+      final rows = await (database.select(database.appSettings)
+            ..where((table) => table.key.isIn([
+                  'leaderboard_opted_in',
+                  'leaderboard_display_name',
+                  'leaderboard_opt_out_pending',
+                  'leaderboard_public_entry_id',
+                ])))
+          .get();
+      final values = {for (final row in rows) row.key: row.value};
+      var publicEntryId = values['leaderboard_public_entry_id'];
+      if (publicEntryId == null || publicEntryId.isEmpty) {
+        publicEntryId = _uuid.v4();
+        await database.into(database.appSettings).insertOnConflictUpdate(
+              AppSettingsCompanion.insert(
+                key: 'leaderboard_public_entry_id',
+                value: publicEntryId,
+              ),
+            );
+      }
+      return LeaderboardPreferences(
+        optedIn: values['leaderboard_opted_in'] == 'true',
+        displayName: values['leaderboard_display_name'],
+        optOutPending: values['leaderboard_opt_out_pending'] == 'true',
+        publicEntryId: publicEntryId,
+      );
+    });
+  }
+
+  Future<void> saveLeaderboardPreferences({
+    required bool optedIn,
+    required String displayName,
+  }) async {
+    final alias = displayName.trim();
+    if (optedIn) _validateLeaderboardAlias(alias);
+    await database.transaction(() async {
+      await database.into(database.appSettings).insertOnConflictUpdate(
+            AppSettingsCompanion.insert(
+              key: 'leaderboard_opted_in',
+              value: optedIn.toString(),
+            ),
+          );
+      if (alias.isNotEmpty) {
+        await database.into(database.appSettings).insertOnConflictUpdate(
+              AppSettingsCompanion.insert(
+                key: 'leaderboard_display_name',
+                value: alias,
+              ),
+            );
+      }
+      if (optedIn) {
+        await (database.delete(database.appSettings)
+              ..where(
+                  (table) => table.key.equals('leaderboard_opt_out_pending')))
+            .go();
+      } else {
+        await database.into(database.appSettings).insertOnConflictUpdate(
+              const AppSettingsCompanion.insert(
+                key: 'leaderboard_opt_out_pending',
+                value: 'true',
+              ),
+            );
+      }
+    });
+  }
+
+  Future<void> clearLeaderboardOptOutPending() async {
+    await (database.delete(database.appSettings)
+          ..where((table) => table.key.equals('leaderboard_opt_out_pending')))
+        .go();
+  }
+
+  void _validateLeaderboardAlias(String alias) {
+    if (alias.length < 3 ||
+        alias.length > 24 ||
+        !RegExp(r'^[A-Za-z0-9][A-Za-z0-9 ._-]{0,22}[A-Za-z0-9]$')
+            .hasMatch(alias)) {
+      throw ArgumentError.value(
+        alias,
+        'displayName',
+        'Use 3–24 letters, numbers, spaces, dots, underscores or hyphens; '
+            'start and end with a letter or number.',
+      );
+    }
+  }
+
   Future<Map<String, TopicConfidence>> loadTopicConfidence() async {
     final setting = await (database.select(database.appSettings)
           ..where((table) => table.key.equals('topic_confidence')))
@@ -186,6 +276,24 @@ class StudyRepository {
             (answer) => DateTime.fromMillisecondsSinceEpoch(answer.updatedAtMs))
         .map((date) => DateTime(date.year, date.month, date.day))
         .toSet();
+    final activitySetting = await (database.select(database.appSettings)
+          ..where((table) => table.key.equals('study_activity_dates')))
+        .getSingleOrNull();
+    if (activitySetting != null) {
+      try {
+        final decoded = jsonDecode(activitySetting.value);
+        if (decoded is List<dynamic>) {
+          for (final value in decoded.whereType<String>()) {
+            final date = DateTime.tryParse(value);
+            if (date != null) {
+              activityDates.add(DateTime(date.year, date.month, date.day));
+            }
+          }
+        }
+      } on FormatException {
+        // Answer timestamps remain available if the compact date ledger is bad.
+      }
+    }
     var streak = 0;
     var day = DateTime.now();
     day = DateTime(day.year, day.month, day.day);
@@ -196,12 +304,50 @@ class StudyRepository {
       streak++;
       day = day.subtract(const Duration(days: 1));
     }
+    final bestStreakSetting = await (database.select(database.appSettings)
+          ..where((table) => table.key.equals('best_streak_days')))
+        .getSingleOrNull();
+    final savedBestStreak = int.tryParse(bestStreakSetting?.value ?? '') ?? 0;
+    final bestStreak = streak > savedBestStreak ? streak : savedBestStreak;
+    if (bestStreak > savedBestStreak) {
+      await database.into(database.appSettings).insertOnConflictUpdate(
+            AppSettingsCompanion.insert(
+              key: 'best_streak_days',
+              value: bestStreak.toString(),
+            ),
+          );
+    }
+    final now = DateTime.now();
+    final weekStartMs = DateTime(now.year, now.month, now.day)
+        .subtract(Duration(days: now.weekday - DateTime.monday))
+        .millisecondsSinceEpoch;
+    final weeklyCorrectAnswers = answers
+        .where((answer) =>
+            answer.updatedAtMs >= weekStartMs &&
+            answer.selectedOptionId == correctByQuestion[answer.questionId])
+        .length;
+    final weeklyAnsweredSessionIds = answers
+        .where((answer) => answer.updatedAtMs >= weekStartMs)
+        .map((answer) => answer.sessionId)
+        .toSet();
+    final weeklyCompletedSessions = sessions
+        .where((session) =>
+            session.updatedAtMs >= weekStartMs &&
+            weeklyAnsweredSessionIds.contains(session.id))
+        .length;
     final confidentTopics = confidence.values
         .where((state) => state == TopicConfidence.confident)
         .length;
+    final streakBonusXp = StreakReward.bonusXpForBestStreak(bestStreak);
     return StudyProgress(
-      xp: correctAnswers * 10 + sessions.length * 25 + confidentTopics * 15,
+      xp: correctAnswers * 10 +
+          sessions.length * 25 +
+          confidentTopics * 15 +
+          streakBonusXp,
+      weeklyXp: weeklyCorrectAnswers * 10 + weeklyCompletedSessions * 25,
       streakDays: streak,
+      bestStreakDays: bestStreak,
+      streakBonusXp: streakBonusXp,
       completedSessions: sessions.length,
       correctAnswers: correctAnswers,
     );
@@ -473,8 +619,57 @@ class StudyRepository {
       await (database.update(database.studySessions)
             ..where((table) => table.id.equals(sessionId)))
           .write(StudySessionsCompanion(updatedAtMs: Value(now)));
+      if (optionId != null) await _recordStudyActivity(now);
     });
   }
+
+  Future<void> _recordStudyActivity(int timestampMs) async {
+    const key = 'study_activity_dates';
+    final existing = await (database.select(database.appSettings)
+          ..where((table) => table.key.equals(key)))
+        .getSingleOrNull();
+    final dates = <String>{};
+    if (existing != null) {
+      try {
+        final decoded = jsonDecode(existing.value);
+        if (decoded is List<dynamic>) {
+          for (final value in decoded.whereType<String>()) {
+            final parsed = DateTime.tryParse(value);
+            if (parsed != null) dates.add(_dateKey(parsed));
+          }
+        }
+      } on FormatException {
+        // Replace corrupted activity state with the date recorded below.
+      }
+    }
+    final date = DateTime.fromMillisecondsSinceEpoch(timestampMs);
+    dates.add(_dateKey(date));
+    final cutoff = DateTime(date.year, date.month, date.day)
+        .subtract(const Duration(days: 400));
+    final orderedDates = dates.toList()..sort();
+    var firstDayOfLatestRun = DateTime.parse(orderedDates.last);
+    while (dates.contains(
+      _dateKey(firstDayOfLatestRun.subtract(const Duration(days: 1))),
+    )) {
+      firstDayOfLatestRun =
+          firstDayOfLatestRun.subtract(const Duration(days: 1));
+    }
+    dates.removeWhere((value) {
+      final parsed = DateTime.tryParse(value);
+      return parsed == null ||
+          (parsed.isBefore(cutoff) && parsed.isBefore(firstDayOfLatestRun));
+    });
+    await database.into(database.appSettings).insertOnConflictUpdate(
+          AppSettingsCompanion.insert(
+            key: key,
+            value: jsonEncode(dates.toList()..sort()),
+          ),
+        );
+  }
+
+  String _dateKey(DateTime date) => '${date.year.toString().padLeft(4, '0')}-'
+      '${date.month.toString().padLeft(2, '0')}-'
+      '${date.day.toString().padLeft(2, '0')}';
 
   Future<void> updateCurrentIndex({
     required String sessionId,

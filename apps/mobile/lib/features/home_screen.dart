@@ -1,9 +1,13 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
+import '../data/firestore_leaderboard_service.dart';
 import '../data/study_repository.dart';
 import '../models/study_models.dart';
 import '../models/student_progress.dart';
 import 'coverage_screen.dart';
+import 'leaderboard_screen.dart';
 import 'mock_exam_screen.dart';
 import 'mock_setup_screen.dart';
 import 'practice_session_screen.dart';
@@ -11,8 +15,13 @@ import 'student_goals_screen.dart';
 import 'subject_picker_screen.dart';
 
 class PrepAheadHome extends StatefulWidget {
-  const PrepAheadHome({super.key, required this.repository});
+  const PrepAheadHome({
+    super.key,
+    required this.repository,
+    this.leaderboardService,
+  });
   final StudyRepository repository;
+  final FirestoreLeaderboardService? leaderboardService;
 
   @override
   State<PrepAheadHome> createState() => _PrepAheadHomeState();
@@ -38,26 +47,67 @@ class _PrepAheadHomeState extends State<PrepAheadHome> {
       widget.repository.loadStudyProgress(),
       widget.repository.loadTopicConfidence(),
     ]).then(
-      (values) => _HomeState(
-        questionCount: values[0] as int,
-        activeSessions: values[1] as List<SessionSnapshot>,
-        subjectCount: (values[2] as List<SubjectInfo>).length,
-        weakTopics: (values[3] as List<TopicStat>)
-            .where((stat) => stat.isWeak)
-            .take(3)
-            .toList(),
-        goals: values[4] as StudentGoals,
-        progress: values[5] as StudyProgress,
-        confidentTopics: (values[6] as Map<String, TopicConfidence>)
-            .values
-            .where((status) => status == TopicConfidence.confident)
-            .length,
-        needsWorkTopics: (values[6] as Map<String, TopicConfidence>)
-            .values
-            .where((status) => status == TopicConfidence.needsWork)
-            .length,
-      ),
+      (values) {
+        final progress = values[5] as StudyProgress;
+        unawaited(_syncLeaderboard(progress));
+        return _HomeState(
+          questionCount: values[0] as int,
+          activeSessions: values[1] as List<SessionSnapshot>,
+          subjectCount: (values[2] as List<SubjectInfo>).length,
+          weakTopics: (values[3] as List<TopicStat>)
+              .where((stat) => stat.isWeak)
+              .take(3)
+              .toList(),
+          goals: values[4] as StudentGoals,
+          progress: progress,
+          confidentTopics: (values[6] as Map<String, TopicConfidence>)
+              .values
+              .where((status) => status == TopicConfidence.confident)
+              .length,
+          needsWorkTopics: (values[6] as Map<String, TopicConfidence>)
+              .values
+              .where((status) => status == TopicConfidence.needsWork)
+              .length,
+        );
+      },
     );
+  }
+
+  Future<void> _syncLeaderboard(StudyProgress progress) async {
+    final service = widget.leaderboardService;
+    if (service == null) return;
+    try {
+      final preferences = await widget.repository.loadLeaderboardPreferences();
+      if (preferences.optOutPending) {
+        await service.deleteMyEntry(
+          publicEntryId: preferences.publicEntryId,
+        );
+        await widget.repository.clearLeaderboardOptOutPending();
+        return;
+      }
+      if (!preferences.optedIn) return;
+      final current = await widget.repository.loadLeaderboardPreferences();
+      if (current.optOutPending) {
+        await service.deleteMyEntry(publicEntryId: current.publicEntryId);
+        await widget.repository.clearLeaderboardOptOutPending();
+        return;
+      }
+      final alias = current.displayName;
+      if (!current.optedIn || alias == null || alias.isEmpty) return;
+      await service.publishOptInEntry(
+        publicEntryId: current.publicEntryId,
+        displayName: alias,
+        weeklyXp: progress.weeklyXp,
+        currentStreak: progress.streakDays,
+      );
+      final latest = await widget.repository.loadLeaderboardPreferences();
+      if (!latest.optedIn || latest.optOutPending) {
+        await service.deleteMyEntry(publicEntryId: latest.publicEntryId);
+        await widget.repository.clearLeaderboardOptOutPending();
+      }
+    } catch (error) {
+      debugPrint('Leaderboard sync will retry later: $error');
+    }
   }
 
   Future<void> _start({
@@ -121,6 +171,18 @@ class _PrepAheadHomeState extends State<PrepAheadHome> {
     await Navigator.of(context).push<bool>(
       MaterialPageRoute(
         builder: (_) => StudentGoalsScreen(repository: widget.repository),
+      ),
+    );
+    if (mounted) setState(_refresh);
+  }
+
+  Future<void> _openLeaderboard() async {
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => LeaderboardScreen(
+          repository: widget.repository,
+          service: widget.leaderboardService,
+        ),
       ),
     );
     if (mounted) setState(_refresh);
@@ -212,6 +274,11 @@ class _PrepAheadHomeState extends State<PrepAheadHome> {
                         ),
                         const Spacer(),
                         IconButton(
+                          tooltip: 'Weekly leaderboard',
+                          onPressed: _openLeaderboard,
+                          icon: const Icon(Icons.emoji_events_outlined),
+                        ),
+                        IconButton(
                           tooltip: 'My JAMB goals',
                           onPressed: _openGoals,
                           icon: const Icon(Icons.person_outline_rounded),
@@ -260,6 +327,11 @@ class _PrepAheadHomeState extends State<PrepAheadHome> {
                     _ExamGoalCard(goals: home.goals, onTap: _openGoals),
                     const SizedBox(height: 11),
                     _StudyMomentumCard(progress: home.progress),
+                    const SizedBox(height: 11),
+                    _LeaderboardShortcutCard(
+                      onlineReady: widget.leaderboardService != null,
+                      onTap: _openLeaderboard,
+                    ),
                     const SizedBox(height: 11),
                     _TopicChecklistPreviewCard(
                       confident: home.confidentTopics,
@@ -470,6 +542,7 @@ class _StudyMomentumCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final nextLevel = ((progress.xp ~/ 100) + 1) * 100;
     final progressInLevel = (progress.xp % 100) / 100;
+    final nextStreakReward = progress.nextStreakReward;
     return Card(
       color: const Color(0xFF332D27),
       child: Padding(
@@ -521,10 +594,114 @@ class _StudyMomentumCard extends StatelessWidget {
             'Earn XP with correct answers, finished sets and topics you understand.',
             style: TextStyle(color: Color(0xFFBEB0A3), fontSize: 11),
           ),
+          if (progress.bestStreakDays > 0) ...[
+            const SizedBox(height: 5),
+            Text(
+              'Personal best: ${progress.bestStreakDays} days · '
+              '${progress.streakBonusXp} reward XP earned',
+              style: const TextStyle(
+                  color: Color(0xFFFFBE8D),
+                  fontSize: 11,
+                  fontWeight: FontWeight.w700),
+            ),
+          ],
+          if (nextStreakReward != null) ...[
+            const SizedBox(height: 11),
+            Row(
+              children: [
+                const Icon(Icons.card_giftcard_rounded,
+                    size: 16, color: Color(0xFFFFBE8D)),
+                const SizedBox(width: 6),
+                Expanded(
+                  child: Text(
+                    'Next: ${nextStreakReward.title} · '
+                    '+${nextStreakReward.bonusXp} XP at '
+                    '${nextStreakReward.daysRequired} days',
+                    style: const TextStyle(
+                        color: Color(0xFFE7DDD4),
+                        fontSize: 11,
+                        fontWeight: FontWeight.w700),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 6),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(8),
+              child: LinearProgressIndicator(
+                value: (progress.bestStreakDays / nextStreakReward.daysRequired)
+                    .clamp(0.0, 1.0)
+                    .toDouble(),
+                minHeight: 5,
+                backgroundColor: const Color(0xFF5E554C),
+                valueColor:
+                    const AlwaysStoppedAnimation<Color>(Color(0xFFFFBE8D)),
+              ),
+            ),
+          ] else ...[
+            const SizedBox(height: 8),
+            const Text(
+              'You have unlocked every streak reward. Keep your best alive!',
+              style: TextStyle(
+                  color: Color(0xFFFFBE8D),
+                  fontSize: 11,
+                  fontWeight: FontWeight.w700),
+            ),
+          ],
         ]),
       ),
     );
   }
+}
+
+class _LeaderboardShortcutCard extends StatelessWidget {
+  const _LeaderboardShortcutCard({
+    required this.onlineReady,
+    required this.onTap,
+  });
+
+  final bool onlineReady;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Card(
+        color: const Color(0xFFE8F1F6),
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(20),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+            child: Row(
+              children: [
+                const CircleAvatar(
+                  backgroundColor: Color(0xFFD4E5EF),
+                  child: Icon(Icons.emoji_events_rounded,
+                      color: Color(0xFF365F78)),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text('Weekly leaderboard',
+                          style: TextStyle(fontWeight: FontWeight.w800)),
+                      const SizedBox(height: 4),
+                      Text(
+                        onlineReady
+                            ? 'See student standings · join only if you choose'
+                            : 'Firebase setup needed to compare scores online',
+                        style: const TextStyle(
+                            fontSize: 12, color: Color(0xFF62717B)),
+                      ),
+                    ],
+                  ),
+                ),
+                const Icon(Icons.chevron_right_rounded),
+              ],
+            ),
+          ),
+        ),
+      );
 }
 
 class _MomentumMetric extends StatelessWidget {

@@ -1,0 +1,92 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(uid) {
+      return isSignedIn() && request.auth.uid == uid;
+    }
+
+    function hasExactLeaderboardFields(data) {
+      return data.keys().hasAll([
+          'displayName',
+          'weekStart',
+          'weeklyXp',
+          'currentStreak',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'displayName',
+          'weekStart',
+          'weeklyXp',
+          'currentStreak',
+          'updatedAt'
+        ]);
+    }
+
+    function isValidLeaderboardEntry(data) {
+      return hasExactLeaderboardFields(data)
+        && data.displayName is string
+        && data.displayName.size() >= 3
+        && data.displayName.size() <= 24
+        && data.displayName.matches(
+          '^[A-Za-z0-9]([A-Za-z0-9 ._-]{0,22}[A-Za-z0-9])?$'
+        )
+        && data.weekStart is string
+        && data.weekStart.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+        && data.weeklyXp is int
+        && data.weeklyXp >= 0
+        && data.weeklyXp <= 100000
+        && data.currentStreak is int
+        && data.currentStreak >= 0
+        && data.currentStreak <= 10000
+        && data.updatedAt == request.time;
+    }
+
+    function ownsPublicEntry(publicEntryId) {
+      return isSignedIn()
+        && exists(/databases/$(database)/documents/leaderboardOwners/$(request.auth.uid))
+        && get(/databases/$(database)/documents/leaderboardOwners/$(request.auth.uid)).data.publicEntryId == publicEntryId;
+    }
+
+    function isValidOwnerMapping(data) {
+      return data.keys().hasAll(['publicEntryId', 'updatedAt'])
+        && data.keys().hasOnly(['publicEntryId', 'updatedAt'])
+        && data.publicEntryId is string
+        && data.publicEntryId.matches('^[0-9a-fA-F-]{36}$')
+        && data.updatedAt == request.time;
+    }
+
+    // The mapping ties an anonymous account to a random public document ID.
+    // Its document path contains the Firebase UID, so only that account can get
+    // or modify it. It is never listable by other students.
+    match /leaderboardOwners/{uid} {
+      allow get: if isOwner(uid);
+      allow list: if false;
+      allow create: if isOwner(uid)
+        && isValidOwnerMapping(request.resource.data)
+        && !exists(/databases/$(database)/documents/leaderboardEntries/$(request.resource.data.publicEntryId));
+      allow update: if isOwner(uid)
+        && isValidOwnerMapping(request.resource.data)
+        && request.resource.data.publicEntryId == resource.data.publicEntryId;
+      allow delete: if isOwner(uid)
+        && !exists(/databases/$(database)/documents/leaderboardEntries/$(resource.data.publicEntryId));
+    }
+
+    // Public rows contain no UID. Only the account mapped to the random row ID
+    // can create/update/delete it; signed-in students can read standings.
+    match /leaderboardEntries/{publicEntryId} {
+      allow get, list: if isSignedIn();
+      allow create, update: if ownsPublicEntry(publicEntryId)
+        && isValidLeaderboardEntry(request.resource.data);
+      allow delete: if ownsPublicEntry(publicEntryId);
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

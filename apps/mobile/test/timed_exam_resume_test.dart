@@ -93,7 +93,10 @@ class _FakeStudyRepository extends StudyRepository {
   @override
   Future<StudyProgress> loadStudyProgress() async => const StudyProgress(
         xp: 0,
+        weeklyXp: 0,
         streakDays: 0,
+        bestStreakDays: 0,
+        streakBonusXp: 0,
         completedSessions: 0,
         correctAnswers: 0,
       );

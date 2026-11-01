@@ -14,7 +14,8 @@ PrepAhead is an offline-first examination-preparation platform for Nigerian stud
 - Offline practice with answer persistence, previous/next navigation, resume after app restart, explanations, and session review.
 - Student-defined JAMB exam date countdown, preferred target score (0–400), and school of choice, saved locally.
 - Persistent syllabus checklist for topics marked “I understand this” or “Needs more practice”.
-- Lightweight study XP and answer-based streaks to make progress visible without presenting practice scores as official predictions.
+- Study XP, persistent best streaks, and one-time 3-, 7-, 14-, and 30-day streak rewards.
+- Optional pseudonymous weekly leaderboard using Firebase Anonymous Authentication and Cloud Firestore; only nickname, current-week XP, and current streak are shared after opt-in.
 - Practice feedback that shows the correct option, explains the reasoning, and prompts students to recall the concept in their own words.
 - Warm paper-and-orange visual system with readable goal cards and compact progress indicators.
 - Data-backed, searchable subject picker that starts a session using the chosen subject's questions.
@@ -26,7 +27,7 @@ PrepAhead is an offline-first examination-preparation platform for Nigerian stud
 
 ## Not implemented yet
 
-There is no Firebase backend, account system, cloud synchronization, full-length CBT simulator, remote question-pack download/update service, web administration dashboard, role-based publishing workflow, or store-ready release. The debug APK is built by GitHub Actions; this sandbox does not include Android build tools or a connected Android device. Deferred capabilities must not be treated as available.
+The repository includes Firebase client integration and restrictive Firestore rules, but it is not connected to a Firebase project yet. The online leaderboard stays disabled until a project is configured, Anonymous Authentication and Firestore are enabled, and the included rules/index are deployed. The board is a casual, self-reported ranking rather than an anti-cheat verified score. There is no full-length CBT simulator, remote question-pack download/update service, web administration dashboard, role-based publishing workflow, or store-ready release. The debug APK is built by GitHub Actions; this sandbox does not include Android build tools or a connected Android device. See [Firebase leaderboard setup](docs/FIREBASE_LEADERBOARD.md) before enabling online participation.
 
 ## Repository structure
 
@@ -46,7 +47,7 @@ The question asset under `apps/mobile/assets/` is a bundled copy of the canonica
 
 ## Prerequisites
 
-- Flutter stable with Dart 3.4 or later (the code was checked with Flutter 3.47.9 / Dart 3.13.7).
+- Flutter 3.27 or later with Dart 3.6 or later (the code was checked with Flutter 3.47.9 / Dart 3.13.7).
 - Android Studio or Android command-line tools and an Android SDK to produce an APK.
 
 ## Run and check
@@ -77,7 +78,7 @@ flutter build apk --debug
 
 The debug APK is normally written to `apps/mobile/build/app/outputs/flutter-apk/app-debug.apk`.
 
-After a branch push, the **Flutter checks and APK** GitHub Actions run builds this debug APK and uploads it as the `prepahead-android-debug-apk` artifact for 14 days. Open the successful run in the repository's **Actions** tab, download and unzip the artifact, then install `app-debug.apk` on an Android device. This is a development/debug build, not a Play Store release; Android may require permission to install apps from the chosen file source.
+After a branch push, the **Flutter checks and APK** GitHub Actions workflow runs the Firestore Emulator security-rule tests, validates the question content, analyzes and tests the Flutter app, and builds a debug APK. It uploads the APK as the `prepahead-android-debug-apk` artifact for 14 days. Open the successful run in the repository's **Actions** tab, download and unzip the artifact, then install `app-debug.apk` on an Android device. This is a development/debug build, not a Play Store release; Android may require permission to install apps from the chosen file source.
 
 ## Question content and rights
 
@@ -85,4 +86,4 @@ The bundled pack is original demonstration content created for PrepAhead and is 
 
 ## Current limitations and roadmap
 
-This first increment demonstrates a local-first practice loop only. See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for persistence boundaries and planned next slices, and [docs/TESTING.md](docs/TESTING.md) for what has and has not been verified. Do not configure production Firebase or add student personal data until the security, consent, data-retention, and administrative-role design is reviewed.
+Practice answers, goals, checklist state, streak records, and weekly XP calculation remain local. Firebase receives only a pseudonymous display name and the selected student's weekly XP/current streak after explicit participation. Review the [Firebase privacy/security notes](docs/FIREBASE_LEADERBOARD.md) before deploying a project. See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for data boundaries and [docs/TESTING.md](docs/TESTING.md) for validation coverage and remaining device checks.
