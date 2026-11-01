@@ -4,6 +4,7 @@ import 'package:drift/drift.dart';
 import 'package:uuid/uuid.dart';
 
 import '../models/study_models.dart';
+import '../models/student_progress.dart';
 import 'database.dart';
 import 'syllabus.dart';
 
@@ -62,6 +63,148 @@ class StudyRepository {
     await database.into(database.appSettings).insertOnConflictUpdate(
           AppSettingsCompanion.insert(key: 'welcome_completed', value: 'true'),
         );
+  }
+
+  Future<StudentGoals> loadStudentGoals() async {
+    final rows = await (database.select(database.appSettings)
+          ..where((table) => table.key.isIn([
+                'student_exam_date',
+                'student_target_score',
+                'student_school_choice',
+              ])))
+        .get();
+    final values = {for (final row in rows) row.key: row.value};
+    return StudentGoals(
+      examDate: DateTime.tryParse(values['student_exam_date'] ?? ''),
+      targetScore: int.tryParse(values['student_target_score'] ?? ''),
+      schoolChoice: values['student_school_choice'],
+    );
+  }
+
+  Future<void> saveStudentGoals(StudentGoals goals) async {
+    await database.transaction(() async {
+      Future<void> save(String key, String? value) async {
+        if (value == null || value.trim().isEmpty) {
+          await (database.delete(database.appSettings)
+                ..where((table) => table.key.equals(key)))
+              .go();
+        } else {
+          await database.into(database.appSettings).insertOnConflictUpdate(
+                AppSettingsCompanion.insert(key: key, value: value.trim()),
+              );
+        }
+      }
+
+      await save(
+        'student_exam_date',
+        goals.examDate == null
+            ? null
+            : DateTime(
+                goals.examDate!.year,
+                goals.examDate!.month,
+                goals.examDate!.day,
+              ).toIso8601String(),
+      );
+      await save('student_target_score', goals.targetScore?.toString());
+      await save('student_school_choice', goals.schoolChoice);
+    });
+  }
+
+  Future<Map<String, TopicConfidence>> loadTopicConfidence() async {
+    final setting = await (database.select(database.appSettings)
+          ..where((table) => table.key.equals('topic_confidence')))
+        .getSingleOrNull();
+    if (setting == null) return const {};
+    try {
+      final decoded = jsonDecode(setting.value);
+      if (decoded is! Map<String, dynamic>) return const {};
+      return {
+        for (final entry in decoded.entries)
+          if (entry.value == TopicConfidence.confident.name ||
+              entry.value == TopicConfidence.needsWork.name)
+            entry.key: TopicConfidence.values.byName(entry.value as String),
+      };
+    } on FormatException {
+      return const {};
+    } on ArgumentError {
+      return const {};
+    }
+  }
+
+  Future<void> setTopicConfidence({
+    required String subjectId,
+    required String topic,
+    required TopicConfidence? confidence,
+  }) async {
+    final key =
+        '${subjectId.trim().toLowerCase()}|${topic.trim().toLowerCase()}';
+    await database.transaction(() async {
+      final current = await loadTopicConfidence();
+      final updated = {...current};
+      if (confidence == null) {
+        updated.remove(key);
+      } else {
+        updated[key] = confidence;
+      }
+      await database.into(database.appSettings).insertOnConflictUpdate(
+            AppSettingsCompanion.insert(
+              key: 'topic_confidence',
+              value: jsonEncode({
+                for (final entry in updated.entries)
+                  entry.key: entry.value.name,
+              }),
+            ),
+          );
+    });
+  }
+
+  Future<StudyProgress> loadStudyProgress() async {
+    final answers = await (database.select(database.sessionAnswers)
+          ..where((table) => table.selectedOptionId.isNotNull()))
+        .get();
+    final answeredQuestionIds =
+        answers.map((answer) => answer.questionId).toSet();
+    final questionRows = answeredQuestionIds.isEmpty
+        ? <Question>[]
+        : await (database.select(database.questions)
+              ..where((table) => table.id.isIn(answeredQuestionIds)))
+            .get();
+    final correctByQuestion = {
+      for (final question in questionRows)
+        question.id: question.correctOptionId,
+    };
+    final correctAnswers = answers
+        .where((answer) =>
+            answer.selectedOptionId == correctByQuestion[answer.questionId])
+        .length;
+    final sessions = await (database.select(database.studySessions)
+          ..where((table) => table.status.equals('completed')))
+        .get();
+    final confidence = await loadTopicConfidence();
+    final activityDates = answers
+        .map(
+            (answer) => DateTime.fromMillisecondsSinceEpoch(answer.updatedAtMs))
+        .map((date) => DateTime(date.year, date.month, date.day))
+        .toSet();
+    var streak = 0;
+    var day = DateTime.now();
+    day = DateTime(day.year, day.month, day.day);
+    if (!activityDates.contains(day)) {
+      day = day.subtract(const Duration(days: 1));
+    }
+    while (activityDates.contains(day)) {
+      streak++;
+      day = day.subtract(const Duration(days: 1));
+    }
+    final confidentTopics = confidence.values
+        .where((state) => state == TopicConfidence.confident)
+        .length;
+    return StudyProgress(
+      xp: correctAnswers * 10 + sessions.length * 25 + confidentTopics * 15,
+      streakDays: streak,
+      completedSessions: sessions.length,
+      correctAnswers: correctAnswers,
+    );
   }
 
   Future<List<SubjectInfo>> availableSubjects() async {

@@ -29,15 +29,16 @@ class PrepAheadApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     const ink = Color(0xFF172A3A);
-    const green = Color(0xFF0A8F72);
+    const orange = Color(0xFFDB5A25);
+    const paper = Color(0xFFFBF5EB);
     return MaterialApp(
       title: 'PrepAhead',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
         useMaterial3: true,
         colorScheme: ColorScheme.fromSeed(
-            seedColor: green, primary: green, surface: const Color(0xFFF7F9F8)),
-        scaffoldBackgroundColor: const Color(0xFFF7F9F8),
+            seedColor: orange, primary: orange, surface: paper),
+        scaffoldBackgroundColor: paper,
         textTheme: const TextTheme(
           headlineMedium: TextStyle(
               fontWeight: FontWeight.w800, color: ink, letterSpacing: -0.7),
@@ -45,10 +46,24 @@ class PrepAheadApp extends StatelessWidget {
           bodyLarge: TextStyle(color: ink, height: 1.45),
         ),
         cardTheme: CardThemeData(
-            color: Colors.white,
+            color: const Color(0xFFFFFEFC),
             elevation: 0,
-            shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(20))),
+            shape:
+                RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+            margin: EdgeInsets.zero),
+        inputDecorationTheme: InputDecorationTheme(
+          filled: true,
+          fillColor: const Color(0xFFFFFEFC),
+          border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(16),
+              borderSide: const BorderSide(color: Color(0xFFE8DCCB))),
+          enabledBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(16),
+              borderSide: const BorderSide(color: Color(0xFFE8DCCB))),
+          focusedBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(16),
+              borderSide: const BorderSide(color: orange, width: 1.7)),
+        ),
       ),
       home: PrepAheadRoot(repository: repository),
     );

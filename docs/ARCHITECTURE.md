@@ -2,7 +2,7 @@
 
 ## Scope
 
-The Flutter Android app delivers an offline-first student practice slice with resumable practice sessions, timed mock exams, syllabus coverage, and local topic-performance summaries. Firebase services and the web admin dashboard are deliberately not configured in this increment.
+The Flutter Android app delivers an offline-first student practice slice with resumable practice sessions, timed mock exams, syllabus coverage, student-defined JAMB goals, and local topic-performance summaries. Firebase services and the web admin dashboard are deliberately not configured in this increment.
 
 ## Data flow
 
@@ -16,6 +16,8 @@ The Flutter Android app delivers an offline-first student practice slice with re
 8. `saveAnswer` upserts each answer locally as the student selects an option, then updates the session's last-modified timestamp. Timed answers are rejected after the persisted deadline.
 9. The active session index is persisted before navigation, so reopening the app can resume an in-progress session.
 10. Results are calculated from persisted answer values; unknown/unanswered values are not counted as correct.
+11. Student goals (exam date, preferred score, school choice) and self-rated topic confidence are stored as local `AppSettings` values; they are never sent to a service.
+12. Home XP is derived from correct saved answers, completed sessions, and topics the student marks as understood. The study streak is derived from answer activity dates, so no additional profile or activity table is required.
 
 ## Local schema
 
@@ -23,7 +25,7 @@ The Flutter Android app delivers an offline-first student practice slice with re
 - `StudySessions`: start/update timestamps, current index, status, mode, and optional timed-exam deadline.
 - `SessionQuestions`: stable ordered snapshot of question IDs used by a session.
 - `SessionAnswers`: one upsertable answer per session/question.
-- `AppSettings`: local key/value state such as first-launch welcome completion.
+- `AppSettings`: local key/value state for welcome completion, student goals, and the topic-confidence checklist.
 
 Schema version 3 adds timed-session mode and deadline fields. Version 2 added `AppSettings`; migrations from earlier versions preserve question rows and attempt history while adding the required tables/columns.
 

@@ -116,6 +116,9 @@ class _PracticeSessionScreenState extends State<PracticeSessionScreen> {
             final index = session.currentIndex;
             final question = session.questions[index];
             final selected = session.answers[question.id];
+            final correctOption = question.options.firstWhere(
+              (option) => option.id == question.correctOptionId,
+            );
             final answered =
                 session.answers.values.where((answer) => answer != null).length;
             final progress = (index + 1) / session.questions.length;
@@ -214,17 +217,33 @@ class _PracticeSessionScreenState extends State<PracticeSessionScreen> {
                               children: [
                                 Text(
                                     selected == question.correctOptionId
-                                        ? 'That’s right'
-                                        : 'Not quite',
+                                        ? 'That’s right · why it works'
+                                        : 'Not quite · let’s learn it',
                                     style: TextStyle(
                                         fontWeight: FontWeight.w700,
                                         color:
                                             selected == question.correctOptionId
                                                 ? const Color(0xFF08745D)
                                                 : const Color(0xFFA65A1A))),
+                                if (selected != question.correctOptionId) ...[
+                                  const SizedBox(height: 5),
+                                  Text(
+                                    'Correct answer: ${correctOption.id} · ${correctOption.text}',
+                                    style: const TextStyle(
+                                        fontWeight: FontWeight.w600),
+                                  ),
+                                ],
                                 const SizedBox(height: 5),
                                 Text(question.explanation,
                                     style: const TextStyle(height: 1.4)),
+                                const SizedBox(height: 8),
+                                const Text(
+                                  'Quick recall: explain the idea in your own words before moving on.',
+                                  style: TextStyle(
+                                      fontSize: 12,
+                                      fontStyle: FontStyle.italic,
+                                      color: Color(0xFF62717B)),
+                                ),
                               ]),
                         ),
                       ],

@@ -9,7 +9,7 @@ flutter analyze
 flutter test
 ```
 
-Current automated tests cover scoring of correct, incorrect, and unanswered responses; validation and normalization of question-pack data; file-backed SQLite recovery of answers, session position, and welcome completion; additive question-pack synchronization without rewriting saved history; single-active-session enforcement and recovery of legacy active sessions; subject/topic filtering and coverage; migration from schema version 1; and timed-exam deadline persistence, expiry, resume, and answer-submit gating.
+Current automated tests cover scoring of correct, incorrect, and unanswered responses; validation and normalization of question-pack data; file-backed SQLite recovery of answers, session position, and welcome completion; additive question-pack synchronization without rewriting saved history; single-active-session enforcement and recovery of legacy active sessions; subject/topic filtering and coverage; migration from schema version 1; timed-exam deadline persistence, expiry, resume, and answer-submit gating; student-goal and checklist persistence; XP/streak calculations; and score validation/save behavior in the goals form.
 
 The GitHub Actions **Flutter checks and APK** workflow runs content lint, verifies that bundled and canonical question/syllabus assets match, runs formatting, analysis, and tests, builds a debug APK, and uploads it as a 14-day artifact. A successful source test run does not replace device-level checks.
 

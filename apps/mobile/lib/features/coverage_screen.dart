@@ -3,6 +3,7 @@ import 'package:flutter/services.dart' show rootBundle;
 
 import '../data/study_repository.dart';
 import '../data/syllabus.dart';
+import '../models/student_progress.dart';
 import 'practice_session_screen.dart';
 
 /// Shows how much of the JAMB syllabus the local question pack covers
@@ -22,7 +23,7 @@ class CoverageScreen extends StatefulWidget {
 }
 
 class _CoverageScreenState extends State<CoverageScreen> {
-  late Future<List<TopicCoverage>> _coverage;
+  late Future<_CoveragePageData> _coverage;
   bool _starting = false;
 
   @override
@@ -32,11 +33,29 @@ class _CoverageScreenState extends State<CoverageScreen> {
   }
 
   void _load() {
-    _coverage = rootBundle.loadString('assets/syllabus.json').then(
-          (source) => widget.repository.syllabusCoverage(
-            parseSyllabus(source).subjects,
-          ),
-        );
+    _coverage =
+        rootBundle.loadString('assets/syllabus.json').then((source) async {
+      final coverage = await widget.repository.syllabusCoverage(
+        parseSyllabus(source).subjects,
+      );
+      final confidence = await widget.repository.loadTopicConfidence();
+      return _CoveragePageData(coverage: coverage, confidence: confidence);
+    });
+  }
+
+  String _topicKey(TopicCoverage topic) =>
+      '${topic.subjectId.toLowerCase()}|${topic.topic.toLowerCase()}';
+
+  Future<void> _setConfidence(
+    TopicCoverage topic,
+    TopicConfidence? confidence,
+  ) async {
+    await widget.repository.setTopicConfidence(
+      subjectId: topic.subjectId,
+      topic: topic.topic,
+      confidence: confidence,
+    );
+    if (mounted) setState(_load);
   }
 
   Future<void> _practiseUntouched(List<TopicCoverage> topics) async {
@@ -69,7 +88,7 @@ class _CoverageScreenState extends State<CoverageScreen> {
   Widget build(BuildContext context) => Scaffold(
         appBar: AppBar(title: const Text('Syllabus coverage')),
         body: SafeArea(
-          child: FutureBuilder<List<TopicCoverage>>(
+          child: FutureBuilder<_CoveragePageData>(
             future: _coverage,
             builder: (context, snapshot) {
               if (snapshot.hasError) {
@@ -83,7 +102,20 @@ class _CoverageScreenState extends State<CoverageScreen> {
               if (!snapshot.hasData) {
                 return const Center(child: CircularProgressIndicator());
               }
-              final coverage = snapshot.data!;
+              final data = snapshot.data!;
+              final coverage = data.coverage;
+              final confident = [
+                for (final topic in coverage)
+                  if (data.confidence[_topicKey(topic)] ==
+                      TopicConfidence.confident)
+                    topic,
+              ];
+              final needsWork = [
+                for (final topic in coverage)
+                  if (data.confidence[_topicKey(topic)] ==
+                      TopicConfidence.needsWork)
+                    topic,
+              ];
               if (coverage.isEmpty) {
                 return const Center(
                   child: Text('No syllabus topics are available yet.'),
@@ -100,10 +132,41 @@ class _CoverageScreenState extends State<CoverageScreen> {
                   padding: const EdgeInsets.fromLTRB(16, 12, 16, 28),
                   children: [
                     const Text(
-                      'Every JAMB topic for your four subjects, and how '
-                      'much of it you have practised.',
+                      'Track what feels solid and what still needs a little '
+                      'work. Your checklist stays on this device.',
                       style: TextStyle(color: Color(0xFF62717B), fontSize: 13),
                     ),
+                    const SizedBox(height: 14),
+                    const Text('YOUR TOPIC CHECKLISTS',
+                        style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w800,
+                            letterSpacing: 1,
+                            color: Color(0xFF78685E))),
+                    const SizedBox(height: 8),
+                    _TopicChecklistCard(
+                      title: 'I understand this',
+                      subtitle: 'Topics you feel ready to answer',
+                      topics: confident,
+                      icon: Icons.check_circle_rounded,
+                      color: const Color(0xFF13765D),
+                    ),
+                    const SizedBox(height: 8),
+                    _TopicChecklistCard(
+                      title: 'Needs more practice',
+                      subtitle: 'Your personal list of topics to revisit',
+                      topics: needsWork,
+                      icon: Icons.refresh_rounded,
+                      color: const Color(0xFFDB5A25),
+                    ),
+                    const SizedBox(height: 14),
+                    const Text('FULL JAMB SYLLABUS',
+                        style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w800,
+                            letterSpacing: 1,
+                            color: Color(0xFF78685E))),
+                    const SizedBox(height: 8),
                     if (!widget.canStartSession) ...[
                       const SizedBox(height: 8),
                       const Text(
@@ -124,7 +187,13 @@ class _CoverageScreenState extends State<CoverageScreen> {
                       const SizedBox(height: 12),
                     ],
                     for (final entry in bySubject.entries) ...[
-                      _SubjectCard(subjectName: entry.key, topics: entry.value),
+                      _SubjectCard(
+                        subjectName: entry.key,
+                        topics: entry.value,
+                        confidence: data.confidence,
+                        onConfidenceChanged: _setConfidence,
+                        topicKey: _topicKey,
+                      ),
                       const SizedBox(height: 12),
                     ],
                   ],
@@ -132,6 +201,59 @@ class _CoverageScreenState extends State<CoverageScreen> {
               );
             },
           ),
+        ),
+      );
+}
+
+class _CoveragePageData {
+  const _CoveragePageData({required this.coverage, required this.confidence});
+
+  final List<TopicCoverage> coverage;
+  final Map<String, TopicConfidence> confidence;
+}
+
+class _TopicChecklistCard extends StatelessWidget {
+  const _TopicChecklistCard({
+    required this.title,
+    required this.subtitle,
+    required this.topics,
+    required this.icon,
+    required this.color,
+  });
+
+  final String title;
+  final String subtitle;
+  final List<TopicCoverage> topics;
+  final IconData icon;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) => Card(
+        child: ExpansionTile(
+          leading: Icon(icon, color: color),
+          title:
+              Text(title, style: const TextStyle(fontWeight: FontWeight.w700)),
+          subtitle: Text('${topics.length} topics · $subtitle'),
+          childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+          children: [
+            if (topics.isEmpty)
+              const Align(
+                alignment: Alignment.centerLeft,
+                child: Padding(
+                  padding: EdgeInsets.only(bottom: 8),
+                  child: Text('Choose a status in the syllabus below.'),
+                ),
+              )
+            else
+              for (final topic in topics)
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 4),
+                    child: Text('• ${topic.subjectName}  ·  ${topic.topic}'),
+                  ),
+                ),
+          ],
         ),
       );
 }
@@ -209,10 +331,20 @@ class _UntouchedCard extends StatelessWidget {
 }
 
 class _SubjectCard extends StatelessWidget {
-  const _SubjectCard({required this.subjectName, required this.topics});
+  const _SubjectCard({
+    required this.subjectName,
+    required this.topics,
+    required this.confidence,
+    required this.onConfidenceChanged,
+    required this.topicKey,
+  });
 
   final String subjectName;
   final List<TopicCoverage> topics;
+  final Map<String, TopicConfidence> confidence;
+  final Future<void> Function(TopicCoverage, TopicConfidence?)
+      onConfidenceChanged;
+  final String Function(TopicCoverage) topicKey;
 
   @override
   Widget build(BuildContext context) {
@@ -251,7 +383,12 @@ class _SubjectCard extends StatelessWidget {
             ),
             const SizedBox(height: 10),
             for (final topic in topics) ...[
-              _TopicRow(topic: topic),
+              _TopicRow(
+                topic: topic,
+                confidence: confidence[topicKey(topic)],
+                onConfidenceChanged: (value) =>
+                    onConfidenceChanged(topic, value),
+              ),
               if (topic != topics.last) const SizedBox(height: 11),
             ],
           ],
@@ -262,9 +399,15 @@ class _SubjectCard extends StatelessWidget {
 }
 
 class _TopicRow extends StatelessWidget {
-  const _TopicRow({required this.topic});
+  const _TopicRow({
+    required this.topic,
+    required this.confidence,
+    required this.onConfidenceChanged,
+  });
 
   final TopicCoverage topic;
+  final TopicConfidence? confidence;
+  final ValueChanged<TopicConfidence?> onConfidenceChanged;
 
   @override
   Widget build(BuildContext context) {
@@ -286,6 +429,41 @@ class _TopicRow extends StatelessWidget {
       children: [
         Row(
           children: [
+            PopupMenuButton<String>(
+              tooltip: 'Update your topic checklist',
+              padding: EdgeInsets.zero,
+              constraints: const BoxConstraints(minWidth: 190),
+              onSelected: (value) => onConfidenceChanged(
+                value == 'confident'
+                    ? TopicConfidence.confident
+                    : value == 'needsWork'
+                        ? TopicConfidence.needsWork
+                        : null,
+              ),
+              itemBuilder: (context) => const [
+                PopupMenuItem(
+                    value: 'confident', child: Text('I understand this')),
+                PopupMenuItem(
+                    value: 'needsWork', child: Text('Needs more practice')),
+                PopupMenuItem(value: 'clear', child: Text('Clear my status')),
+              ],
+              child: Padding(
+                padding: const EdgeInsets.only(right: 8),
+                child: Icon(
+                  confidence == TopicConfidence.confident
+                      ? Icons.check_circle_rounded
+                      : confidence == TopicConfidence.needsWork
+                          ? Icons.refresh_rounded
+                          : Icons.radio_button_unchecked_rounded,
+                  color: confidence == TopicConfidence.confident
+                      ? const Color(0xFF13765D)
+                      : confidence == TopicConfidence.needsWork
+                          ? const Color(0xFFDB5A25)
+                          : const Color(0xFF9A8D84),
+                  size: 20,
+                ),
+              ),
+            ),
             Expanded(
               child: Text(
                 topic.topic,
@@ -295,11 +473,14 @@ class _TopicRow extends StatelessWidget {
                 ),
               ),
             ),
-            Text(
-              status,
-              style: const TextStyle(fontSize: 11, color: Color(0xFF71808A)),
-            ),
           ],
+        ),
+        Padding(
+          padding: const EdgeInsets.only(left: 48),
+          child: Text(
+            status,
+            style: const TextStyle(fontSize: 11, color: Color(0xFF71808A)),
+          ),
         ),
         const SizedBox(height: 6),
         ClipRRect(

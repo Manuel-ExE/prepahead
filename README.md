@@ -2,7 +2,7 @@
 
 **Prepare today. Be ready tomorrow.**
 
-PrepAhead is an offline-first examination-preparation platform for Nigerian students. This repository currently contains the first student-app increment: a native Flutter Android app with a one-time welcome screen, searchable local subjects, original demonstration questions, a local SQLite store, resumable practice sessions, answer explanations, and score review. It is a development starter—not a complete product or an official JAMB question bank.
+PrepAhead is an offline-first examination-preparation platform for Nigerian students. This repository contains a native Flutter Android app with searchable local subjects, original demonstration questions, resumable practice, student-defined JAMB goals, and a warm, progress-focused dashboard. It is a development starter—not a complete product or an official JAMB question bank.
 
 ## Implemented now
 
@@ -12,6 +12,11 @@ PrepAhead is an offline-first examination-preparation platform for Nigerian stud
 - Original demonstration questions in Use of English, Mathematics, Physics, and Chemistry.
 - Pack schema validation before startup synchronization; new stable question IDs are inserted without rewriting existing question rows.
 - Offline practice with answer persistence, previous/next navigation, resume after app restart, explanations, and session review.
+- Student-defined JAMB exam date countdown, preferred target score (0–400), and school of choice, saved locally.
+- Persistent syllabus checklist for topics marked “I understand this” or “Needs more practice”.
+- Lightweight study XP and answer-based streaks to make progress visible without presenting practice scores as official predictions.
+- Practice feedback that shows the correct option, explains the reasoning, and prompts students to recall the concept in their own words.
+- Warm paper-and-orange visual system with readable goal cards and compact progress indicators.
 - Data-backed, searchable subject picker that starts a session using the chosen subject's questions.
 - Score derived only from saved answers, clearly labeled as a practice result rather than an official JAMB score.
 - Timed mock exams with persisted deadlines, restart recovery, and answer review.
@@ -29,8 +34,8 @@ There is no Firebase backend, account system, cloud synchronization, full-length
 apps/mobile/                 Flutter Android student app
   assets/questions.json      Bundled copy of the original demo pack
   lib/data/                  Drift database, repository, pack validation
-  lib/features/              Welcome, home, subject picker, practice, results
-  lib/models/                 Question/session/score models
+  lib/features/              Welcome, home, goals, syllabus, practice, results
+  lib/models/                 Question/session/score/student-progress models
   test/                       Unit tests
 content/sample-questions/    Canonical original demo question data
 docs/                         Architecture and testing notes

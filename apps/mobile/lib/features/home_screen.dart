@@ -2,10 +2,12 @@ import 'package:flutter/material.dart';
 
 import '../data/study_repository.dart';
 import '../models/study_models.dart';
+import '../models/student_progress.dart';
 import 'coverage_screen.dart';
 import 'mock_exam_screen.dart';
 import 'mock_setup_screen.dart';
 import 'practice_session_screen.dart';
+import 'student_goals_screen.dart';
 import 'subject_picker_screen.dart';
 
 class PrepAheadHome extends StatefulWidget {
@@ -32,6 +34,9 @@ class _PrepAheadHomeState extends State<PrepAheadHome> {
       widget.repository.findActiveSessions(),
       widget.repository.availableSubjects(),
       widget.repository.topicPerformance(),
+      widget.repository.loadStudentGoals(),
+      widget.repository.loadStudyProgress(),
+      widget.repository.loadTopicConfidence(),
     ]).then(
       (values) => _HomeState(
         questionCount: values[0] as int,
@@ -41,6 +46,16 @@ class _PrepAheadHomeState extends State<PrepAheadHome> {
             .where((stat) => stat.isWeak)
             .take(3)
             .toList(),
+        goals: values[4] as StudentGoals,
+        progress: values[5] as StudyProgress,
+        confidentTopics: (values[6] as Map<String, TopicConfidence>)
+            .values
+            .where((status) => status == TopicConfidence.confident)
+            .length,
+        needsWorkTopics: (values[6] as Map<String, TopicConfidence>)
+            .values
+            .where((status) => status == TopicConfidence.needsWork)
+            .length,
       ),
     );
   }
@@ -97,6 +112,15 @@ class _PrepAheadHomeState extends State<PrepAheadHome> {
     await Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) => MockSetupScreen(repository: widget.repository),
+      ),
+    );
+    if (mounted) setState(_refresh);
+  }
+
+  Future<void> _openGoals() async {
+    await Navigator.of(context).push<bool>(
+      MaterialPageRoute(
+        builder: (_) => StudentGoalsScreen(repository: widget.repository),
       ),
     );
     if (mounted) setState(_refresh);
@@ -187,7 +211,11 @@ class _PrepAheadHomeState extends State<PrepAheadHome> {
                           ),
                         ),
                         const Spacer(),
-                        const _OfflineBadge(),
+                        IconButton(
+                          tooltip: 'My JAMB goals',
+                          onPressed: _openGoals,
+                          icon: const Icon(Icons.person_outline_rounded),
+                        ),
                       ],
                     ),
                     const SizedBox(height: 24),
@@ -202,6 +230,18 @@ class _PrepAheadHomeState extends State<PrepAheadHome> {
                     const Text(
                       'Choose what you want to practise today.',
                       style: TextStyle(fontSize: 15, color: Color(0xFF62717B)),
+                    ),
+                    const SizedBox(height: 20),
+                    _ExamGoalCard(goals: home.goals, onTap: _openGoals),
+                    const SizedBox(height: 11),
+                    _StudyMomentumCard(progress: home.progress),
+                    const SizedBox(height: 11),
+                    _TopicChecklistPreviewCard(
+                      confident: home.confidentTopics,
+                      needsWork: home.needsWorkTopics,
+                      onTap: () => _openCoverage(
+                        canStartSession: activeSessions.isEmpty,
+                      ),
                     ),
                     const SizedBox(height: 20),
                     for (final active in activeSessions) ...[
@@ -297,38 +337,252 @@ class _HomeState {
     required this.activeSessions,
     required this.subjectCount,
     required this.weakTopics,
+    required this.goals,
+    required this.progress,
+    required this.confidentTopics,
+    required this.needsWorkTopics,
   });
 
   final int questionCount;
   final List<SessionSnapshot> activeSessions;
   final int subjectCount;
   final List<TopicStat> weakTopics;
+  final StudentGoals goals;
+  final StudyProgress progress;
+  final int confidentTopics;
+  final int needsWorkTopics;
 }
 
-class _OfflineBadge extends StatelessWidget {
-  const _OfflineBadge();
+class _ExamGoalCard extends StatelessWidget {
+  const _ExamGoalCard({required this.goals, required this.onTap});
+
+  final StudentGoals goals;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final date = goals.examDate;
+    final days = date == null
+        ? null
+        : DateUtils.dateOnly(date)
+            .difference(DateUtils.dateOnly(DateTime.now()))
+            .inDays;
+    final headline = switch (days) {
+      null => 'Set your JAMB date',
+      < 0 => 'Your date has passed',
+      0 => 'Your exam is today',
+      _ => '$days days to go',
+    };
+    return Card(
+      color: const Color(0xFFFFE8D5),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(20),
+        child: Padding(
+          padding: const EdgeInsets.all(17),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  const Icon(Icons.event_available_rounded,
+                      color: Color(0xFFDB5A25)),
+                  const SizedBox(width: 8),
+                  const Expanded(
+                    child: Text('YOUR JAMB COUNTDOWN',
+                        style: TextStyle(
+                            fontWeight: FontWeight.w800,
+                            fontSize: 11,
+                            letterSpacing: 1,
+                            color: Color(0xFF76513D))),
+                  ),
+                  const Icon(Icons.edit_rounded,
+                      color: Color(0xFF9A5A35), size: 17),
+                ],
+              ),
+              const SizedBox(height: 8),
+              Text(headline,
+                  style: const TextStyle(
+                      fontSize: 26,
+                      fontWeight: FontWeight.w900,
+                      letterSpacing: -0.6,
+                      color: Color(0xFF38291F))),
+              if (goals.targetScore != null || goals.schoolChoice != null) ...[
+                const SizedBox(height: 10),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 6,
+                  children: [
+                    if (goals.targetScore != null)
+                      _GoalPill(
+                          icon: Icons.bolt_rounded,
+                          label: 'Target ${goals.targetScore}'),
+                    if (goals.schoolChoice != null &&
+                        goals.schoolChoice!.isNotEmpty)
+                      _GoalPill(
+                        icon: Icons.school_rounded,
+                        label: goals.schoolChoice!,
+                      ),
+                  ],
+                ),
+              ] else ...[
+                const SizedBox(height: 3),
+                const Text('Add your target score and school of choice',
+                    style: TextStyle(color: Color(0xFF76513D), fontSize: 13)),
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _GoalPill extends StatelessWidget {
+  const _GoalPill({required this.icon, required this.label});
+  final IconData icon;
+  final String label;
 
   @override
   Widget build(BuildContext context) => Container(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+        constraints: const BoxConstraints(maxWidth: 270),
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
         decoration: BoxDecoration(
-          color: const Color(0xFFE9F6F1),
-          borderRadius: BorderRadius.circular(30),
+          color: Colors.white.withValues(alpha: 0.72),
+          borderRadius: BorderRadius.circular(20),
         ),
-        child: const Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(Icons.cloud_off_rounded, size: 15, color: Color(0xFF08745D)),
-            SizedBox(width: 5),
-            Text(
-              'On this device',
-              style: TextStyle(
-                fontWeight: FontWeight.w600,
-                fontSize: 12,
-                color: Color(0xFF08745D),
-              ),
+        child: Row(mainAxisSize: MainAxisSize.min, children: [
+          Icon(icon, size: 15, color: const Color(0xFF99512D)),
+          const SizedBox(width: 5),
+          Flexible(
+              child: Text(label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                      fontSize: 12, fontWeight: FontWeight.w700))),
+        ]),
+      );
+}
+
+class _StudyMomentumCard extends StatelessWidget {
+  const _StudyMomentumCard({required this.progress});
+  final StudyProgress progress;
+
+  @override
+  Widget build(BuildContext context) {
+    final nextLevel = ((progress.xp ~/ 100) + 1) * 100;
+    final progressInLevel = (progress.xp % 100) / 100;
+    return Card(
+      color: const Color(0xFF332D27),
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Row(children: [
+            const Icon(Icons.local_fire_department_rounded,
+                color: Color(0xFFFFA25C), size: 25),
+            const SizedBox(width: 8),
+            const Expanded(
+              child: Text('Your study momentum',
+                  style: TextStyle(
+                      color: Colors.white,
+                      fontWeight: FontWeight.w800,
+                      fontSize: 16)),
             ),
-          ],
+            Text('${progress.xp} XP',
+                style: const TextStyle(
+                    color: Color(0xFFFFBE8D), fontWeight: FontWeight.w800)),
+          ]),
+          const SizedBox(height: 12),
+          Row(children: [
+            _MomentumMetric(
+                icon: Icons.local_fire_department_outlined,
+                label: progress.streakDays == 1
+                    ? '1 day streak'
+                    : '${progress.streakDays} day streak'),
+            const SizedBox(width: 16),
+            _MomentumMetric(
+                icon: Icons.task_alt_rounded,
+                label: '${progress.completedSessions} sets finished'),
+          ]),
+          const SizedBox(height: 11),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(8),
+            child: LinearProgressIndicator(
+              value: progressInLevel,
+              minHeight: 7,
+              backgroundColor: const Color(0xFF5E554C),
+              valueColor:
+                  const AlwaysStoppedAnimation<Color>(Color(0xFFFFA25C)),
+            ),
+          ),
+          const SizedBox(height: 5),
+          Text('${nextLevel - progress.xp} XP to your next level',
+              style: const TextStyle(color: Color(0xFFD8C8B9), fontSize: 11)),
+          const SizedBox(height: 4),
+          const Text(
+            'Earn XP with correct answers, finished sets and topics you understand.',
+            style: TextStyle(color: Color(0xFFBEB0A3), fontSize: 11),
+          ),
+        ]),
+      ),
+    );
+  }
+}
+
+class _MomentumMetric extends StatelessWidget {
+  const _MomentumMetric({required this.icon, required this.label});
+  final IconData icon;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) =>
+      Row(mainAxisSize: MainAxisSize.min, children: [
+        Icon(icon, color: const Color(0xFFD8C7B8), size: 15),
+        const SizedBox(width: 5),
+        Text(label,
+            style: const TextStyle(color: Color(0xFFE7DDD4), fontSize: 12)),
+      ]);
+}
+
+class _TopicChecklistPreviewCard extends StatelessWidget {
+  const _TopicChecklistPreviewCard({
+    required this.confident,
+    required this.needsWork,
+    required this.onTap,
+  });
+
+  final int confident;
+  final int needsWork;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Card(
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(20),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+            child: Row(children: [
+              const CircleAvatar(
+                backgroundColor: Color(0xFFF7E8D9),
+                child: Icon(Icons.checklist_rounded, color: Color(0xFFDB5A25)),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text('My topic checklist',
+                          style: TextStyle(fontWeight: FontWeight.w800)),
+                      const SizedBox(height: 4),
+                      Text('$confident understood · $needsWork to revisit',
+                          style: const TextStyle(
+                              fontSize: 12, color: Color(0xFF78685E))),
+                    ]),
+              ),
+              const Icon(Icons.chevron_right_rounded),
+            ]),
+          ),
         ),
       );
 }
