@@ -473,6 +473,7 @@ class StudyRepository {
     Set<String>? topics,
     SessionMode mode = SessionMode.practice,
     Duration? timeLimit,
+    PomodoroPreset? pomodoroPreset,
   }) async {
     if (mode == SessionMode.timedMock &&
         (timeLimit == null || timeLimit.inMicroseconds <= 0)) {
@@ -487,6 +488,13 @@ class StudyRepository {
         timeLimit,
         'timeLimit',
         'Practice sessions cannot have a time limit.',
+      );
+    }
+    if (pomodoroPreset != null && mode != SessionMode.practice) {
+      throw ArgumentError.value(
+        pomodoroPreset,
+        'pomodoroPreset',
+        'Pomodoro presets are only available for practice sessions.',
       );
     }
 
@@ -518,8 +526,11 @@ class StudyRepository {
 
     final id = _uuid.v4();
     final now = DateTime.now().millisecondsSinceEpoch;
-    final deadlineAtMs =
-        timeLimit == null ? null : now + timeLimit.inMilliseconds;
+    final deadlineAtMs = timeLimit != null
+        ? now + timeLimit.inMilliseconds
+        : pomodoroPreset == null
+            ? null
+            : now + pomodoroPreset.focusSeconds * 1000;
     await database.transaction(() async {
       final activeSession = await (database.select(database.studySessions)
             ..where((table) => table.status.equals('in_progress'))
@@ -536,6 +547,11 @@ class StudyRepository {
               updatedAtMs: now,
               mode: Value(mode.name),
               deadlineAtMs: Value(deadlineAtMs),
+              pomodoroFocusSeconds: Value(pomodoroPreset?.focusSeconds),
+              pomodoroBreakSeconds: Value(pomodoroPreset?.breakSeconds),
+              pomodoroPhase: Value(
+                pomodoroPreset == null ? null : PomodoroPhase.focus.name,
+              ),
             ),
           );
       await database.batch((batch) {
@@ -550,6 +566,57 @@ class StudyRepository {
       });
     });
     return (await loadSession(id))!;
+  }
+
+  /// Advances an expired Pomodoro phase, or skips the current break early.
+  /// Completing a focus phase increments the number of finished focus blocks.
+  Future<void> advancePomodoroPhase({
+    required String sessionId,
+    bool skipBreak = false,
+  }) async {
+    await database.transaction(() async {
+      final session = await (database.select(database.studySessions)
+            ..where((table) => table.id.equals(sessionId)))
+          .getSingleOrNull();
+      if (session == null) throw StateError('Study session was not found.');
+      final phase = pomodoroPhaseFromStorage(session.pomodoroPhase);
+      final focusSeconds = session.pomodoroFocusSeconds;
+      final breakSeconds = session.pomodoroBreakSeconds;
+      final deadlineAtMs = session.deadlineAtMs;
+      if (session.status != 'in_progress' ||
+          session.mode != SessionMode.practice.name ||
+          phase == null ||
+          focusSeconds == null ||
+          breakSeconds == null ||
+          deadlineAtMs == null) {
+        throw StateError('This practice session has no active Pomodoro timer.');
+      }
+
+      final now = DateTime.now().millisecondsSinceEpoch;
+      final maySkipBreak = skipBreak && phase == PomodoroPhase.breakTime;
+      if (now < deadlineAtMs && !maySkipBreak) {
+        throw StateError('The current Pomodoro phase has not ended yet.');
+      }
+
+      final nextPhase = phase == PomodoroPhase.focus
+          ? PomodoroPhase.breakTime
+          : PomodoroPhase.focus;
+      final nextDurationSeconds =
+          nextPhase == PomodoroPhase.focus ? focusSeconds : breakSeconds;
+      await (database.update(database.studySessions)
+            ..where((table) => table.id.equals(sessionId)))
+          .write(
+        StudySessionsCompanion(
+          pomodoroPhase: Value(nextPhase.name),
+          deadlineAtMs: Value(now + nextDurationSeconds * 1000),
+          pomodoroCyclesCompleted: Value(
+            session.pomodoroCyclesCompleted +
+                (phase == PomodoroPhase.focus ? 1 : 0),
+          ),
+          updatedAtMs: Value(now),
+        ),
+      );
+    });
   }
 
   Future<SessionSnapshot?> loadSession(String sessionId) async {
@@ -597,6 +664,10 @@ class StudyRepository {
       deadlineAt: session.deadlineAtMs == null
           ? null
           : DateTime.fromMillisecondsSinceEpoch(session.deadlineAtMs!),
+      pomodoroFocusSeconds: session.pomodoroFocusSeconds,
+      pomodoroBreakSeconds: session.pomodoroBreakSeconds,
+      pomodoroPhase: pomodoroPhaseFromStorage(session.pomodoroPhase),
+      pomodoroCyclesCompleted: session.pomodoroCyclesCompleted,
     );
   }
 

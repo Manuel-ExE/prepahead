@@ -173,4 +173,73 @@ void main() {
       await directory.delete(recursive: true);
     }
   });
+
+  test('Pomodoro phase and focus-block count survive SQLite reopening',
+      () async {
+    final directory =
+        await Directory.systemTemp.createTemp('prepahead-pomodoro-test-');
+    final file = File('${directory.path}/pomodoro.sqlite');
+    var database = AppDatabase.forTesting(NativeDatabase(file));
+    try {
+      var repository = StudyRepository(database);
+      const question = StudyQuestion(
+        id: 'pomodoro-q1',
+        subjectId: 'mathematics',
+        topic: 'Algebra',
+        prompt: 'What is 1 + 1?',
+        options: [
+          QuestionOption(id: 'A', text: '1'),
+          QuestionOption(id: 'B', text: '2'),
+          QuestionOption(id: 'C', text: '3'),
+          QuestionOption(id: 'D', text: '4'),
+        ],
+        correctOptionId: 'B',
+        explanation: 'Adding one and one gives two.',
+        sourceLabel: 'Original demonstration content',
+      );
+      await repository.syncBundledQuestions([question]);
+      final session = await repository.startSession(
+        questionLimit: 1,
+        pomodoroPreset: PomodoroPreset.shortStudy,
+      );
+
+      expect(session.hasPomodoro, isTrue);
+      expect(session.pomodoroPhase, PomodoroPhase.focus);
+      expect(session.pomodoroFocusSeconds, 25 * 60);
+      expect(session.pomodoroBreakSeconds, 5 * 60);
+      expect(session.pomodoroCyclesCompleted, 0);
+      expect(session.deadlineAt!.difference(session.startedAt),
+          const Duration(minutes: 25));
+      await expectLater(
+        repository.advancePomodoroPhase(sessionId: session.id),
+        throwsA(isA<StateError>()),
+      );
+
+      await database.customStatement(
+        'UPDATE study_sessions SET deadline_at_ms = ? WHERE id = ?',
+        [DateTime.now().millisecondsSinceEpoch - 1, session.id],
+      );
+      await repository.advancePomodoroPhase(sessionId: session.id);
+      await database.close();
+
+      database = AppDatabase.forTesting(NativeDatabase(file));
+      repository = StudyRepository(database);
+      final recoveredBreak = (await repository.loadSession(session.id))!;
+      expect(recoveredBreak.pomodoroPhase, PomodoroPhase.breakTime);
+      expect(recoveredBreak.pomodoroCyclesCompleted, 1);
+      expect(recoveredBreak.pomodoroBreakSeconds, 5 * 60);
+
+      await repository.advancePomodoroPhase(
+        sessionId: session.id,
+        skipBreak: true,
+      );
+      final resumedFocus = (await repository.loadSession(session.id))!;
+      expect(resumedFocus.pomodoroPhase, PomodoroPhase.focus);
+      expect(resumedFocus.pomodoroCyclesCompleted, 1);
+      expect(resumedFocus.pomodoroFocusSeconds, 25 * 60);
+    } finally {
+      await database.close();
+      await directory.delete(recursive: true);
+    }
+  });
 }

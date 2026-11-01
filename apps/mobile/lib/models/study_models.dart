@@ -71,6 +71,41 @@ class QuestionOption {
 
 enum SessionMode { practice, timedMock }
 
+enum PomodoroPreset { shortStudy, longStudy }
+
+extension PomodoroPresetValues on PomodoroPreset {
+  String get title => switch (this) {
+        PomodoroPreset.shortStudy => 'Short study',
+        PomodoroPreset.longStudy => 'Long study',
+      };
+
+  int get focusMinutes => switch (this) {
+        PomodoroPreset.shortStudy => 25,
+        PomodoroPreset.longStudy => 50,
+      };
+
+  int get breakMinutes => switch (this) {
+        PomodoroPreset.shortStudy => 5,
+        PomodoroPreset.longStudy => 10,
+      };
+
+  int get questionLimit => switch (this) {
+        PomodoroPreset.shortStudy => 10,
+        PomodoroPreset.longStudy => 20,
+      };
+
+  int get focusSeconds => focusMinutes * 60;
+  int get breakSeconds => breakMinutes * 60;
+}
+
+enum PomodoroPhase { focus, breakTime }
+
+PomodoroPhase? pomodoroPhaseFromStorage(String? value) => switch (value) {
+      'focus' => PomodoroPhase.focus,
+      'breakTime' => PomodoroPhase.breakTime,
+      _ => null,
+    };
+
 SessionMode sessionModeFromStorage(String value) {
   for (final mode in SessionMode.values) {
     if (mode.name == value) return mode;
@@ -88,6 +123,10 @@ class SessionSnapshot {
     required this.startedAt,
     required this.mode,
     required this.deadlineAt,
+    this.pomodoroFocusSeconds,
+    this.pomodoroBreakSeconds,
+    this.pomodoroPhase,
+    this.pomodoroCyclesCompleted = 0,
   });
 
   final String id;
@@ -98,6 +137,15 @@ class SessionSnapshot {
   final DateTime startedAt;
   final SessionMode mode;
   final DateTime? deadlineAt;
+  final int? pomodoroFocusSeconds;
+  final int? pomodoroBreakSeconds;
+  final PomodoroPhase? pomodoroPhase;
+  final int pomodoroCyclesCompleted;
+
+  bool get hasPomodoro =>
+      pomodoroFocusSeconds != null &&
+      pomodoroBreakSeconds != null &&
+      pomodoroPhase != null;
 }
 
 class StudyScore {

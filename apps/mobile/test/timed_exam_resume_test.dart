@@ -12,10 +12,15 @@ import 'package:prepahead_mobile/features/practice_session_screen.dart';
 import 'package:prepahead_mobile/models/study_models.dart';
 import 'package:prepahead_mobile/models/student_progress.dart';
 
-StudyQuestion _question(String id) => StudyQuestion(
+StudyQuestion _question(
+  String id, {
+  String topic = 'Algebra',
+  String correctOptionId = 'B',
+}) =>
+    StudyQuestion(
       id: id,
       subjectId: 'mathematics',
-      topic: 'Algebra',
+      topic: topic,
       prompt: 'What is 1 + 1?',
       options: const [
         QuestionOption(id: 'A', text: '1'),
@@ -23,7 +28,7 @@ StudyQuestion _question(String id) => StudyQuestion(
         QuestionOption(id: 'C', text: '3'),
         QuestionOption(id: 'D', text: '4'),
       ],
-      correctOptionId: 'B',
+      correctOptionId: correctOptionId,
       explanation: 'Adding one and one gives two.',
       sourceLabel: 'Original demonstration content',
     );
@@ -35,6 +40,11 @@ SessionSnapshot _session({
   required DateTime deadlineAt,
   int currentIndex = 0,
   Map<String, String?> answers = const {},
+  SessionMode mode = SessionMode.timedMock,
+  int? pomodoroFocusSeconds,
+  int? pomodoroBreakSeconds,
+  PomodoroPhase? pomodoroPhase,
+  int pomodoroCyclesCompleted = 0,
 }) =>
     SessionSnapshot(
       id: id,
@@ -43,8 +53,12 @@ SessionSnapshot _session({
       answers: answers,
       status: 'in_progress',
       startedAt: startedAt,
-      mode: SessionMode.timedMock,
+      mode: mode,
       deadlineAt: deadlineAt,
+      pomodoroFocusSeconds: pomodoroFocusSeconds,
+      pomodoroBreakSeconds: pomodoroBreakSeconds,
+      pomodoroPhase: pomodoroPhase,
+      pomodoroCyclesCompleted: pomodoroCyclesCompleted,
     );
 
 Future<void> _pumpUntil(WidgetTester tester, Finder finder) async {
@@ -70,6 +84,7 @@ class _FakeStudyRepository extends StudyRepository {
   final Future<void>? pendingCompletion;
   bool _completed = false;
   int completionCount = 0;
+  int savedAnswerCount = 0;
 
   @override
   Future<int> questionCount() async => session.questions.length;
@@ -119,6 +134,7 @@ class _FakeStudyRepository extends StudyRepository {
     required String questionId,
     required String? optionId,
   }) async {
+    savedAnswerCount++;
     final pending = pendingAnswerSave;
     if (pending != null) await pending;
   }
@@ -133,6 +149,31 @@ class _FakeStudyRepository extends StudyRepository {
 }
 
 void main() {
+  testWidgets('home opens the short and long Pomodoro choices', (tester) async {
+    final now = DateTime.now();
+    final repository = _FakeStudyRepository(
+      _session(
+        questions: [_question('already-finished')],
+        startedAt: now,
+        deadlineAt: now,
+      ),
+    );
+    await repository.completeSession('timed-session');
+
+    await tester.pumpWidget(
+      MaterialApp(home: PrepAheadHome(repository: repository)),
+    );
+    await _pumpUntil(tester, find.text('Pomodoro study'));
+    await tester.tap(find.text('Pomodoro study'));
+    await _pumpUntil(tester, find.text('Choose your study rhythm'));
+
+    expect(find.text('Short study'), findsOneWidget);
+    expect(find.text('Long study'), findsOneWidget);
+    expect(find.text('25 min focus'), findsOneWidget);
+    expect(find.text('50 min focus'), findsOneWidget);
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
   testWidgets('home routes a recovered timed exam to MockExamScreen',
       (tester) async {
     final now = DateTime.now();
@@ -325,6 +366,96 @@ void main() {
     expect(find.text('Exam results'), findsOneWidget);
     expect(find.text('0 of 1 questions correct'), findsOneWidget);
     expect(repository.completionCount, 1);
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
+  testWidgets('practice results show strengths and focus areas',
+      (tester) async {
+    final now = DateTime.now();
+    final session = _session(
+      questions: [
+        _question('strong-topic'),
+        _question('focus-topic', topic: 'Indices', correctOptionId: 'A'),
+      ],
+      startedAt: now,
+      deadlineAt: now,
+      mode: SessionMode.practice,
+      answers: const {'strong-topic': 'B', 'focus-topic': 'D'},
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(home: PracticeResultsScreen(session: session)),
+    );
+    await _pumpUntil(tester, find.text('Strengths & areas to revisit'));
+
+    expect(find.text('Strength this session'), findsOneWidget);
+    expect(find.text('Focus next'), findsOneWidget);
+    expect(find.text('By topic'), findsOneWidget);
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
+  testWidgets('timed exam results show the same strengths and focus analytics',
+      (tester) async {
+    final now = DateTime.now();
+    final session = _session(
+      questions: [
+        _question('exam-strong'),
+        _question('exam-focus', topic: 'Indices', correctOptionId: 'A'),
+      ],
+      startedAt: now,
+      deadlineAt: now.add(const Duration(minutes: 20)),
+      answers: const {'exam-strong': 'B', 'exam-focus': 'D'},
+    );
+    final repository = _FakeStudyRepository(session);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: MockResultsScreen(
+          repository: repository,
+          sessionId: session.id,
+          timeUsedSeconds: 60,
+        ),
+      ),
+    );
+    await _pumpUntil(tester, find.text('Strengths & areas to revisit'));
+
+    expect(find.text('Strength this session'), findsOneWidget);
+    expect(find.text('Focus next'), findsOneWidget);
+    expect(find.text('Exam results'), findsOneWidget);
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
+  testWidgets('Pomodoro break displays countdown and prevents answer saving',
+      (tester) async {
+    final now = DateTime.now();
+    final session = _session(
+      id: 'pomodoro-break',
+      questions: [_question('break-q1')],
+      startedAt: now,
+      deadlineAt: now.add(const Duration(minutes: 5)),
+      mode: SessionMode.practice,
+      pomodoroFocusSeconds: 25 * 60,
+      pomodoroBreakSeconds: 5 * 60,
+      pomodoroPhase: PomodoroPhase.breakTime,
+      pomodoroCyclesCompleted: 1,
+    );
+    final repository = _FakeStudyRepository(session);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: PracticeSessionScreen(
+          repository: repository,
+          sessionId: session.id,
+        ),
+      ),
+    );
+    await _pumpUntil(tester, find.text('Break time · 1 focus blocks complete'));
+    expect(find.text('Skip break and focus'), findsOneWidget);
+    await tester.ensureVisible(find.text('2'));
+    await tester.tap(find.text('2'));
+    await tester.pump();
+
+    expect(repository.savedAnswerCount, 0);
     await tester.pumpWidget(const SizedBox.shrink());
   });
 }

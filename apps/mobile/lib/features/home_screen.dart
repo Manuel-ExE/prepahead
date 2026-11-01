@@ -12,6 +12,7 @@ import 'mock_exam_screen.dart';
 import 'mock_setup_screen.dart';
 import 'practice_session_screen.dart';
 import 'student_goals_screen.dart';
+import 'study_session_setup_screen.dart';
 import 'subject_picker_screen.dart';
 
 class PrepAheadHome extends StatefulWidget {
@@ -114,6 +115,7 @@ class _PrepAheadHomeState extends State<PrepAheadHome> {
     required bool resume,
     String? subjectId,
     String? sessionId,
+    PomodoroPreset? pomodoroPreset,
   }) async {
     setState(() => _starting = true);
     try {
@@ -121,7 +123,11 @@ class _PrepAheadHomeState extends State<PrepAheadHome> {
           ? sessionId == null
               ? await widget.repository.findActiveSession()
               : await widget.repository.loadSession(sessionId)
-          : await widget.repository.startSession(subjectId: subjectId);
+          : await widget.repository.startSession(
+              subjectId: subjectId,
+              questionLimit: pomodoroPreset?.questionLimit ?? 10,
+              pomodoroPreset: pomodoroPreset,
+            );
       if (session == null || !mounted) return;
       await Navigator.of(context).push(
         MaterialPageRoute<void>(
@@ -155,6 +161,17 @@ class _PrepAheadHomeState extends State<PrepAheadHome> {
     );
     if (subjectId != null && mounted) {
       await _start(resume: false, subjectId: subjectId);
+    }
+  }
+
+  Future<void> _chooseStudyRhythm() async {
+    final preset = await Navigator.of(context).push<PomodoroPreset>(
+      MaterialPageRoute(
+        builder: (_) => const StudySessionSetupScreen(),
+      ),
+    );
+    if (preset != null && mounted) {
+      await _start(resume: false, pomodoroPreset: preset);
     }
   }
 
@@ -287,7 +304,7 @@ class _PrepAheadHomeState extends State<PrepAheadHome> {
                     ),
                     const SizedBox(height: 24),
                     Text(
-                      'Ready for a short study session?',
+                      'Ready for your next study session?',
                       style: Theme.of(context)
                           .textTheme
                           .headlineMedium
@@ -309,7 +326,9 @@ class _PrepAheadHomeState extends State<PrepAheadHome> {
                                 ),
                         title: active.mode == SessionMode.timedMock
                             ? 'Continue timed exam'
-                            : 'Continue practice',
+                            : active.hasPomodoro
+                                ? 'Continue ${active.pomodoroFocusSeconds == 3000 ? 'long' : 'short'} study'
+                                : 'Continue practice',
                         current: active.currentIndex + 1,
                         total: active.questions.length,
                         busy: _starting,
@@ -344,7 +363,7 @@ class _PrepAheadHomeState extends State<PrepAheadHome> {
                     _MixedPracticeCard(
                       onTap: _starting || activeSessions.isNotEmpty
                           ? null
-                          : () => _start(resume: false),
+                          : _chooseStudyRhythm,
                       busy: _starting,
                     ),
                     const SizedBox(height: 11),
@@ -846,7 +865,7 @@ class _MixedPracticeCard extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Mixed practice',
+                        'Pomodoro study',
                         style: TextStyle(
                           color: Colors.white,
                           fontSize: 19,
@@ -855,7 +874,7 @@ class _MixedPracticeCard extends StatelessWidget {
                       ),
                       SizedBox(height: 5),
                       Text(
-                        'A short set from the local question pack',
+                        'Choose a short or long focus block with guided breaks',
                         style:
                             TextStyle(color: Color(0xFFD7F1E9), fontSize: 13),
                       ),
