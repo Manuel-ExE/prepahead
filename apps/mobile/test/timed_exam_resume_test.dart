@@ -163,7 +163,15 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(home: PrepAheadHome(repository: repository)),
     );
-    await _pumpUntil(tester, find.text('Pomodoro study'));
+    await _pumpUntil(
+      tester,
+      find.text('Choose what you want to practise today.'),
+    );
+    await tester.scrollUntilVisible(
+      find.text('Pomodoro study'),
+      350,
+      scrollable: find.byType(Scrollable).first,
+    );
     await tester.tap(find.text('Pomodoro study'));
     await _pumpUntil(tester, find.text('Choose your study rhythm'));
 
