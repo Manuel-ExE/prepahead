@@ -136,8 +136,8 @@ class _UntouchedCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final questionCount = topics
-        .fold<int>(0, (total, entry) => total + entry.available);
+    final questionCount =
+        topics.fold<int>(0, (total, entry) => total + entry.available);
     final subjectNames = [
       for (final name in {for (final entry in topics) entry.subjectName}) name,
     ];

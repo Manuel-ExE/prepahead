@@ -558,9 +558,22 @@ class $StudySessionsTable extends StudySessions
       type: DriftSqlType.string,
       requiredDuringInsert: false,
       defaultValue: const Constant('in_progress'));
+  static const VerificationMeta _modeMeta = const VerificationMeta('mode');
+  @override
+  late final GeneratedColumn<String> mode = GeneratedColumn<String>(
+      'mode', aliasedName, false,
+      type: DriftSqlType.string,
+      requiredDuringInsert: false,
+      defaultValue: const Constant('practice'));
+  static const VerificationMeta _deadlineAtMsMeta =
+      const VerificationMeta('deadlineAtMs');
+  @override
+  late final GeneratedColumn<int> deadlineAtMs = GeneratedColumn<int>(
+      'deadline_at_ms', aliasedName, true,
+      type: DriftSqlType.int, requiredDuringInsert: false);
   @override
   List<GeneratedColumn> get $columns =>
-      [id, startedAtMs, updatedAtMs, currentIndex, status];
+      [id, startedAtMs, updatedAtMs, currentIndex, status, mode, deadlineAtMs];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -602,6 +615,16 @@ class $StudySessionsTable extends StudySessions
       context.handle(_statusMeta,
           status.isAcceptableOrUnknown(data['status']!, _statusMeta));
     }
+    if (data.containsKey('mode')) {
+      context.handle(
+          _modeMeta, mode.isAcceptableOrUnknown(data['mode']!, _modeMeta));
+    }
+    if (data.containsKey('deadline_at_ms')) {
+      context.handle(
+          _deadlineAtMsMeta,
+          deadlineAtMs.isAcceptableOrUnknown(
+              data['deadline_at_ms']!, _deadlineAtMsMeta));
+    }
     return context;
   }
 
@@ -621,6 +644,10 @@ class $StudySessionsTable extends StudySessions
           .read(DriftSqlType.int, data['${effectivePrefix}current_index'])!,
       status: attachedDatabase.typeMapping
           .read(DriftSqlType.string, data['${effectivePrefix}status'])!,
+      mode: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}mode'])!,
+      deadlineAtMs: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}deadline_at_ms']),
     );
   }
 
@@ -636,12 +663,16 @@ class StudySession extends DataClass implements Insertable<StudySession> {
   final int updatedAtMs;
   final int currentIndex;
   final String status;
+  final String mode;
+  final int? deadlineAtMs;
   const StudySession(
       {required this.id,
       required this.startedAtMs,
       required this.updatedAtMs,
       required this.currentIndex,
-      required this.status});
+      required this.status,
+      required this.mode,
+      this.deadlineAtMs});
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
@@ -650,6 +681,10 @@ class StudySession extends DataClass implements Insertable<StudySession> {
     map['updated_at_ms'] = Variable<int>(updatedAtMs);
     map['current_index'] = Variable<int>(currentIndex);
     map['status'] = Variable<String>(status);
+    map['mode'] = Variable<String>(mode);
+    if (!nullToAbsent || deadlineAtMs != null) {
+      map['deadline_at_ms'] = Variable<int>(deadlineAtMs);
+    }
     return map;
   }
 
@@ -660,6 +695,10 @@ class StudySession extends DataClass implements Insertable<StudySession> {
       updatedAtMs: Value(updatedAtMs),
       currentIndex: Value(currentIndex),
       status: Value(status),
+      mode: Value(mode),
+      deadlineAtMs: deadlineAtMs == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deadlineAtMs),
     );
   }
 
@@ -672,6 +711,8 @@ class StudySession extends DataClass implements Insertable<StudySession> {
       updatedAtMs: serializer.fromJson<int>(json['updatedAtMs']),
       currentIndex: serializer.fromJson<int>(json['currentIndex']),
       status: serializer.fromJson<String>(json['status']),
+      mode: serializer.fromJson<String>(json['mode']),
+      deadlineAtMs: serializer.fromJson<int?>(json['deadlineAtMs']),
     );
   }
   @override
@@ -683,6 +724,8 @@ class StudySession extends DataClass implements Insertable<StudySession> {
       'updatedAtMs': serializer.toJson<int>(updatedAtMs),
       'currentIndex': serializer.toJson<int>(currentIndex),
       'status': serializer.toJson<String>(status),
+      'mode': serializer.toJson<String>(mode),
+      'deadlineAtMs': serializer.toJson<int?>(deadlineAtMs),
     };
   }
 
@@ -691,13 +734,18 @@ class StudySession extends DataClass implements Insertable<StudySession> {
           int? startedAtMs,
           int? updatedAtMs,
           int? currentIndex,
-          String? status}) =>
+          String? status,
+          String? mode,
+          Value<int?> deadlineAtMs = const Value.absent()}) =>
       StudySession(
         id: id ?? this.id,
         startedAtMs: startedAtMs ?? this.startedAtMs,
         updatedAtMs: updatedAtMs ?? this.updatedAtMs,
         currentIndex: currentIndex ?? this.currentIndex,
         status: status ?? this.status,
+        mode: mode ?? this.mode,
+        deadlineAtMs:
+            deadlineAtMs.present ? deadlineAtMs.value : this.deadlineAtMs,
       );
   StudySession copyWithCompanion(StudySessionsCompanion data) {
     return StudySession(
@@ -710,6 +758,10 @@ class StudySession extends DataClass implements Insertable<StudySession> {
           ? data.currentIndex.value
           : this.currentIndex,
       status: data.status.present ? data.status.value : this.status,
+      mode: data.mode.present ? data.mode.value : this.mode,
+      deadlineAtMs: data.deadlineAtMs.present
+          ? data.deadlineAtMs.value
+          : this.deadlineAtMs,
     );
   }
 
@@ -720,14 +772,16 @@ class StudySession extends DataClass implements Insertable<StudySession> {
           ..write('startedAtMs: $startedAtMs, ')
           ..write('updatedAtMs: $updatedAtMs, ')
           ..write('currentIndex: $currentIndex, ')
-          ..write('status: $status')
+          ..write('status: $status, ')
+          ..write('mode: $mode, ')
+          ..write('deadlineAtMs: $deadlineAtMs')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode =>
-      Object.hash(id, startedAtMs, updatedAtMs, currentIndex, status);
+  int get hashCode => Object.hash(
+      id, startedAtMs, updatedAtMs, currentIndex, status, mode, deadlineAtMs);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -736,7 +790,9 @@ class StudySession extends DataClass implements Insertable<StudySession> {
           other.startedAtMs == this.startedAtMs &&
           other.updatedAtMs == this.updatedAtMs &&
           other.currentIndex == this.currentIndex &&
-          other.status == this.status);
+          other.status == this.status &&
+          other.mode == this.mode &&
+          other.deadlineAtMs == this.deadlineAtMs);
 }
 
 class StudySessionsCompanion extends UpdateCompanion<StudySession> {
@@ -745,6 +801,8 @@ class StudySessionsCompanion extends UpdateCompanion<StudySession> {
   final Value<int> updatedAtMs;
   final Value<int> currentIndex;
   final Value<String> status;
+  final Value<String> mode;
+  final Value<int?> deadlineAtMs;
   final Value<int> rowid;
   const StudySessionsCompanion({
     this.id = const Value.absent(),
@@ -752,6 +810,8 @@ class StudySessionsCompanion extends UpdateCompanion<StudySession> {
     this.updatedAtMs = const Value.absent(),
     this.currentIndex = const Value.absent(),
     this.status = const Value.absent(),
+    this.mode = const Value.absent(),
+    this.deadlineAtMs = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   StudySessionsCompanion.insert({
@@ -760,6 +820,8 @@ class StudySessionsCompanion extends UpdateCompanion<StudySession> {
     required int updatedAtMs,
     this.currentIndex = const Value.absent(),
     this.status = const Value.absent(),
+    this.mode = const Value.absent(),
+    this.deadlineAtMs = const Value.absent(),
     this.rowid = const Value.absent(),
   })  : id = Value(id),
         startedAtMs = Value(startedAtMs),
@@ -770,6 +832,8 @@ class StudySessionsCompanion extends UpdateCompanion<StudySession> {
     Expression<int>? updatedAtMs,
     Expression<int>? currentIndex,
     Expression<String>? status,
+    Expression<String>? mode,
+    Expression<int>? deadlineAtMs,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -778,6 +842,8 @@ class StudySessionsCompanion extends UpdateCompanion<StudySession> {
       if (updatedAtMs != null) 'updated_at_ms': updatedAtMs,
       if (currentIndex != null) 'current_index': currentIndex,
       if (status != null) 'status': status,
+      if (mode != null) 'mode': mode,
+      if (deadlineAtMs != null) 'deadline_at_ms': deadlineAtMs,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -788,6 +854,8 @@ class StudySessionsCompanion extends UpdateCompanion<StudySession> {
       Value<int>? updatedAtMs,
       Value<int>? currentIndex,
       Value<String>? status,
+      Value<String>? mode,
+      Value<int?>? deadlineAtMs,
       Value<int>? rowid}) {
     return StudySessionsCompanion(
       id: id ?? this.id,
@@ -795,6 +863,8 @@ class StudySessionsCompanion extends UpdateCompanion<StudySession> {
       updatedAtMs: updatedAtMs ?? this.updatedAtMs,
       currentIndex: currentIndex ?? this.currentIndex,
       status: status ?? this.status,
+      mode: mode ?? this.mode,
+      deadlineAtMs: deadlineAtMs ?? this.deadlineAtMs,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -817,6 +887,12 @@ class StudySessionsCompanion extends UpdateCompanion<StudySession> {
     if (status.present) {
       map['status'] = Variable<String>(status.value);
     }
+    if (mode.present) {
+      map['mode'] = Variable<String>(mode.value);
+    }
+    if (deadlineAtMs.present) {
+      map['deadline_at_ms'] = Variable<int>(deadlineAtMs.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -831,6 +907,8 @@ class StudySessionsCompanion extends UpdateCompanion<StudySession> {
           ..write('updatedAtMs: $updatedAtMs, ')
           ..write('currentIndex: $currentIndex, ')
           ..write('status: $status, ')
+          ..write('mode: $mode, ')
+          ..write('deadlineAtMs: $deadlineAtMs, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -1819,6 +1897,8 @@ typedef $$StudySessionsTableCreateCompanionBuilder = StudySessionsCompanion
   required int updatedAtMs,
   Value<int> currentIndex,
   Value<String> status,
+  Value<String> mode,
+  Value<int?> deadlineAtMs,
   Value<int> rowid,
 });
 typedef $$StudySessionsTableUpdateCompanionBuilder = StudySessionsCompanion
@@ -1828,6 +1908,8 @@ typedef $$StudySessionsTableUpdateCompanionBuilder = StudySessionsCompanion
   Value<int> updatedAtMs,
   Value<int> currentIndex,
   Value<String> status,
+  Value<String> mode,
+  Value<int?> deadlineAtMs,
   Value<int> rowid,
 });
 
@@ -1854,6 +1936,12 @@ class $$StudySessionsTableFilterComposer
 
   ColumnFilters<String> get status => $composableBuilder(
       column: $table.status, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get mode => $composableBuilder(
+      column: $table.mode, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get deadlineAtMs => $composableBuilder(
+      column: $table.deadlineAtMs, builder: (column) => ColumnFilters(column));
 }
 
 class $$StudySessionsTableOrderingComposer
@@ -1880,6 +1968,13 @@ class $$StudySessionsTableOrderingComposer
 
   ColumnOrderings<String> get status => $composableBuilder(
       column: $table.status, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get mode => $composableBuilder(
+      column: $table.mode, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get deadlineAtMs => $composableBuilder(
+      column: $table.deadlineAtMs,
+      builder: (column) => ColumnOrderings(column));
 }
 
 class $$StudySessionsTableAnnotationComposer
@@ -1905,6 +2000,12 @@ class $$StudySessionsTableAnnotationComposer
 
   GeneratedColumn<String> get status =>
       $composableBuilder(column: $table.status, builder: (column) => column);
+
+  GeneratedColumn<String> get mode =>
+      $composableBuilder(column: $table.mode, builder: (column) => column);
+
+  GeneratedColumn<int> get deadlineAtMs => $composableBuilder(
+      column: $table.deadlineAtMs, builder: (column) => column);
 }
 
 class $$StudySessionsTableTableManager extends RootTableManager<
@@ -1938,6 +2039,8 @@ class $$StudySessionsTableTableManager extends RootTableManager<
             Value<int> updatedAtMs = const Value.absent(),
             Value<int> currentIndex = const Value.absent(),
             Value<String> status = const Value.absent(),
+            Value<String> mode = const Value.absent(),
+            Value<int?> deadlineAtMs = const Value.absent(),
             Value<int> rowid = const Value.absent(),
           }) =>
               StudySessionsCompanion(
@@ -1946,6 +2049,8 @@ class $$StudySessionsTableTableManager extends RootTableManager<
             updatedAtMs: updatedAtMs,
             currentIndex: currentIndex,
             status: status,
+            mode: mode,
+            deadlineAtMs: deadlineAtMs,
             rowid: rowid,
           ),
           createCompanionCallback: ({
@@ -1954,6 +2059,8 @@ class $$StudySessionsTableTableManager extends RootTableManager<
             required int updatedAtMs,
             Value<int> currentIndex = const Value.absent(),
             Value<String> status = const Value.absent(),
+            Value<String> mode = const Value.absent(),
+            Value<int?> deadlineAtMs = const Value.absent(),
             Value<int> rowid = const Value.absent(),
           }) =>
               StudySessionsCompanion.insert(
@@ -1962,6 +2069,8 @@ class $$StudySessionsTableTableManager extends RootTableManager<
             updatedAtMs: updatedAtMs,
             currentIndex: currentIndex,
             status: status,
+            mode: mode,
+            deadlineAtMs: deadlineAtMs,
             rowid: rowid,
           ),
           withReferenceMapper: (p0) => p0

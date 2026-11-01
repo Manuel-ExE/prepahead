@@ -32,6 +32,8 @@ class _MockSetupScreenState extends State<MockSetupScreen> {
       final session = await widget.repository.startSession(
         questionLimit: _questionCount,
         subjectId: _subjectId,
+        mode: SessionMode.timedMock,
+        timeLimit: Duration(minutes: _durationMinutes),
       );
       if (!mounted) return;
       await Navigator.of(context).push(
@@ -39,7 +41,6 @@ class _MockSetupScreenState extends State<MockSetupScreen> {
           builder: (_) => MockExamScreen(
             repository: widget.repository,
             sessionId: session.id,
-            durationSeconds: _durationMinutes * 60,
           ),
         ),
       );

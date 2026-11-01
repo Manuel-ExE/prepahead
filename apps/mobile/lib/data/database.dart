@@ -25,6 +25,8 @@ class StudySessions extends Table {
   IntColumn get updatedAtMs => integer()();
   IntColumn get currentIndex => integer().withDefault(const Constant(0))();
   TextColumn get status => text().withDefault(const Constant('in_progress'))();
+  TextColumn get mode => text().withDefault(const Constant('practice'))();
+  IntColumn get deadlineAtMs => integer().nullable()();
 
   @override
   Set<Column<Object>> get primaryKey => {id};
@@ -71,7 +73,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting(super.executor);
 
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -79,6 +81,10 @@ class AppDatabase extends _$AppDatabase {
         onUpgrade: (m, from, to) async {
           if (from < 2) {
             await m.createTable(appSettings);
+          }
+          if (from < 3) {
+            await m.addColumn(studySessions, studySessions.mode);
+            await m.addColumn(studySessions, studySessions.deadlineAtMs);
           }
         },
       );

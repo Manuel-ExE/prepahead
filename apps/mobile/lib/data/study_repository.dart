@@ -177,7 +177,25 @@ class StudyRepository {
     int questionLimit = 10,
     String? subjectId,
     Set<String>? topics,
+    SessionMode mode = SessionMode.practice,
+    Duration? timeLimit,
   }) async {
+    if (mode == SessionMode.timedMock &&
+        (timeLimit == null || timeLimit.inMicroseconds <= 0)) {
+      throw ArgumentError.value(
+        timeLimit,
+        'timeLimit',
+        'Timed mock sessions require a positive duration.',
+      );
+    }
+    if (mode == SessionMode.practice && timeLimit != null) {
+      throw ArgumentError.value(
+        timeLimit,
+        'timeLimit',
+        'Practice sessions cannot have a time limit.',
+      );
+    }
+
     final idExp = database.questions.id;
     final idQuery = database.selectOnly(database.questions)
       ..addColumns([idExp]);
@@ -206,12 +224,16 @@ class StudyRepository {
 
     final id = _uuid.v4();
     final now = DateTime.now().millisecondsSinceEpoch;
+    final deadlineAtMs =
+        timeLimit == null ? null : now + timeLimit.inMilliseconds;
     await database.transaction(() async {
       await database.into(database.studySessions).insert(
             StudySessionsCompanion.insert(
               id: id,
               startedAtMs: now,
               updatedAtMs: now,
+              mode: Value(mode.name),
+              deadlineAtMs: Value(deadlineAtMs),
             ),
           );
       await database.batch((batch) {
@@ -269,6 +291,10 @@ class StudyRepository {
       },
       status: session.status,
       startedAt: DateTime.fromMillisecondsSinceEpoch(session.startedAtMs),
+      mode: sessionModeFromStorage(session.mode),
+      deadlineAt: session.deadlineAtMs == null
+          ? null
+          : DateTime.fromMillisecondsSinceEpoch(session.deadlineAtMs!),
     );
   }
 
@@ -277,8 +303,9 @@ class StudyRepository {
     required String questionId,
     required String? optionId,
   }) async {
-    final now = DateTime.now().millisecondsSinceEpoch;
     await database.transaction(() async {
+      final now = DateTime.now().millisecondsSinceEpoch;
+      await _ensureSessionCanBeEdited(sessionId, now);
       await database.into(database.sessionAnswers).insertOnConflictUpdate(
             SessionAnswersCompanion.insert(
               sessionId: sessionId,
@@ -297,15 +324,33 @@ class StudyRepository {
     required String sessionId,
     required int index,
   }) async {
-    await (database.update(
-      database.studySessions,
-    )..where((table) => table.id.equals(sessionId)))
-        .write(
-      StudySessionsCompanion(
-        currentIndex: Value(index),
-        updatedAtMs: Value(DateTime.now().millisecondsSinceEpoch),
-      ),
-    );
+    await database.transaction(() async {
+      final now = DateTime.now().millisecondsSinceEpoch;
+      await _ensureSessionCanBeEdited(sessionId, now);
+      await (database.update(
+        database.studySessions,
+      )..where((table) => table.id.equals(sessionId)))
+          .write(
+        StudySessionsCompanion(
+          currentIndex: Value(index),
+          updatedAtMs: Value(now),
+        ),
+      );
+    });
+  }
+
+  Future<void> _ensureSessionCanBeEdited(String sessionId, int now) async {
+    final session = await (database.select(database.studySessions)
+          ..where((table) => table.id.equals(sessionId)))
+        .getSingleOrNull();
+    if (session == null) throw StateError('Study session was not found.');
+    if (session.status != 'in_progress') {
+      throw StateError('This study session has already been completed.');
+    }
+    if (session.mode == SessionMode.timedMock.name &&
+        (session.deadlineAtMs == null || now >= session.deadlineAtMs!)) {
+      throw StateError('The timed exam has ended.');
+    }
   }
 
   Future<void> completeSession(String sessionId) async {

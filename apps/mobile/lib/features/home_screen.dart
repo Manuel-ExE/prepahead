@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../data/study_repository.dart';
 import '../models/study_models.dart';
 import 'coverage_screen.dart';
+import 'mock_exam_screen.dart';
 import 'mock_setup_screen.dart';
 import 'practice_session_screen.dart';
 import 'subject_picker_screen.dart';
@@ -53,10 +54,15 @@ class _PrepAheadHomeState extends State<PrepAheadHome> {
       if (session == null || !mounted) return;
       await Navigator.of(context).push(
         MaterialPageRoute<void>(
-          builder: (_) => PracticeSessionScreen(
-            repository: widget.repository,
-            sessionId: session.id,
-          ),
+          builder: (_) => session.mode == SessionMode.timedMock
+              ? MockExamScreen(
+                  repository: widget.repository,
+                  sessionId: session.id,
+                )
+              : PracticeSessionScreen(
+                  repository: widget.repository,
+                  sessionId: session.id,
+                ),
         ),
       );
       if (mounted) setState(_refresh);
@@ -192,6 +198,9 @@ class _PrepAheadHomeState extends State<PrepAheadHome> {
                     if (active != null) ...[
                       _ContinueCard(
                         onTap: _starting ? null : () => _start(resume: true),
+                        title: active.mode == SessionMode.timedMock
+                            ? 'Continue timed exam'
+                            : 'Continue practice',
                         current: active.currentIndex + 1,
                         total: active.questions.length,
                         busy: _starting,
@@ -295,12 +304,14 @@ class _OfflineBadge extends StatelessWidget {
 class _ContinueCard extends StatelessWidget {
   const _ContinueCard({
     required this.onTap,
+    required this.title,
     required this.current,
     required this.total,
     required this.busy,
   });
 
   final VoidCallback? onTap;
+  final String title;
   final int current;
   final int total;
   final bool busy;
@@ -324,9 +335,9 @@ class _ContinueCard extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text(
-                        'Continue practice',
-                        style: TextStyle(fontWeight: FontWeight.w700),
+                      Text(
+                        title,
+                        style: const TextStyle(fontWeight: FontWeight.w700),
                       ),
                       const SizedBox(height: 3),
                       Text(

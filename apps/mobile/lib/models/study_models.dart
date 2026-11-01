@@ -69,6 +69,15 @@ class QuestionOption {
   Map<String, String> toJson() => {'id': id, 'text': text};
 }
 
+enum SessionMode { practice, timedMock }
+
+SessionMode sessionModeFromStorage(String value) {
+  for (final mode in SessionMode.values) {
+    if (mode.name == value) return mode;
+  }
+  return SessionMode.practice;
+}
+
 class SessionSnapshot {
   const SessionSnapshot({
     required this.id,
@@ -77,6 +86,8 @@ class SessionSnapshot {
     required this.answers,
     required this.status,
     required this.startedAt,
+    required this.mode,
+    required this.deadlineAt,
   });
 
   final String id;
@@ -85,6 +96,8 @@ class SessionSnapshot {
   final Map<String, String?> answers;
   final String status;
   final DateTime startedAt;
+  final SessionMode mode;
+  final DateTime? deadlineAt;
 }
 
 class StudyScore {

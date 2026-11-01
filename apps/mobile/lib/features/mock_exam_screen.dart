@@ -11,20 +11,21 @@ class MockExamScreen extends StatefulWidget {
     super.key,
     required this.repository,
     required this.sessionId,
-    required this.durationSeconds,
   });
 
   final StudyRepository repository;
   final String sessionId;
-  final int durationSeconds;
 
   @override
   State<MockExamScreen> createState() => _MockExamScreenState();
 }
 
-class _MockExamScreenState extends State<MockExamScreen> {
+class _MockExamScreenState extends State<MockExamScreen>
+    with WidgetsBindingObserver {
   late Future<SessionSnapshot?> _future;
   Timer? _timer;
+  DateTime? _deadlineAt;
+  int _durationSeconds = 0;
   int _remaining = 0;
   bool _busy = false;
   bool _submitting = false;
@@ -32,27 +33,59 @@ class _MockExamScreenState extends State<MockExamScreen> {
   @override
   void initState() {
     super.initState();
-    _remaining = widget.durationSeconds;
+    WidgetsBinding.instance.addObserver(this);
     _reload();
-    _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
-      if (!mounted) return;
-      if (_remaining > 0) {
-        setState(() => _remaining--);
-      }
-      if (_remaining == 0) {
-        timer.cancel();
-        _submit(auto: true);
-      }
-    });
+    _timer = Timer.periodic(
+      const Duration(seconds: 1),
+      (_) => _refreshRemaining(),
+    );
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) _refreshRemaining();
   }
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _timer?.cancel();
     super.dispose();
   }
 
-  void _reload() => _future = widget.repository.loadSession(widget.sessionId);
+  void _reload() {
+    final load = widget.repository.loadSession(widget.sessionId);
+    _future = load;
+    unawaited(
+      load.then<void>((session) {
+        if (!mounted ||
+            session == null ||
+            session.mode != SessionMode.timedMock ||
+            session.deadlineAt == null) {
+          return;
+        }
+        _deadlineAt = session.deadlineAt;
+        final durationSeconds =
+            session.deadlineAt!.difference(session.startedAt).inSeconds;
+        _durationSeconds = durationSeconds > 0 ? durationSeconds : 0;
+        _refreshRemaining();
+      }).catchError((Object _) {}),
+    );
+  }
+
+  void _refreshRemaining() {
+    final deadline = _deadlineAt;
+    if (!mounted || deadline == null || _submitting) return;
+    final milliseconds = deadline.difference(DateTime.now()).inMilliseconds;
+    final remaining = milliseconds <= 0 ? 0 : (milliseconds + 999) ~/ 1000;
+    if (_remaining != remaining) {
+      setState(() => _remaining = remaining);
+    }
+    if (remaining == 0) {
+      _timer?.cancel();
+      unawaited(_submit(auto: true));
+    }
+  }
 
   Future<void> _answer(
     SessionSnapshot session,
@@ -101,7 +134,8 @@ class _MockExamScreenState extends State<MockExamScreen> {
     if (_submitting) return;
     setState(() => _submitting = true);
     _timer?.cancel();
-    final timeUsed = widget.durationSeconds - _remaining;
+    final timeUsed =
+        (_durationSeconds - _remaining).clamp(0, _durationSeconds).toInt();
     try {
       await widget.repository.completeSession(widget.sessionId);
       if (!mounted) return;
@@ -218,6 +252,12 @@ class _MockExamScreenState extends State<MockExamScreen> {
             final session = snapshot.data;
             if (session == null || session.questions.isEmpty) {
               return const Center(child: Text('This exam has no questions.'));
+            }
+            if (session.mode != SessionMode.timedMock ||
+                session.deadlineAt == null) {
+              return const Center(
+                child: Text('This timed exam could not be restored.'),
+              );
             }
             final index = session.currentIndex;
             final question = session.questions[index];

@@ -12,6 +12,20 @@ void main() {
         await Directory.systemTemp.createTemp('prepahead-migration-test-');
     final file = File('${directory.path}/legacy.sqlite');
     final legacyDatabase = sqlite.sqlite3.open(file.path);
+    legacyDatabase.execute('''
+      CREATE TABLE study_sessions (
+        id TEXT NOT NULL PRIMARY KEY,
+        started_at_ms INTEGER NOT NULL,
+        updated_at_ms INTEGER NOT NULL,
+        current_index INTEGER NOT NULL DEFAULT 0,
+        status TEXT NOT NULL DEFAULT 'in_progress'
+      )
+    ''');
+    legacyDatabase.execute('''
+      INSERT INTO study_sessions
+        (id, started_at_ms, updated_at_ms, current_index, status)
+      VALUES ('legacy-session', 1000, 2000, 2, 'in_progress')
+    ''');
     legacyDatabase.execute('PRAGMA user_version = 1');
     legacyDatabase.dispose();
 
@@ -21,6 +35,12 @@ void main() {
     expect(await repository.hasCompletedWelcome(), isFalse);
     await repository.completeWelcome();
     expect(await repository.hasCompletedWelcome(), isTrue);
+    final legacySession =
+        await database.select(database.studySessions).getSingle();
+    expect(legacySession.id, 'legacy-session');
+    expect(legacySession.currentIndex, 2);
+    expect(legacySession.mode, 'practice');
+    expect(legacySession.deadlineAtMs, isNull);
 
     await database.close();
     await directory.delete(recursive: true);

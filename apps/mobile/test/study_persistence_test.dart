@@ -67,4 +67,109 @@ void main() {
     await database.close();
     await directory.delete(recursive: true);
   });
+
+  test('timed exam mode and deadline survive reopening SQLite', () async {
+    final directory =
+        await Directory.systemTemp.createTemp('prepahead-timed-test-');
+    final file = File('${directory.path}/timed-study.sqlite');
+    var database = AppDatabase.forTesting(NativeDatabase(file));
+    try {
+      var repository = StudyRepository(database);
+      const question = StudyQuestion(
+        id: 'timed-q1',
+        subjectId: 'mathematics',
+        topic: 'Algebra',
+        prompt: 'What is 1 + 1?',
+        options: [
+          QuestionOption(id: 'A', text: '1'),
+          QuestionOption(id: 'B', text: '2'),
+          QuestionOption(id: 'C', text: '3'),
+          QuestionOption(id: 'D', text: '4'),
+        ],
+        correctOptionId: 'B',
+        explanation: 'Adding one and one gives two.',
+        sourceLabel: 'Original demonstration content',
+      );
+      await repository.seedQuestionsIfEmpty([question]);
+      final session = await repository.startSession(
+        questionLimit: 1,
+        mode: SessionMode.timedMock,
+        timeLimit: const Duration(minutes: 10),
+      );
+      final deadlineAt = session.deadlineAt;
+      expect(session.mode, SessionMode.timedMock);
+      expect(deadlineAt, isNotNull);
+      await repository.saveAnswer(
+        sessionId: session.id,
+        questionId: question.id,
+        optionId: 'B',
+      );
+      await repository.updateCurrentIndex(sessionId: session.id, index: 0);
+      await database.close();
+
+      database = AppDatabase.forTesting(NativeDatabase(file));
+      repository = StudyRepository(database);
+      final recovered = await repository.loadSession(session.id);
+
+      expect(recovered, isNotNull);
+      expect(recovered!.mode, SessionMode.timedMock);
+      expect(recovered.deadlineAt, deadlineAt);
+      expect(recovered.answers[question.id], 'B');
+      expect((await repository.findActiveSession())?.id, session.id);
+    } finally {
+      await database.close();
+      await directory.delete(recursive: true);
+    }
+  });
+
+  test('timed exams reject answer and position changes after expiry', () async {
+    final directory =
+        await Directory.systemTemp.createTemp('prepahead-expired-test-');
+    final file = File('${directory.path}/expired-study.sqlite');
+    final database = AppDatabase.forTesting(NativeDatabase(file));
+    try {
+      final repository = StudyRepository(database);
+      const question = StudyQuestion(
+        id: 'expired-q1',
+        subjectId: 'mathematics',
+        topic: 'Algebra',
+        prompt: 'What is 1 + 1?',
+        options: [
+          QuestionOption(id: 'A', text: '1'),
+          QuestionOption(id: 'B', text: '2'),
+          QuestionOption(id: 'C', text: '3'),
+          QuestionOption(id: 'D', text: '4'),
+        ],
+        correctOptionId: 'B',
+        explanation: 'Adding one and one gives two.',
+        sourceLabel: 'Original demonstration content',
+      );
+      await repository.seedQuestionsIfEmpty([question]);
+      final session = await repository.startSession(
+        questionLimit: 1,
+        mode: SessionMode.timedMock,
+        timeLimit: const Duration(minutes: 10),
+      );
+      await database.customStatement(
+        'UPDATE study_sessions SET deadline_at_ms = ? WHERE id = ?',
+        [DateTime.now().millisecondsSinceEpoch - 1, session.id],
+      );
+
+      await expectLater(
+        repository.saveAnswer(
+          sessionId: session.id,
+          questionId: question.id,
+          optionId: 'B',
+        ),
+        throwsA(isA<StateError>()),
+      );
+      await expectLater(
+        repository.updateCurrentIndex(sessionId: session.id, index: 0),
+        throwsA(isA<StateError>()),
+      );
+    } finally {
+      await database.close();
+      await directory.delete(recursive: true);
+    }
+  });
 }
