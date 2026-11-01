@@ -383,12 +383,11 @@ class _ExamGoalCard extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Row(
+              const Row(
                 children: [
-                  const Icon(Icons.event_available_rounded,
-                      color: Color(0xFFDB5A25)),
-                  const SizedBox(width: 8),
-                  const Expanded(
+                  Icon(Icons.event_available_rounded, color: Color(0xFFDB5A25)),
+                  SizedBox(width: 8),
+                  Expanded(
                     child: Text('YOUR JAMB COUNTDOWN',
                         style: TextStyle(
                             fontWeight: FontWeight.w800,
@@ -396,8 +395,7 @@ class _ExamGoalCard extends StatelessWidget {
                             letterSpacing: 1,
                             color: Color(0xFF76513D))),
                   ),
-                  const Icon(Icons.edit_rounded,
-                      color: Color(0xFF9A5A35), size: 17),
+                  Icon(Icons.edit_rounded, color: Color(0xFF9A5A35), size: 17),
                 ],
               ),
               const SizedBox(height: 8),
