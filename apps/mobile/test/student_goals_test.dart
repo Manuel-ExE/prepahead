@@ -1,6 +1,6 @@
 import 'dart:convert';
 
-import 'package:drift/drift.dart';
+import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -205,7 +205,7 @@ void main() {
     final database = AppDatabase.forTesting(NativeDatabase.memory());
     try {
       await database.into(database.appSettings).insert(
-            const AppSettingsCompanion.insert(
+            AppSettingsCompanion.insert(
               key: 'best_streak_days',
               value: '7',
             ),

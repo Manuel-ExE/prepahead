@@ -171,7 +171,7 @@ class StudyRepository {
             .go();
       } else {
         await database.into(database.appSettings).insertOnConflictUpdate(
-              const AppSettingsCompanion.insert(
+              AppSettingsCompanion.insert(
                 key: 'leaderboard_opt_out_pending',
                 value: 'true',
               ),

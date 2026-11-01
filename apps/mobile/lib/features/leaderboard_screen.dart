@@ -524,13 +524,13 @@ class _FirebaseSetupCard extends StatelessWidget {
   const _FirebaseSetupCard();
 
   @override
-  Widget build(BuildContext context) => Card(
-        color: const Color(0xFFFFE8D5),
+  Widget build(BuildContext context) => const Card(
+        color: Color(0xFFFFE8D5),
         child: Padding(
-          padding: const EdgeInsets.all(15),
+          padding: EdgeInsets.all(15),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
-            children: const [
+            children: [
               Text('Firebase setup required',
                   style: TextStyle(fontWeight: FontWeight.w800)),
               SizedBox(height: 6),
@@ -550,11 +550,11 @@ class _OfflineLeaderboardNotice extends StatelessWidget {
   const _OfflineLeaderboardNotice();
 
   @override
-  Widget build(BuildContext context) => Card(
+  Widget build(BuildContext context) => const Card(
         child: Padding(
-          padding: const EdgeInsets.all(16),
+          padding: EdgeInsets.all(16),
           child: Row(
-            children: const [
+            children: [
               Icon(Icons.cloud_off_rounded, color: Color(0xFF62717B)),
               SizedBox(width: 10),
               Expanded(

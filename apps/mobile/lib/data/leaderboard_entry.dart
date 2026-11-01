@@ -46,7 +46,7 @@ final class LeaderboardEntry {
     final currentStreak = _requireInt(data, 'currentStreak');
     final timestamp = data['updatedAt'];
     if (timestamp is! Timestamp) {
-      throw FormatException('Invalid leaderboard field: updatedAt.');
+      throw const FormatException('Invalid leaderboard field: updatedAt.');
     }
 
     validateValues(
@@ -136,7 +136,7 @@ final class LeaderboardEntry {
     };
     if (data.length != expectedKeys.length ||
         !data.keys.toSet().containsAll(expectedKeys)) {
-      throw FormatException('Unexpected leaderboard document fields.');
+      throw const FormatException('Unexpected leaderboard document fields.');
     }
   }
 

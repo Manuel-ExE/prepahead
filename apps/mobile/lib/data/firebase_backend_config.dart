@@ -24,7 +24,7 @@ abstract final class FirebaseBackendConfig {
   static FirebaseOptions? get options {
     if (!isConfigured) return null;
 
-    return FirebaseOptions(
+    return const FirebaseOptions(
       apiKey: _apiKey,
       appId: _appId,
       projectId: _projectId,
