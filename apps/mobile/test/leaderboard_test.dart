@@ -69,17 +69,16 @@ void main() {
   testWidgets('unconfigured leaderboard never displays invented rankings',
       (tester) async {
     final database = AppDatabase.forTesting(NativeDatabase.memory());
+    tester.view.physicalSize = const Size(400, 2400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
     try {
       await tester.pumpWidget(MaterialApp(
         home: LeaderboardScreen(repository: StudyRepository(database)),
       ));
       await tester.pumpAndSettle();
       final offlineNotice = find.textContaining('No online scores are loaded.');
-      await tester.scrollUntilVisible(
-        offlineNotice,
-        300,
-        scrollable: find.byType(ListView),
-      );
 
       expect(find.text('Firebase setup required'), findsOneWidget);
       expect(offlineNotice, findsOneWidget);
