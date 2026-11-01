@@ -74,10 +74,15 @@ void main() {
         home: LeaderboardScreen(repository: StudyRepository(database)),
       ));
       await tester.pumpAndSettle();
+      final offlineNotice = find.textContaining('No online scores are loaded.');
+      await tester.scrollUntilVisible(
+        offlineNotice,
+        300,
+        scrollable: find.byType(Scrollable).last,
+      );
 
       expect(find.text('Firebase setup required'), findsOneWidget);
-      expect(
-          find.textContaining('No online scores are loaded.'), findsOneWidget);
+      expect(offlineNotice, findsOneWidget);
       expect(find.textContaining('does not invent sample rankings'),
           findsOneWidget);
     } finally {
