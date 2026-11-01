@@ -23,7 +23,9 @@ class _PracticeSessionScreenState extends State<PracticeSessionScreen> {
     _reload();
   }
 
-  void _reload() => _future = widget.repository.loadSession(widget.sessionId);
+  void _reload() {
+    _future = widget.repository.loadSession(widget.sessionId);
+  }
 
   Future<void> _answer(
       SessionSnapshot session, StudyQuestion question, String optionId) async {
