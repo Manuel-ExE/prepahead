@@ -8,6 +8,7 @@ import 'package:prepahead_mobile/data/study_repository.dart';
 import 'package:prepahead_mobile/features/home_screen.dart';
 import 'package:prepahead_mobile/features/mock_exam_screen.dart';
 import 'package:prepahead_mobile/features/mock_results_screen.dart';
+import 'package:prepahead_mobile/features/practice_session_screen.dart';
 import 'package:prepahead_mobile/models/study_models.dart';
 import 'package:prepahead_mobile/models/student_progress.dart';
 
@@ -187,6 +188,34 @@ void main() {
     );
 
     expect(find.text('Continue timed exam'), findsNWidgets(2));
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
+  testWidgets('answering practice question does not show a setState error',
+      (tester) async {
+    final now = DateTime.now();
+    final repository = _FakeStudyRepository(
+      _session(
+        questions: [_question('practice-q1')],
+        startedAt: now,
+        deadlineAt: now.add(const Duration(minutes: 20)),
+      ),
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: PracticeSessionScreen(
+          repository: repository,
+          sessionId: 'timed-session',
+        ),
+      ),
+    );
+    await _pumpUntil(tester, find.text('Question 1'));
+    await tester.tap(find.text('2'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+
+    expect(find.textContaining('Answer was not saved:'), findsNothing);
     await tester.pumpWidget(const SizedBox.shrink());
   });
 
