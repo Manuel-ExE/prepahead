@@ -28,11 +28,35 @@ android {
         versionName = flutter.versionName
     }
 
+    val keystoreFile = System.getenv("PREPAHEAD_KEYSTORE_FILE")
+    val keystorePassword = System.getenv("PREPAHEAD_KEYSTORE_PASSWORD")
+    val keyAlias = System.getenv("PREPAHEAD_KEY_ALIAS")
+    val keyPassword = System.getenv("PREPAHEAD_KEY_PASSWORD")
+    val hasReleaseSigning = listOf(
+        keystoreFile,
+        keystorePassword,
+        keyAlias,
+        keyPassword,
+    ).all { !it.isNullOrBlank() }
+
+    if (hasReleaseSigning) {
+        signingConfigs {
+            create("prepaheadRelease") {
+                storeFile = file(keystoreFile!!)
+                storePassword = keystorePassword!!
+                this.keyAlias = keyAlias!!
+                this.keyPassword = keyPassword!!
+            }
+        }
+    }
+
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            // Release artifacts are unsigned until all production credentials are supplied.
+            // Never silently ship a release build signed with the debug key.
+            if (hasReleaseSigning) {
+                signingConfig = signingConfigs.getByName("prepaheadRelease")
+            }
         }
     }
 }

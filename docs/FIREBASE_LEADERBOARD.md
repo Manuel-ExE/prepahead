@@ -4,7 +4,7 @@ PrepAhead contains an optional weekly leaderboard client, but the repository is 
 
 ## Configure a Firebase project
 
-1. Create or select a Firebase project. Register an Android app whose package name matches `applicationId` in `apps/mobile/android/app/build.gradle.kts` (`com.example.prepahead_mobile` in this starter). Create a Cloud Firestore database.
+1. Create or select a Firebase project. Register an Android app whose package name matches `applicationId` in `apps/mobile/android/app/build.gradle.kts` (`com.prepahead.app`). Create a Cloud Firestore database.
 2. In Firebase Console, enable **Authentication → Sign-in method → Anonymous**. Anonymous sign-in gives the app a temporary Firebase identity without asking students for email or phone details. [Anonymous Authentication](https://firebase.google.com/docs/auth/flutter/anonymous-auth)
 3. Get the Firebase Android app's API key, App ID, project ID, and messaging sender ID. These are client configuration identifiers, not administrator credentials. Restrict the API key to the Android package and signing certificate before public release.
 4. From `apps/mobile/`, deploy the version-controlled Firestore rules and composite index:

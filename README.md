@@ -2,7 +2,7 @@
 
 **Prepare today. Be ready tomorrow.**
 
-PrepAhead is an offline-first examination-preparation platform for Nigerian students. This repository contains a native Flutter Android app with searchable local subjects, original demonstration questions, resumable practice, student-defined JAMB goals, and a warm, progress-focused dashboard. It is a development starter—not a complete product or an official JAMB question bank.
+PrepAhead is an offline-first examination-preparation platform for Nigerian students. This repository contains a native Flutter Android app with searchable local subjects, original demonstration questions, resumable practice, student-defined JAMB goals, and a warm, progress-focused dashboard. It is an Android development starter—not a complete product or an official JAMB question bank.
 
 ## Implemented now
 
@@ -27,7 +27,7 @@ PrepAhead is an offline-first examination-preparation platform for Nigerian stud
 
 ## Not implemented yet
 
-The repository includes Firebase client integration and restrictive Firestore rules, but it is not connected to a Firebase project yet. The online leaderboard stays disabled until a project is configured, Anonymous Authentication and Firestore are enabled, and the included rules/index are deployed. The board is a casual, self-reported ranking rather than an anti-cheat verified score. There is no full-length CBT simulator, remote question-pack download/update service, web administration dashboard, role-based publishing workflow, or store-ready release. The debug APK is built by GitHub Actions; this sandbox does not include Android build tools or a connected Android device. See [Firebase leaderboard setup](docs/FIREBASE_LEADERBOARD.md) before enabling online participation.
+The repository includes Firebase client integration and restrictive Firestore rules, but it is not connected to a Firebase project yet. The online leaderboard stays disabled until a project is configured, Anonymous Authentication and Firestore are enabled, and the included rules/index are deployed. The board is a casual, self-reported ranking rather than an anti-cheat verified score. There is no full-length CBT simulator, remote question-pack download/update service, web administration dashboard, role-based publishing workflow, or store-ready release. GitHub Actions builds a debug APK for development; production release signing is configured separately through environment variables in [Android release setup](docs/ANDROID_RELEASE.md). This repository intentionally targets Android only. See [Firebase leaderboard setup](docs/FIREBASE_LEADERBOARD.md) before enabling online participation.
 
 ## Repository structure
 
@@ -78,7 +78,7 @@ flutter build apk --debug
 
 The debug APK is normally written to `apps/mobile/build/app/outputs/flutter-apk/app-debug.apk`.
 
-After a branch push, the **Flutter checks and APK** GitHub Actions workflow runs the Firestore Emulator security-rule tests, validates the question content, analyzes and tests the Flutter app, and builds a debug APK. It uploads the APK as the `prepahead-android-debug-apk` artifact for 14 days. Open the successful run in the repository's **Actions** tab, download and unzip the artifact, then install `app-debug.apk` on an Android device. This is a development/debug build, not a Play Store release; Android may require permission to install apps from the chosen file source.
+After a branch push, the **Flutter checks and APK** GitHub Actions workflow runs the Firestore Emulator security-rule tests, validates the question content, analyzes and tests the Flutter app, and builds a debug APK. It uploads the APK as the `prepahead-android-debug-apk` artifact for 14 days. Open the successful run in the repository's **Actions** tab, download and unzip the artifact, then install `app-debug.apk` on an Android device. This is a development/debug build, not a Play Store release; production signing and store submission follow [Android release setup](docs/ANDROID_RELEASE.md).
 
 ## Question content and rights
 
