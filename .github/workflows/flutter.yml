@@ -36,7 +36,10 @@ jobs:
       - uses: actions/checkout@v4
       - uses: subosito/flutter-action@v2
         with:
-          channel: stable
+          # Pinned so CI uses the Dart formatter era the codebase is
+          # formatted with; latest stable would reformat everything to the
+          # tall style and fail the format check on every file.
+          flutter-version: 3.27.4
           cache: true
       - run: cmp ../../content/sample-questions/questions.json assets/questions.json
       - run: cmp ../../content/syllabus.json assets/syllabus.json
