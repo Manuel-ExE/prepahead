@@ -232,18 +232,6 @@ class _PrepAheadHomeState extends State<PrepAheadHome> {
                       style: TextStyle(fontSize: 15, color: Color(0xFF62717B)),
                     ),
                     const SizedBox(height: 20),
-                    _ExamGoalCard(goals: home.goals, onTap: _openGoals),
-                    const SizedBox(height: 11),
-                    _StudyMomentumCard(progress: home.progress),
-                    const SizedBox(height: 11),
-                    _TopicChecklistPreviewCard(
-                      confident: home.confidentTopics,
-                      needsWork: home.needsWorkTopics,
-                      onTap: () => _openCoverage(
-                        canStartSession: activeSessions.isEmpty,
-                      ),
-                    ),
-                    const SizedBox(height: 20),
                     for (final active in activeSessions) ...[
                       _ContinueCard(
                         onTap: _starting
@@ -269,6 +257,18 @@ class _PrepAheadHomeState extends State<PrepAheadHome> {
                       ),
                       const SizedBox(height: 12),
                     ],
+                    _ExamGoalCard(goals: home.goals, onTap: _openGoals),
+                    const SizedBox(height: 11),
+                    _StudyMomentumCard(progress: home.progress),
+                    const SizedBox(height: 11),
+                    _TopicChecklistPreviewCard(
+                      confident: home.confidentTopics,
+                      needsWork: home.needsWorkTopics,
+                      onTap: () => _openCoverage(
+                        canStartSession: activeSessions.isEmpty,
+                      ),
+                    ),
+                    const SizedBox(height: 20),
                     _MixedPracticeCard(
                       onTap: _starting || activeSessions.isNotEmpty
                           ? null
