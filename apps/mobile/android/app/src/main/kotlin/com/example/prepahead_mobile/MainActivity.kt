@@ -1,2 +1,5 @@
-// Moved to com.prepahead.app.MainActivity
-// This file is intentionally left as a stub so the old directory can be deleted in a follow-up.
+package com.example.prepahead_mobile
+
+// This path is obsolete. The real MainActivity lives at
+// com.prepahead.app.MainActivity. Keep this file only until the
+// com/example directory tree is removed in a later cleanup.
