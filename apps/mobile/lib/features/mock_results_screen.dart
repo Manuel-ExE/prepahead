@@ -10,11 +10,13 @@ class MockResultsScreen extends StatefulWidget {
     required this.repository,
     required this.sessionId,
     required this.timeUsedSeconds,
+    this.onBackToHome,
   });
 
   final StudyRepository repository;
   final String sessionId;
   final int timeUsedSeconds;
+  final VoidCallback? onBackToHome;
 
   @override
   State<MockResultsScreen> createState() => _MockResultsScreenState();
@@ -138,8 +140,10 @@ class _MockResultsScreenState extends State<MockResultsScreen> {
                     ),
                   const SizedBox(height: 12),
                   FilledButton.icon(
-                    onPressed: () => Navigator.of(context)
-                        .popUntil((route) => route.isFirst),
+                    onPressed: () {
+                      widget.onBackToHome?.call();
+                      Navigator.of(context).popUntil((route) => route.isFirst);
+                    },
                     icon: const Icon(Icons.home_rounded),
                     label: const Text('Back to home'),
                   ),

@@ -20,9 +20,11 @@ class PrepAheadHome extends StatefulWidget {
     super.key,
     required this.repository,
     this.leaderboardService,
+    this.refreshToken = 0,
   });
   final StudyRepository repository;
   final FirestoreLeaderboardService? leaderboardService;
+  final int refreshToken;
 
   @override
   State<PrepAheadHome> createState() => _PrepAheadHomeState();
@@ -41,7 +43,10 @@ class _PrepAheadHomeState extends State<PrepAheadHome> {
   @override
   void didUpdateWidget(covariant PrepAheadHome oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.leaderboardService != widget.leaderboardService) _refresh();
+    if (oldWidget.leaderboardService != widget.leaderboardService ||
+        oldWidget.refreshToken != widget.refreshToken) {
+      _refresh();
+    }
   }
 
   void _refresh() {

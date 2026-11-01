@@ -13,10 +13,14 @@ class CoverageScreen extends StatefulWidget {
     super.key,
     required this.repository,
     this.canStartSession = true,
+    this.refreshToken = 0,
+    this.onBackToHome,
   });
 
   final StudyRepository repository;
   final bool canStartSession;
+  final int refreshToken;
+  final VoidCallback? onBackToHome;
 
   @override
   State<CoverageScreen> createState() => _CoverageScreenState();
@@ -32,6 +36,15 @@ class _CoverageScreenState extends State<CoverageScreen> {
     _load();
   }
 
+  @override
+  void didUpdateWidget(covariant CoverageScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.refreshToken != widget.refreshToken ||
+        oldWidget.canStartSession != widget.canStartSession) {
+      _load();
+    }
+  }
+
   void _load() {
     _coverage =
         rootBundle.loadString('assets/syllabus.json').then((source) async {
@@ -39,7 +52,12 @@ class _CoverageScreenState extends State<CoverageScreen> {
         parseSyllabus(source).subjects,
       );
       final confidence = await widget.repository.loadTopicConfidence();
-      return _CoveragePageData(coverage: coverage, confidence: confidence);
+      final activeSessions = await widget.repository.findActiveSessions();
+      return _CoveragePageData(
+        coverage: coverage,
+        confidence: confidence,
+        canStartSession: widget.canStartSession && activeSessions.isEmpty,
+      );
     });
   }
 
@@ -65,6 +83,10 @@ class _CoverageScreenState extends State<CoverageScreen> {
   Future<void> _practiseUntouched(List<TopicCoverage> topics) async {
     setState(() => _starting = true);
     try {
+      final activeSessions = await widget.repository.findActiveSessions();
+      if (activeSessions.isNotEmpty) {
+        throw StateError('Resume or finish your current session first.');
+      }
       final session = await widget.repository.startSession(
         topics: {for (final entry in topics) entry.topic},
       );
@@ -74,6 +96,7 @@ class _CoverageScreenState extends State<CoverageScreen> {
           builder: (_) => PracticeSessionScreen(
             repository: widget.repository,
             sessionId: session.id,
+            onBackToHome: widget.onBackToHome,
           ),
         ),
       );
@@ -184,7 +207,7 @@ class _CoverageScreenState extends State<CoverageScreen> {
                             letterSpacing: 1,
                             color: Color(0xFF78685E))),
                     const SizedBox(height: 8),
-                    if (!widget.canStartSession) ...[
+                    if (!data.canStartSession) ...[
                       const SizedBox(height: 8),
                       const Text(
                         'Resume or finish your current session before starting more practice.',
@@ -197,7 +220,7 @@ class _CoverageScreenState extends State<CoverageScreen> {
                       _UntouchedCard(
                         topics: untouched,
                         busy: _starting,
-                        onTap: _starting || !widget.canStartSession
+                        onTap: _starting || !data.canStartSession
                             ? null
                             : () => _practiseUntouched(untouched),
                       ),
@@ -223,10 +246,15 @@ class _CoverageScreenState extends State<CoverageScreen> {
 }
 
 class _CoveragePageData {
-  const _CoveragePageData({required this.coverage, required this.confidence});
+  const _CoveragePageData({
+    required this.coverage,
+    required this.confidence,
+    required this.canStartSession,
+  });
 
   final List<TopicCoverage> coverage;
   final Map<String, TopicConfidence> confidence;
+  final bool canStartSession;
 }
 
 class _TopicChecklistCard extends StatelessWidget {

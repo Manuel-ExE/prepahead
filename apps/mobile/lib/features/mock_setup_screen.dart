@@ -5,9 +5,14 @@ import '../models/study_models.dart';
 import 'mock_exam_screen.dart';
 
 class MockSetupScreen extends StatefulWidget {
-  const MockSetupScreen({super.key, required this.repository});
+  const MockSetupScreen({
+    super.key,
+    required this.repository,
+    this.onBackToHome,
+  });
 
   final StudyRepository repository;
+  final VoidCallback? onBackToHome;
 
   @override
   State<MockSetupScreen> createState() => _MockSetupScreenState();
@@ -41,6 +46,7 @@ class _MockSetupScreenState extends State<MockSetupScreen> {
           builder: (_) => MockExamScreen(
             repository: widget.repository,
             sessionId: session.id,
+            onBackToHome: widget.onBackToHome,
           ),
         ),
       );

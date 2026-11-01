@@ -8,7 +8,7 @@ import 'data/firebase_backend_config.dart';
 import 'data/firestore_leaderboard_service.dart';
 import 'data/question_pack_validator.dart';
 import 'data/study_repository.dart';
-import 'features/home_screen.dart';
+import 'features/student_shell.dart';
 import 'features/welcome_screen.dart';
 
 void main() {
@@ -193,7 +193,7 @@ class _PrepAheadRootState extends State<PrepAheadRoot> {
                 return const _StartupLoadingScreen();
               }
               if (snapshot.data!) {
-                return PrepAheadHome(
+                return StudentShell(
                   repository: widget.repository,
                   leaderboardService: widget.leaderboardService,
                 );

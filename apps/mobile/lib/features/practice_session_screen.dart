@@ -7,10 +7,15 @@ import '../models/study_models.dart';
 import 'assessment_analytics_panel.dart';
 
 class PracticeSessionScreen extends StatefulWidget {
-  const PracticeSessionScreen(
-      {super.key, required this.repository, required this.sessionId});
+  const PracticeSessionScreen({
+    super.key,
+    required this.repository,
+    required this.sessionId,
+    this.onBackToHome,
+  });
   final StudyRepository repository;
   final String sessionId;
+  final VoidCallback? onBackToHome;
 
   @override
   State<PracticeSessionScreen> createState() => _PracticeSessionScreenState();
@@ -176,7 +181,10 @@ class _PracticeSessionScreenState extends State<PracticeSessionScreen>
       final complete = await widget.repository.loadSession(session.id);
       if (!mounted || complete == null) return;
       await Navigator.of(context).pushReplacement(MaterialPageRoute<void>(
-        builder: (_) => PracticeResultsScreen(session: complete),
+        builder: (_) => PracticeResultsScreen(
+          session: complete,
+          onBackToHome: widget.onBackToHome,
+        ),
       ));
     } finally {
       if (mounted) setState(() => _busy = false);
@@ -496,8 +504,13 @@ class _PomodoroBanner extends StatelessWidget {
 }
 
 class PracticeResultsScreen extends StatelessWidget {
-  const PracticeResultsScreen({super.key, required this.session});
+  const PracticeResultsScreen({
+    super.key,
+    required this.session,
+    this.onBackToHome,
+  });
   final SessionSnapshot session;
+  final VoidCallback? onBackToHome;
 
   @override
   Widget build(BuildContext context) {
@@ -556,8 +569,10 @@ class PracticeResultsScreen extends StatelessWidget {
                   selectedOptionId: session.answers[session.questions[i].id]),
             const SizedBox(height: 12),
             FilledButton(
-                onPressed: () =>
-                    Navigator.of(context).popUntil((route) => route.isFirst),
+                onPressed: () {
+                  onBackToHome?.call();
+                  Navigator.of(context).popUntil((route) => route.isFirst);
+                },
                 child: const Text('Back to home')),
           ]),
     );

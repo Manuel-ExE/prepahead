@@ -14,10 +14,12 @@ class LeaderboardScreen extends StatefulWidget {
     super.key,
     required this.repository,
     this.service,
+    this.refreshToken = 0,
   });
 
   final StudyRepository repository;
   final FirestoreLeaderboardService? service;
+  final int refreshToken;
 
   @override
   State<LeaderboardScreen> createState() => _LeaderboardScreenState();
@@ -40,6 +42,15 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
     _preferences = _loadPreferences();
     if (_isConfigured) {
       _entries = widget.service!.getTopEntriesForCurrentWeek();
+    }
+  }
+
+  @override
+  void didUpdateWidget(covariant LeaderboardScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.service != widget.service ||
+        oldWidget.refreshToken != widget.refreshToken) {
+      unawaited(_refresh());
     }
   }
 

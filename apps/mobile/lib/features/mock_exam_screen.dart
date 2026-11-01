@@ -11,10 +11,12 @@ class MockExamScreen extends StatefulWidget {
     super.key,
     required this.repository,
     required this.sessionId,
+    this.onBackToHome,
   });
 
   final StudyRepository repository;
   final String sessionId;
+  final VoidCallback? onBackToHome;
 
   @override
   State<MockExamScreen> createState() => _MockExamScreenState();
@@ -167,6 +169,7 @@ class _MockExamScreenState extends State<MockExamScreen>
             repository: widget.repository,
             sessionId: widget.sessionId,
             timeUsedSeconds: timeUsed,
+            onBackToHome: widget.onBackToHome,
           ),
         ),
       );
