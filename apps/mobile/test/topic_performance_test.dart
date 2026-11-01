@@ -6,10 +6,15 @@ import 'package:prepahead_mobile/data/database.dart';
 import 'package:prepahead_mobile/data/study_repository.dart';
 import 'package:prepahead_mobile/models/study_models.dart';
 
-StudyQuestion question(String id, String topic, String correct) =>
+StudyQuestion question(
+  String id,
+  String topic,
+  String correct, {
+  String subjectId = 'mathematics',
+}) =>
     StudyQuestion(
       id: id,
-      subjectId: 'mathematics',
+      subjectId: subjectId,
       topic: topic,
       prompt: 'Question $id',
       options: const [
@@ -73,12 +78,15 @@ void main() {
       expect(performance.last.isWeak, isFalse);
 
       // A session filtered to weak topics only draws from those topics.
-      final weakTopics = {
-        for (final stat in performance.where((stat) => stat.isWeak)) stat.topic,
-      };
+      final weakTopicsBySubject = <String, Set<String>>{};
+      for (final stat in performance.where((stat) => stat.isWeak)) {
+        weakTopicsBySubject
+            .putIfAbsent(stat.subjectId, () => <String>{})
+            .add(stat.topic);
+      }
       final targeted = await repository.startSession(
         questionLimit: 4,
-        topics: weakTopics,
+        topicsBySubject: weakTopicsBySubject,
       );
       expect(targeted.questions, isNotEmpty);
       expect(
@@ -90,4 +98,45 @@ void main() {
       await directory.delete(recursive: true);
     },
   );
+
+  test('same-named topics stay separate in stats and targeted practice',
+      () async {
+    final database = AppDatabase.forTesting(NativeDatabase.memory());
+    try {
+      final repository = StudyRepository(database);
+      await repository.syncBundledQuestions([
+        question('math-algebra', 'Algebra', 'B'),
+        question('physics-algebra', 'Algebra', 'B', subjectId: 'physics'),
+      ]);
+      final session = await repository.startSession(questionLimit: 2);
+      await repository.saveAnswer(
+        sessionId: session.id,
+        questionId: 'math-algebra',
+        optionId: 'B',
+      );
+      await repository.saveAnswer(
+        sessionId: session.id,
+        questionId: 'physics-algebra',
+        optionId: 'A',
+      );
+      await repository.completeSession(session.id);
+
+      final stats = await repository.topicPerformance();
+      expect(stats, hasLength(2));
+      expect(stats.map((stat) => stat.subjectId).toSet(),
+          {'mathematics', 'physics'});
+      expect(stats.map((stat) => stat.attempted), everyElement(1));
+
+      final targeted = await repository.startSession(
+        questionLimit: 10,
+        topicsBySubject: const {
+          'mathematics': {'Algebra'}
+        },
+      );
+      expect(targeted.questions, hasLength(1));
+      expect(targeted.questions.single.subjectId, 'mathematics');
+    } finally {
+      await database.close();
+    }
+  });
 }

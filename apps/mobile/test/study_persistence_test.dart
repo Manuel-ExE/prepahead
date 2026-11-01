@@ -298,6 +298,30 @@ void main() {
             ))
           .getSingle();
       expect(latestFingerprint.value, isNot(firstFingerprint.value));
+
+      await database.into(database.questions).insert(
+            QuestionsCompanion.insert(
+              id: 'stale-question',
+              subjectId: 'mathematics',
+              topic: 'Legacy topic',
+              prompt: 'Stale question',
+              optionsJson: '[]',
+              correctOptionId: 'A',
+              explanation: 'Stale explanation',
+              sourceLabel: 'Legacy content',
+            ),
+          );
+      await (database.delete(database.questions)
+            ..where((table) => table.id.equals(question.id)))
+          .go();
+      await repository.syncBundledQuestionsIfChanged(
+        packSource: 'starter-pack-v2',
+        questions: [question],
+      );
+      final restoredQuestion = await (database.select(database.questions)
+            ..where((table) => table.id.equals(question.id)))
+          .getSingleOrNull();
+      expect(restoredQuestion, isNotNull);
     } finally {
       await database.close();
     }

@@ -55,7 +55,7 @@ class StudyRepository {
           ..where((table) => table.key.equals(settingKey)))
         .getSingleOrNull();
     if (setting?.value == fingerprint &&
-        await questionCount() >= questions.length) {
+        await _containsAllQuestionIds(questions)) {
       return;
     }
 
@@ -63,6 +63,16 @@ class StudyRepository {
     await database.into(database.appSettings).insertOnConflictUpdate(
           AppSettingsCompanion.insert(key: settingKey, value: fingerprint),
         );
+  }
+
+  Future<bool> _containsAllQuestionIds(List<StudyQuestion> questions) async {
+    if (questions.isEmpty) return true;
+    final ids = questions.map((question) => question.id).toSet();
+    final stored = await (database.selectOnly(database.questions)
+          ..addColumns([database.questions.id])
+          ..where(database.questions.id.isIn(ids)))
+        .get();
+    return stored.length == ids.length;
   }
 
   String _questionPackFingerprint(String source) {
@@ -420,9 +430,11 @@ class StudyRepository {
     for (final answer in answerRows) {
       final question = questionById[answer.questionId];
       if (question == null) continue;
+      final topicKey =
+          '${question.subjectId.toLowerCase()}|${question.topic.toLowerCase()}';
       final stats = accuracy.putIfAbsent(
-        question.topic,
-        () => _TopicAccumulator(question.subjectId),
+        topicKey,
+        () => _TopicAccumulator(question.subjectId, question.topic),
       );
       stats.attempted++;
       if (answer.selectedOptionId == question.correctOptionId) {
@@ -432,7 +444,7 @@ class StudyRepository {
     return [
       for (final entry in accuracy.entries)
         TopicStat(
-          topic: entry.key,
+          topic: entry.value.topic,
           subjectId: entry.value.subjectId,
           attempted: entry.value.attempted,
           correct: entry.value.correct,
@@ -503,11 +515,18 @@ class StudyRepository {
   Future<SessionSnapshot> startSession({
     int questionLimit = 10,
     String? subjectId,
-    Set<String>? topics,
+    Map<String, Set<String>>? topicsBySubject,
     SessionMode mode = SessionMode.practice,
     Duration? timeLimit,
     PomodoroPreset? pomodoroPreset,
   }) async {
+    if (questionLimit <= 0) {
+      throw ArgumentError.value(
+        questionLimit,
+        'questionLimit',
+        'Must be greater than zero.',
+      );
+    }
     if (mode == SessionMode.timedMock &&
         (timeLimit == null || timeLimit.inMicroseconds <= 0)) {
       throw ArgumentError.value(
@@ -537,8 +556,21 @@ class StudyRepository {
     if (subjectId != null) {
       idQuery.where(database.questions.subjectId.equals(subjectId));
     }
-    if (topics != null && topics.isNotEmpty) {
-      idQuery.where(database.questions.topic.isIn(topics));
+    if (topicsBySubject != null) {
+      final topicFilters = <Expression<bool>>[
+        for (final entry in topicsBySubject.entries)
+          if (entry.value.isNotEmpty)
+            database.questions.subjectId.equals(entry.key) &
+                database.questions.topic.isIn(entry.value),
+      ];
+      if (topicFilters.isEmpty) {
+        throw ArgumentError.value(
+          topicsBySubject,
+          'topicsBySubject',
+          'Include at least one subject-topic pair.',
+        );
+      }
+      idQuery.where(topicFilters.reduce((left, right) => left | right));
     }
     final idRows = await idQuery.get();
     if (idRows.isEmpty) {
@@ -712,6 +744,28 @@ class StudyRepository {
     await database.transaction(() async {
       final now = DateTime.now().millisecondsSinceEpoch;
       await _ensureSessionCanBeEdited(sessionId, now);
+      final sessionQuestion = await (database.select(database.sessionQuestions)
+            ..where((table) =>
+                table.sessionId.equals(sessionId) &
+                table.questionId.equals(questionId)))
+          .getSingleOrNull();
+      if (sessionQuestion == null) {
+        throw StateError('This question is not part of the study session.');
+      }
+      if (optionId != null) {
+        final question = await (database.select(database.questions)
+              ..where((table) => table.id.equals(questionId)))
+            .getSingleOrNull();
+        final options = question == null
+            ? const <dynamic>[]
+            : jsonDecode(question.optionsJson) as List<dynamic>;
+        if (!options.any(
+          (option) =>
+              option is Map<String, dynamic> && option['id'] == optionId,
+        )) {
+          throw ArgumentError.value(optionId, 'optionId', 'Unknown option.');
+        }
+      }
       await database.into(database.sessionAnswers).insertOnConflictUpdate(
             SessionAnswersCompanion.insert(
               sessionId: sessionId,
@@ -822,9 +876,10 @@ class StudyRepository {
 }
 
 class _TopicAccumulator {
-  _TopicAccumulator(this.subjectId);
+  _TopicAccumulator(this.subjectId, this.topic);
 
   final String subjectId;
+  final String topic;
   int attempted = 0;
   int correct = 0;
 }

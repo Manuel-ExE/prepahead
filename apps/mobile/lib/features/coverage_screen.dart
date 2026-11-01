@@ -65,8 +65,14 @@ class _CoverageScreenState extends State<CoverageScreen> {
   Future<void> _practiseUntouched(List<TopicCoverage> topics) async {
     setState(() => _starting = true);
     try {
+      final topicsBySubject = <String, Set<String>>{};
+      for (final entry in topics) {
+        topicsBySubject
+            .putIfAbsent(entry.subjectId, () => <String>{})
+            .add(entry.topic);
+      }
       final session = await widget.repository.startSession(
-        topics: {for (final entry in topics) entry.topic},
+        topicsBySubject: topicsBySubject,
       );
       if (!mounted) return;
       await Navigator.of(context).push(

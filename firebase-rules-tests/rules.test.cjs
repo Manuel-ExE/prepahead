@@ -16,6 +16,7 @@ const {
   query,
   serverTimestamp,
   setDoc,
+  Timestamp,
   updateDoc,
   where,
 } = require('firebase/firestore');
@@ -78,6 +79,47 @@ async function main() {
       }),
     );
     await assertFails(deleteDoc(doc(bob, `leaderboardEntries/${publicId}`)));
+
+    // Ownership alone is insufficient: public payloads stay allowlisted and bounded.
+    await assertFails(
+      updateDoc(doc(alice, `leaderboardEntries/${publicId}`), {
+        displayName: 'x',
+        updatedAt: serverTimestamp(),
+      }),
+    );
+    await assertFails(
+      updateDoc(doc(alice, `leaderboardEntries/${publicId}`), {
+        weeklyXp: 100001,
+        updatedAt: serverTimestamp(),
+      }),
+    );
+    await assertFails(
+      updateDoc(doc(alice, `leaderboardEntries/${publicId}`), {
+        currentStreak: 10001,
+        updatedAt: serverTimestamp(),
+      }),
+    );
+    await assertFails(
+      updateDoc(doc(alice, `leaderboardEntries/${publicId}`), {
+        privateEmail: 'learner@example.com',
+        updatedAt: serverTimestamp(),
+      }),
+    );
+    await assertFails(
+      updateDoc(doc(alice, `leaderboardEntries/${publicId}`), {
+        updatedAt: Timestamp.fromDate(new Date(0)),
+      }),
+    );
+
+    const malformedOwner = env
+      .authenticatedContext('anonymous-bad-owner')
+      .firestore();
+    await assertFails(
+      setDoc(doc(malformedOwner, 'leaderboardOwners/anonymous-bad-owner'), {
+        publicEntryId: 'not-a-uuid',
+        updatedAt: serverTimestamp(),
+      }),
+    );
 
     await assertSucceeds(
       updateDoc(doc(alice, `leaderboardEntries/${publicId}`), {

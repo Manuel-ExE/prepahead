@@ -91,6 +91,77 @@ void main() {
     }
   });
 
+  test('non-positive question limits do not create blocking sessions',
+      () async {
+    final database = AppDatabase.forTesting(NativeDatabase.memory());
+    try {
+      final repository = StudyRepository(database);
+      await repository.syncBundledQuestions([
+        _question(id: 'q1', prompt: 'Question one'),
+      ]);
+
+      for (final limit in [0, -1]) {
+        await expectLater(
+          repository.startSession(questionLimit: limit),
+          throwsArgumentError,
+        );
+      }
+      await expectLater(
+        repository.startSession(
+          topicsBySubject: const <String, Set<String>>{},
+        ),
+        throwsArgumentError,
+      );
+      expect(await repository.findActiveSessions(), isEmpty);
+      expect(await repository.startSession(questionLimit: 1), isNotNull);
+    } finally {
+      await database.close();
+    }
+  });
+
+  test('answers must belong to the session and use a valid option ID',
+      () async {
+    final database = AppDatabase.forTesting(NativeDatabase.memory());
+    try {
+      final repository = StudyRepository(database);
+      await repository.syncBundledQuestions([
+        _question(id: 'algebra-q', prompt: 'Algebra question'),
+        _question(
+          id: 'geometry-q',
+          prompt: 'Geometry question',
+          topic: 'Geometry',
+        ),
+      ]);
+      final session = await repository.startSession(
+        questionLimit: 1,
+        topicsBySubject: const {
+          'mathematics': {'Algebra'}
+        },
+      );
+      expect(session.questions.single.id, 'algebra-q');
+
+      await expectLater(
+        repository.saveAnswer(
+          sessionId: session.id,
+          questionId: 'geometry-q',
+          optionId: 'A',
+        ),
+        throwsA(isA<StateError>()),
+      );
+      await expectLater(
+        repository.saveAnswer(
+          sessionId: session.id,
+          questionId: 'algebra-q',
+          optionId: 'not-an-option',
+        ),
+        throwsArgumentError,
+      );
+      expect(await database.select(database.sessionAnswers).get(), isEmpty);
+    } finally {
+      await database.close();
+    }
+  });
+
   test('all legacy active sessions remain discoverable for recovery', () async {
     final database = AppDatabase.forTesting(NativeDatabase.memory());
     try {

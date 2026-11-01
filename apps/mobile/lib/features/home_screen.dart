@@ -249,11 +249,17 @@ class _PrepAheadHomeState extends State<PrepAheadHome> {
     }
   }
 
-  Future<void> _practiseWeakTopics(List<String> topics) async {
+  Future<void> _practiseWeakTopics(List<TopicStat> topics) async {
     setState(() => _starting = true);
     try {
+      final topicsBySubject = <String, Set<String>>{};
+      for (final stat in topics) {
+        topicsBySubject
+            .putIfAbsent(stat.subjectId, () => <String>{})
+            .add(stat.topic);
+      }
       final session = await widget.repository.startSession(
-        topics: topics.toSet(),
+        topicsBySubject: topicsBySubject,
       );
       if (!mounted) return;
       await Navigator.of(context).push(
@@ -445,12 +451,11 @@ class _PrepAheadHomeState extends State<PrepAheadHome> {
                           child: _WeakTopicsCard(
                             onTap: _starting || activeSessions.isNotEmpty
                                 ? null
-                                : () => _practiseWeakTopics([
-                                      for (final stat in weakTopics) stat.topic,
-                                    ]),
+                                : () => _practiseWeakTopics(weakTopics),
                             busy: _starting,
                             topics: [
-                              for (final stat in weakTopics) stat.topic,
+                              for (final stat in weakTopics)
+                                '${displaySubjectName(stat.subjectId)} · ${stat.topic}',
                             ],
                           ),
                         );
