@@ -242,4 +242,64 @@ void main() {
       await directory.delete(recursive: true);
     }
   });
+
+  test('unchanged bundled question pack skips import and repairs missing rows',
+      () async {
+    final database = AppDatabase.forTesting(NativeDatabase.memory());
+    try {
+      final repository = StudyRepository(database);
+      const question = StudyQuestion(
+        id: 'startup-q1',
+        subjectId: 'mathematics',
+        topic: 'Algebra',
+        prompt: 'What is 1 + 1?',
+        options: [
+          QuestionOption(id: 'A', text: '1'),
+          QuestionOption(id: 'B', text: '2'),
+          QuestionOption(id: 'C', text: '3'),
+          QuestionOption(id: 'D', text: '4'),
+        ],
+        correctOptionId: 'B',
+        explanation: 'Adding one and one gives two.',
+        sourceLabel: 'Original demonstration content',
+      );
+
+      await repository.syncBundledQuestionsIfChanged(
+        packSource: 'starter-pack-v1',
+        questions: [question],
+      );
+      expect(await repository.questionCount(), 1);
+      final firstFingerprint = await (database.select(database.appSettings)
+            ..where(
+              (table) => table.key.equals('bundled_questions_fingerprint'),
+            ))
+          .getSingle();
+
+      await repository.syncBundledQuestionsIfChanged(
+        packSource: 'starter-pack-v1',
+        questions: [question],
+      );
+      expect(await repository.questionCount(), 1);
+
+      await database.delete(database.questions).go();
+      await repository.syncBundledQuestionsIfChanged(
+        packSource: 'starter-pack-v1',
+        questions: [question],
+      );
+      expect(await repository.questionCount(), 1);
+
+      await repository.syncBundledQuestionsIfChanged(
+        packSource: 'starter-pack-v2',
+        questions: [question],
+      );
+      final latestFingerprint = await (database.select(database.appSettings)
+            ..where(
+              (table) => table.key.equals('bundled_questions_fingerprint'),
+            ))
+          .getSingle();
+      expect(latestFingerprint.value, isNot(firstFingerprint.value));
+    } finally {
+      await database.close();
+    }
+  });
 }

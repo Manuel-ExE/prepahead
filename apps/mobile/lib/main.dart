@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -9,41 +11,66 @@ import 'data/study_repository.dart';
 import 'features/home_screen.dart';
 import 'features/welcome_screen.dart';
 
-Future<void> main() async {
+void main() {
   WidgetsFlutterBinding.ensureInitialized();
   final database = AppDatabase();
   final repository = StudyRepository(database);
-  FirestoreLeaderboardService? leaderboardService;
-  try {
-    final source = await rootBundle.loadString('assets/questions.json');
-    await repository.syncBundledQuestions(parseQuestionPack(source));
+  final questionPackStartup = _syncQuestionPack(repository);
+  runApp(PrepAheadApp(
+    repository: repository,
+    questionPackStartup: questionPackStartup,
+  ));
+}
+
+Future<void> _syncQuestionPack(StudyRepository repository) async {
+  final source = await rootBundle.loadString('assets/questions.json');
+  await repository.syncBundledQuestionsIfChanged(
+    packSource: source,
+    questions: parseQuestionPack(source),
+  );
+}
+
+class PrepAheadApp extends StatefulWidget {
+  const PrepAheadApp({
+    super.key,
+    required this.repository,
+    this.leaderboardService,
+    this.questionPackStartup,
+  });
+
+  final StudyRepository repository;
+  final FirestoreLeaderboardService? leaderboardService;
+  final Future<void>? questionPackStartup;
+
+  @override
+  State<PrepAheadApp> createState() => _PrepAheadAppState();
+}
+
+class _PrepAheadAppState extends State<PrepAheadApp> {
+  FirestoreLeaderboardService? _leaderboardService;
+
+  @override
+  void initState() {
+    super.initState();
+    _leaderboardService = widget.leaderboardService;
+    if (_leaderboardService == null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) unawaited(_initializeLeaderboard());
+      });
+    }
+  }
+
+  Future<void> _initializeLeaderboard() async {
     try {
-      if (await FirebaseBackendConfig.initializeIfConfigured() != null) {
-        leaderboardService = FirestoreLeaderboardService();
+      if (await FirebaseBackendConfig.initializeIfConfigured() == null) return;
+      if (mounted) {
+        setState(() => _leaderboardService = FirestoreLeaderboardService());
       }
     } catch (error) {
       debugPrint(
           'Firebase leaderboard unavailable; continuing offline: $error');
     }
-    runApp(PrepAheadApp(
-      repository: repository,
-      leaderboardService: leaderboardService,
-    ));
-  } catch (error) {
-    runApp(StartupErrorApp(
-        message: 'PrepAhead could not load its starter question pack. $error'));
   }
-}
-
-class PrepAheadApp extends StatelessWidget {
-  const PrepAheadApp({
-    super.key,
-    required this.repository,
-    this.leaderboardService,
-  });
-
-  final StudyRepository repository;
-  final FirestoreLeaderboardService? leaderboardService;
 
   @override
   Widget build(BuildContext context) {
@@ -85,8 +112,9 @@ class PrepAheadApp extends StatelessWidget {
         ),
       ),
       home: PrepAheadRoot(
-        repository: repository,
-        leaderboardService: leaderboardService,
+        repository: widget.repository,
+        leaderboardService: _leaderboardService,
+        questionPackStartup: widget.questionPackStartup,
       ),
     );
   }
@@ -97,22 +125,26 @@ class PrepAheadRoot extends StatefulWidget {
     super.key,
     required this.repository,
     this.leaderboardService,
+    this.questionPackStartup,
   });
 
   final StudyRepository repository;
   final FirestoreLeaderboardService? leaderboardService;
+  final Future<void>? questionPackStartup;
 
   @override
   State<PrepAheadRoot> createState() => _PrepAheadRootState();
 }
 
 class _PrepAheadRootState extends State<PrepAheadRoot> {
+  late Future<void> _questionPackStartup;
   late Future<bool> _welcomeCompleted;
   bool _savingWelcome = false;
 
   @override
   void initState() {
     super.initState();
+    _questionPackStartup = widget.questionPackStartup ?? Future<void>.value();
     _welcomeCompleted = widget.repository.hasCompletedWelcome();
   }
 
@@ -120,7 +152,11 @@ class _PrepAheadRootState extends State<PrepAheadRoot> {
     setState(() => _savingWelcome = true);
     try {
       await widget.repository.completeWelcome();
-      if (mounted) setState(() => _welcomeCompleted = Future.value(true));
+      if (mounted) {
+        setState(() {
+          _welcomeCompleted = Future<bool>.value(true);
+        });
+      }
     } catch (error) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -132,28 +168,85 @@ class _PrepAheadRootState extends State<PrepAheadRoot> {
   }
 
   @override
-  Widget build(BuildContext context) => FutureBuilder<bool>(
-        future: _welcomeCompleted,
-        builder: (context, snapshot) {
-          if (snapshot.hasError) {
+  Widget build(BuildContext context) => FutureBuilder<void>(
+        future: _questionPackStartup,
+        builder: (context, startupSnapshot) {
+          if (startupSnapshot.hasError) {
             return StartupErrorApp(
-                message:
-                    'PrepAhead could not open local settings. ${snapshot.error}');
-          }
-          if (!snapshot.hasData) {
-            return const Scaffold(
-                body: Center(child: CircularProgressIndicator()));
-          }
-          if (snapshot.data!) {
-            return PrepAheadHome(
-              repository: widget.repository,
-              leaderboardService: widget.leaderboardService,
+              message:
+                  'PrepAhead could not load its starter question pack. ${startupSnapshot.error}',
             );
           }
-          return WelcomeScreen(
-            onContinue: _savingWelcome ? null : _continue,
+          if (startupSnapshot.connectionState != ConnectionState.done) {
+            return const _StartupLoadingScreen();
+          }
+          return FutureBuilder<bool>(
+            future: _welcomeCompleted,
+            builder: (context, snapshot) {
+              if (snapshot.hasError) {
+                return StartupErrorApp(
+                  message:
+                      'PrepAhead could not open local settings. ${snapshot.error}',
+                );
+              }
+              if (!snapshot.hasData) {
+                return const _StartupLoadingScreen();
+              }
+              if (snapshot.data!) {
+                return PrepAheadHome(
+                  repository: widget.repository,
+                  leaderboardService: widget.leaderboardService,
+                );
+              }
+              return WelcomeScreen(
+                onContinue: _savingWelcome ? null : _continue,
+              );
+            },
           );
         },
+      );
+}
+
+class _StartupLoadingScreen extends StatelessWidget {
+  const _StartupLoadingScreen();
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+        body: Center(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 54,
+                height: 54,
+                decoration: BoxDecoration(
+                  color: const Color(0xFFE2F4EF),
+                  borderRadius: BorderRadius.circular(18),
+                ),
+                child: const Icon(
+                  Icons.menu_book_rounded,
+                  color: Color(0xFF0A8F72),
+                  size: 30,
+                ),
+              ),
+              const SizedBox(height: 14),
+              Text(
+                'PrepAhead',
+                style: Theme.of(context)
+                    .textTheme
+                    .titleLarge
+                    ?.copyWith(fontWeight: FontWeight.w800),
+              ),
+              const SizedBox(height: 8),
+              const Text('Getting your study space ready'),
+              const SizedBox(height: 20),
+              const SizedBox(
+                width: 160,
+                child: LinearProgressIndicator(minHeight: 4),
+              ),
+            ],
+          ),
+        ),
       );
 }
 

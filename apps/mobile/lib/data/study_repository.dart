@@ -43,6 +43,39 @@ class StudyRepository {
     });
   }
 
+  /// Imports bundled questions only when the asset pack changes or local rows
+  /// are missing. This avoids a bulk SQLite write on every cold app launch.
+  Future<void> syncBundledQuestionsIfChanged({
+    required String packSource,
+    required List<StudyQuestion> questions,
+  }) async {
+    const settingKey = 'bundled_questions_fingerprint';
+    final fingerprint = _questionPackFingerprint(packSource);
+    final setting = await (database.select(database.appSettings)
+          ..where((table) => table.key.equals(settingKey)))
+        .getSingleOrNull();
+    if (setting?.value == fingerprint &&
+        await questionCount() >= questions.length) {
+      return;
+    }
+
+    await syncBundledQuestions(questions);
+    await database.into(database.appSettings).insertOnConflictUpdate(
+          AppSettingsCompanion.insert(key: settingKey, value: fingerprint),
+        );
+  }
+
+  String _questionPackFingerprint(String source) {
+    // Stable FNV-1a 32-bit fingerprint; this is a change detector, not a
+    // security primitive, and avoids adding a hashing package dependency.
+    const mask32 = 0xFFFFFFFF;
+    var hash = 0x811C9DC5;
+    for (final unit in source.codeUnits) {
+      hash = ((hash ^ unit) * 0x01000193) & mask32;
+    }
+    return 'fnv1a32:${hash.toRadixString(16).padLeft(8, '0')}';
+  }
+
   Future<int> questionCount() async {
     final countExp = database.questions.id.count();
     final row = await (database.selectOnly(

@@ -115,7 +115,11 @@ class _PracticeSessionScreenState extends State<PracticeSessionScreen>
     try {
       await widget.repository.saveAnswer(
           sessionId: session.id, questionId: question.id, optionId: optionId);
-      if (mounted) setState(_reload);
+      if (mounted) {
+        setState(() {
+          _reload();
+        });
+      }
     } catch (error) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -138,7 +142,11 @@ class _PracticeSessionScreenState extends State<PracticeSessionScreen>
     try {
       await widget.repository
           .updateCurrentIndex(sessionId: session.id, index: nextIndex);
-      if (mounted) setState(_reload);
+      if (mounted) {
+        setState(() {
+          _reload();
+        });
+      }
     } finally {
       if (mounted) setState(() => _busy = false);
     }
