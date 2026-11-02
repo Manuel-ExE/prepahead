@@ -9,10 +9,9 @@ import 'package:prepahead_mobile/data/study_repository.dart';
 import 'package:prepahead_mobile/features/leaderboard_screen.dart';
 
 void main() {
-  test('Firebase remains disabled when compile-time project values are absent',
-      () {
-    expect(FirebaseBackendConfig.isConfigured, isFalse);
-    expect(FirebaseBackendConfig.options, isNull);
+  test('Firebase uses the checked-in Android client defaults', () {
+    expect(FirebaseBackendConfig.isConfigured, isTrue);
+    expect(FirebaseBackendConfig.options?.projectId, 'prepahead-app');
   });
 
   test('weekly leaderboard uses ISO Monday date keys across month boundaries',
