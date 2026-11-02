@@ -287,7 +287,7 @@ class StudyRepository {
   }) async {
     await database.into(database.appSettings).insertOnConflictUpdate(
           AppSettingsCompanion.insert(
-            key: 'leaderboard_cache_$weekStart',
+            key: 'leaderboard_cache_${weekStart}',
             value: jsonEncode({
               'cachedAtMs': DateTime.now().millisecondsSinceEpoch,
               'entries': entries,
@@ -300,7 +300,7 @@ class StudyRepository {
     String weekStart,
   ) async {
     final setting = await (database.select(database.appSettings)
-          ..where((table) => table.key.equals('leaderboard_cache_$weekStart')))
+          ..where((table) => table.key.equals('leaderboard_cache_${weekStart}')))
         .getSingleOrNull();
     if (setting == null) return null;
     try {
@@ -387,14 +387,14 @@ class StudyRepository {
     if (optedIn) _validateLeaderboardAlias(alias);
     await database.transaction(() async {
       await database.into(database.appSettings).insertOnConflictUpdate(
-            AppSettingsCompanion(
+            AppSettingsCompanion.insert(
               key: 'leaderboard_opted_in',
               value: optedIn.toString(),
             ),
           );
       if (alias.isNotEmpty) {
         await database.into(database.appSettings).insertOnConflictUpdate(
-              AppSettingsCompanion(
+              AppSettingsCompanion.insert(
                 key: 'leaderboard_display_name',
                 value: alias,
               ),
@@ -407,7 +407,7 @@ class StudyRepository {
             .go();
       } else {
         await database.into(database.appSettings).insertOnConflictUpdate(
-              AppSettingsCompanion(
+              AppSettingsCompanion.insert(
                 key: 'leaderboard_opt_out_pending',
                 value: 'true',
               ),
@@ -474,7 +474,7 @@ class StudyRepository {
         updated[key] = confidence;
       }
       await database.into(database.appSettings).insertOnConflictUpdate(
-            AppSettingsCompanion(
+            AppSettingsCompanion.insert(
               key: 'topic_confidence',
               value: jsonEncode({
                 for (final entry in updated.entries)
