@@ -131,15 +131,23 @@ class _AnimatedEntranceState extends State<AnimatedEntrance>
   @override
   void initState() {
     super.initState();
+    final totalMilliseconds = widget.delay.inMilliseconds + 520;
+    final animationStart = widget.delay.inMilliseconds / totalMilliseconds;
     _controller = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 520),
+      duration: Duration(milliseconds: totalMilliseconds),
     );
-    _opacity = CurvedAnimation(parent: _controller, curve: Curves.easeOut);
+    _opacity = CurvedAnimation(
+      parent: _controller,
+      curve: Interval(animationStart, 1, curve: Curves.easeOut),
+    );
     _slide = Tween<Offset>(begin: widget.offset, end: Offset.zero).animate(
-      CurvedAnimation(parent: _controller, curve: Curves.easeOutCubic),
+      CurvedAnimation(
+        parent: _controller,
+        curve: Interval(animationStart, 1, curve: Curves.easeOutCubic),
+      ),
     );
-    Future<void>.delayed(widget.delay, () {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) _controller.forward();
     });
   }
