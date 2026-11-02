@@ -13,7 +13,11 @@ import '../data/study_repository.dart';
 import '../models/student_progress.dart';
 
 class LeaderboardScreen extends StatefulWidget {
-  const LeaderboardScreen({super.key, required this.repository, this.service});
+  const LeaderboardScreen({
+    super.key,
+    required this.repository,
+    this.service,
+  });
 
   final StudyRepository repository;
   final FirestoreLeaderboardService? service;
@@ -67,8 +71,8 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
     });
     try {
       await CloudSyncService().sync(widget.repository);
-      final localPreferences = await widget.repository
-          .loadLeaderboardPreferences();
+      final localPreferences =
+          await widget.repository.loadLeaderboardPreferences();
       await widget.repository.saveLeaderboardPreferences(
         optedIn: true,
         displayName: alias,
@@ -160,9 +164,8 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
       await _publishCurrentStanding(alias, publicEntryId);
       final latest = await widget.repository.loadLeaderboardPreferences();
       if (!latest.optedIn || latest.optOutPending) {
-        await widget.service!.deleteMyEntry(
-          publicEntryId: latest.publicEntryId,
-        );
+        await widget.service!
+            .deleteMyEntry(publicEntryId: latest.publicEntryId);
         await widget.repository.clearLeaderboardOptOutPending();
         final refreshed = await widget.repository.loadLeaderboardPreferences();
         if (mounted) {
@@ -184,8 +187,7 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
     } catch (error) {
       if (mounted) {
         setState(() {
-          _message =
-              'Your opt-in is saved on this device. The online score '
+          _message = 'Your opt-in is saved on this device. The online score '
               'will retry when the connection is available. ${_friendlyError(error)}';
           _messageIsError = true;
         });
@@ -200,22 +202,20 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
     });
     final alias = _aliasController.text.trim();
     try {
-      final localPreferences = await widget.repository
-          .loadLeaderboardPreferences();
+      final localPreferences =
+          await widget.repository.loadLeaderboardPreferences();
       await widget.repository.saveLeaderboardPreferences(
         optedIn: false,
         displayName: alias,
       );
       if (mounted) {
         setState(() {
-          _preferences = Future.value(
-            LeaderboardPreferences(
-              optedIn: false,
-              displayName: alias,
-              optOutPending: _isConfigured,
-              publicEntryId: localPreferences.publicEntryId,
-            ),
-          );
+          _preferences = Future.value(LeaderboardPreferences(
+            optedIn: false,
+            displayName: alias,
+            optOutPending: _isConfigured,
+            publicEntryId: localPreferences.publicEntryId,
+          ));
           _message = _isConfigured
               ? 'You are opted out on this device. Online removal is retrying in the background.'
               : 'You are opted out. Firebase still needs setup before online entries can be managed.';
@@ -254,8 +254,7 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
     } catch (error) {
       if (mounted) {
         setState(() {
-          _message =
-              'You are opted out on this device, but online removal is '
+          _message = 'You are opted out on this device, but online removal is '
               'still pending. It will retry when connected. ${_friendlyError(error)}';
           _messageIsError = true;
         });
@@ -335,7 +334,8 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
       return switch (error.code) {
         'invalid-credential' ||
         'wrong-password' ||
-        'user-not-found' => 'The email or password is incorrect.',
+        'user-not-found' =>
+          'The email or password is incorrect.',
         'email-already-in-use' =>
           'This email already has an account. Choose sign in instead.',
         'invalid-email' => 'Enter a valid email address.',
@@ -351,213 +351,203 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('Weekly leaderboard')),
-    body: SafeArea(
-      child: FutureBuilder<LeaderboardPreferences>(
-        future: _preferences,
-        builder: (context, snapshot) {
-          if (snapshot.hasError) {
-            return Center(
-              child: Padding(
-                padding: const EdgeInsets.all(24),
-                child: Text(
-                  'Could not load leaderboard settings. ${snapshot.error}',
-                ),
-              ),
-            );
-          }
-          if (!snapshot.hasData) {
-            return const Center(child: CircularProgressIndicator());
-          }
-          final preferences = snapshot.data!;
-          return RefreshIndicator(
-            onRefresh: _refresh,
-            child: ListView(
-              padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
-              children: [
-                _LeaderboardIntro(weekLabel: _currentWeekLabel()),
-                const SizedBox(height: 14),
-                _PrivacyNotice(
-                  configured: _isConfigured,
-                  optedIn: preferences.optedIn,
-                ),
-                if (!_isConfigured) ...[
-                  const SizedBox(height: 12),
-                  const _FirebaseSetupCard(),
-                ],
-                const SizedBox(height: 14),
-                Card(
+        appBar: AppBar(title: const Text('Weekly leaderboard')),
+        body: SafeArea(
+          child: FutureBuilder<LeaderboardPreferences>(
+            future: _preferences,
+            builder: (context, snapshot) {
+              if (snapshot.hasError) {
+                return Center(
                   child: Padding(
-                    padding: const EdgeInsets.all(16),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const Text(
-                          'Your leaderboard profile',
-                          style: TextStyle(fontWeight: FontWeight.w800),
-                        ),
-                        const SizedBox(height: 7),
-                        const Text(
-                          'Choose a nickname that does not identify you. '
-                          'Do not use your real name, school, phone number or email.',
-                          style: TextStyle(
-                            fontSize: 12,
-                            color: AppPalette.mutedInk,
-                          ),
-                        ),
-                        const SizedBox(height: 12),
-                        TextField(
-                          controller: _aliasController,
-                          maxLength: 24,
-                          enabled: !_busy,
-                          textCapitalization: TextCapitalization.words,
-                          inputFormatters: [
-                            FilteringTextInputFormatter.allow(
-                              RegExp(r'[A-Za-z0-9 ._-]'),
+                    padding: const EdgeInsets.all(24),
+                    child: Text(
+                        'Could not load leaderboard settings. ${snapshot.error}'),
+                  ),
+                );
+              }
+              if (!snapshot.hasData) {
+                return const Center(child: CircularProgressIndicator());
+              }
+              final preferences = snapshot.data!;
+              return RefreshIndicator(
+                onRefresh: _refresh,
+                child: ListView(
+                  padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
+                  children: [
+                    _LeaderboardIntro(weekLabel: _currentWeekLabel()),
+                    const SizedBox(height: 14),
+                    _PrivacyNotice(
+                      configured: _isConfigured,
+                      optedIn: preferences.optedIn,
+                    ),
+                    if (!_isConfigured) ...[
+                      const SizedBox(height: 12),
+                      const _FirebaseSetupCard(),
+                    ],
+                    const SizedBox(height: 14),
+                    Card(
+                      child: Padding(
+                        padding: const EdgeInsets.all(16),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const Text('Your leaderboard profile',
+                                style: TextStyle(fontWeight: FontWeight.w800)),
+                            const SizedBox(height: 7),
+                            const Text(
+                              'Choose a nickname that does not identify you. '
+                              'Do not use your real name, school, phone number or email.',
+                              style: TextStyle(
+                                  fontSize: 12, color: AppPalette.mutedInk),
                             ),
-                          ],
-                          decoration: const InputDecoration(
-                            labelText: 'Anonymous nickname',
-                            hintText: 'e.g. Bright Learner 12',
-                            counterText: '',
-                          ),
-                        ),
-                        const SizedBox(height: 10),
-                        if (!preferences.optedIn)
-                          Column(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: [
-                              FilledButton.icon(
-                                onPressed:
-                                    _busy ||
-                                        !_isConfigured ||
-                                        preferences.optOutPending
+                            const SizedBox(height: 12),
+                            TextField(
+                              controller: _aliasController,
+                              maxLength: 24,
+                              enabled: !_busy,
+                              textCapitalization: TextCapitalization.words,
+                              inputFormatters: [
+                                FilteringTextInputFormatter.allow(
+                                  RegExp(r'[A-Za-z0-9 ._-]'),
+                                ),
+                              ],
+                              decoration: const InputDecoration(
+                                labelText: 'Anonymous nickname',
+                                hintText: 'e.g. Bright Learner 12',
+                                counterText: '',
+                              ),
+                            ),
+                            const SizedBox(height: 10),
+                            if (!preferences.optedIn)
+                              Column(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
+                                  FilledButton.icon(
+                                    onPressed: _busy ||
+                                            !_isConfigured ||
+                                            preferences.optOutPending
+                                        ? null
+                                        : _joinOrUpdate,
+                                    icon: const Icon(
+                                      Icons.visibility_off_outlined,
+                                    ),
+                                    label: const Text('Join anonymously'),
+                                  ),
+                                  const SizedBox(height: 8),
+                                  OutlinedButton.icon(
+                                    onPressed: _busy ||
+                                            !_isConfigured ||
+                                            preferences.optOutPending
+                                        ? null
+                                        : _joinWithGoogle,
+                                    icon: const Icon(Icons.login_rounded),
+                                    label: const Text('Join with Google'),
+                                  ),
+                                  const SizedBox(height: 8),
+                                  TextButton.icon(
+                                    onPressed: _busy ||
+                                            !_isConfigured ||
+                                            preferences.optOutPending
+                                        ? null
+                                        : _joinWithEmailPassword,
+                                    icon: const Icon(Icons.email_outlined),
+                                    label: const Text('Join with email'),
+                                  ),
+                                ],
+                              )
+                            else ...[
+                              FilledButton.tonal(
+                                onPressed: _busy || !_isConfigured
                                     ? null
                                     : _joinOrUpdate,
-                                icon: const Icon(Icons.visibility_off_outlined),
-                                label: const Text('Join anonymously'),
-                              ),
-                              const SizedBox(height: 8),
-                              OutlinedButton.icon(
-                                onPressed:
-                                    _busy ||
-                                        !_isConfigured ||
-                                        preferences.optOutPending
-                                    ? null
-                                    : _joinWithGoogle,
-                                icon: const Icon(Icons.login_rounded),
-                                label: const Text('Join with Google'),
+                                child: const Text(
+                                    'Save nickname and update score'),
                               ),
                               const SizedBox(height: 8),
                               TextButton.icon(
-                                onPressed:
-                                    _busy ||
-                                        !_isConfigured ||
-                                        preferences.optOutPending
-                                    ? null
-                                    : _joinWithEmailPassword,
-                                icon: const Icon(Icons.email_outlined),
-                                label: const Text('Join with email'),
+                                onPressed: _busy ? null : _optOut,
+                                icon: const Icon(Icons.visibility_off_outlined),
+                                label:
+                                    const Text('Opt out and remove my entry'),
                               ),
                             ],
-                          )
-                        else ...[
-                          FilledButton.tonal(
-                            onPressed: _busy || !_isConfigured
-                                ? null
-                                : _joinOrUpdate,
-                            child: const Text('Save nickname and update score'),
-                          ),
-                          const SizedBox(height: 8),
-                          TextButton.icon(
-                            onPressed: _busy ? null : _optOut,
-                            icon: const Icon(Icons.visibility_off_outlined),
-                            label: const Text('Opt out and remove my entry'),
-                          ),
-                        ],
-                        if (_busy) ...[
-                          const SizedBox(height: 8),
-                          const LinearProgressIndicator(),
-                        ],
-                        if (_message != null) ...[
-                          const SizedBox(height: 8),
-                          Text(
-                            _message!,
-                            style: TextStyle(
-                              fontSize: 12,
-                              color: _messageIsError
-                                  ? AppPalette.orangeInk
-                                  : AppPalette.oliveInk,
-                            ),
-                          ),
-                        ],
-                      ],
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 18),
-                Row(
-                  children: [
-                    const Expanded(
-                      child: Text(
-                        'This week’s students',
-                        style: TextStyle(
-                          fontSize: 17,
-                          fontWeight: FontWeight.w800,
+                            if (_busy) ...[
+                              const SizedBox(height: 8),
+                              const LinearProgressIndicator(),
+                            ],
+                            if (_message != null) ...[
+                              const SizedBox(height: 8),
+                              Text(
+                                _message!,
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  color: _messageIsError
+                                      ? AppPalette.orangeInk
+                                      : AppPalette.oliveInk,
+                                ),
+                              ),
+                            ],
+                          ],
                         ),
                       ),
                     ),
-                    IconButton(
-                      tooltip: 'Refresh leaderboard',
-                      onPressed: _busy ? null : _refresh,
-                      icon: const Icon(Icons.refresh_rounded),
+                    const SizedBox(height: 18),
+                    Row(
+                      children: [
+                        const Expanded(
+                          child: Text('This week’s students',
+                              style: TextStyle(
+                                  fontSize: 17, fontWeight: FontWeight.w800)),
+                        ),
+                        IconButton(
+                          tooltip: 'Refresh leaderboard',
+                          onPressed: _busy ? null : _refresh,
+                          icon: const Icon(Icons.refresh_rounded),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 8),
+                    if (!_isConfigured)
+                      const _OfflineLeaderboardNotice()
+                    else
+                      _LeaderboardList(future: _entries),
+                    const SizedBox(height: 12),
+                    const Text(
+                      'This is a friendly, self-reported leaderboard. XP is '
+                      'calculated on each device and is not independently verified.',
+                      style:
+                          TextStyle(fontSize: 11, color: AppPalette.mutedInk),
                     ),
                   ],
                 ),
-                const SizedBox(height: 8),
-                if (!_isConfigured)
-                  const _OfflineLeaderboardNotice()
-                else
-                  _LeaderboardList(future: _entries),
-                const SizedBox(height: 12),
-                const Text(
-                  'This is a friendly, self-reported leaderboard. XP is '
-                  'calculated on each device and is not independently verified.',
-                  style: TextStyle(fontSize: 11, color: AppPalette.mutedInk),
-                ),
-              ],
-            ),
-          );
-        },
-      ),
-    ),
-  );
+              );
+            },
+          ),
+        ),
+      );
 
   String _currentWeekLabel() {
     final now = DateTime.now();
-    final start = DateTime(
-      now.year,
-      now.month,
-      now.day,
-    ).subtract(Duration(days: now.weekday - DateTime.monday));
+    final start = DateTime(now.year, now.month, now.day)
+        .subtract(Duration(days: now.weekday - DateTime.monday));
     final end = start.add(const Duration(days: 6));
     return 'Monday ${start.day} – Sunday ${end.day} ${_monthName(end.month)}';
   }
 
   String _monthName(int month) => const [
-    'January',
-    'February',
-    'March',
-    'April',
-    'May',
-    'June',
-    'July',
-    'August',
-    'September',
-    'October',
-    'November',
-    'December',
-  ][month - 1];
+        'January',
+        'February',
+        'March',
+        'April',
+        'May',
+        'June',
+        'July',
+        'August',
+        'September',
+        'October',
+        'November',
+        'December',
+      ][month - 1];
 }
 
 class _EmailAuthInput {
@@ -615,78 +605,85 @@ class _EmailAuthDialogState extends State<_EmailAuthDialog> {
 
   @override
   Widget build(BuildContext context) => AlertDialog(
-    title: Text(_createAccount ? 'Create email account' : 'Sign in with email'),
-    content: SingleChildScrollView(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          const Text(
-            'Your email is used only for Firebase authentication. It is not shown on the leaderboard.',
-            style: TextStyle(fontSize: 12),
-          ),
-          const SizedBox(height: 14),
-          TextField(
-            controller: _emailController,
-            keyboardType: TextInputType.emailAddress,
-            autofillHints: const [AutofillHints.email],
-            decoration: const InputDecoration(
-              labelText: 'Email',
-              prefixIcon: Icon(Icons.email_outlined),
-            ),
-          ),
-          const SizedBox(height: 10),
-          TextField(
-            controller: _passwordController,
-            obscureText: _obscurePassword,
-            autofillHints: const [AutofillHints.password],
-            decoration: InputDecoration(
-              labelText: 'Password',
-              prefixIcon: const Icon(Icons.lock_outline),
-              suffixIcon: IconButton(
-                tooltip: _obscurePassword ? 'Show password' : 'Hide password',
-                onPressed: () =>
-                    setState(() => _obscurePassword = !_obscurePassword),
-                icon: Icon(
-                  _obscurePassword
-                      ? Icons.visibility_outlined
-                      : Icons.visibility_off_outlined,
+        title: Text(
+          _createAccount ? 'Create email account' : 'Sign in with email',
+        ),
+        content: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Text(
+                'Your email is used only for Firebase authentication. It is not shown on the leaderboard.',
+                style: TextStyle(fontSize: 12),
+              ),
+              const SizedBox(height: 14),
+              TextField(
+                controller: _emailController,
+                keyboardType: TextInputType.emailAddress,
+                autofillHints: const [AutofillHints.email],
+                decoration: const InputDecoration(
+                  labelText: 'Email',
+                  prefixIcon: Icon(Icons.email_outlined),
                 ),
               ),
-            ),
-          ),
-          CheckboxListTile(
-            contentPadding: EdgeInsets.zero,
-            value: _createAccount,
-            onChanged: (value) =>
-                setState(() => _createAccount = value ?? true),
-            title: const Text('Create a new account'),
-            subtitle: const Text(
-              'Turn this off to sign in to an existing account.',
-            ),
-            controlAffinity: ListTileControlAffinity.leading,
-          ),
-          if (_error != null)
-            Align(
-              alignment: Alignment.centerLeft,
-              child: Text(
-                _error!,
-                style: TextStyle(color: Theme.of(context).colorScheme.error),
+              const SizedBox(height: 10),
+              TextField(
+                controller: _passwordController,
+                obscureText: _obscurePassword,
+                autofillHints: const [AutofillHints.password],
+                decoration: InputDecoration(
+                  labelText: 'Password',
+                  prefixIcon: const Icon(Icons.lock_outline),
+                  suffixIcon: IconButton(
+                    tooltip:
+                        _obscurePassword ? 'Show password' : 'Hide password',
+                    onPressed: () => setState(
+                      () => _obscurePassword = !_obscurePassword,
+                    ),
+                    icon: Icon(
+                      _obscurePassword
+                          ? Icons.visibility_outlined
+                          : Icons.visibility_off_outlined,
+                    ),
+                  ),
+                ),
               ),
-            ),
+              CheckboxListTile(
+                contentPadding: EdgeInsets.zero,
+                value: _createAccount,
+                onChanged: (value) => setState(
+                  () => _createAccount = value ?? true,
+                ),
+                title: const Text('Create a new account'),
+                subtitle: const Text(
+                  'Turn this off to sign in to an existing account.',
+                ),
+                controlAffinity: ListTileControlAffinity.leading,
+              ),
+              if (_error != null)
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: Text(
+                    _error!,
+                    style: TextStyle(
+                      color: Theme.of(context).colorScheme.error,
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: _submit,
+            child: Text(_createAccount ? 'Create account' : 'Sign in'),
+          ),
         ],
-      ),
-    ),
-    actions: [
-      TextButton(
-        onPressed: () => Navigator.of(context).pop(),
-        child: const Text('Cancel'),
-      ),
-      FilledButton(
-        onPressed: _submit,
-        child: Text(_createAccount ? 'Create account' : 'Sign in'),
-      ),
-    ],
-  );
+      );
 }
 
 class _LeaderboardIntro extends StatelessWidget {
@@ -696,46 +693,40 @@ class _LeaderboardIntro extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.all(18),
-    decoration: BoxDecoration(
-      borderRadius: BorderRadius.circular(22),
-      gradient: const LinearGradient(
-        colors: [AppPalette.deepBlue, AppPalette.deepBlueAlt],
-      ),
-    ),
-    child: Row(
-      children: [
-        const CircleAvatar(
-          backgroundColor: AppPalette.orangeTint,
-          child: Icon(Icons.emoji_events_rounded, color: AppPalette.orangeInk),
-        ),
-        const SizedBox(width: 13),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Text(
-                'One week. One fresh chance.',
-                style: TextStyle(
-                  color: Colors.white,
-                  fontWeight: FontWeight.w800,
-                  fontSize: 16,
-                ),
-              ),
-              const SizedBox(height: 4),
-              Text(
-                weekLabel,
-                style: const TextStyle(
-                  color: AppPalette.orangeTint,
-                  fontSize: 12,
-                ),
-              ),
-            ],
+        padding: const EdgeInsets.all(18),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(22),
+          gradient: const LinearGradient(
+            colors: [AppPalette.deepBlue, AppPalette.deepBlueAlt],
           ),
         ),
-      ],
-    ),
-  );
+        child: Row(
+          children: [
+            const CircleAvatar(
+              backgroundColor: AppPalette.orangeTint,
+              child:
+                  Icon(Icons.emoji_events_rounded, color: AppPalette.orangeInk),
+            ),
+            const SizedBox(width: 13),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text('One week. One fresh chance.',
+                      style: TextStyle(
+                          color: Colors.white,
+                          fontWeight: FontWeight.w800,
+                          fontSize: 16)),
+                  const SizedBox(height: 4),
+                  Text(weekLabel,
+                      style: const TextStyle(
+                          color: AppPalette.orangeTint, fontSize: 12)),
+                ],
+              ),
+            ),
+          ],
+        ),
+      );
 }
 
 class _PrivacyNotice extends StatelessWidget {
@@ -746,28 +737,29 @@ class _PrivacyNotice extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Card(
-    color: AppPalette.oliveTint,
-    child: Padding(
-      padding: const EdgeInsets.all(14),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Icon(Icons.lock_outline_rounded, color: AppPalette.oliveInk),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Text(
-              configured
-                  ? optedIn
-                        ? 'You opted in. The shared entry contains only your nickname, this week’s XP and your current streak. You can remove it below.'
-                        : 'Joining is optional. You can browse anonymously, or join with Google or email. Your email is private and your scores are not shared unless you join.'
-                  : 'Online participation is not active in this build. Your study progress remains on this device.',
-              style: const TextStyle(fontSize: 12, height: 1.35),
-            ),
+        color: AppPalette.oliveTint,
+        child: Padding(
+          padding: const EdgeInsets.all(14),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Icon(Icons.lock_outline_rounded,
+                  color: AppPalette.oliveInk),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  configured
+                      ? optedIn
+                          ? 'You opted in. The shared entry contains only your nickname, this week’s XP and your current streak. You can remove it below.'
+                          : 'Joining is optional. You can browse anonymously, or join with Google or email. Your email is private and your scores are not shared unless you join.'
+                      : 'Online participation is not active in this build. Your study progress remains on this device.',
+                  style: const TextStyle(fontSize: 12, height: 1.35),
+                ),
+              ),
+            ],
           ),
-        ],
-      ),
-    ),
-  );
+        ),
+      );
 }
 
 class _FirebaseSetupCard extends StatelessWidget {
@@ -775,27 +767,25 @@ class _FirebaseSetupCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => const Card(
-    color: AppPalette.orangeTint,
-    child: Padding(
-      padding: EdgeInsets.all(15),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            'Firebase setup required',
-            style: TextStyle(fontWeight: FontWeight.w800),
+        color: AppPalette.orangeTint,
+        child: Padding(
+          padding: EdgeInsets.all(15),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text('Firebase setup required',
+                  style: TextStyle(fontWeight: FontWeight.w800)),
+              SizedBox(height: 6),
+              Text(
+                'This app build has no Firebase project values yet. Add the four '
+                'FIREBASE_* build values and deploy the included Firestore rules '
+                'and index to enable online rankings.',
+                style: TextStyle(fontSize: 12, height: 1.35),
+              ),
+            ],
           ),
-          SizedBox(height: 6),
-          Text(
-            'This app build has no Firebase project values yet. Add the four '
-            'FIREBASE_* build values and deploy the included Firestore rules '
-            'and index to enable online rankings.',
-            style: TextStyle(fontSize: 12, height: 1.35),
-          ),
-        ],
-      ),
-    ),
-  );
+        ),
+      );
 }
 
 class _OfflineLeaderboardNotice extends StatelessWidget {
@@ -803,22 +793,22 @@ class _OfflineLeaderboardNotice extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => const Card(
-    child: Padding(
-      padding: EdgeInsets.all(16),
-      child: Row(
-        children: [
-          Icon(Icons.cloud_off_rounded, color: AppPalette.mutedInk),
-          SizedBox(width: 10),
-          Expanded(
-            child: Text(
-              'No online scores are loaded. Configure Firebase to see real student standings; PrepAhead does not invent sample rankings.',
-              style: TextStyle(fontSize: 12, height: 1.35),
-            ),
+        child: Padding(
+          padding: EdgeInsets.all(16),
+          child: Row(
+            children: [
+              Icon(Icons.cloud_off_rounded, color: AppPalette.mutedInk),
+              SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  'No online scores are loaded. Configure Firebase to see real student standings; PrepAhead does not invent sample rankings.',
+                  style: TextStyle(fontSize: 12, height: 1.35),
+                ),
+              ),
+            ],
           ),
-        ],
-      ),
-    ),
-  );
+        ),
+      );
 }
 
 class _LeaderboardList extends StatelessWidget {
@@ -884,54 +874,46 @@ class _LeaderboardRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Card(
-    child: Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-      child: Row(
-        children: [
-          CircleAvatar(
-            radius: 18,
-            backgroundColor: rank == 1
-                ? AppPalette.orangeTint
-                : AppPalette.surface,
-            child: Text(
-              '$rank',
-              style: const TextStyle(fontWeight: FontWeight.w800),
-            ),
-          ),
-          const SizedBox(width: 11),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  entry.displayName,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+          child: Row(
+            children: [
+              CircleAvatar(
+                radius: 18,
+                backgroundColor:
+                    rank == 1 ? AppPalette.orangeTint : AppPalette.surface,
+                child: Text(
+                  '$rank',
                   style: const TextStyle(fontWeight: FontWeight.w800),
                 ),
-                const SizedBox(height: 3),
-                Text(
-                  entry.currentStreak == 1
-                      ? '1-day study streak'
-                      : '${entry.currentStreak}-day study streak',
-                  style: const TextStyle(
-                    fontSize: 11,
-                    color: AppPalette.mutedInk,
-                  ),
+              ),
+              const SizedBox(width: 11),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(entry.displayName,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(fontWeight: FontWeight.w800)),
+                    const SizedBox(height: 3),
+                    Text(
+                      entry.currentStreak == 1
+                          ? '1-day study streak'
+                          : '${entry.currentStreak}-day study streak',
+                      style: const TextStyle(
+                          fontSize: 11, color: AppPalette.mutedInk),
+                    ),
+                  ],
                 ),
-              ],
-            ),
+              ),
+              const SizedBox(width: 8),
+              Text('${entry.weeklyXp} XP',
+                  style: const TextStyle(
+                      fontWeight: FontWeight.w800,
+                      color: AppPalette.orangeInk)),
+            ],
           ),
-          const SizedBox(width: 8),
-          Text(
-            '${entry.weeklyXp} XP',
-            style: const TextStyle(
-              fontWeight: FontWeight.w800,
-              color: AppPalette.orangeInk,
-            ),
-          ),
-        ],
-      ),
-    ),
-  );
+        ),
+      );
 }
