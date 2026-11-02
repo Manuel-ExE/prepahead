@@ -1,6 +1,7 @@
 import 'app_palette.dart';
 import 'dart:async';
 
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -9,6 +10,7 @@ import 'data/firebase_backend_config.dart';
 import 'data/firestore_leaderboard_service.dart';
 import 'data/question_pack_validator.dart';
 import 'data/study_repository.dart';
+import 'features/auth_screen.dart';
 import 'features/home_screen.dart';
 import 'features/welcome_screen.dart';
 
@@ -147,12 +149,35 @@ class _PrepAheadRootState extends State<PrepAheadRoot> {
   late Future<void> _questionPackStartup;
   late Future<bool> _welcomeCompleted;
   bool _savingWelcome = false;
+  StreamSubscription<User?>? _authSubscription;
 
   @override
   void initState() {
     super.initState();
     _questionPackStartup = widget.questionPackStartup ?? Future<void>.value();
     _welcomeCompleted = widget.repository.hasCompletedWelcome();
+    _watchAuthentication(widget.leaderboardService);
+  }
+
+  @override
+  void didUpdateWidget(covariant PrepAheadRoot oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.leaderboardService != widget.leaderboardService) {
+      _watchAuthentication(widget.leaderboardService);
+    }
+  }
+
+  void _watchAuthentication(FirestoreLeaderboardService? service) {
+    unawaited(_authSubscription?.cancel());
+    _authSubscription = service?.authStateChanges.listen((_) {
+      if (mounted) setState(() {});
+    });
+  }
+
+  @override
+  void dispose() {
+    unawaited(_authSubscription?.cancel());
+    super.dispose();
   }
 
   Future<void> _continue() async {
@@ -186,6 +211,10 @@ class _PrepAheadRootState extends State<PrepAheadRoot> {
           }
           if (startupSnapshot.connectionState != ConnectionState.done) {
             return const _StartupLoadingScreen();
+          }
+          final service = widget.leaderboardService;
+          if (service != null && service.currentUser == null) {
+            return AuthScreen(service: service);
           }
           return FutureBuilder<bool>(
             future: _welcomeCompleted,

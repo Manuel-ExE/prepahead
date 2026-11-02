@@ -44,6 +44,8 @@ final class FirestoreLeaderboardService {
 
   User? get currentUser => _auth.currentUser;
 
+  Stream<User?> get authStateChanges => _auth.authStateChanges();
+
   String get currentProvider {
     final providers = _auth.currentUser?.providerData
             .map((info) => info.providerId)
