@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../app_palette.dart';
+import '../data/cloud_sync_service.dart';
 import '../data/firestore_leaderboard_service.dart';
 import '../data/study_repository.dart';
 import '../models/study_models.dart';
@@ -53,34 +54,42 @@ class _PrepAheadHomeState extends State<PrepAheadHome> {
   }
 
   void _refresh() {
-    _state = Future.wait<Object?>([
+    _state = _loadHomeState();
+  }
+
+  Future<_HomeState> _loadHomeState() async {
+    if (widget.leaderboardService != null) {
+      try {
+        await CloudSyncService().sync(widget.repository);
+      } catch (error) {
+        debugPrint('Cloud sync will retry later: $error');
+      }
+    }
+    final values = await Future.wait<Object?>([
       widget.repository.questionCount(),
       widget.repository.findActiveSessions(),
       widget.repository.availableSubjects(),
       widget.repository.loadStudentGoals(),
       widget.repository.loadTopicConfidence(),
-    ]).then(
-      (values) {
-        final progress = widget.repository.loadStudyProgress();
-        final weakTopics = widget.repository.topicPerformance();
-        unawaited(_syncLeaderboardWhenReady(progress));
-        return _HomeState(
-          questionCount: values[0] as int,
-          activeSessions: values[1] as List<SessionSnapshot>,
-          subjectCount: (values[2] as List<SubjectInfo>).length,
-          weakTopics: weakTopics,
-          goals: values[3] as StudentGoals,
-          progress: progress,
-          confidentTopics: (values[4] as Map<String, TopicConfidence>)
-              .values
-              .where((status) => status == TopicConfidence.confident)
-              .length,
-          needsWorkTopics: (values[4] as Map<String, TopicConfidence>)
-              .values
-              .where((status) => status == TopicConfidence.needsWork)
-              .length,
-        );
-      },
+    ]);
+    final progress = widget.repository.loadStudyProgress();
+    final weakTopics = widget.repository.topicPerformance();
+    unawaited(_syncLeaderboardWhenReady(progress));
+    return _HomeState(
+      questionCount: values[0] as int,
+      activeSessions: values[1] as List<SessionSnapshot>,
+      subjectCount: (values[2] as List<SubjectInfo>).length,
+      weakTopics: weakTopics,
+      goals: values[3] as StudentGoals,
+      progress: progress,
+      confidentTopics: (values[4] as Map<String, TopicConfidence>)
+          .values
+          .where((status) => status == TopicConfidence.confident)
+          .length,
+      needsWorkTopics: (values[4] as Map<String, TopicConfidence>)
+          .values
+          .where((status) => status == TopicConfidence.needsWork)
+          .length,
     );
   }
 

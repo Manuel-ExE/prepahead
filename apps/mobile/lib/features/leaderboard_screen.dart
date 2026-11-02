@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../app_palette.dart';
+import '../data/cloud_sync_service.dart';
 import '../data/firebase_backend_config.dart';
 import '../data/firestore_leaderboard_service.dart';
 import '../data/leaderboard_entry.dart';
@@ -69,6 +70,7 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
       _message = null;
     });
     try {
+      await CloudSyncService().sync(widget.repository);
       final localPreferences =
           await widget.repository.loadLeaderboardPreferences();
       await widget.repository.saveLeaderboardPreferences(

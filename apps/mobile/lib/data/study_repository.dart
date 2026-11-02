@@ -151,6 +151,7 @@ class StudyRepository {
       await save('student_target_score', goals.targetScore?.toString());
       await save('student_school_choice', goals.schoolChoice);
     });
+    await _markCloudDataChanged();
   }
 
   String createLeaderboardAlias() =>
@@ -221,6 +222,7 @@ class StudyRepository {
             );
       }
     });
+    await _markCloudDataChanged();
   }
 
   Future<void> clearLeaderboardOptOutPending() async {
@@ -289,6 +291,167 @@ class StudyRepository {
             ),
           );
     });
+    await _markCloudDataChanged();
+  }
+
+  Future<int?> loadCloudDataChangedAt() async {
+    final setting = await (database.select(database.appSettings)
+          ..where((table) => table.key.equals('cloud_data_changed_at_ms')))
+        .getSingleOrNull();
+    return int.tryParse(setting?.value ?? '');
+  }
+
+  Future<void> markCloudDataSynchronized(int timestampMs) async {
+    await database.into(database.appSettings).insertOnConflictUpdate(
+          AppSettingsCompanion.insert(
+            key: 'cloud_data_changed_at_ms',
+            value: timestampMs.toString(),
+          ),
+        );
+  }
+
+  Future<Map<String, dynamic>> exportCloudData() async {
+    final settings = await database.select(database.appSettings).get();
+    final sessions = await database.select(database.studySessions).get();
+    final sessionData = <Map<String, dynamic>>[];
+    for (final session in sessions) {
+      final links = await (database.select(database.sessionQuestions)
+            ..where((table) => table.sessionId.equals(session.id))
+            ..orderBy([(table) => OrderingTerm.asc(table.position)]))
+          .get();
+      final answers = await (database.select(database.sessionAnswers)
+            ..where((table) => table.sessionId.equals(session.id)))
+          .get();
+      sessionData.add({
+        'id': session.id,
+        'startedAtMs': session.startedAtMs,
+        'updatedAtMs': session.updatedAtMs,
+        'currentIndex': session.currentIndex,
+        'status': session.status,
+        'mode': session.mode,
+        'deadlineAtMs': session.deadlineAtMs,
+        'pomodoroFocusSeconds': session.pomodoroFocusSeconds,
+        'pomodoroBreakSeconds': session.pomodoroBreakSeconds,
+        'pomodoroPhase': session.pomodoroPhase,
+        'pomodoroCyclesCompleted': session.pomodoroCyclesCompleted,
+        'questions': [
+          for (final link in links)
+            {'questionId': link.questionId, 'position': link.position},
+        ],
+        'answers': [
+          for (final answer in answers)
+            {
+              'questionId': answer.questionId,
+              'selectedOptionId': answer.selectedOptionId,
+              'updatedAtMs': answer.updatedAtMs,
+            },
+        ],
+      });
+    }
+    return {
+      'schemaVersion': 1,
+      'settings': {
+        for (final setting in settings)
+          if (!_localOnlyCloudSettingKeys.contains(setting.key))
+            setting.key: setting.value,
+      },
+      'sessions': sessionData,
+    };
+  }
+
+  static const _localOnlyCloudSettingKeys = {
+    'bundled_questions_fingerprint',
+    'welcome_completed',
+    'cloud_data_changed_at_ms',
+  };
+
+  Future<void> importCloudData(Map<String, dynamic> data) async {
+    final settings = data['settings'];
+    final sessions = data['sessions'];
+    if (settings is! Map || sessions is! List) {
+      throw const FormatException('Invalid cloud data snapshot.');
+    }
+    await database.transaction(() async {
+      for (final entry in settings.entries) {
+        if (entry.key is! String || entry.value is! String) continue;
+        if (_localOnlyCloudSettingKeys.contains(entry.key as String)) continue;
+        await database.into(database.appSettings).insertOnConflictUpdate(
+              AppSettingsCompanion.insert(
+                key: entry.key as String,
+                value: entry.value as String,
+              ),
+            );
+      }
+      for (final rawSession in sessions) {
+        if (rawSession is! Map) continue;
+        final id = rawSession['id'];
+        if (id is! String || id.isEmpty) continue;
+        await database.into(database.studySessions).insertOnConflictUpdate(
+              StudySessionsCompanion.insert(
+                id: id,
+                startedAtMs: _cloudInt(rawSession['startedAtMs']),
+                updatedAtMs: _cloudInt(rawSession['updatedAtMs']),
+                currentIndex: Value(_cloudInt(rawSession['currentIndex'])),
+                status: Value(rawSession['status'] as String? ?? 'in_progress'),
+                mode: Value(rawSession['mode'] as String? ?? 'practice'),
+                deadlineAtMs: Value(_cloudNullableInt(rawSession['deadlineAtMs'])),
+                pomodoroFocusSeconds:
+                    Value(_cloudNullableInt(rawSession['pomodoroFocusSeconds'])),
+                pomodoroBreakSeconds:
+                    Value(_cloudNullableInt(rawSession['pomodoroBreakSeconds'])),
+                pomodoroPhase: Value(rawSession['pomodoroPhase'] as String?),
+                pomodoroCyclesCompleted:
+                    Value(_cloudInt(rawSession['pomodoroCyclesCompleted'])),
+              ),
+            );
+        final questions = rawSession['questions'];
+        if (questions is List) {
+          for (final rawQuestion in questions) {
+            if (rawQuestion is! Map || rawQuestion['questionId'] is! String) {
+              continue;
+            }
+            await database.into(database.sessionQuestions).insertOnConflictUpdate(
+                  SessionQuestionsCompanion.insert(
+                    sessionId: id,
+                    questionId: rawQuestion['questionId'] as String,
+                    position: _cloudInt(rawQuestion['position']),
+                  ),
+                );
+          }
+        }
+        final answers = rawSession['answers'];
+        if (answers is List) {
+          for (final rawAnswer in answers) {
+            if (rawAnswer is! Map || rawAnswer['questionId'] is! String) {
+              continue;
+            }
+            await database.into(database.sessionAnswers).insertOnConflictUpdate(
+                  SessionAnswersCompanion.insert(
+                    sessionId: id,
+                    questionId: rawAnswer['questionId'] as String,
+                    selectedOptionId:
+                        Value(rawAnswer['selectedOptionId'] as String?),
+                    updatedAtMs: _cloudInt(rawAnswer['updatedAtMs']),
+                  ),
+                );
+          }
+        }
+      }
+    });
+  }
+
+  int _cloudInt(dynamic value) => value is int ? value : int.parse('$value');
+
+  int? _cloudNullableInt(dynamic value) =>
+      value == null ? null : _cloudInt(value);
+
+  Future<void> _markCloudDataChanged() async {
+    await database.into(database.appSettings).insertOnConflictUpdate(
+          AppSettingsCompanion.insert(
+            key: 'cloud_data_changed_at_ms',
+            value: DateTime.now().millisecondsSinceEpoch.toString(),
+          ),
+        );
   }
 
   Future<StudyProgress> loadStudyProgress() async {
@@ -630,6 +793,7 @@ class StudyRepository {
         ]);
       });
     });
+    await _markCloudDataChanged();
     return (await loadSession(id))!;
   }
 
@@ -682,6 +846,7 @@ class StudyRepository {
         ),
       );
     });
+    await _markCloudDataChanged();
   }
 
   Future<SessionSnapshot?> loadSession(String sessionId) async {
@@ -779,6 +944,7 @@ class StudyRepository {
           .write(StudySessionsCompanion(updatedAtMs: Value(now)));
       if (optionId != null) await _recordStudyActivity(now);
     });
+    await _markCloudDataChanged();
   }
 
   Future<void> _recordStudyActivity(int timestampMs) async {
@@ -846,6 +1012,7 @@ class StudyRepository {
         ),
       );
     });
+    await _markCloudDataChanged();
   }
 
   Future<void> _ensureSessionCanBeEdited(String sessionId, int now) async {
@@ -872,6 +1039,7 @@ class StudyRepository {
         updatedAtMs: Value(DateTime.now().millisecondsSinceEpoch),
       ),
     );
+    await _markCloudDataChanged();
   }
 }
 

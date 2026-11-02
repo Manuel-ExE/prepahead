@@ -85,6 +85,29 @@ service cloud.firestore {
       allow delete: if ownsPublicEntry(publicEntryId);
     }
 
+    // Complete study data is private and addressable only by the Firebase UID.
+    // The client stores question IDs and selected answers, never question text
+    // or answer keys, so the bundled pack remains the source of truth.
+    match /users/{uid}/sync/{documentId} {
+      allow read: if isOwner(uid) && documentId == 'state';
+      allow create, update: if isOwner(uid)
+        && documentId == 'state'
+        && request.resource.data.keys().hasAll([
+          'schemaVersion',
+          'updatedAtMs',
+          'snapshot'
+        ])
+        && request.resource.data.keys().hasOnly([
+          'schemaVersion',
+          'updatedAtMs',
+          'snapshot'
+        ])
+        && request.resource.data.schemaVersion == 1
+        && request.resource.data.updatedAtMs is int
+        && request.resource.data.updatedAtMs >= 0
+        && request.resource.data.snapshot is map;
+    }
+
     match /{document=**} {
       allow read, write: if false;
     }
