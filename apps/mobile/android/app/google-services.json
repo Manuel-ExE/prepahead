@@ -12,7 +12,12 @@
           "package_name": "com.prepahead.app"
         }
       },
-      "oauth_client": [],
+      "oauth_client": [
+        {
+          "client_id": "466611908679-akt3tvpc8ic215qcccqg7eblllntcig2.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
       "api_key": [
         {
           "current_key": "AIzaSyClL-F3VbkvYF46X8buHDB_zMFd_btQqKQ"
@@ -20,7 +25,12 @@
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": []
+          "other_platform_oauth_client": [
+            {
+              "client_id": "466611908679-akt3tvpc8ic215qcccqg7eblllntcig2.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
         }
       }
     }
