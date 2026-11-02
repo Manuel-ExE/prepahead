@@ -253,7 +253,7 @@ class StudyRepository {
       await database.delete(database.sessionQuestions).go();
       await database.delete(database.studySessions).go();
       await (database.delete(database.appSettings)
-            ..where((table) => table.key.notIn(_localOnlyCloudSettingKeys)))
+            ..where((table) => table.key.isNotIn(_localOnlyCloudSettingKeys)))
           .go();
     });
   }
