@@ -121,6 +121,46 @@ async function main() {
       }),
     );
 
+    const validSyncSnapshot = {
+      schemaVersion: 1,
+      settings: {profile_name: 'Learner 12'},
+      sessions: [],
+    };
+    await assertSucceeds(
+      setDoc(doc(alice, 'users/anonymous-alice/sync/state'), {
+        schemaVersion: 1,
+        updatedAtMs: 100,
+        snapshot: validSyncSnapshot,
+      }),
+    );
+    await assertFails(
+      setDoc(doc(alice, 'users/anonymous-alice/sync/bad'), {
+        schemaVersion: 1,
+        updatedAtMs: 101,
+        snapshot: validSyncSnapshot,
+      }),
+    );
+    await assertFails(
+      setDoc(doc(alice, 'users/anonymous-alice/sync/state'), {
+        schemaVersion: 1,
+        updatedAtMs: 102,
+        snapshot: {
+          ...validSyncSnapshot,
+          unexpected: true,
+        },
+      }),
+    );
+    await assertFails(
+      setDoc(doc(alice, 'users/anonymous-alice/sync/state'), {
+        schemaVersion: 1,
+        updatedAtMs: 103,
+        snapshot: {
+          ...validSyncSnapshot,
+          sessions: Array.from({length: 101}, (_, index) => ({id: `${index}`})),
+        },
+      }),
+    );
+
     await assertSucceeds(
       updateDoc(doc(alice, `leaderboardEntries/${publicId}`), {
         weeklyXp: 160,

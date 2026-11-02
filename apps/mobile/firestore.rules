@@ -60,6 +60,17 @@ service cloud.firestore {
         && data.updatedAt == request.time;
     }
 
+    function isValidSyncSnapshot(snapshot) {
+      return snapshot is map
+        && snapshot.keys().hasAll(['schemaVersion', 'settings', 'sessions'])
+        && snapshot.keys().hasOnly(['schemaVersion', 'settings', 'sessions'])
+        && snapshot.schemaVersion == 1
+        && snapshot.settings is map
+        && snapshot.settings.size() <= 64
+        && snapshot.sessions is list
+        && snapshot.sessions.size() <= 100;
+    }
+
     // The mapping ties an anonymous account to a random public document ID.
     // Its document path contains the Firebase UID, so only that account can get
     // or modify it. It is never listable by other students.
@@ -106,7 +117,7 @@ service cloud.firestore {
         && request.resource.data.schemaVersion == 1
         && request.resource.data.updatedAtMs is int
         && request.resource.data.updatedAtMs >= 0
-        && request.resource.data.snapshot is map;
+        && isValidSyncSnapshot(request.resource.data.snapshot);
     }
 
     match /{document=**} {
