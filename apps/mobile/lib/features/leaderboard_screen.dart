@@ -590,16 +590,20 @@ class _EmailAuthDialogState extends State<_EmailAuthDialog> {
       setState(() => _error = 'Password must be at least 6 characters.');
       return;
     }
-    Navigator.of(context).pop(_EmailAuthInput(
-          email: email,
-          password: password,
-          createAccount: _createAccount,
-        ));
+    Navigator.of(context).pop(
+      _EmailAuthInput(
+        email: email,
+        password: password,
+        createAccount: _createAccount,
+      ),
+    );
   }
 
   @override
   Widget build(BuildContext context) => AlertDialog(
-        title: Text(_createAccount ? 'Create email account' : 'Sign in with email'),
+        title: Text(
+          _createAccount ? 'Create email account' : 'Sign in with email',
+        ),
         content: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -627,7 +631,8 @@ class _EmailAuthDialogState extends State<_EmailAuthDialog> {
                   labelText: 'Password',
                   prefixIcon: const Icon(Icons.lock_outline),
                   suffixIcon: IconButton(
-                    tooltip: _obscurePassword ? 'Show password' : 'Hide password',
+                    tooltip:
+                        _obscurePassword ? 'Show password' : 'Hide password',
                     onPressed: () => setState(
                       () => _obscurePassword = !_obscurePassword,
                     ),
@@ -646,7 +651,9 @@ class _EmailAuthDialogState extends State<_EmailAuthDialog> {
                   () => _createAccount = value ?? true,
                 ),
                 title: const Text('Create a new account'),
-                subtitle: const Text('Turn this off to sign in to an existing account.'),
+                subtitle: const Text(
+                  'Turn this off to sign in to an existing account.',
+                ),
                 controlAffinity: ListTileControlAffinity.leading,
               ),
               if (_error != null)
@@ -654,7 +661,9 @@ class _EmailAuthDialogState extends State<_EmailAuthDialog> {
                   alignment: Alignment.centerLeft,
                   child: Text(
                     _error!,
-                    style: TextStyle(color: Theme.of(context).colorScheme.error),
+                    style: TextStyle(
+                      color: Theme.of(context).colorScheme.error,
+                    ),
                   ),
                 ),
             ],
