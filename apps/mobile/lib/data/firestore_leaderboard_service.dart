@@ -85,6 +85,69 @@ final class FirestoreLeaderboardService {
     return user;
   }
 
+  /// Signs in with an existing email/password account.
+  Future<User> signInWithEmailPassword({
+    required String email,
+    required String password,
+  }) async {
+    final credential = EmailAuthProvider.credential(
+      email: email.trim(),
+      password: password,
+    );
+    return _signInWithEmailCredential(credential);
+  }
+
+  /// Creates an email/password account, linking an anonymous account when
+  /// possible so a current leaderboard ownership mapping is preserved.
+  Future<User> createEmailPasswordAccount({
+    required String email,
+    required String password,
+  }) async {
+    final credential = EmailAuthProvider.credential(
+      email: email.trim(),
+      password: password,
+    );
+    final current = _auth.currentUser;
+    if (current?.isAnonymous == true) {
+      final linked = await current!.linkWithCredential(credential);
+      final user = linked.user;
+      if (user != null) return user;
+    }
+    final result = await _auth.createUserWithEmailAndPassword(
+      email: email.trim(),
+      password: password,
+    );
+    final user = result.user;
+    if (user == null) {
+      throw StateError('Email registration did not return a Firebase user.');
+    }
+    return user;
+  }
+
+  Future<User> _signInWithEmailCredential(
+    AuthCredential credential,
+  ) async {
+    final current = _auth.currentUser;
+    if (current?.isAnonymous == true) {
+      try {
+        final linked = await current!.linkWithCredential(credential);
+        final user = linked.user;
+        if (user != null) return user;
+      } on FirebaseAuthException catch (error) {
+        if (error.code != 'credential-already-in-use' &&
+            error.code != 'provider-already-linked') {
+          rethrow;
+        }
+      }
+    }
+    final result = await _auth.signInWithCredential(credential);
+    final user = result.user;
+    if (user == null) {
+      throw StateError('Email sign-in did not return a Firebase user.');
+    }
+    return user;
+  }
+
   /// Returns the ISO Monday date (`YYYY-MM-DD`) for [date]'s calendar week.
   static String weekKeyFor(DateTime date) {
     final monday = DateTime(date.year, date.month, date.day)

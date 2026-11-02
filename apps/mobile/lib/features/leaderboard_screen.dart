@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -109,6 +110,41 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
     });
     try {
       await widget.service!.signInWithGoogle();
+      await _joinOrUpdate();
+    } catch (error) {
+      if (mounted) {
+        setState(() {
+          _busy = false;
+          _message = _friendlyError(error);
+          _messageIsError = true;
+        });
+      }
+    }
+  }
+
+  Future<void> _joinWithEmailPassword() async {
+    if (!_isConfigured) return;
+    final input = await showDialog<_EmailAuthInput>(
+      context: context,
+      builder: (_) => const _EmailAuthDialog(),
+    );
+    if (input == null || !mounted) return;
+    setState(() {
+      _busy = true;
+      _message = null;
+    });
+    try {
+      if (input.createAccount) {
+        await widget.service!.createEmailPasswordAccount(
+          email: input.email,
+          password: input.password,
+        );
+      } else {
+        await widget.service!.signInWithEmailPassword(
+          email: input.email,
+          password: input.password,
+        );
+      }
       await _joinOrUpdate();
     } catch (error) {
       if (mounted) {
@@ -292,6 +328,20 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
     if (error is ArgumentError) {
       return error.message?.toString() ?? 'Check the alias.';
     }
+    if (error is FirebaseAuthException) {
+      return switch (error.code) {
+        'invalid-credential' || 'wrong-password' || 'user-not-found' =>
+          'The email or password is incorrect.',
+        'email-already-in-use' =>
+          'This email already has an account. Choose sign in instead.',
+        'invalid-email' => 'Enter a valid email address.',
+        'weak-password' =>
+          'Use a stronger password with at least 6 characters.',
+        'too-many-requests' =>
+          'Too many attempts. Please wait and try again later.',
+        _ => 'Could not authenticate. Check your email and password.',
+      };
+    }
     return 'Could not sync the leaderboard. Check your connection and Firebase setup.';
   }
 
@@ -388,6 +438,16 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
                                         : _joinWithGoogle,
                                     icon: const Icon(Icons.login_rounded),
                                     label: const Text('Join with Google'),
+                                  ),
+                                  const SizedBox(height: 8),
+                                  TextButton.icon(
+                                    onPressed: _busy ||
+                                            !_isConfigured ||
+                                            preferences.optOutPending
+                                        ? null
+                                        : _joinWithEmailPassword,
+                                    icon: const Icon(Icons.email_outlined),
+                                    label: const Text('Join with email'),
                                   ),
                                 ],
                               )
@@ -486,6 +546,133 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
       ][month - 1];
 }
 
+class _EmailAuthInput {
+  const _EmailAuthInput({
+    required this.email,
+    required this.password,
+    required this.createAccount,
+  });
+
+  final String email;
+  final String password;
+  final bool createAccount;
+}
+
+class _EmailAuthDialog extends StatefulWidget {
+  const _EmailAuthDialog();
+
+  @override
+  State<_EmailAuthDialog> createState() => _EmailAuthDialogState();
+}
+
+class _EmailAuthDialogState extends State<_EmailAuthDialog> {
+  final _emailController = TextEditingController();
+  final _passwordController = TextEditingController();
+  bool _createAccount = true;
+  bool _obscurePassword = true;
+  String? _error;
+
+  @override
+  void dispose() {
+    _emailController.dispose();
+    _passwordController.dispose();
+    super.dispose();
+  }
+
+  void _submit() {
+    final email = _emailController.text.trim();
+    final password = _passwordController.text;
+    if (!email.contains('@')) {
+      setState(() => _error = 'Enter a valid email address.');
+      return;
+    }
+    if (password.length < 6) {
+      setState(() => _error = 'Password must be at least 6 characters.');
+      return;
+    }
+    Navigator.of(context).pop(_EmailAuthInput(
+          email: email,
+          password: password,
+          createAccount: _createAccount,
+        ));
+  }
+
+  @override
+  Widget build(BuildContext context) => AlertDialog(
+        title: Text(_createAccount ? 'Create email account' : 'Sign in with email'),
+        content: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Text(
+                'Your email is used only for Firebase authentication. It is not shown on the leaderboard.',
+                style: TextStyle(fontSize: 12),
+              ),
+              const SizedBox(height: 14),
+              TextField(
+                controller: _emailController,
+                keyboardType: TextInputType.emailAddress,
+                autofillHints: const [AutofillHints.email],
+                decoration: const InputDecoration(
+                  labelText: 'Email',
+                  prefixIcon: Icon(Icons.email_outlined),
+                ),
+              ),
+              const SizedBox(height: 10),
+              TextField(
+                controller: _passwordController,
+                obscureText: _obscurePassword,
+                autofillHints: const [AutofillHints.password],
+                decoration: InputDecoration(
+                  labelText: 'Password',
+                  prefixIcon: const Icon(Icons.lock_outline),
+                  suffixIcon: IconButton(
+                    tooltip: _obscurePassword ? 'Show password' : 'Hide password',
+                    onPressed: () => setState(
+                      () => _obscurePassword = !_obscurePassword,
+                    ),
+                    icon: Icon(
+                      _obscurePassword
+                          ? Icons.visibility_outlined
+                          : Icons.visibility_off_outlined,
+                    ),
+                  ),
+                ),
+              ),
+              CheckboxListTile(
+                contentPadding: EdgeInsets.zero,
+                value: _createAccount,
+                onChanged: (value) => setState(
+                  () => _createAccount = value ?? true,
+                ),
+                title: const Text('Create a new account'),
+                subtitle: const Text('Turn this off to sign in to an existing account.'),
+                controlAffinity: ListTileControlAffinity.leading,
+              ),
+              if (_error != null)
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: Text(
+                    _error!,
+                    style: TextStyle(color: Theme.of(context).colorScheme.error),
+                  ),
+                ),
+            ],
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: _submit,
+            child: Text(_createAccount ? 'Create account' : 'Sign in'),
+          ),
+        ],
+      );
+}
+
 class _LeaderboardIntro extends StatelessWidget {
   const _LeaderboardIntro({required this.weekLabel});
 
@@ -551,7 +738,7 @@ class _PrivacyNotice extends StatelessWidget {
                   configured
                       ? optedIn
                           ? 'You opted in. The shared entry contains only your nickname, this week’s XP and your current streak. You can remove it below.'
-                          : 'Joining is optional. You can browse with a temporary anonymous Firebase account, or join with Google. Your scores are not shared unless you join.'
+                          : 'Joining is optional. You can browse anonymously, or join with Google or email. Your email is private and your scores are not shared unless you join.'
                       : 'Online participation is not active in this build. Your study progress remains on this device.',
                   style: const TextStyle(fontSize: 12, height: 1.35),
                 ),

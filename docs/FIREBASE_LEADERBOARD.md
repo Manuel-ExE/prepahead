@@ -7,8 +7,9 @@ PrepAhead contains an optional weekly leaderboard client, but the repository is 
 1. Create or select a Firebase project. Register an Android app whose package name matches `applicationId` in `apps/mobile/android/app/build.gradle.kts` (`com.prepahead.app`). Create a Cloud Firestore database.
 2. In Firebase Console, enable **Authentication → Sign-in method → Anonymous**. Anonymous sign-in gives the app a temporary Firebase identity without asking students for email or phone details. [Anonymous Authentication](https://firebase.google.com/docs/auth/flutter/anonymous-auth)
 3. To offer Google sign-in, enable **Authentication → Sign-in method → Google**. Add the Android app's SHA-1 and SHA-256 fingerprints under **Project settings → Your apps → Android app**. Use the debug fingerprint for local builds and the release/Play App Signing fingerprints for published builds. Download the refreshed `google-services.json` and place it at `apps/mobile/android/app/google-services.json`.
-4. Get the Firebase Android app's API key, App ID, project ID, and messaging sender ID. These are client configuration identifiers, not administrator credentials. Restrict the API key to the Android package and signing certificate before public release.
-5. From `apps/mobile/`, deploy the version-controlled Firestore rules and composite index:
+4. To offer email/password authentication, enable **Authentication → Sign-in method → Email/Password**. The leaderboard UI supports both creating an email account and signing in to an existing one. Email addresses are used only for Firebase authentication and are never written to public leaderboard documents.
+5. Get the Firebase Android app's API key, App ID, project ID, and messaging sender ID. These are client configuration identifiers, not administrator credentials. Restrict the API key to the Android package and signing certificate before public release.
+6. From `apps/mobile/`, deploy the version-controlled Firestore rules and composite index:
 
    ```sh
    firebase deploy --only firestore:rules,firestore:indexes --project YOUR_FIREBASE_PROJECT_ID
@@ -16,7 +17,7 @@ PrepAhead contains an optional weekly leaderboard client, but the repository is 
 
    The rules require authentication, permit users to write only their own document, validate the public fields and bounds, and deny access to all other paths. Firestore applies Security Rules to every mobile/web client request; deploy and test rules before enabling the app. [Firestore Security Rules](https://firebase.google.com/docs/firestore/security/get-started) [Rules conditions and query behavior](https://firebase.google.com/docs/firestore/security/rules-conditions)
 
-6. Configure the app build with the four compile-time values below. FlutterFire's generated `firebase_options.dart` also contains client identifiers; this app accepts the same values through Dart defines so an unconfigured build remains offline-capable.
+7. Configure the app build with the four compile-time values below. FlutterFire's generated `firebase_options.dart` also contains client identifiers; this app accepts the same values through Dart defines so an unconfigured build remains offline-capable.
 
    ```sh
    cd apps/mobile
