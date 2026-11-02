@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:prepahead_mobile/data/database.dart';
 import 'package:prepahead_mobile/data/study_repository.dart';
 import 'package:prepahead_mobile/models/study_models.dart';
+import 'package:prepahead_mobile/models/student_progress.dart';
 
 void main() {
   test('answers, position, and welcome completion survive reopening SQLite',
@@ -322,6 +323,74 @@ void main() {
             ..where((table) => table.id.equals(question.id)))
           .getSingleOrNull();
       expect(restoredQuestion, isNotNull);
+    } finally {
+      await database.close();
+    }
+  });
+
+  test(
+      'account switching clears user data but preserves slots and offline cache',
+      () async {
+    final database = AppDatabase.forTesting(NativeDatabase.memory());
+    try {
+      final repository = StudyRepository(database);
+      await repository.saveStudentProfile(
+        const StudentProfile(name: 'Account One', school: 'School One'),
+      );
+      expect(
+        await repository.rememberAccount(
+          uid: 'uid-one',
+          provider: 'Google',
+          email: 'one@example.com',
+        ),
+        isTrue,
+      );
+      expect(
+        await repository.rememberAccount(
+          uid: 'uid-two',
+          provider: 'Email and password',
+          email: 'two@example.com',
+        ),
+        isTrue,
+      );
+      expect(
+        await repository.rememberAccount(
+          uid: 'uid-three',
+          provider: 'Google',
+        ),
+        isFalse,
+      );
+      await repository.cacheLeaderboardEntries(
+        weekStart: '2026-10-26',
+        entries: const [
+          {
+            'displayName': 'Learner 1',
+            'weekStart': '2026-10-26',
+            'weeklyXp': 80,
+            'currentStreak': 3,
+          },
+        ],
+      );
+      final cloudSnapshot = await repository.exportCloudData();
+
+      await repository.clearLocalUserData();
+
+      final clearedProfile = await repository.loadStudentProfile();
+      expect(clearedProfile.name, isNull);
+      expect(clearedProfile.school, isNull);
+      expect(
+        (await repository.loadSavedAccounts()).map((account) => account['uid']),
+        containsAll(<String>['uid-one', 'uid-two']),
+      );
+      expect(
+        await repository.loadCachedLeaderboardEntries('2026-10-26'),
+        isNotNull,
+      );
+
+      await repository.importCloudData(cloudSnapshot);
+      final restoredProfile = await repository.loadStudentProfile();
+      expect(restoredProfile.name, 'Account One');
+      expect(restoredProfile.school, 'School One');
     } finally {
       await database.close();
     }
