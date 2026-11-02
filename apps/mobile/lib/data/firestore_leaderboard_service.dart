@@ -209,9 +209,13 @@ final class FirestoreLeaderboardService {
   Future<List<LeaderboardEntry>> getTopEntriesForCurrentWeek({
     int limit = maxPageSize,
     DateTime? date,
+    StudyRepository? repository,
   }) {
-    return getTopEntriesForWeek(weekKeyFor(date ?? DateTime.now()),
-        limit: limit);
+    return getTopEntriesForWeek(
+      weekKeyFor(date ?? DateTime.now()),
+      limit: limit,
+      repository: repository,
+    );
   }
 
   /// Reads entries for the specified ISO Monday week key, highest XP first.
@@ -219,6 +223,7 @@ final class FirestoreLeaderboardService {
   Future<List<LeaderboardEntry>> getTopEntriesForWeek(
     String weekStart, {
     int limit = maxPageSize,
+    StudyRepository? repository,
   }) async {
     _validateWeekKey(weekStart);
     if (limit < 1 || limit > maxPageSize) {
@@ -227,14 +232,70 @@ final class FirestoreLeaderboardService {
     }
 
     await _ensureAnonymousUser();
-    final snapshot = await _entries
-        .where('weekStart', isEqualTo: weekStart)
-        .orderBy('weeklyXp', descending: true)
-        .limit(limit)
-        .get();
-    return List<LeaderboardEntry>.unmodifiable(
-      snapshot.docs.map((document) => document.data()),
-    );
+    try {
+      final snapshot = await _entries
+          .where('weekStart', isEqualTo: weekStart)
+          .orderBy('weeklyXp', descending: true)
+          .limit(limit)
+          .get();
+      final entries = List<LeaderboardEntry>.unmodifiable(
+        snapshot.docs.map((document) => document.data()),
+      );
+      if (repository != null) {
+        await repository.cacheLeaderboardEntries(
+          weekStart: weekStart,
+          entries: [
+            for (final entry in entries)
+              {
+                'displayName': entry.displayName,
+                'weekStart': entry.weekStart,
+                'weeklyXp': entry.weeklyXp,
+                'currentStreak': entry.currentStreak,
+              },
+          ],
+        );
+      }
+      return entries;
+    } catch (error) {
+      final cached = repository == null
+          ? null
+          : await repository.loadCachedLeaderboardEntries(weekStart);
+      if (cached == null) rethrow;
+      final entries = <LeaderboardEntry>[];
+      for (final raw in cached) {
+        try {
+          final displayName = raw['displayName'];
+          final cachedWeek = raw['weekStart'];
+          final weeklyXp = raw['weeklyXp'];
+          final currentStreak = raw['currentStreak'];
+          if (displayName is! String ||
+              cachedWeek != weekStart ||
+              weeklyXp is! int ||
+              currentStreak is! int) {
+            continue;
+          }
+          LeaderboardEntry.validateValues(
+            displayName: displayName,
+            weekStart: cachedWeek as String,
+            weeklyXp: weeklyXp,
+            currentStreak: currentStreak,
+          );
+          entries.add(
+            LeaderboardEntry(
+              displayName: displayName,
+              weekStart: cachedWeek,
+              weeklyXp: weeklyXp,
+              currentStreak: currentStreak,
+            ),
+          );
+        } on ArgumentError {
+          // Ignore malformed cache rows and continue with valid rows.
+        }
+      }
+      if (entries.isEmpty && cached.isNotEmpty) rethrow;
+      entries.sort((a, b) => b.weeklyXp.compareTo(a.weeklyXp));
+      return List.unmodifiable(entries.take(limit));
+    }
   }
 
   /// Publishes/replaces the opt-in user's entry using a random public ID.

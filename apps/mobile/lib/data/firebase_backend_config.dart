@@ -1,4 +1,5 @@
 import 'package:firebase_core/firebase_core.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 
 /// Compile-time Firebase configuration supplied with `--dart-define` values.
 ///
@@ -40,7 +41,13 @@ abstract final class FirebaseBackendConfig {
     final configuredOptions = options;
     if (configuredOptions == null) return null;
 
-    if (Firebase.apps.isNotEmpty) return Firebase.app();
-    return Firebase.initializeApp(options: configuredOptions);
+    final app = Firebase.apps.isNotEmpty
+        ? Firebase.app()
+        : await Firebase.initializeApp(options: configuredOptions);
+    FirebaseFirestore.instance.settings = const Settings(
+      persistenceEnabled: true,
+      cacheSizeBytes: Settings.CACHE_SIZE_UNLIMITED,
+    );
+    return app;
   }
 }

@@ -42,7 +42,9 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
     super.initState();
     _preferences = _loadPreferences();
     if (_isConfigured) {
-      _entries = widget.service!.getTopEntriesForCurrentWeek();
+      _entries = widget.service!.getTopEntriesForCurrentWeek(
+        repository: widget.repository,
+      );
     }
   }
 
@@ -321,7 +323,9 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
 
   Future<void> _reloadEntries() async {
     if (!_isConfigured) return;
-    final entries = widget.service!.getTopEntriesForCurrentWeek();
+    final entries = widget.service!.getTopEntriesForCurrentWeek(
+      repository: widget.repository,
+    );
     if (mounted) setState(() => _entries = entries);
     await entries;
   }

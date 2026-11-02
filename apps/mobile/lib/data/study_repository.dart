@@ -258,6 +258,41 @@ class StudyRepository {
     });
   }
 
+  Future<void> cacheLeaderboardEntries({
+    required String weekStart,
+    required List<Map<String, dynamic>> entries,
+  }) async {
+    await database.into(database.appSettings).insertOnConflictUpdate(
+          AppSettingsCompanion.insert(
+            key: 'leaderboard_cache_$weekStart',
+            value: jsonEncode({
+              'cachedAtMs': DateTime.now().millisecondsSinceEpoch,
+              'entries': entries,
+            }),
+          ),
+        );
+  }
+
+  Future<List<Map<String, dynamic>>?> loadCachedLeaderboardEntries(
+    String weekStart,
+  ) async {
+    final setting = await (database.select(database.appSettings)
+          ..where((table) => table.key.equals('leaderboard_cache_$weekStart')))
+        .getSingleOrNull();
+    if (setting == null) return null;
+    try {
+      final decoded = jsonDecode(setting.value);
+      final entries = decoded is Map ? decoded['entries'] : null;
+      if (entries is! List) return null;
+      return [
+        for (final entry in entries)
+          if (entry is Map) Map<String, dynamic>.from(entry),
+      ];
+    } on FormatException {
+      return null;
+    }
+  }
+
   Future<void> saveStudentGoals(StudentGoals goals) async {
     await database.transaction(() async {
       Future<void> save(String key, String? value) async {
@@ -486,7 +521,7 @@ class StudyRepository {
       'schemaVersion': 1,
       'settings': {
         for (final setting in settings)
-          if (!_localOnlyCloudSettingKeys.contains(setting.key))
+          if (!_isLocalOnlyCloudSetting(setting.key))
             setting.key: setting.value,
       },
       'sessions': sessionData,
@@ -501,6 +536,10 @@ class StudyRepository {
     'account_slot_2',
   };
 
+  bool _isLocalOnlyCloudSetting(String key) =>
+      _localOnlyCloudSettingKeys.contains(key) ||
+      key.startsWith('leaderboard_cache_');
+
   Future<void> importCloudData(Map<String, dynamic> data) async {
     final settings = data['settings'];
     final sessions = data['sessions'];
@@ -510,7 +549,7 @@ class StudyRepository {
     await database.transaction(() async {
       for (final entry in settings.entries) {
         if (entry.key is! String || entry.value is! String) continue;
-        if (_localOnlyCloudSettingKeys.contains(entry.key as String)) continue;
+        if (_isLocalOnlyCloudSetting(entry.key as String)) continue;
         await database.into(database.appSettings).insertOnConflictUpdate(
               AppSettingsCompanion.insert(
                 key: entry.key as String,
