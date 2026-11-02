@@ -608,14 +608,13 @@ class _HomeBottomMenuState extends State<_HomeBottomMenu> {
         child: Container(
           height: 58,
           decoration: BoxDecoration(
-            color: AppPalette.surface,
+            color: AppPalette.ink,
             borderRadius: BorderRadius.circular(30),
-            border: Border.all(color: AppPalette.limedSpruce, width: 1.4),
             boxShadow: [
               BoxShadow(
-                color: AppPalette.limedSpruce.withValues(alpha: 0.12),
-                blurRadius: 5,
-                offset: const Offset(0, 3),
+                color: AppPalette.ink.withValues(alpha: 0.18),
+                blurRadius: 12,
+                offset: const Offset(0, 5),
               ),
             ],
           ),
@@ -692,13 +691,13 @@ class _MenuIconButton extends StatelessWidget {
               width: 40,
               height: 40,
               decoration: BoxDecoration(
-                color: selected ? AppPalette.orangeTint : Colors.transparent,
-                shape: BoxShape.circle,
+                color: selected ? AppPalette.pinkTint : Colors.transparent,
+                borderRadius: BorderRadius.circular(15),
               ),
               child: Icon(
                 icon,
                 size: 21,
-                color: selected ? AppPalette.orangeInk : AppPalette.ink,
+                color: selected ? AppPalette.pinkInk : Colors.white,
               ),
             ),
           ),
@@ -1025,7 +1024,7 @@ class _LeaderboardShortcutCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Card(
-        color: AppPalette.blueTint,
+        color: AppPalette.pinkTint,
         child: InkWell(
           onTap: onTap,
           borderRadius: BorderRadius.circular(20),
@@ -1034,9 +1033,9 @@ class _LeaderboardShortcutCard extends StatelessWidget {
             child: Row(
               children: [
                 const CircleAvatar(
-                  backgroundColor: AppPalette.blueTint,
+                  backgroundColor: AppPalette.surface,
                   child: Icon(Icons.emoji_events_rounded,
-                      color: AppPalette.regentBlue),
+                      color: AppPalette.pinkInk),
                 ),
                 const SizedBox(width: 12),
                 Expanded(

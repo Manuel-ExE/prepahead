@@ -103,19 +103,19 @@ class _PrepAheadAppState extends State<PrepAheadApp> {
             color: AppPalette.surface,
             elevation: 0,
             shape:
-                RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+                RoundedRectangleBorder(borderRadius: BorderRadius.circular(26)),
             margin: EdgeInsets.zero),
         inputDecorationTheme: InputDecorationTheme(
           filled: true,
           fillColor: AppPalette.surface,
           border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: BorderRadius.circular(18),
               borderSide: const BorderSide(color: AppPalette.outline)),
           enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: BorderRadius.circular(18),
               borderSide: const BorderSide(color: AppPalette.outline)),
           focusedBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: BorderRadius.circular(18),
               borderSide:
                   const BorderSide(color: AppPalette.orangeInk, width: 1.7)),
         ),
