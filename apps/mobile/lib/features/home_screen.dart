@@ -529,8 +529,9 @@ class _PrepAheadHomeState extends State<PrepAheadHome> {
                                   .take(3)
                                   .toList() ??
                               const <TopicStat>[];
-                          if (weakTopics.isEmpty)
+                          if (weakTopics.isEmpty) {
                             return const SizedBox.shrink();
+                          }
                           return Padding(
                             padding: const EdgeInsets.only(top: 11),
                             child: _WeakTopicsCard(
