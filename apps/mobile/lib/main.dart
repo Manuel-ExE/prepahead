@@ -1,5 +1,6 @@
 import 'app_palette.dart';
 import 'dart:async';
+import 'dart:isolate';
 
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/cupertino.dart';
@@ -26,12 +27,15 @@ void main() {
   ));
 }
 
+/// Loads the bundled question pack on a background isolate so low-end devices
+/// never jank or block first paint while the asset is parsed. Warm launches
+/// with an unchanged pack skip parsing and the bulk SQLite import entirely.
 Future<void> _syncQuestionPack(StudyRepository repository) async {
   final source = await rootBundle.loadString('assets/questions.json');
-  await repository.syncBundledQuestionsIfChanged(
-    packSource: source,
-    questions: parseQuestionPack(source),
-  );
+  if (await repository.isBundledPackSynced(packSource: source)) return;
+  final questions = await Isolate.run(() => parseQuestionPack(source));
+  await repository.syncBundledQuestions(questions);
+  await repository.markBundledPackSynced(packSource: source);
 }
 
 class PrepAheadApp extends StatefulWidget {
