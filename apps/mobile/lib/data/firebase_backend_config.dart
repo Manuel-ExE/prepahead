@@ -1,5 +1,7 @@
-import 'package:firebase_core/firebase_core.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_app_check/firebase_app_check.dart';
+import 'package:firebase_core/firebase_core.dart';
+import 'package:flutter/foundation.dart';
 
 /// Compile-time Firebase configuration supplied with `--dart-define` values.
 ///
@@ -26,6 +28,7 @@ abstract final class FirebaseBackendConfig {
     'FIREBASE_MESSAGING_SENDER_ID',
     defaultValue: '466611908679',
   );
+  static bool _appCheckActivated = false;
 
   /// Whether all required Firebase options were supplied at compile time.
   static bool get isConfigured =>
@@ -57,6 +60,14 @@ abstract final class FirebaseBackendConfig {
     final app = Firebase.apps.isNotEmpty
         ? Firebase.app()
         : await Firebase.initializeApp(options: configuredOptions);
+    if (!_appCheckActivated) {
+      await FirebaseAppCheck.instance.activate(
+        androidProvider: kDebugMode
+            ? AndroidProvider.debug
+            : AndroidProvider.playIntegrity,
+      );
+      _appCheckActivated = true;
+    }
     FirebaseFirestore.instance.settings = const Settings(
       persistenceEnabled: true,
       cacheSizeBytes: Settings.CACHE_SIZE_UNLIMITED,

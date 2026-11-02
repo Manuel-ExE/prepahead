@@ -90,6 +90,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   Future<void> _restoreAccountData(Map<String, dynamic> backup) async {
     await widget.repository.importCloudData(backup);
+    await widget.repository.markCloudDataLocallyRestored();
   }
 
   Future<void> _addOrSwitchAccount() async {

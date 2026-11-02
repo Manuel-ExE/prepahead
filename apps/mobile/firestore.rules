@@ -71,6 +71,20 @@ service cloud.firestore {
         && snapshot.sessions.size() <= 100;
     }
 
+    function hasExactSyncStateFields(data) {
+      return data.keys().hasAll(['schemaVersion', 'revision', 'updatedAt', 'snapshot'])
+        && data.keys().hasOnly(['schemaVersion', 'revision', 'updatedAt', 'snapshot']);
+    }
+
+    function isValidSyncState(data) {
+      return hasExactSyncStateFields(data)
+        && data.schemaVersion == 1
+        && data.revision is int
+        && data.revision > 0
+        && data.updatedAt == request.time
+        && isValidSyncSnapshot(data.snapshot);
+    }
+
     // The mapping ties an anonymous account to a random public document ID.
     // Its document path contains the Firebase UID, so only that account can get
     // or modify it. It is never listable by other students.
@@ -102,22 +116,19 @@ service cloud.firestore {
     match /users/{uid}/sync/{documentId} {
       allow read: if isOwner(uid) && documentId == 'state';
       allow delete: if isOwner(uid) && documentId == 'state';
-      allow create, update: if isOwner(uid)
+      allow create: if isOwner(uid)
         && documentId == 'state'
-        && request.resource.data.keys().hasAll([
-          'schemaVersion',
-          'updatedAtMs',
-          'snapshot'
-        ])
-        && request.resource.data.keys().hasOnly([
-          'schemaVersion',
-          'updatedAtMs',
-          'snapshot'
-        ])
-        && request.resource.data.schemaVersion == 1
-        && request.resource.data.updatedAtMs is int
-        && request.resource.data.updatedAtMs >= 0
-        && isValidSyncSnapshot(request.resource.data.snapshot);
+        && isValidSyncState(request.resource.data)
+        && request.resource.data.revision == 1;
+      // Existing documents without a revision can migrate once to revision 1.
+      // All later writes must increment the server-owned revision.
+      allow update: if isOwner(uid)
+        && documentId == 'state'
+        && isValidSyncState(request.resource.data)
+        && (resource.data.keys().hasAny(['revision'])
+            ? resource.data.revision is int
+              && request.resource.data.revision == resource.data.revision + 1
+            : request.resource.data.revision == 1);
     }
 
     match /{document=**} {

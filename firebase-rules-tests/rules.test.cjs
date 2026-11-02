@@ -126,24 +126,55 @@ async function main() {
       settings: {profile_name: 'Learner 12'},
       sessions: [],
     };
+    const syncRef = doc(alice, 'users/anonymous-alice/sync/state');
     await assertSucceeds(
-      setDoc(doc(alice, 'users/anonymous-alice/sync/state'), {
+      setDoc(syncRef, {
         schemaVersion: 1,
-        updatedAtMs: 100,
+        revision: 1,
+        updatedAt: serverTimestamp(),
+        snapshot: validSyncSnapshot,
+      }),
+    );
+    await assertFails(
+      updateDoc(syncRef, {
+        revision: 1,
+        updatedAt: serverTimestamp(),
+      }),
+    );
+    await assertSucceeds(
+      updateDoc(syncRef, {
+        revision: 2,
+        updatedAt: serverTimestamp(),
+      }),
+    );
+    await assertFails(
+      updateDoc(syncRef, {
+        revision: 2,
+        updatedAt: serverTimestamp(),
+      }),
+    );
+    const clockSkew = env.authenticatedContext('anonymous-clock').firestore();
+    await assertFails(
+      setDoc(doc(clockSkew, 'users/anonymous-clock/sync/state'), {
+        schemaVersion: 1,
+        revision: 1,
+        updatedAt: Timestamp.fromDate(new Date(0)),
         snapshot: validSyncSnapshot,
       }),
     );
     await assertFails(
       setDoc(doc(alice, 'users/anonymous-alice/sync/bad'), {
         schemaVersion: 1,
-        updatedAtMs: 101,
+        revision: 1,
+        updatedAt: serverTimestamp(),
         snapshot: validSyncSnapshot,
       }),
     );
     await assertFails(
-      setDoc(doc(alice, 'users/anonymous-alice/sync/state'), {
+      updateDoc(syncRef, {
         schemaVersion: 1,
-        updatedAtMs: 102,
+        revision: 3,
+        updatedAt: serverTimestamp(),
         snapshot: {
           ...validSyncSnapshot,
           unexpected: true,
@@ -151,13 +182,41 @@ async function main() {
       }),
     );
     await assertFails(
-      setDoc(doc(alice, 'users/anonymous-alice/sync/state'), {
+      updateDoc(syncRef, {
         schemaVersion: 1,
-        updatedAtMs: 103,
+        revision: 3,
+        updatedAt: serverTimestamp(),
         snapshot: {
           ...validSyncSnapshot,
           sessions: Array.from({length: 101}, (_, index) => ({id: `${index}`})),
         },
+      }),
+    );
+    await assertFails(
+      setDoc(doc(alice, 'users/anonymous-alice/sync/old-client'), {
+        schemaVersion: 1,
+        updatedAtMs: 100,
+        snapshot: validSyncSnapshot,
+      }),
+    );
+
+    await env.withSecurityRulesDisabled(async (context) => {
+      await setDoc(
+        doc(context.firestore(), 'users/anonymous-legacy/sync/state'),
+        {
+          schemaVersion: 1,
+          updatedAtMs: 100,
+          snapshot: validSyncSnapshot,
+        },
+      );
+    });
+    const legacy = env.authenticatedContext('anonymous-legacy').firestore();
+    await assertSucceeds(
+      setDoc(doc(legacy, 'users/anonymous-legacy/sync/state'), {
+        schemaVersion: 1,
+        revision: 1,
+        updatedAt: serverTimestamp(),
+        snapshot: validSyncSnapshot,
       }),
     );
 
