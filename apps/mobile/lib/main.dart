@@ -92,11 +92,11 @@ class _PrepAheadAppState extends State<PrepAheadApp> {
         scaffoldBackgroundColor: AppPalette.paper,
         textTheme: const TextTheme(
           headlineMedium: TextStyle(
-              fontWeight: FontWeight.w800,
+              fontWeight: FontWeight.w900,
               color: AppPalette.ink,
-              letterSpacing: -0.7),
+              letterSpacing: -1.1),
           titleLarge:
-              TextStyle(fontWeight: FontWeight.w700, color: AppPalette.ink),
+              TextStyle(fontWeight: FontWeight.w800, color: AppPalette.ink),
           bodyLarge: TextStyle(color: AppPalette.ink, height: 1.45),
         ),
         cardTheme: CardThemeData(
@@ -104,7 +104,34 @@ class _PrepAheadAppState extends State<PrepAheadApp> {
             elevation: 0,
             shape:
                 RoundedRectangleBorder(borderRadius: BorderRadius.circular(26)),
-            margin: EdgeInsets.zero),
+            margin: EdgeInsets.zero,
+            shadowColor: AppPalette.ink,
+            surfaceTintColor: Colors.transparent),
+        filledButtonTheme: FilledButtonThemeData(
+          style: FilledButton.styleFrom(
+            minimumSize: const Size.fromHeight(54),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(18),
+            ),
+            textStyle: const TextStyle(fontWeight: FontWeight.w800),
+          ),
+        ),
+        outlinedButtonTheme: OutlinedButtonThemeData(
+          style: OutlinedButton.styleFrom(
+            minimumSize: const Size.fromHeight(54),
+            side: const BorderSide(color: AppPalette.oliveInk, width: 1.4),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(18),
+            ),
+            textStyle: const TextStyle(fontWeight: FontWeight.w800),
+          ),
+        ),
+        pageTransitionsTheme: const PageTransitionsTheme(
+          builders: {
+            TargetPlatform.android: FadeUpwardsPageTransitionsBuilder(),
+            TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
+          },
+        ),
         inputDecorationTheme: InputDecorationTheme(
           filled: true,
           fillColor: AppPalette.surface,

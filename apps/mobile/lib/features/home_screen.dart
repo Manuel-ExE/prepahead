@@ -17,6 +17,7 @@ import 'student_goals_screen.dart';
 import 'study_session_setup_screen.dart';
 import 'subject_picker_screen.dart';
 import 'settings_screen.dart';
+import '../widgets/playful_ui.dart';
 
 class PrepAheadHome extends StatefulWidget {
   const PrepAheadHome({
@@ -355,214 +356,229 @@ class _PrepAheadHomeState extends State<PrepAheadHome> {
           onGoals: _openGoals,
           onSettings: _openSettings,
         ),
-        body: SafeArea(
-          child: FutureBuilder<_HomeState>(
-            future: _state,
-            builder: (context, snapshot) {
-              if (snapshot.hasError) {
-                return Center(
-                  child:
-                      Text('Could not open your study data. ${snapshot.error}'),
-                );
-              }
-              if (!snapshot.hasData) {
-                return const Center(child: CircularProgressIndicator());
-              }
-              final home = snapshot.data!;
-              final activeSessions = home.activeSessions;
-              return RefreshIndicator(
-                onRefresh: () async {
-                  setState(() {
-                    _refresh();
-                  });
-                  try {
-                    await _state;
-                  } catch (_) {
-                    // FutureBuilder renders the refresh error in the page.
-                  }
-                },
-                child: ListView(
-                  controller: _homeScrollController,
-                  padding: const EdgeInsets.fromLTRB(20, 16, 20, 28),
-                  children: [
-                    Row(
-                      children: [
-                        Container(
-                          width: 40,
-                          height: 40,
-                          decoration: BoxDecoration(
-                            color: AppPalette.blueTint,
-                            borderRadius: BorderRadius.circular(13),
-                          ),
-                          child: const Icon(
-                            Icons.menu_book_rounded,
-                            color: AppPalette.oliveInk,
-                          ),
+        body: PlayfulBackground(
+          child: SafeArea(
+            child: FutureBuilder<_HomeState>(
+              future: _state,
+              builder: (context, snapshot) {
+                if (snapshot.hasError) {
+                  return Center(
+                    child: Text(
+                        'Could not open your study data. ${snapshot.error}'),
+                  );
+                }
+                if (!snapshot.hasData) {
+                  return const Center(child: CircularProgressIndicator());
+                }
+                final home = snapshot.data!;
+                final activeSessions = home.activeSessions;
+                return RefreshIndicator(
+                  onRefresh: () async {
+                    setState(() {
+                      _refresh();
+                    });
+                    try {
+                      await _state;
+                    } catch (_) {
+                      // FutureBuilder renders the refresh error in the page.
+                    }
+                  },
+                  child: ListView(
+                    controller: _homeScrollController,
+                    padding: const EdgeInsets.fromLTRB(20, 16, 20, 28),
+                    children: [
+                      AnimatedEntrance(
+                        child: Row(
+                          children: [
+                            Container(
+                              width: 40,
+                              height: 40,
+                              decoration: BoxDecoration(
+                                color: AppPalette.blueTint,
+                                borderRadius: BorderRadius.circular(13),
+                              ),
+                              child: const Icon(
+                                Icons.menu_book_rounded,
+                                color: AppPalette.oliveInk,
+                              ),
+                            ),
+                            const SizedBox(width: 11),
+                            const Text(
+                              'PrepAhead',
+                              style: TextStyle(
+                                fontWeight: FontWeight.w800,
+                                fontSize: 20,
+                                letterSpacing: -0.5,
+                              ),
+                            ),
+                            const Spacer(),
+                            IconButton(
+                              tooltip: 'Weekly leaderboard',
+                              onPressed: _openLeaderboard,
+                              icon: const Icon(Icons.emoji_events_outlined),
+                            ),
+                            IconButton(
+                              tooltip: 'My JAMB goals',
+                              onPressed: _openGoals,
+                              icon: const Icon(Icons.person_outline_rounded),
+                            ),
+                          ],
                         ),
-                        const SizedBox(width: 11),
-                        const Text(
-                          'PrepAhead',
+                      ),
+                      const SizedBox(height: 24),
+                      const AnimatedEntrance(
+                        delay: Duration(milliseconds: 80),
+                        child: Text(
+                          'Ready for your next study session?',
                           style: TextStyle(
-                            fontWeight: FontWeight.w800,
-                            fontSize: 20,
-                            letterSpacing: -0.5,
+                            fontSize: 29,
+                            height: 1.12,
+                            fontWeight: FontWeight.w900,
+                            letterSpacing: -1,
                           ),
                         ),
-                        const Spacer(),
-                        IconButton(
-                          tooltip: 'Weekly leaderboard',
-                          onPressed: _openLeaderboard,
-                          icon: const Icon(Icons.emoji_events_outlined),
+                      ),
+                      const SizedBox(height: 8),
+                      const AnimatedEntrance(
+                        delay: Duration(milliseconds: 130),
+                        child: Text(
+                          'Choose what you want to practise today.',
+                          style: TextStyle(
+                            fontSize: 15,
+                            color: AppPalette.mutedInk,
+                          ),
                         ),
-                        IconButton(
-                          tooltip: 'My JAMB goals',
-                          onPressed: _openGoals,
-                          icon: const Icon(Icons.person_outline_rounded),
+                      ),
+                      const SizedBox(height: 20),
+                      for (final active in activeSessions) ...[
+                        _ContinueCard(
+                          onTap: _starting
+                              ? null
+                              : () => _start(
+                                    resume: true,
+                                    sessionId: active.id,
+                                  ),
+                          title: active.mode == SessionMode.timedMock
+                              ? 'Continue timed exam'
+                              : active.hasPomodoro
+                                  ? 'Continue ${active.pomodoroFocusSeconds == 3000 ? 'long' : 'short'} study'
+                                  : 'Continue practice',
+                          current: active.currentIndex + 1,
+                          total: active.questions.length,
+                          busy: _starting,
                         ),
+                        const SizedBox(height: 12),
                       ],
-                    ),
-                    const SizedBox(height: 24),
-                    Text(
-                      'Ready for your next study session?',
-                      style: Theme.of(context)
-                          .textTheme
-                          .headlineMedium
-                          ?.copyWith(fontSize: 27, height: 1.12),
-                    ),
-                    const SizedBox(height: 8),
-                    const Text(
-                      'Choose what you want to practise today.',
-                      style:
-                          TextStyle(fontSize: 15, color: AppPalette.mutedInk),
-                    ),
-                    const SizedBox(height: 20),
-                    for (final active in activeSessions) ...[
-                      _ContinueCard(
-                        onTap: _starting
+                      if (activeSessions.isNotEmpty) ...[
+                        const Text(
+                          'Resume or finish an existing session before starting another.',
+                          style: TextStyle(
+                              fontSize: 12, color: AppPalette.mutedInk),
+                        ),
+                        const SizedBox(height: 12),
+                      ],
+                      _ExamGoalCard(goals: home.goals, onTap: _openGoals),
+                      const SizedBox(height: 11),
+                      FutureBuilder<StudyProgress>(
+                        future: home.progress,
+                        builder: (context, snapshot) {
+                          if (snapshot.hasData) {
+                            return _StudyMomentumCard(
+                              progress: snapshot.data!,
+                            );
+                          }
+                          return _StudyProgressLoadingCard(
+                            message: snapshot.hasError
+                                ? 'Progress is temporarily unavailable.'
+                                : 'Loading your study progress…',
+                          );
+                        },
+                      ),
+                      const SizedBox(height: 11),
+                      _LeaderboardShortcutCard(
+                        onlineReady: widget.leaderboardService != null,
+                        onTap: _openLeaderboard,
+                      ),
+                      const SizedBox(height: 11),
+                      _TopicChecklistPreviewCard(
+                        confident: home.confidentTopics,
+                        needsWork: home.needsWorkTopics,
+                        onTap: () => _openCoverage(
+                          canStartSession: activeSessions.isEmpty,
+                        ),
+                      ),
+                      const SizedBox(height: 20),
+                      _MixedPracticeCard(
+                        onTap: _starting || activeSessions.isNotEmpty
                             ? null
-                            : () => _start(
-                                  resume: true,
-                                  sessionId: active.id,
-                                ),
-                        title: active.mode == SessionMode.timedMock
-                            ? 'Continue timed exam'
-                            : active.hasPomodoro
-                                ? 'Continue ${active.pomodoroFocusSeconds == 3000 ? 'long' : 'short'} study'
-                                : 'Continue practice',
-                        current: active.currentIndex + 1,
-                        total: active.questions.length,
+                            : _chooseStudyRhythm,
                         busy: _starting,
                       ),
-                      const SizedBox(height: 12),
-                    ],
-                    if (activeSessions.isNotEmpty) ...[
-                      const Text(
-                        'Resume or finish an existing session before starting another.',
-                        style:
-                            TextStyle(fontSize: 12, color: AppPalette.mutedInk),
+                      const SizedBox(height: 11),
+                      _MockExamCard(
+                        onTap: _starting || activeSessions.isNotEmpty
+                            ? null
+                            : _openMockSetup,
+                        busy: _starting,
                       ),
-                      const SizedBox(height: 12),
-                    ],
-                    _ExamGoalCard(goals: home.goals, onTap: _openGoals),
-                    const SizedBox(height: 11),
-                    FutureBuilder<StudyProgress>(
-                      future: home.progress,
-                      builder: (context, snapshot) {
-                        if (snapshot.hasData) {
-                          return _StudyMomentumCard(
-                            progress: snapshot.data!,
+                      FutureBuilder<List<TopicStat>>(
+                        future: home.weakTopics,
+                        builder: (context, snapshot) {
+                          final weakTopics = snapshot.data
+                                  ?.where((stat) => stat.isWeak)
+                                  .take(3)
+                                  .toList() ??
+                              const <TopicStat>[];
+                          if (weakTopics.isEmpty)
+                            return const SizedBox.shrink();
+                          return Padding(
+                            padding: const EdgeInsets.only(top: 11),
+                            child: _WeakTopicsCard(
+                              onTap: _starting || activeSessions.isNotEmpty
+                                  ? null
+                                  : () => _practiseWeakTopics(weakTopics),
+                              busy: _starting,
+                              topics: [
+                                for (final stat in weakTopics)
+                                  '${displaySubjectName(stat.subjectId)} · ${stat.topic}',
+                              ],
+                            ),
                           );
-                        }
-                        return _StudyProgressLoadingCard(
-                          message: snapshot.hasError
-                              ? 'Progress is temporarily unavailable.'
-                              : 'Loading your study progress…',
-                        );
-                      },
-                    ),
-                    const SizedBox(height: 11),
-                    _LeaderboardShortcutCard(
-                      onlineReady: widget.leaderboardService != null,
-                      onTap: _openLeaderboard,
-                    ),
-                    const SizedBox(height: 11),
-                    _TopicChecklistPreviewCard(
-                      confident: home.confidentTopics,
-                      needsWork: home.needsWorkTopics,
-                      onTap: () => _openCoverage(
-                        canStartSession: activeSessions.isEmpty,
+                        },
                       ),
-                    ),
-                    const SizedBox(height: 20),
-                    _MixedPracticeCard(
-                      onTap: _starting || activeSessions.isNotEmpty
-                          ? null
-                          : _chooseStudyRhythm,
-                      busy: _starting,
-                    ),
-                    const SizedBox(height: 11),
-                    _MockExamCard(
-                      onTap: _starting || activeSessions.isNotEmpty
-                          ? null
-                          : _openMockSetup,
-                      busy: _starting,
-                    ),
-                    FutureBuilder<List<TopicStat>>(
-                      future: home.weakTopics,
-                      builder: (context, snapshot) {
-                        final weakTopics = snapshot.data
-                                ?.where((stat) => stat.isWeak)
-                                .take(3)
-                                .toList() ??
-                            const <TopicStat>[];
-                        if (weakTopics.isEmpty) return const SizedBox.shrink();
-                        return Padding(
-                          padding: const EdgeInsets.only(top: 11),
-                          child: _WeakTopicsCard(
-                            onTap: _starting || activeSessions.isNotEmpty
-                                ? null
-                                : () => _practiseWeakTopics(weakTopics),
-                            busy: _starting,
-                            topics: [
-                              for (final stat in weakTopics)
-                                '${displaySubjectName(stat.subjectId)} · ${stat.topic}',
-                            ],
-                          ),
-                        );
-                      },
-                    ),
-                    const SizedBox(height: 11),
-                    _SubjectBrowseCard(
-                      onTap: _starting || activeSessions.isNotEmpty
-                          ? null
-                          : _chooseSubject,
-                      busy: _starting,
-                    ),
-                    const SizedBox(height: 11),
-                    _CoverageCard(
-                      onTap: () => _openCoverage(
-                        canStartSession: activeSessions.isEmpty,
+                      const SizedBox(height: 11),
+                      _SubjectBrowseCard(
+                        onTap: _starting || activeSessions.isNotEmpty
+                            ? null
+                            : _chooseSubject,
+                        busy: _starting,
                       ),
-                    ),
-                    const SizedBox(height: 22),
-                    Text(
-                      'Available offline',
-                      style: Theme.of(context)
-                          .textTheme
-                          .titleLarge
-                          ?.copyWith(fontSize: 18),
-                    ),
-                    const SizedBox(height: 10),
-                    _QuestionPackSummary(
-                      questionCount: home.questionCount,
-                      subjectCount: home.subjectCount,
-                    ),
-                    const SizedBox(height: 16),
-                    const _DemoNotice(),
-                  ],
-                ),
-              );
-            },
+                      const SizedBox(height: 11),
+                      _CoverageCard(
+                        onTap: () => _openCoverage(
+                          canStartSession: activeSessions.isEmpty,
+                        ),
+                      ),
+                      const SizedBox(height: 22),
+                      Text(
+                        'Available offline',
+                        style: Theme.of(context)
+                            .textTheme
+                            .titleLarge
+                            ?.copyWith(fontSize: 18),
+                      ),
+                      const SizedBox(height: 10),
+                      _QuestionPackSummary(
+                        questionCount: home.questionCount,
+                        subjectCount: home.subjectCount,
+                      ),
+                      const SizedBox(height: 16),
+                      const _DemoNotice(),
+                    ],
+                  ),
+                );
+              },
+            ),
           ),
         ),
       );

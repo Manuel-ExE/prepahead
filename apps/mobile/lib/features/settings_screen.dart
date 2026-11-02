@@ -8,6 +8,7 @@ import '../data/cloud_sync_service.dart';
 import '../data/firestore_leaderboard_service.dart';
 import '../data/study_repository.dart';
 import '../models/student_progress.dart';
+import '../widgets/playful_ui.dart';
 
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({
@@ -303,105 +304,119 @@ class _SettingsScreenState extends State<SettingsScreen> {
     final user = widget.service?.currentUser;
     return Scaffold(
       appBar: AppBar(title: const Text('Settings')),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
-        children: [
-          const Text(
-            'Your profile',
-            style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800),
-          ),
-          const SizedBox(height: 6),
-          const Text(
-            'These details are private and sync with your signed-in account.',
-            style: TextStyle(color: AppPalette.mutedInk),
-          ),
-          const SizedBox(height: 18),
-          TextField(
-            controller: _nameController,
-            textCapitalization: TextCapitalization.words,
-            decoration: const InputDecoration(
-              labelText: 'Your name',
-              prefixIcon: Icon(Icons.person_outline_rounded),
+      body: PlayfulBackground(
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
+          children: [
+            const AnimatedEntrance(
+              child: Text(
+                'Your profile',
+                style: TextStyle(fontSize: 22, fontWeight: FontWeight.w900),
+              ),
             ),
-          ),
-          const SizedBox(height: 12),
-          TextField(
-            controller: _schoolController,
-            textCapitalization: TextCapitalization.words,
-            decoration: const InputDecoration(
-              labelText: 'School or preferred school',
-              prefixIcon: Icon(Icons.school_outlined),
+            const SizedBox(height: 6),
+            const Text(
+              'These details are private and sync with your signed-in account.',
+              style: TextStyle(color: AppPalette.mutedInk),
             ),
-          ),
-          const SizedBox(height: 14),
-          FilledButton.icon(
-            onPressed: _saving ? null : _saveProfile,
-            icon: const Icon(Icons.save_outlined),
-            label: Text(_saving ? 'Saving…' : 'Save profile'),
-          ),
-          const SizedBox(height: 28),
-          const Text(
-            'Accounts on this device',
-            style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
-          ),
-          const SizedBox(height: 6),
-          const Text(
-            'Up to two accounts can be kept here. For privacy, passwords are never stored; switching requires signing in again.',
-            style: TextStyle(color: AppPalette.mutedInk),
-          ),
-          const SizedBox(height: 12),
-          FutureBuilder<List<Map<String, String>>>(
-            future: _accounts,
-            builder: (context, snapshot) {
-              final accounts = snapshot.data ?? const <Map<String, String>>[];
-              return Column(
+            const SizedBox(height: 18),
+            GlassPanel(
+              padding: const EdgeInsets.all(16),
+              child: Column(
                 children: [
-                  for (final account in accounts)
-                    ListTile(
-                      contentPadding: EdgeInsets.zero,
-                      leading: CircleAvatar(
-                        child: Icon(account['provider'] == 'Google'
-                            ? Icons.g_mobiledata_rounded
-                            : Icons.person_outline_rounded),
-                      ),
-                      title: Text(
-                        account['email'] ?? account['displayName'] ?? 'Account',
-                      ),
-                      subtitle: Text(account['provider'] ?? 'Account'),
-                      trailing: user?.uid == account['uid']
-                          ? const Chip(label: Text('Current'))
-                          : TextButton(
-                              onPressed:
-                                  _accountBusy ? null : _addOrSwitchAccount,
-                              child: const Text('Switch'),
-                            ),
+                  TextField(
+                    controller: _nameController,
+                    textCapitalization: TextCapitalization.words,
+                    decoration: const InputDecoration(
+                      labelText: 'Your name',
+                      prefixIcon: Icon(Icons.person_outline_rounded),
                     ),
-                  if (accounts.length < 2)
-                    OutlinedButton.icon(
-                      onPressed: _accountBusy ? null : _addOrSwitchAccount,
-                      icon: const Icon(Icons.person_add_alt_1_rounded),
-                      label: const Text('Add or switch account'),
+                  ),
+                  const SizedBox(height: 12),
+                  TextField(
+                    controller: _schoolController,
+                    textCapitalization: TextCapitalization.words,
+                    decoration: const InputDecoration(
+                      labelText: 'School or preferred school',
+                      prefixIcon: Icon(Icons.school_outlined),
                     ),
+                  ),
+                  const SizedBox(height: 14),
+                  FilledButton.icon(
+                    onPressed: _saving ? null : _saveProfile,
+                    icon: const Icon(Icons.save_outlined),
+                    label: Text(_saving ? 'Saving…' : 'Save profile'),
+                  ),
                 ],
-              );
-            },
-          ),
-          if (user != null) ...[
-            const SizedBox(height: 24),
-            OutlinedButton.icon(
-              onPressed: _accountBusy ? null : _logout,
-              icon: const Icon(Icons.logout_rounded),
-              label: const Text('Log out'),
+              ),
             ),
-            const SizedBox(height: 10),
-            TextButton.icon(
-              onPressed: _accountBusy ? null : _deleteAccount,
-              icon: const Icon(Icons.delete_forever_outlined),
-              label: const Text('Delete account and cloud data'),
-              style: TextButton.styleFrom(foregroundColor: Colors.red.shade700),
+            const SizedBox(height: 28),
+            const Text(
+              'Accounts on this device',
+              style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
             ),
+            const SizedBox(height: 6),
+            const Text(
+              'Up to two accounts can be kept here. For privacy, passwords are never stored; switching requires signing in again.',
+              style: TextStyle(color: AppPalette.mutedInk),
+            ),
+            const SizedBox(height: 12),
+            FutureBuilder<List<Map<String, String>>>(
+              future: _accounts,
+              builder: (context, snapshot) {
+                final accounts = snapshot.data ?? const <Map<String, String>>[];
+                return Column(
+                  children: [
+                    for (final account in accounts)
+                      ListTile(
+                        contentPadding: EdgeInsets.zero,
+                        leading: CircleAvatar(
+                          child: Icon(account['provider'] == 'Google'
+                              ? Icons.g_mobiledata_rounded
+                              : Icons.person_outline_rounded),
+                        ),
+                        title: Text(
+                          account['email'] ??
+                              account['displayName'] ??
+                              'Account',
+                        ),
+                        subtitle: Text(account['provider'] ?? 'Account'),
+                        trailing: user?.uid == account['uid']
+                            ? const Chip(label: Text('Current'))
+                            : TextButton(
+                                onPressed:
+                                    _accountBusy ? null : _addOrSwitchAccount,
+                                child: const Text('Switch'),
+                              ),
+                      ),
+                    if (accounts.length < 2)
+                      OutlinedButton.icon(
+                        onPressed: _accountBusy ? null : _addOrSwitchAccount,
+                        icon: const Icon(Icons.person_add_alt_1_rounded),
+                        label: const Text('Add or switch account'),
+                      ),
+                  ],
+                );
+              },
+            ),
+            if (user != null) ...[
+              const SizedBox(height: 24),
+              OutlinedButton.icon(
+                onPressed: _accountBusy ? null : _logout,
+                icon: const Icon(Icons.logout_rounded),
+                label: const Text('Log out'),
+              ),
+              const SizedBox(height: 10),
+              TextButton.icon(
+                onPressed: _accountBusy ? null : _deleteAccount,
+                icon: const Icon(Icons.delete_forever_outlined),
+                label: const Text('Delete account and cloud data'),
+                style:
+                    TextButton.styleFrom(foregroundColor: Colors.red.shade700),
+              ),
+            ],
           ],
-        ],
+        ),
       ),
     );
   }
