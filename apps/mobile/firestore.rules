@@ -90,6 +90,7 @@ service cloud.firestore {
     // or answer keys, so the bundled pack remains the source of truth.
     match /users/{uid}/sync/{documentId} {
       allow read: if isOwner(uid) && documentId == 'state';
+      allow delete: if isOwner(uid) && documentId == 'state';
       allow create, update: if isOwner(uid)
         && documentId == 'state'
         && request.resource.data.keys().hasAll([

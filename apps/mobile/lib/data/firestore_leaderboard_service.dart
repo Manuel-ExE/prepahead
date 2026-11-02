@@ -5,6 +5,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 
 import 'leaderboard_entry.dart';
+import 'study_repository.dart';
 
 /// Reads and manages the authenticated user's single opt-in leaderboard entry.
 ///
@@ -42,6 +43,53 @@ final class FirestoreLeaderboardService {
       _firestore.collection('leaderboardOwners');
 
   User? get currentUser => _auth.currentUser;
+
+  String get currentProvider {
+    final providers = _auth.currentUser?.providerData
+            .map((info) => info.providerId)
+            .toList() ??
+        const <String>[];
+    final provider = providers.contains('google.com')
+        ? 'google.com'
+        : providers.contains('password')
+            ? 'password'
+            : null;
+    return switch (provider) {
+      'google.com' => 'Google',
+      'password' => 'Email and password',
+      _ => 'Anonymous',
+    };
+  }
+
+  Future<void> signOut() async {
+    await _auth.signOut();
+    try {
+      await _googleSignIn.signOut();
+    } catch (_) {
+      // Google sign-out is best effort when the current account is email-only.
+    }
+  }
+
+  Future<void> deleteAccount(StudyRepository repository) async {
+    final user = _auth.currentUser;
+    if (user == null) return;
+    final preferences = await repository.loadLeaderboardPreferences();
+    await deleteMyEntry(publicEntryId: preferences.publicEntryId);
+    await _firestore
+        .collection('users')
+        .doc(user.uid)
+        .collection('sync')
+        .doc('state')
+        .delete();
+    await user.delete();
+    await repository.removeSavedAccount(user.uid);
+    await repository.clearLocalUserData();
+    try {
+      await _googleSignIn.signOut();
+    } catch (_) {
+      // Best effort; FirebaseAuth is already signed out after deletion.
+    }
+  }
 
   /// Signs in anonymously for students who do not want to use Google.
   Future<User> signInAnonymously() => _ensureAnonymousUser();

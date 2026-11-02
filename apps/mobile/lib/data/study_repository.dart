@@ -124,6 +124,140 @@ class StudyRepository {
     );
   }
 
+  Future<StudentProfile> loadStudentProfile() async {
+    final rows = await (database.select(database.appSettings)
+          ..where((table) => table.key.isIn([
+                'student_display_name',
+                'student_school',
+              ])))
+        .get();
+    final values = {for (final row in rows) row.key: row.value};
+    return StudentProfile(
+      name: values['student_display_name'],
+      school: values['student_school'],
+    );
+  }
+
+  Future<void> saveStudentProfile(StudentProfile profile) async {
+    await database.transaction(() async {
+      Future<void> save(String key, String? value) async {
+        if (value == null || value.trim().isEmpty) {
+          await (database.delete(database.appSettings)
+                ..where((table) => table.key.equals(key)))
+              .go();
+        } else {
+          await database.into(database.appSettings).insertOnConflictUpdate(
+                AppSettingsCompanion.insert(key: key, value: value.trim()),
+              );
+        }
+      }
+
+      await save('student_display_name', profile.name);
+      await save('student_school', profile.school);
+    });
+    await _markCloudDataChanged();
+  }
+
+  Future<List<Map<String, String>>> loadSavedAccounts() async {
+    final rows = await (database.select(database.appSettings)
+          ..where((table) => table.key.isIn([
+                'account_slot_1',
+                'account_slot_2',
+              ])))
+        .get();
+    final accounts = <Map<String, String>>[];
+    for (final row in rows) {
+      try {
+        final decoded = jsonDecode(row.value);
+        if (decoded is Map) {
+          accounts.add({
+            for (final entry in decoded.entries)
+              if (entry.key is String && entry.value is String)
+                entry.key as String: entry.value as String,
+          });
+        }
+      } on FormatException {
+        // Ignore a damaged local account label.
+      }
+    }
+    return accounts;
+  }
+
+  Future<bool> rememberAccount({
+    required String uid,
+    required String provider,
+    String? email,
+    String? displayName,
+  }) async {
+    final accounts = await loadSavedAccounts();
+    final existing = accounts.indexWhere((account) => account['uid'] == uid);
+    final account = <String, String>{
+      'uid': uid,
+      'provider': provider,
+      if (email != null && email.isNotEmpty) 'email': email,
+      if (displayName != null && displayName.isNotEmpty)
+        'displayName': displayName,
+    };
+    if (existing >= 0) {
+      accounts[existing] = account;
+    } else if (accounts.length < 2) {
+      accounts.add(account);
+    } else {
+      return false;
+    }
+    await database.transaction(() async {
+      for (var index = 0; index < 2; index++) {
+        final key = 'account_slot_${index + 1}';
+        if (index < accounts.length) {
+          await database.into(database.appSettings).insertOnConflictUpdate(
+                AppSettingsCompanion.insert(
+                  key: key,
+                  value: jsonEncode(accounts[index]),
+                ),
+              );
+        } else {
+          await (database.delete(database.appSettings)
+                ..where((table) => table.key.equals(key)))
+              .go();
+        }
+      }
+    });
+    return true;
+  }
+
+  Future<void> removeSavedAccount(String uid) async {
+    final accounts = await loadSavedAccounts();
+    accounts.removeWhere((account) => account['uid'] == uid);
+    await database.transaction(() async {
+      for (var index = 0; index < 2; index++) {
+        final key = 'account_slot_${index + 1}';
+        if (index < accounts.length) {
+          await database.into(database.appSettings).insertOnConflictUpdate(
+                AppSettingsCompanion.insert(
+                  key: key,
+                  value: jsonEncode(accounts[index]),
+                ),
+              );
+        } else {
+          await (database.delete(database.appSettings)
+                ..where((table) => table.key.equals(key)))
+              .go();
+        }
+      }
+    });
+  }
+
+  Future<void> clearLocalUserData() async {
+    await database.transaction(() async {
+      await database.delete(database.sessionAnswers).go();
+      await database.delete(database.sessionQuestions).go();
+      await database.delete(database.studySessions).go();
+      await (database.delete(database.appSettings)
+            ..where((table) => table.key.notIn(_localOnlyCloudSettingKeys)))
+          .go();
+    });
+  }
+
   Future<void> saveStudentGoals(StudentGoals goals) async {
     await database.transaction(() async {
       Future<void> save(String key, String? value) async {
@@ -363,6 +497,8 @@ class StudyRepository {
     'bundled_questions_fingerprint',
     'welcome_completed',
     'cloud_data_changed_at_ms',
+    'account_slot_1',
+    'account_slot_2',
   };
 
   Future<void> importCloudData(Map<String, dynamic> data) async {

@@ -16,6 +16,7 @@ import 'practice_session_screen.dart';
 import 'student_goals_screen.dart';
 import 'study_session_setup_screen.dart';
 import 'subject_picker_screen.dart';
+import 'settings_screen.dart';
 
 class PrepAheadHome extends StatefulWidget {
   const PrepAheadHome({
@@ -244,6 +245,18 @@ class _PrepAheadHomeState extends State<PrepAheadHome> {
     }
   }
 
+  Future<void> _openSettings() async {
+    await _pushMenuPage<void>(
+      SettingsScreen(
+        repository: widget.repository,
+        service: widget.leaderboardService,
+      ),
+    );
+    if (mounted) {
+      setState(_refresh);
+    }
+  }
+
   Future<void> _openCoverage({required bool canStartSession}) async {
     await _pushMenuPage<void>(
       CoverageScreen(
@@ -340,6 +353,7 @@ class _PrepAheadHomeState extends State<PrepAheadHome> {
           onMockExam: _openMockSetup,
           onCoverage: _openCoverageFromMenu,
           onGoals: _openGoals,
+          onSettings: _openSettings,
         ),
         body: SafeArea(
           child: FutureBuilder<_HomeState>(
@@ -561,6 +575,7 @@ class _HomeBottomMenu extends StatefulWidget {
     required this.onMockExam,
     required this.onCoverage,
     required this.onGoals,
+    required this.onSettings,
   });
 
   final Future<void> Function() onHome;
@@ -568,6 +583,7 @@ class _HomeBottomMenu extends StatefulWidget {
   final Future<void> Function() onMockExam;
   final Future<void> Function() onCoverage;
   final Future<void> Function() onGoals;
+  final Future<void> Function() onSettings;
 
   @override
   State<_HomeBottomMenu> createState() => _HomeBottomMenuState();
@@ -635,6 +651,12 @@ class _HomeBottomMenuState extends State<_HomeBottomMenu> {
                 icon: Icons.person_outline_rounded,
                 selected: _selectedIndex == 4,
                 onPressed: () => unawaited(_activate(4, widget.onGoals)),
+              ),
+              _MenuIconButton(
+                tooltip: 'Settings',
+                icon: Icons.settings_outlined,
+                selected: _selectedIndex == 5,
+                onPressed: () => unawaited(_activate(5, widget.onSettings)),
               ),
             ],
           ),

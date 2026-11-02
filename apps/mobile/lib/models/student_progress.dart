@@ -1,3 +1,10 @@
+class StudentProfile {
+  const StudentProfile({this.name, this.school});
+
+  final String? name;
+  final String? school;
+}
+
 class StudentGoals {
   const StudentGoals({
     this.examDate,

@@ -33,6 +33,28 @@ final class CloudSyncService {
   Future<CloudSyncResult> sync(StudyRepository repository) async {
     final user = _auth.currentUser;
     if (user == null) return CloudSyncResult.skipped;
+    final providers = user.providerData.map((info) => info.providerId).toList();
+    final providerId = providers.contains('google.com')
+        ? 'google.com'
+        : providers.contains('password')
+            ? 'password'
+            : 'anonymous';
+    final provider = switch (providerId) {
+      'google.com' => 'Google',
+      'password' => 'Email and password',
+      _ => 'Anonymous',
+    };
+    final remembered = await repository.rememberAccount(
+      uid: user.uid,
+      provider: provider,
+      email: user.email,
+      displayName: user.displayName,
+    );
+    if (!remembered) {
+      await repository.clearLocalUserData();
+      await _auth.signOut();
+      throw StateError('Only two accounts can be used on this device.');
+    }
 
     final reference = _stateReference(user.uid);
     final remoteSnapshot = await reference.get();
