@@ -7,12 +7,25 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 /// `FIREBASE_PROJECT_ID`, and `FIREBASE_MESSAGING_SENDER_ID`. This class does
 /// not initialize Firebase unless [initializeIfConfigured] is explicitly called.
 abstract final class FirebaseBackendConfig {
-  static const String _apiKey = String.fromEnvironment('FIREBASE_API_KEY');
-  static const String _appId = String.fromEnvironment('FIREBASE_APP_ID');
-  static const String _projectId =
-      String.fromEnvironment('FIREBASE_PROJECT_ID');
-  static const String _messagingSenderId =
-      String.fromEnvironment('FIREBASE_MESSAGING_SENDER_ID');
+  // These Android values match android/app/google-services.json. They are
+  // Firebase client identifiers, not service-account credentials. Build-time
+  // dart-defines still override them for other environments.
+  static const String _apiKey = String.fromEnvironment(
+    'FIREBASE_API_KEY',
+    defaultValue: 'AIzaSyClL-F3VbkvYF46X8buHDB_zMFd_btQqKQ',
+  );
+  static const String _appId = String.fromEnvironment(
+    'FIREBASE_APP_ID',
+    defaultValue: '1:466611908679:android:b3c3f56194219a9c8c4162',
+  );
+  static const String _projectId = String.fromEnvironment(
+    'FIREBASE_PROJECT_ID',
+    defaultValue: 'prepahead-app',
+  );
+  static const String _messagingSenderId = String.fromEnvironment(
+    'FIREBASE_MESSAGING_SENDER_ID',
+    defaultValue: '466611908679',
+  );
 
   /// Whether all required Firebase options were supplied at compile time.
   static bool get isConfigured =>
