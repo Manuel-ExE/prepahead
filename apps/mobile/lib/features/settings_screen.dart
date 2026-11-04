@@ -76,7 +76,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
     }
   }
 
-  Future<void> _prepareAccountChange() async {
+  Future<Map<String, dynamic>> _prepareAccountChange() async {
+    final backup = await widget.repository.exportCloudData();
     try {
       await CloudSyncService().sync(widget.repository);
     } catch (error) {
@@ -84,6 +85,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
     }
     await widget.repository.clearLocalUserData();
     await widget.service?.signOut();
+    return backup;
+  }
+
+  Future<void> _restoreAccountData(Map<String, dynamic> backup) async {
+    await widget.repository.importCloudData(backup);
+    await widget.repository.markCloudDataLocallyRestored();
   }
 
   Future<void> _addOrSwitchAccount() async {
@@ -120,27 +127,41 @@ class _SettingsScreenState extends State<SettingsScreen> {
         ),
       );
       if (choice == null) return;
-      await _prepareAccountChange();
-      if (choice == _AuthChoice.google) {
-        await service.signInWithGoogle();
-      } else {
-        final input = await _showEmailDialog();
+      _EmailAuthInput? input;
+      if (choice == _AuthChoice.email) {
+        input = await _showEmailDialog();
         if (input == null) return;
-        if (input.createAccount) {
-          await service.createEmailPasswordAccount(
-            email: input.email,
-            password: input.password,
-          );
-        } else {
-          await service.signInWithEmailPassword(
-            email: input.email,
-            password: input.password,
-          );
-        }
       }
-      final result = await CloudSyncService().sync(widget.repository);
-      if (result == CloudSyncResult.skipped) {
-        throw StateError('Authentication did not produce an account.');
+      final emailInput = input;
+
+      final backup = await _prepareAccountChange();
+      var newAuthenticationSucceeded = false;
+      try {
+        if (choice == _AuthChoice.google) {
+          await service.signInWithGoogle();
+        } else {
+          if (emailInput!.createAccount) {
+            await service.createEmailPasswordAccount(
+              email: emailInput.email,
+              password: emailInput.password,
+            );
+          } else {
+            await service.signInWithEmailPassword(
+              email: emailInput.email,
+              password: emailInput.password,
+            );
+          }
+        }
+        newAuthenticationSucceeded = true;
+        final result = await CloudSyncService().sync(widget.repository);
+        if (result == CloudSyncResult.skipped) {
+          throw StateError('Authentication did not produce an account.');
+        }
+      } catch (_) {
+        if (!newAuthenticationSucceeded) {
+          await _restoreAccountData(backup);
+        }
+        rethrow;
       }
       if (mounted) {
         setState(_reload);

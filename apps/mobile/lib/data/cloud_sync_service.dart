@@ -9,16 +9,18 @@ enum CloudSyncResult { skipped, downloaded, uploaded, unchanged }
 
 /// Synchronizes the local Drift snapshot with one UID-owned Firestore document.
 ///
-/// The local change timestamp provides a simple last-writer-wins policy. The
-/// document contains no question text or answer keys; question IDs are
-/// resolved against the bundled question pack on each device.
+/// Firestore owns the monotonically increasing document revision. Local device
+/// clocks are not compared with one another or with a server timestamp. If a
+/// remote revision changed since this device last synced, remote records win
+/// conflicts and local-only data is retained before the merged snapshot uploads.
 final class CloudSyncService {
   CloudSyncService({FirebaseFirestore? firestore, FirebaseAuth? auth})
-      : _firestore = firestore ?? FirebaseFirestore.instance,
-        _auth = auth ?? FirebaseAuth.instance;
+    : _firestore = firestore ?? FirebaseFirestore.instance,
+      _auth = auth ?? FirebaseAuth.instance;
 
   static const _documentId = 'state';
   static const _maxPayloadBytes = 900000;
+  static const _syncTimeout = Duration(seconds: 20);
 
   final FirebaseFirestore _firestore;
   final FirebaseAuth _auth;
@@ -37,8 +39,8 @@ final class CloudSyncService {
     final providerId = providers.contains('google.com')
         ? 'google.com'
         : providers.contains('password')
-            ? 'password'
-            : 'anonymous';
+        ? 'password'
+        : 'anonymous';
     final provider = switch (providerId) {
       'google.com' => 'Google',
       'password' => 'Email and password',
@@ -57,60 +59,123 @@ final class CloudSyncService {
     }
 
     final reference = _stateReference(user.uid);
-    final remoteSnapshot = await reference.get();
-    final localChangedAt = await repository.loadCloudDataChangedAt();
+    final remoteSnapshot = await reference
+        .get(const GetOptions(source: Source.server))
+        .timeout(_syncTimeout);
     final remoteData = remoteSnapshot.data();
+    final localGeneration = await repository.loadCloudDataChangeGeneration();
+    final hasLocalChanges = await repository.hasUnsyncedCloudData();
+    final lastSyncedRevision = await repository.loadCloudSyncRevision(user.uid);
+    final forceRemoteSync = await repository.shouldForceRemoteCloudSync();
 
     if (remoteData == null) {
-      final now = DateTime.now().millisecondsSinceEpoch;
-      await _upload(reference, repository, now);
-      await repository.markCloudDataSynchronized(now);
+      final revision = await _upload(
+        reference,
+        repository,
+        expectedRevision: 0,
+      );
+      await repository.markCloudDataSynchronized(
+        uid: user.uid,
+        revision: revision,
+        localGeneration: localGeneration,
+      );
       return CloudSyncResult.uploaded;
     }
 
-    final remoteChangedAt = _asInt(remoteData['updatedAtMs']);
-    if (remoteChangedAt == null) {
-      throw const FormatException('Cloud sync document has no timestamp.');
+    final remoteRevision = _asInt(remoteData['revision']);
+    final snapshot = remoteData['snapshot'];
+    if (snapshot is! Map) {
+      throw const FormatException('Cloud sync snapshot is invalid.');
+    }
+    final isVersioned = remoteRevision != null && remoteRevision > 0;
+    final remoteChangedSinceLastSync =
+        forceRemoteSync ||
+        !isVersioned ||
+        lastSyncedRevision == null ||
+        remoteRevision != lastSyncedRevision;
+
+    if (!hasLocalChanges && !remoteChangedSinceLastSync) {
+      return CloudSyncResult.unchanged;
     }
 
-    if (localChangedAt != null && localChangedAt > remoteChangedAt) {
-      final now = DateTime.now().millisecondsSinceEpoch;
-      await _upload(reference, repository, now);
-      await repository.markCloudDataSynchronized(now);
-      return CloudSyncResult.uploaded;
-    }
-
-    if (localChangedAt == null || remoteChangedAt > localChangedAt) {
-      final snapshot = remoteData['snapshot'];
-      if (snapshot is! Map) {
-        throw const FormatException('Cloud sync snapshot is invalid.');
-      }
+    if (!hasLocalChanges) {
       await repository.importCloudData(
         Map<String, dynamic>.from(snapshot),
+        preferRemoteRecords: true,
       );
-      await repository.markCloudDataSynchronized(remoteChangedAt);
+      if (!isVersioned) {
+        // Rewrite legacy device-timestamp documents using the server-versioned
+        // schema. A first sync without a saved server baseline prefers remote.
+        final revision = await _upload(
+          reference,
+          repository,
+          expectedRevision: remoteRevision ?? 0,
+        );
+        await repository.markCloudDataSynchronized(
+          uid: user.uid,
+          revision: revision,
+          localGeneration: localGeneration,
+        );
+        return CloudSyncResult.uploaded;
+      }
+      await repository.markCloudDataSynchronized(
+        uid: user.uid,
+        revision: remoteRevision,
+        localGeneration: localGeneration,
+      );
       return CloudSyncResult.downloaded;
     }
 
-    return CloudSyncResult.unchanged;
+    // When the server revision is unchanged, this device's pending edits are
+    // the only writes since its last sync. Otherwise, remote values win. Local-
+    // only records are retained in both cases.
+    await repository.importCloudData(
+      Map<String, dynamic>.from(snapshot),
+      preferLocalSettings: !remoteChangedSinceLastSync,
+      preferLocalRecords: !remoteChangedSinceLastSync,
+      preferRemoteRecords: remoteChangedSinceLastSync,
+    );
+    final revision = await _upload(
+      reference,
+      repository,
+      expectedRevision: remoteRevision ?? 0,
+    );
+    await repository.markCloudDataSynchronized(
+      uid: user.uid,
+      revision: revision,
+      localGeneration: localGeneration,
+    );
+    return CloudSyncResult.uploaded;
   }
 
-  Future<void> _upload(
+  Future<int> _upload(
     DocumentReference<Map<String, dynamic>> reference,
-    StudyRepository repository,
-    int updatedAtMs,
-  ) async {
+    StudyRepository repository, {
+    required int expectedRevision,
+  }) async {
     final snapshot = await repository.exportCloudData();
-    final payload = <String, dynamic>{
-      'schemaVersion': 1,
-      'updatedAtMs': updatedAtMs,
-      'snapshot': snapshot,
-    };
-    final encoded = jsonEncode(payload);
+    final encoded = jsonEncode(snapshot);
     if (utf8.encode(encoded).length > _maxPayloadBytes) {
       throw StateError('Cloud sync data is too large to upload.');
     }
-    await reference.set(payload);
+
+    return _firestore.runTransaction<int>((transaction) async {
+      final current = await transaction.get(reference);
+      final currentRevision = _asInt(current.data()?['revision']) ?? 0;
+      if (currentRevision != expectedRevision) {
+        throw StateError(
+          'Cloud data changed during sync. Retry to merge the latest revision.',
+        );
+      }
+      final nextRevision = currentRevision + 1;
+      transaction.set(reference, <String, dynamic>{
+        'schemaVersion': 1,
+        'revision': nextRevision,
+        'updatedAt': FieldValue.serverTimestamp(),
+        'snapshot': snapshot,
+      });
+      return nextRevision;
+    }, timeout: _syncTimeout);
   }
 
   int? _asInt(dynamic value) => value is int ? value : int.tryParse('$value');

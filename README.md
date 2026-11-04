@@ -16,8 +16,12 @@ PrepAhead is an offline-first examination-preparation platform for Nigerian stud
 - Persistent syllabus checklist for topics marked “I understand this” or “Needs more practice”.
 - Study XP, persistent best streaks, and one-time 3-, 7-, 14-, and 30-day streak rewards.
 - Optional pseudonymous weekly leaderboard using Firebase Anonymous Authentication and Cloud Firestore; only nickname, current-week XP, and current streak are shared after opt-in.
+- Firebase App Check activation using Play Integrity in production and the debug provider in debug builds.
+- Private cross-device sync uses transactionally incremented server revisions and server timestamps instead of comparing device clocks.
+- Recoverable Google and email/password authentication, anonymous guest access, private Firestore study synchronization, and cross-device profile/progress restore.
+- Settings with editable profile, two-account device slots, logout, account deletion, and safe account switching.
 - Practice feedback that shows the correct option, explains the reasoning, and prompts students to recall the concept in their own words.
-- Warm paper-and-orange visual system with readable goal cards and compact progress indicators.
+- Playful pastel/glassmorphism visual system with rounded cards, animated entrances, progress feedback, and animated page transitions.
 - Data-backed, searchable subject picker that starts a session using the chosen subject's questions.
 - Score derived only from saved answers, clearly labeled as a practice result rather than an official JAMB score.
 - Timed mock exams with persisted deadlines, restart recovery, and answer review.
@@ -27,7 +31,7 @@ PrepAhead is an offline-first examination-preparation platform for Nigerian stud
 
 ## Not implemented yet
 
-The repository includes Firebase client integration and restrictive Firestore rules, but it is not connected to a Firebase project yet. The online leaderboard stays disabled until a project is configured, Anonymous Authentication and Firestore are enabled, and the included rules/index are deployed. The board is a casual, self-reported ranking rather than an anti-cheat verified score. There is no full-length CBT simulator, remote question-pack download/update service, web administration dashboard, role-based publishing workflow, or store-ready release. GitHub Actions builds a debug APK for development; production release signing is configured separately through environment variables in [Android release setup](docs/ANDROID_RELEASE.md). This repository intentionally targets Android only. See [Firebase leaderboard setup](docs/FIREBASE_LEADERBOARD.md) before enabling online participation.
+The board is a casual, self-reported ranking rather than an anti-cheat verified score. App Check and API-key restrictions reduce scripted abuse but do not verify that XP was earned legitimately. App Check enforcement and Google Cloud API-key restrictions still require project-owner configuration in Firebase/Google Cloud Console. There is no full-length CBT simulator, remote question-pack download/update service, web administration dashboard, role-based publishing workflow, or store-ready release. GitHub Actions builds a debug APK for development; production release signing is configured separately through environment variables in [Android release setup](docs/ANDROID_RELEASE.md). This repository intentionally targets Android only. See [Firebase leaderboard setup](docs/FIREBASE_LEADERBOARD.md) for deployment and production hardening.
 
 ## Repository structure
 
@@ -86,4 +90,4 @@ The bundled pack is original demonstration content created for PrepAhead and is 
 
 ## Current limitations and roadmap
 
-Practice answers, goals, checklist state, streak records, and weekly XP calculation remain local. Firebase receives only a pseudonymous display name and the selected student's weekly XP/current streak after explicit participation. Review the [Firebase privacy/security notes](docs/FIREBASE_LEADERBOARD.md) before deploying a project. See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for data boundaries and [docs/TESTING.md](docs/TESTING.md) for validation coverage and remaining device checks.
+Practice answers, goals, checklist state, streak records, profile fields, and weekly XP are stored locally first. After recoverable authentication, the private study snapshot synchronizes to the user's UID-scoped Firestore document; the public leaderboard receives only a pseudonymous display name and current-week XP/current streak after explicit participation. Review the [Firebase privacy/security notes](docs/FIREBASE_LEADERBOARD.md) before production deployment. See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for data boundaries and [docs/TESTING.md](docs/TESTING.md) for validation coverage and remaining device checks.

@@ -278,6 +278,25 @@ class StudyRepository {
               ..where((table) => table.key.equals(setting.key)))
             .go();
       }
+      final currentGeneration = await loadCloudDataChangeGeneration();
+      await database.into(database.appSettings).insertOnConflictUpdate(
+            AppSettingsCompanion.insert(
+              key: 'cloud_data_changed_at_ms',
+              value: 'clean',
+            ),
+          );
+      await database.into(database.appSettings).insertOnConflictUpdate(
+            AppSettingsCompanion.insert(
+              key: 'cloud_data_synced_generation',
+              value: currentGeneration.toString(),
+            ),
+          );
+      await database.into(database.appSettings).insertOnConflictUpdate(
+            AppSettingsCompanion.insert(
+              key: 'cloud_data_force_remote_sync',
+              value: 'true',
+            ),
+          );
     });
   }
 
@@ -486,20 +505,94 @@ class StudyRepository {
     await _markCloudDataChanged();
   }
 
-  Future<int?> loadCloudDataChangedAt() async {
+  Future<bool> hasUnsyncedCloudData() async {
     final setting = await (database.select(database.appSettings)
           ..where((table) => table.key.equals('cloud_data_changed_at_ms')))
+        .getSingleOrNull();
+    // Preserve pending changes from older app versions that stored a clock value.
+    final changedGeneration = await loadCloudDataChangeGeneration();
+    final syncedSetting = await (database.select(database.appSettings)
+          ..where((table) => table.key.equals('cloud_data_synced_generation')))
+        .getSingleOrNull();
+    final syncedGeneration = int.tryParse(syncedSetting?.value ?? '') ?? 0;
+    return (setting != null && setting.value != 'clean') ||
+        changedGeneration > syncedGeneration;
+  }
+
+  Future<int> loadCloudDataChangeGeneration() async {
+    final setting = await (database.select(database.appSettings)
+          ..where((table) => table.key.equals('cloud_data_change_generation')))
+        .getSingleOrNull();
+    return int.tryParse(setting?.value ?? '') ?? 0;
+  }
+
+  Future<int?> loadCloudSyncRevision(String uid) async {
+    final setting = await (database.select(database.appSettings)
+          ..where((table) =>
+              table.key.equals('cloud_sync_server_revision_$uid')))
         .getSingleOrNull();
     return int.tryParse(setting?.value ?? '');
   }
 
-  Future<void> markCloudDataSynchronized(int timestampMs) async {
-    await database.into(database.appSettings).insertOnConflictUpdate(
-          AppSettingsCompanion.insert(
-            key: 'cloud_data_changed_at_ms',
-            value: timestampMs.toString(),
-          ),
-        );
+  Future<bool> shouldForceRemoteCloudSync() async {
+    final setting = await (database.select(database.appSettings)
+          ..where((table) => table.key.equals('cloud_data_force_remote_sync')))
+        .getSingleOrNull();
+    return setting?.value == 'true';
+  }
+
+  Future<void> markCloudDataLocallyRestored() async {
+    await database.transaction(() async {
+      final nextGeneration = await loadCloudDataChangeGeneration() + 1;
+      await database.into(database.appSettings).insertOnConflictUpdate(
+            AppSettingsCompanion.insert(
+              key: 'cloud_data_change_generation',
+              value: nextGeneration.toString(),
+            ),
+          );
+      await database.into(database.appSettings).insertOnConflictUpdate(
+            AppSettingsCompanion.insert(
+              key: 'cloud_data_changed_at_ms',
+              value: 'dirty',
+            ),
+          );
+      await (database.delete(database.appSettings)
+            ..where((table) =>
+                table.key.equals('cloud_data_force_remote_sync')))
+          .go();
+    });
+  }
+
+  Future<void> markCloudDataSynchronized({
+    required String uid,
+    required int revision,
+    required int localGeneration,
+  }) async {
+    await database.transaction(() async {
+      final currentGeneration = await loadCloudDataChangeGeneration();
+      await database.into(database.appSettings).insertOnConflictUpdate(
+            AppSettingsCompanion.insert(
+              key: 'cloud_data_synced_generation',
+              value: localGeneration.toString(),
+            ),
+          );
+      await database.into(database.appSettings).insertOnConflictUpdate(
+            AppSettingsCompanion.insert(
+              key: 'cloud_data_changed_at_ms',
+              value: currentGeneration == localGeneration ? 'clean' : 'dirty',
+            ),
+          );
+      await database.into(database.appSettings).insertOnConflictUpdate(
+            AppSettingsCompanion.insert(
+              key: 'cloud_sync_server_revision_$uid',
+              value: revision.toString(),
+            ),
+          );
+      await (database.delete(database.appSettings)
+            ..where((table) =>
+                table.key.equals('cloud_data_force_remote_sync')))
+          .go();
+    });
   }
 
   Future<Map<String, dynamic>> exportCloudData() async {
@@ -555,27 +648,43 @@ class StudyRepository {
     'bundled_questions_fingerprint',
     'welcome_completed',
     'cloud_data_changed_at_ms',
+    'cloud_data_change_generation',
+    'cloud_data_synced_generation',
+    'cloud_data_force_remote_sync',
     'account_slot_1',
     'account_slot_2',
   };
 
   bool _isLocalOnlyCloudSetting(String key) =>
       _localOnlyCloudSettingKeys.contains(key) ||
+      key.startsWith('cloud_sync_server_revision_') ||
       key.startsWith('leaderboard_cache_');
 
-  Future<void> importCloudData(Map<String, dynamic> data) async {
+  Future<void> importCloudData(
+    Map<String, dynamic> data, {
+    bool preferLocalSettings = false,
+    bool preferLocalRecords = false,
+    bool preferRemoteRecords = false,
+  }) async {
     final settings = data['settings'];
     final sessions = data['sessions'];
     if (settings is! Map || sessions is! List) {
       throw const FormatException('Invalid cloud data snapshot.');
     }
     await database.transaction(() async {
+      final localSettingRows = preferLocalSettings
+          ? await database.select(database.appSettings).get()
+          : const <AppSetting>[];
+      final localSettingKeys = {for (final row in localSettingRows) row.key};
       for (final entry in settings.entries) {
         if (entry.key is! String || entry.value is! String) continue;
-        if (_isLocalOnlyCloudSetting(entry.key as String)) continue;
+        final key = entry.key as String;
+        if (_isLocalOnlyCloudSetting(key) || localSettingKeys.contains(key)) {
+          continue;
+        }
         await database.into(database.appSettings).insertOnConflictUpdate(
               AppSettingsCompanion.insert(
-                key: entry.key as String,
+                key: key,
                 value: entry.value as String,
               ),
             );
@@ -584,11 +693,19 @@ class StudyRepository {
         if (rawSession is! Map) continue;
         final id = rawSession['id'];
         if (id is! String || id.isEmpty) continue;
-        await database.into(database.studySessions).insertOnConflictUpdate(
+        final existing = await (database.select(database.studySessions)
+              ..where((table) => table.id.equals(id)))
+            .getSingleOrNull();
+        final remoteUpdatedAt = _cloudInt(rawSession['updatedAtMs']);
+        final shouldApplyRemote = preferRemoteRecords ||
+            existing == null ||
+            !preferLocalRecords;
+        if (shouldApplyRemote) {
+          await database.into(database.studySessions).insertOnConflictUpdate(
               StudySessionsCompanion.insert(
                 id: id,
                 startedAtMs: _cloudInt(rawSession['startedAtMs']),
-                updatedAtMs: _cloudInt(rawSession['updatedAtMs']),
+                updatedAtMs: remoteUpdatedAt,
                 currentIndex: Value(_cloudInt(rawSession['currentIndex'])),
                 status: Value(rawSession['status'] as String? ?? 'in_progress'),
                 mode: Value(rawSession['mode'] as String? ?? 'practice'),
@@ -603,8 +720,9 @@ class StudyRepository {
                     Value(_cloudInt(rawSession['pomodoroCyclesCompleted'])),
               ),
             );
+        }
         final questions = rawSession['questions'];
-        if (questions is List) {
+        if (shouldApplyRemote && questions is List) {
           for (final rawQuestion in questions) {
             if (rawQuestion is! Map || rawQuestion['questionId'] is! String) {
               continue;
@@ -626,13 +744,21 @@ class StudyRepository {
             if (rawAnswer is! Map || rawAnswer['questionId'] is! String) {
               continue;
             }
+            final questionId = rawAnswer['questionId'] as String;
+            final existingAnswer = await (database.select(
+              database.sessionAnswers,
+            )..where((table) =>
+                table.sessionId.equals(id) &
+                table.questionId.equals(questionId))).getSingleOrNull();
+            final remoteAnswerAt = _cloudInt(rawAnswer['updatedAtMs']);
+            if (existingAnswer != null && preferLocalRecords) continue;
             await database.into(database.sessionAnswers).insertOnConflictUpdate(
                   SessionAnswersCompanion.insert(
                     sessionId: id,
-                    questionId: rawAnswer['questionId'] as String,
+                    questionId: questionId,
                     selectedOptionId:
                         Value(rawAnswer['selectedOptionId'] as String?),
-                    updatedAtMs: _cloudInt(rawAnswer['updatedAtMs']),
+                    updatedAtMs: remoteAnswerAt,
                   ),
                 );
           }
@@ -647,12 +773,21 @@ class StudyRepository {
       value == null ? null : _cloudInt(value);
 
   Future<void> _markCloudDataChanged() async {
-    await database.into(database.appSettings).insertOnConflictUpdate(
-          AppSettingsCompanion.insert(
-            key: 'cloud_data_changed_at_ms',
-            value: DateTime.now().millisecondsSinceEpoch.toString(),
-          ),
-        );
+    await database.transaction(() async {
+      final nextGeneration = await loadCloudDataChangeGeneration() + 1;
+      await database.into(database.appSettings).insertOnConflictUpdate(
+            AppSettingsCompanion.insert(
+              key: 'cloud_data_change_generation',
+              value: nextGeneration.toString(),
+            ),
+          );
+      await database.into(database.appSettings).insertOnConflictUpdate(
+            AppSettingsCompanion.insert(
+              key: 'cloud_data_changed_at_ms',
+              value: 'dirty',
+            ),
+          );
+    });
   }
 
   Future<StudyProgress> loadStudyProgress() async {

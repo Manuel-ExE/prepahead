@@ -159,10 +159,13 @@ class _AnimatedEntranceState extends State<AnimatedEntrance>
   }
 
   @override
-  Widget build(BuildContext context) => FadeTransition(
-        opacity: _opacity,
-        child: SlideTransition(position: _slide, child: widget.child),
-      );
+  Widget build(BuildContext context) {
+    if (MediaQuery.disableAnimationsOf(context)) return widget.child;
+    return FadeTransition(
+      opacity: _opacity,
+      child: SlideTransition(position: _slide, child: widget.child),
+    );
+  }
 }
 
 class BouncyIcon extends StatelessWidget {
@@ -180,22 +183,27 @@ class BouncyIcon extends StatelessWidget {
   final double size;
 
   @override
-  Widget build(BuildContext context) => TweenAnimationBuilder<double>(
-        tween: Tween(begin: 0.9, end: 1),
-        duration: const Duration(milliseconds: 650),
-        curve: Curves.elasticOut,
-        builder: (context, scale, child) => Transform.scale(
-          scale: scale,
-          child: child,
+  Widget build(BuildContext context) {
+    if (MediaQuery.disableAnimationsOf(context)) return _icon();
+    return TweenAnimationBuilder<double>(
+      tween: Tween(begin: 0.9, end: 1),
+      duration: const Duration(milliseconds: 650),
+      curve: Curves.elasticOut,
+      builder: (context, scale, child) => Transform.scale(
+        scale: scale,
+        child: child,
+      ),
+      child: _icon(),
+    );
+  }
+
+  Widget _icon() => Container(
+        width: size,
+        height: size,
+        decoration: BoxDecoration(
+          color: background,
+          borderRadius: BorderRadius.circular(size * 0.34),
         ),
-        child: Container(
-          width: size,
-          height: size,
-          decoration: BoxDecoration(
-            color: background,
-            borderRadius: BorderRadius.circular(size * 0.34),
-          ),
-          child: Icon(icon, color: color, size: size * 0.5),
-        ),
+        child: Icon(icon, color: color, size: size * 0.5),
       );
 }
