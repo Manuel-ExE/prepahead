@@ -62,9 +62,9 @@ abstract final class FirebaseBackendConfig {
         : await Firebase.initializeApp(options: configuredOptions);
     if (!_appCheckActivated) {
       await FirebaseAppCheck.instance.activate(
-        androidProvider: kDebugMode
-            ? AndroidProvider.debug
-            : AndroidProvider.playIntegrity,
+        providerAndroid: kDebugMode
+            ? const AndroidDebugProvider()
+            : const AndroidPlayIntegrityProvider(),
       );
       _appCheckActivated = true;
     }

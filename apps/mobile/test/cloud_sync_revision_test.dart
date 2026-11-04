@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:prepahead_mobile/data/database.dart';
 import 'package:prepahead_mobile/data/study_repository.dart';
 import 'package:prepahead_mobile/models/study_models.dart';
+import 'package:prepahead_mobile/models/student_progress.dart';
 
 StudyQuestion _question() => const StudyQuestion(
   id: 'sync-q1',
