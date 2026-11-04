@@ -287,7 +287,7 @@ class StudyRepository {
   }) async {
     await database.into(database.appSettings).insertOnConflictUpdate(
           AppSettingsCompanion.insert(
-            key: 'leaderboard_cache_${weekStart}',
+            key: 'leaderboard_cache_$weekStart',
             value: jsonEncode({
               'cachedAtMs': DateTime.now().millisecondsSinceEpoch,
               'entries': entries,
@@ -300,7 +300,7 @@ class StudyRepository {
     String weekStart,
   ) async {
     final setting = await (database.select(database.appSettings)
-          ..where((table) => table.key.equals('leaderboard_cache_${weekStart}')))
+          ..where((table) => table.key.equals('leaderboard_cache_$weekStart')))
         .getSingleOrNull();
     if (setting == null) return null;
     try {
