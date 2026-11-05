@@ -1,30 +1,32 @@
 import 'package:flutter/material.dart';
 
-/// PrepAhead's UI palette, based on the five swatches in the reference pin.
-///
-/// The five reference colors are Regent Blue, Asparagus, Faded Orange,
-/// Majbo White, and Limed Spruce. Supporting tints and darker text tones are
-/// derived from those swatches to preserve contrast and component hierarchy.
+/// PrepAhead's UI palette, rethemed to the two JAMB brand colors:
+/// Linen (#ECE7E2) for light surfaces and Spruce (#4A7766) for ink,
+/// accents, and primary actions. Tints and shades below are derived
+/// from those two hues only.
 abstract final class AppPalette {
-  static const Color regentBlue = Color(0xFF94C9D7);
-  static const Color asparagus = Color(0xFFA8C8B3);
-  static const Color fadedOrange = Color(0xFFFFC96D);
-  static const Color majboWhite = Color(0xFFFFF0D7);
-  static const Color limedSpruce = Color(0xFF202E35);
+  static const Color linen = Color(0xFFECE7E2);
+  static const Color spruce = Color(0xFF4A7766);
 
-  static const Color ink = limedSpruce;
-  static const Color mutedInk = Color(0xFF6A6C69);
-  static const Color oliveInk = Color(0xFF3F6258);
-  static const Color orangeInk = Color(0xFF9B5A28);
-  static const Color paper = majboWhite;
-  static const Color surface = Color(0xFFFFFBF4);
-  static const Color blueTint = Color(0xFFDDF0F2);
-  static const Color oliveTint = Color(0xFFE4F0E8);
-  static const Color orangeTint = Color(0xFFFFE5A9);
-  static const Color pinkTint = Color(0xFFF5C0CB);
-  static const Color pinkInk = Color(0xFF9B5267);
-  static const Color outline = Color(0xFFE5D6BE);
-  static const Color softSlate = Color(0xFFD3E6E7);
-  static const Color deepBlue = Color(0xFF20343B);
-  static const Color deepBlueAlt = Color(0xFF3B555C);
+  static const Color ink = Color(0xFF2E453C);
+  static const Color mutedInk = Color(0xFF6E7B74);
+  static const Color oliveInk = spruce;
+  static const Color orangeInk = spruce;
+  static const Color paper = linen;
+  static const Color surface = Color(0xFFF6F3EF);
+  static const Color blueTint = Color(0xFFDCE5E1);
+  static const Color oliveTint = Color(0xFFDDE7E2);
+  static const Color orangeTint = Color(0xFFDCE5E1);
+  static const Color pinkTint = Color(0xFFE3DDD7);
+  static const Color pinkInk = spruce;
+  static const Color outline = Color(0xFFD8D2CA);
+  static const Color softSlate = Color(0xFFDDE5E2);
+  static const Color deepBlue = Color(0xFF2E453C);
+  static const Color deepBlueAlt = spruce;
+
+  static const Color regentBlue = spruce;
+  static const Color asparagus = Color(0xFF7FA396);
+  static const Color fadedOrange = spruce;
+  static const Color majboWhite = linen;
+  static const Color limedSpruce = Color(0xFF2E453C);
 }
