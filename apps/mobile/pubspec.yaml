@@ -3,7 +3,7 @@ description: Offline-first examination preparation for Nigerian students.
 publish_to: 'none'
 version: 0.1.0+1
 environment:
-  sdk: '>=3.6.0 <4.0.0'
+  sdk: '>=3.7.0 <4.0.0'
   flutter: '>=3.27.0'
 dependencies:
   flutter:
