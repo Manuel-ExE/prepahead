@@ -37,7 +37,6 @@ jobs:
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
-          cache: true
       - run: cmp ../../content/sample-questions/questions.json assets/questions.json
       - run: cmp ../../content/syllabus.json assets/syllabus.json
       - run: flutter pub get
