@@ -22,7 +22,10 @@ jobs:
         with:
           flutter-version: 3.47.9
           channel: stable
-      - name: Apply dart format (tall style)
+      - name: Fetch dependencies
+        working-directory: apps/mobile
+        run: flutter pub get
+      - name: Apply dart format
         working-directory: apps/mobile
         run: dart format lib test
       - name: Push formatted branch
