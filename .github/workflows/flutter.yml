@@ -45,12 +45,28 @@ jobs:
       - run: dart format --output=none --set-exit-if-changed lib test
       - run: flutter analyze
       - run: flutter test
+      - name: Decode release keystore
+        env:
+          KEYSTORE_B64: ${{ secrets.PREPAHEAD_KEYSTORE_FILE }}
+        run: echo "$KEYSTORE_B64" | base64 -d > /tmp/prepahead-release.jks
       - run: >-
           flutter build apk --release
           --dart-define=FIREBASE_API_KEY="${{ secrets.FIREBASE_API_KEY }}"
           --dart-define=FIREBASE_APP_ID="${{ secrets.FIREBASE_APP_ID }}"
           --dart-define=FIREBASE_PROJECT_ID="${{ secrets.FIREBASE_PROJECT_ID }}"
           --dart-define=FIREBASE_MESSAGING_SENDER_ID="${{ secrets.FIREBASE_MESSAGING_SENDER_ID }}"
+        env:
+          PREPAHEAD_KEYSTORE_FILE: /tmp/prepahead-release.jks
+          PREPAHEAD_KEYSTORE_PASSWORD: ${{ secrets.PREPAHEAD_KEYSTORE_PASSWORD }}
+          PREPAHEAD_KEY_ALIAS: ${{ secrets.PREPAHEAD_KEY_ALIAS }}
+          PREPAHEAD_KEY_PASSWORD: ${{ secrets.PREPAHEAD_KEY_PASSWORD }}
+      - run: flutter build apk --debug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: prepahead-android-debug-apk
+          path: apps/mobile/build/app/outputs/flutter-apk/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14
       - uses: actions/upload-artifact@v4
         with:
           name: prepahead-android-release-apk
