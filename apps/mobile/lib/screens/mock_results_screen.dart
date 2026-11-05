@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../app_palette.dart';
 import '../data/study_repository.dart';
 import '../models/study_models.dart';
-import 'assessment_analytics_panel.dart';
+import '../features/assessment_analytics_panel.dart';
 
 class MockResultsScreen extends StatefulWidget {
   const MockResultsScreen({

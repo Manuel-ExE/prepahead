@@ -621,7 +621,7 @@ class _NavigatorBox extends StatelessWidget {
               child: Container(
                 width: 8,
                 height: 8,
-                decoration: BoxDecoration(
+                decoration: const BoxDecoration(
                   color: AppPalette.orangeInk,
                   shape: BoxShape.circle,
                 ),
