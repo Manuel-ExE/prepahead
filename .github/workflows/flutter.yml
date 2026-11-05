@@ -60,6 +60,13 @@ jobs:
           PREPAHEAD_KEYSTORE_PASSWORD: ${{ secrets.PREPAHEAD_KEYSTORE_PASSWORD }}
           PREPAHEAD_KEY_ALIAS: ${{ secrets.PREPAHEAD_KEY_ALIAS }}
           PREPAHEAD_KEY_PASSWORD: ${{ secrets.PREPAHEAD_KEY_PASSWORD }}
+      - run: flutter build apk --debug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: prepahead-android-debug-apk
+          path: apps/mobile/build/app/outputs/flutter-apk/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14
       - uses: actions/upload-artifact@v4
         with:
           name: prepahead-android-release-apk
