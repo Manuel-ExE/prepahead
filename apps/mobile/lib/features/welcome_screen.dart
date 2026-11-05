@@ -78,12 +78,19 @@ class WelcomeScreen extends StatelessWidget {
                   padding: const EdgeInsets.symmetric(vertical: 17),
                 ),
                 child: onContinue == null
-                    ? const SizedBox(
-                        width: 20,
-                        height: 20,
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2,
-                          color: Colors.white,
+                    ? const Semantics(
+                        container: true,
+                        liveRegion: true,
+                        label: 'Starting learning',
+                        child: ExcludeSemantics(
+                          child: SizedBox(
+                            width: 20,
+                            height: 20,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                              color: Colors.white,
+                            ),
+                          ),
                         ),
                       )
                     : const Text('Start learning'),

@@ -554,9 +554,12 @@ class _PomodoroBanner extends StatelessWidget {
                     TextButton(
                       onPressed: busy ? null : onSkipBreak,
                       style: TextButton.styleFrom(
-                        padding: const EdgeInsets.symmetric(vertical: 3),
-                        minimumSize: Size.zero,
-                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 12,
+                        ),
+                        minimumSize: const Size(48, 48),
+                        tapTargetSize: MaterialTapTargetSize.padded,
                       ),
                       child: const Text('Skip break and focus'),
                     ),

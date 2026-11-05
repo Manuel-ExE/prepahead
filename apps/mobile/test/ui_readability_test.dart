@@ -67,4 +67,18 @@ void main() {
     expect(find.text('Start learning'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets('welcome loading state is announced to screen readers', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    addTearDown(semantics.dispose);
+
+    await tester.pumpWidget(const MaterialApp(home: WelcomeScreen()));
+
+    final loadingNode = tester.getSemantics(
+      find.bySemanticsLabel('Starting learning'),
+    );
+    expect(loadingNode.hasFlag(SemanticsFlag.isLiveRegion), isTrue);
+  });
 }

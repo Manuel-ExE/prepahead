@@ -471,20 +471,23 @@ class _TopicRow extends StatelessWidget {
                 ),
                 PopupMenuItem(value: 'clear', child: Text('Clear my status')),
               ],
-              child: Padding(
-                padding: const EdgeInsets.only(right: 8),
-                child: Icon(
-                  confidence == TopicConfidence.confident
-                      ? Icons.check_circle_rounded
-                      : confidence == TopicConfidence.needsWork
-                      ? Icons.refresh_rounded
-                      : Icons.radio_button_unchecked_rounded,
-                  color: confidence == TopicConfidence.confident
-                      ? AppPalette.oliveInk
-                      : confidence == TopicConfidence.needsWork
-                      ? AppPalette.orangeInk
-                      : AppPalette.mutedInk,
-                  size: 20,
+              child: SizedBox(
+                width: 48,
+                height: 48,
+                child: Center(
+                  child: Icon(
+                    confidence == TopicConfidence.confident
+                        ? Icons.check_circle_rounded
+                        : confidence == TopicConfidence.needsWork
+                        ? Icons.refresh_rounded
+                        : Icons.radio_button_unchecked_rounded,
+                    color: confidence == TopicConfidence.confident
+                        ? AppPalette.oliveInk
+                        : confidence == TopicConfidence.needsWork
+                        ? AppPalette.orangeInk
+                        : AppPalette.mutedInk,
+                    size: 20,
+                  ),
                 ),
               ),
             ),

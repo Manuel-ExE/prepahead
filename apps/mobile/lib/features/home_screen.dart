@@ -634,46 +634,57 @@ class _HomeBottomMenuState extends State<_HomeBottomMenu> {
           ),
         ],
       ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-        children: [
-          _MenuIconButton(
-            tooltip: 'Home',
-            icon: Icons.home_outlined,
-            selected: _selectedIndex == 0,
-            onPressed: () => unawaited(_activate(0, widget.onHome)),
-          ),
-          _MenuIconButton(
-            tooltip: 'Browse subjects',
-            icon: Icons.search_rounded,
-            selected: _selectedIndex == 1,
-            onPressed: () => unawaited(_activate(1, widget.onBrowse)),
-          ),
-          _MenuIconButton(
-            tooltip: 'Mock exam',
-            icon: Icons.event_note_outlined,
-            selected: _selectedIndex == 2,
-            onPressed: () => unawaited(_activate(2, widget.onMockExam)),
-          ),
-          _MenuIconButton(
-            tooltip: 'Syllabus coverage',
-            icon: Icons.checklist_rounded,
-            selected: _selectedIndex == 3,
-            onPressed: () => unawaited(_activate(3, widget.onCoverage)),
-          ),
-          _MenuIconButton(
-            tooltip: 'My goals',
-            icon: Icons.person_outline_rounded,
-            selected: _selectedIndex == 4,
-            onPressed: () => unawaited(_activate(4, widget.onGoals)),
-          ),
-          _MenuIconButton(
-            tooltip: 'Settings',
-            icon: Icons.settings_outlined,
-            selected: _selectedIndex == 5,
-            onPressed: () => unawaited(_activate(5, widget.onSettings)),
-          ),
-        ],
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final menuButtons = <Widget>[
+            _MenuIconButton(
+              tooltip: 'Home',
+              icon: Icons.home_outlined,
+              selected: _selectedIndex == 0,
+              onPressed: () => unawaited(_activate(0, widget.onHome)),
+            ),
+            _MenuIconButton(
+              tooltip: 'Browse subjects',
+              icon: Icons.search_rounded,
+              selected: _selectedIndex == 1,
+              onPressed: () => unawaited(_activate(1, widget.onBrowse)),
+            ),
+            _MenuIconButton(
+              tooltip: 'Mock exam',
+              icon: Icons.event_note_outlined,
+              selected: _selectedIndex == 2,
+              onPressed: () => unawaited(_activate(2, widget.onMockExam)),
+            ),
+            _MenuIconButton(
+              tooltip: 'Syllabus coverage',
+              icon: Icons.checklist_rounded,
+              selected: _selectedIndex == 3,
+              onPressed: () => unawaited(_activate(3, widget.onCoverage)),
+            ),
+            _MenuIconButton(
+              tooltip: 'My goals',
+              icon: Icons.person_outline_rounded,
+              selected: _selectedIndex == 4,
+              onPressed: () => unawaited(_activate(4, widget.onGoals)),
+            ),
+            _MenuIconButton(
+              tooltip: 'Settings',
+              icon: Icons.settings_outlined,
+              selected: _selectedIndex == 5,
+              onPressed: () => unawaited(_activate(5, widget.onSettings)),
+            ),
+          ];
+          if (constraints.maxWidth < menuButtons.length * 48) {
+            return SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Row(mainAxisSize: MainAxisSize.min, children: menuButtons),
+            );
+          }
+          return Row(
+            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+            children: menuButtons,
+          );
+        },
       ),
     ),
   );
@@ -693,37 +704,46 @@ class _MenuIconButton extends StatelessWidget {
   final bool selected;
 
   @override
-  Widget build(BuildContext context) => Expanded(
-    child: IconButton(
-      tooltip: tooltip,
-      onPressed: onPressed,
-      icon: AnimatedScale(
-        scale: selected ? 1.08 : 1,
-        duration: const Duration(milliseconds: 180),
-        curve: Curves.easeOutBack,
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 180),
-          curve: Curves.easeOutCubic,
-          width: 40,
-          height: 40,
-          decoration: BoxDecoration(
-            color: selected ? AppPalette.pinkTint : Colors.transparent,
-            borderRadius: BorderRadius.circular(15),
-          ),
-          child: Icon(
-            icon,
-            size: 21,
-            color: selected ? AppPalette.pinkInk : Colors.white,
+  Widget build(BuildContext context) {
+    final duration = MediaQuery.disableAnimationsOf(context)
+        ? Duration.zero
+        : const Duration(milliseconds: 180);
+    return SizedBox(
+      width: 48,
+      height: 48,
+      child: IconButton(
+        tooltip: tooltip,
+        onPressed: onPressed,
+        padding: EdgeInsets.zero,
+        icon: AnimatedScale(
+          scale: selected ? 1.08 : 1,
+          duration: duration,
+          curve: Curves.easeOutBack,
+          child: AnimatedContainer(
+            duration: duration,
+            curve: Curves.easeOutCubic,
+            width: 40,
+            height: 40,
+            decoration: BoxDecoration(
+              color: selected ? AppPalette.pinkTint : Colors.transparent,
+              borderRadius: BorderRadius.circular(15),
+            ),
+            child: Icon(
+              icon,
+              size: 21,
+              color: selected ? AppPalette.pinkInk : Colors.white,
+            ),
           ),
         ),
+        style: IconButton.styleFrom(
+          padding: EdgeInsets.zero,
+          shape: const CircleBorder(),
+          minimumSize: const Size(48, 48),
+          maximumSize: const Size(48, 48),
+        ),
       ),
-      style: IconButton.styleFrom(
-        shape: const CircleBorder(),
-        minimumSize: const Size(44, 44),
-        maximumSize: const Size(52, 52),
-      ),
-    ),
-  );
+    );
+  }
 }
 
 class _HomeState {
