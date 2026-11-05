@@ -47,4 +47,32 @@ void main() {
     await database.close();
     await directory.delete(recursive: true);
   });
+
+  test('upgrading creates the session flags table for review flags', () async {
+    final directory = await Directory.systemTemp.createTemp(
+      'prepahead-migration-test-',
+    );
+    final file = File('${directory.path}/legacy-flags.sqlite');
+    final legacyDatabase = sqlite.sqlite3.open(file.path);
+    legacyDatabase.execute('''
+      CREATE TABLE study_sessions (
+        id TEXT NOT NULL PRIMARY KEY,
+        started_at_ms INTEGER NOT NULL,
+        updated_at_ms INTEGER NOT NULL,
+        current_index INTEGER NOT NULL DEFAULT 0,
+        status TEXT NOT NULL DEFAULT 'in_progress'
+      )
+    ''');
+    legacyDatabase.execute('PRAGMA user_version = 1');
+    legacyDatabase.dispose();
+
+    final database = AppDatabase.forTesting(NativeDatabase(file));
+
+    expect(database.schemaVersion, 5);
+    final flags = await database.select(database.sessionFlags).get();
+    expect(flags, isEmpty);
+
+    await database.close();
+    await directory.delete(recursive: true);
+  });
 }

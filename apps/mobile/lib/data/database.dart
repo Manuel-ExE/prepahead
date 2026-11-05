@@ -58,6 +58,16 @@ class SessionAnswers extends Table {
   Set<Column<Object>> get primaryKey => {sessionId, questionId};
 }
 
+class SessionFlags extends Table {
+  TextColumn get sessionId =>
+      text().references(StudySessions, #id, onDelete: KeyAction.cascade)();
+  TextColumn get questionId => text().references(Questions, #id)();
+  IntColumn get updatedAtMs => integer()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {sessionId, questionId};
+}
+
 class AppSettings extends Table {
   TextColumn get key => text()();
   TextColumn get value => text()();
@@ -72,6 +82,7 @@ class AppSettings extends Table {
     StudySessions,
     SessionQuestions,
     SessionAnswers,
+    SessionFlags,
     AppSettings,
   ],
 )
@@ -80,7 +91,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting(super.executor);
 
   @override
-  int get schemaVersion => 4;
+  int get schemaVersion => 5;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -98,6 +109,9 @@ class AppDatabase extends _$AppDatabase {
         await m.addColumn(studySessions, studySessions.pomodoroBreakSeconds);
         await m.addColumn(studySessions, studySessions.pomodoroPhase);
         await m.addColumn(studySessions, studySessions.pomodoroCyclesCompleted);
+      }
+      if (from < 5) {
+        await m.createTable(sessionFlags);
       }
     },
   );
