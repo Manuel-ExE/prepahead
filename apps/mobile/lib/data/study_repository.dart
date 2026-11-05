@@ -790,34 +790,43 @@ class StudyRepository {
     });
   }
 
+  /// Aggregates study progress entirely in SQLite. This used to load every
+  /// answer, question, and completed-session row into memory, which grew
+  /// without bound as a student practised; the aggregate queries keep RAM
+  /// usage flat regardless of history size.
   Future<StudyProgress> loadStudyProgress() async {
-    final answers = await (database.select(database.sessionAnswers)
-          ..where((table) => table.selectedOptionId.isNotNull()))
-        .get();
-    final answeredQuestionIds =
-        answers.map((answer) => answer.questionId).toSet();
-    final questionRows = answeredQuestionIds.isEmpty
-        ? <Question>[]
-        : await (database.select(database.questions)
-              ..where((table) => table.id.isIn(answeredQuestionIds)))
-            .get();
-    final correctByQuestion = {
-      for (final question in questionRows)
-        question.id: question.correctOptionId,
-    };
-    final correctAnswers = answers
-        .where((answer) =>
-            answer.selectedOptionId == correctByQuestion[answer.questionId])
-        .length;
-    final sessions = await (database.select(database.studySessions)
-          ..where((table) => table.status.equals('completed')))
-        .get();
+    final now = DateTime.now();
+    final tzOffsetMs = now.timeZoneOffset.inMilliseconds;
+    final correctRow = await database.customSelect(
+      'SELECT COUNT(*) AS total FROM session_answers AS a '
+      'INNER JOIN questions AS q ON q.id = a.question_id '
+      'WHERE a.selected_option_id IS NOT NULL '
+      'AND a.selected_option_id = q.correct_option_id',
+    ).getSingle();
+    final correctAnswers = correctRow.read<int>('total');
+    final sessionsRow = await database.customSelect(
+      'SELECT COUNT(*) AS total FROM study_sessions '
+      'WHERE status = ?',
+      variables: [Variable.withString('completed')],
+    ).getSingle();
+    final completedSessions = sessionsRow.read<int>('total');
+
     final confidence = await loadTopicConfidence();
-    final activityDates = answers
-        .map(
-            (answer) => DateTime.fromMillisecondsSinceEpoch(answer.updatedAtMs))
-        .map((date) => DateTime(date.year, date.month, date.day))
-        .toSet();
+    final confidentTopics = confidence.values
+        .where((state) => state == TopicConfidence.confident)
+        .length;
+
+    // Distinct local calendar days with an answered question, aggregated in
+    // SQLite so the row count stays bounded by the number of active days.
+    final dayRows = await database.customSelect(
+      'SELECT DISTINCT (updated_at_ms + ?) / 86400000 AS day '
+      'FROM session_answers '
+      'WHERE selected_option_id IS NOT NULL',
+      variables: [Variable.withInt(tzOffsetMs)],
+    ).get();
+    final activityDays = <int>{
+      for (final row in dayRows) row.read<int>('day'),
+    };
     final activitySetting = await (database.select(database.appSettings)
           ..where((table) => table.key.equals('study_activity_dates')))
         .getSingleOrNull();
@@ -828,23 +837,25 @@ class StudyRepository {
           for (final value in decoded.whereType<String>()) {
             final date = DateTime.tryParse(value);
             if (date != null) {
-              activityDates.add(DateTime(date.year, date.month, date.day));
+              activityDays.add(
+                (date.millisecondsSinceEpoch + tzOffsetMs) ~/ 86400000,
+              );
             }
           }
         }
       } on FormatException {
-        // Answer timestamps remain available if the compact date ledger is bad.
+        // Answer days remain available if the compact date ledger is bad.
       }
     }
+
     var streak = 0;
-    var day = DateTime.now();
-    day = DateTime(day.year, day.month, day.day);
-    if (!activityDates.contains(day)) {
-      day = day.subtract(const Duration(days: 1));
+    var cursor = (now.millisecondsSinceEpoch + tzOffsetMs) ~/ 86400000;
+    if (!activityDays.contains(cursor)) {
+      cursor -= 1;
     }
-    while (activityDates.contains(day)) {
+    while (activityDays.contains(cursor)) {
       streak++;
-      day = day.subtract(const Duration(days: 1));
+      cursor -= 1;
     }
     final bestStreakSetting = await (database.select(database.appSettings)
           ..where((table) => table.key.equals('best_streak_days')))
@@ -859,38 +870,45 @@ class StudyRepository {
             ),
           );
     }
-    final now = DateTime.now();
+
     final weekStartMs = DateTime(now.year, now.month, now.day)
         .subtract(Duration(days: now.weekday - DateTime.monday))
         .millisecondsSinceEpoch;
-    final weeklyCorrectAnswers = answers
-        .where((answer) =>
-            answer.updatedAtMs >= weekStartMs &&
-            answer.selectedOptionId == correctByQuestion[answer.questionId])
-        .length;
-    final weeklyAnsweredSessionIds = answers
-        .where((answer) => answer.updatedAtMs >= weekStartMs)
-        .map((answer) => answer.sessionId)
-        .toSet();
-    final weeklyCompletedSessions = sessions
-        .where((session) =>
-            session.updatedAtMs >= weekStartMs &&
-            weeklyAnsweredSessionIds.contains(session.id))
-        .length;
-    final confidentTopics = confidence.values
-        .where((state) => state == TopicConfidence.confident)
-        .length;
+    final weeklyCorrectRow = await database.customSelect(
+      'SELECT COUNT(*) AS total FROM session_answers AS a '
+      'INNER JOIN questions AS q ON q.id = a.question_id '
+      'WHERE a.selected_option_id IS NOT NULL '
+      'AND a.updated_at_ms >= ? '
+      'AND a.selected_option_id = q.correct_option_id',
+      variables: [Variable.withInt(weekStartMs)],
+    ).getSingle();
+    final weeklyCorrectAnswers = weeklyCorrectRow.read<int>('total');
+    final weeklySessionsRow = await database.customSelect(
+      'SELECT COUNT(*) AS total FROM study_sessions AS s '
+      'WHERE s.status = ? AND s.updated_at_ms >= ? '
+      'AND EXISTS (SELECT 1 FROM session_answers AS a '
+      'WHERE a.session_id = s.id '
+      'AND a.selected_option_id IS NOT NULL '
+      'AND a.updated_at_ms >= ?)',
+      variables: [
+        Variable.withString('completed'),
+        Variable.withInt(weekStartMs),
+        Variable.withInt(weekStartMs),
+      ],
+    ).getSingle();
+    final weeklyCompletedSessions = weeklySessionsRow.read<int>('total');
+
     final streakBonusXp = StreakReward.bonusXpForBestStreak(bestStreak);
     return StudyProgress(
       xp: correctAnswers * 10 +
-          sessions.length * 25 +
+          completedSessions * 25 +
           confidentTopics * 15 +
           streakBonusXp,
       weeklyXp: weeklyCorrectAnswers * 10 + weeklyCompletedSessions * 25,
       streakDays: streak,
       bestStreakDays: bestStreak,
       streakBonusXp: streakBonusXp,
-      completedSessions: sessions.length,
+      completedSessions: completedSessions,
       correctAnswers: correctAnswers,
     );
   }
@@ -963,7 +981,8 @@ class StudyRepository {
         '${stat.subjectId.toLowerCase()}|${stat.topic.toLowerCase()}': stat,
     };
     TopicCoverage entryFor(SyllabusSubject subject, SyllabusTopic topic) {
-      final key = '${subject.id.toLowerCase()}|${topic.name.toLowerCase()}';
+      final key =
+          '${subject.id.toLowerCase()}|${topic.name.toLowerCase()}';
       final stat = performanceByTopic[key];
       return TopicCoverage(
         subjectId: subject.id,
