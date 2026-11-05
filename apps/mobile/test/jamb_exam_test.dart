@@ -131,10 +131,7 @@ void main() {
       flagged: true,
     );
     var snapshot = await repository.loadSession(session.id);
-    expect(
-      snapshot!.flaggedQuestions,
-      {session.questions[0].id},
-    );
+    expect(snapshot!.flaggedQuestions, {session.questions[0].id});
 
     await repository.setFlagged(
       sessionId: session.id,

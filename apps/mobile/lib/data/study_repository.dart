@@ -1177,13 +1177,13 @@ class StudyRepository {
       // Full JAMB-style exams draw a fixed number of questions per subject and
       // keep them grouped, so the navigator reads as consecutive sections.
       for (final entry in subjectQuotas.entries) {
-        final subjectRows = await (database.selectOnly(database.questions)
-              ..addColumns([idExp])
-              ..where(database.questions.subjectId.equals(entry.key)))
-            .get();
-        final subjectIds = [
-          for (final row in subjectRows) row.read(idExp)!,
-        ]..shuffle();
+        final subjectRows =
+            await (database.selectOnly(database.questions)
+                  ..addColumns([idExp])
+                  ..where(database.questions.subjectId.equals(entry.key)))
+                .get();
+        final subjectIds = [for (final row in subjectRows) row.read(idExp)!]
+          ..shuffle();
         if (subjectIds.isEmpty) {
           throw StateError(
             'No downloaded questions are available for ${entry.key}.',
@@ -1221,9 +1221,9 @@ class StudyRepository {
         throw StateError('No downloaded questions are available.');
       }
       selectedIds.addAll(
-        ([for (final row in idRows) row.read(idExp)!]..shuffle())
-            .take(questionLimit ?? 10)
-            .toList(),
+        ([
+          for (final row in idRows) row.read(idExp)!,
+        ]..shuffle()).take(questionLimit ?? 10).toList(),
       );
     }
     final selectedRows = await (database.select(
@@ -1377,9 +1377,7 @@ class StudyRepository {
         for (final answer in answerRows)
           answer.questionId: answer.selectedOptionId,
       },
-      flaggedQuestions: {
-        for (final flag in flagRows) flag.questionId,
-      },
+      flaggedQuestions: {for (final flag in flagRows) flag.questionId},
       status: session.status,
       startedAt: DateTime.fromMillisecondsSinceEpoch(session.startedAtMs),
       mode: sessionModeFromStorage(session.mode),

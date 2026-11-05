@@ -220,7 +220,10 @@ class _MockSetupScreenState extends State<MockSetupScreen> {
                 SegmentedButton<int>(
                   segments: [
                     for (final minutes in const [10, 20, 30])
-                      ButtonSegment(value: minutes, label: Text('$minutes min')),
+                      ButtonSegment(
+                        value: minutes,
+                        label: Text('$minutes min'),
+                      ),
                   ],
                   selected: {_durationMinutes},
                   onSelectionChanged: (selection) =>
@@ -231,9 +234,7 @@ class _MockSetupScreenState extends State<MockSetupScreen> {
               FilledButton.icon(
                 onPressed: _starting ? null : _start,
                 icon: const Icon(Icons.timer_outlined),
-                label: Text(
-                  _jambMode ? 'Start full JAMB exam' : 'Start exam',
-                ),
+                label: Text(_jambMode ? 'Start full JAMB exam' : 'Start exam'),
               ),
             ],
           );
@@ -272,4 +273,3 @@ final _fieldDecoration = InputDecoration(
     borderSide: const BorderSide(color: AppPalette.outline),
   ),
 );
-
