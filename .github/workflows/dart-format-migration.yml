@@ -2,6 +2,11 @@ name: Dart format migration
 
 on:
   workflow_dispatch:
+    inputs:
+      source_branch:
+        description: 'Branch to format and push'
+        required: false
+        default: 'main'
 
 permissions:
   contents: write
@@ -11,6 +16,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.source_branch }}
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
@@ -21,7 +28,8 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git checkout -B chore/dart-format-tall
+          BRANCH="${{ inputs.source_branch }}"
+          git checkout -B "$BRANCH"
           git add apps/mobile/lib apps/mobile/test
           git commit -m "style: apply Dart tall-style formatting repo-wide" || echo "nothing to format"
-          git push origin chore/dart-format-tall --force
+          git push origin "$BRANCH"
