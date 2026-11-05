@@ -363,19 +363,22 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         home: Builder(
-          builder: (context) => Scaffold(
-            body: TextButton(
-              onPressed: () => Navigator.of(context).push(
-                MaterialPageRoute<void>(
-                  builder: (_) => MockExamScreen(
-                    repository: repository,
-                    sessionId: 'timed-session',
-                  ),
+          builder:
+              (context) => Scaffold(
+                body: TextButton(
+                  onPressed:
+                      () => Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder:
+                              (_) => MockExamScreen(
+                                repository: repository,
+                                sessionId: 'timed-session',
+                              ),
+                        ),
+                      ),
+                  child: const Text('Open exam'),
                 ),
               ),
-              child: const Text('Open exam'),
-            ),
-          ),
         ),
       ),
     );

@@ -124,8 +124,9 @@ class _MockResultsScreenState extends State<MockResultsScreen> {
                 const SizedBox(height: 20),
                 Text(
                   'Score by subject',
-                  style: Theme.of(context).textTheme.titleLarge
-                      ?.copyWith(fontSize: 18),
+                  style: Theme.of(
+                    context,
+                  ).textTheme.titleLarge?.copyWith(fontSize: 18),
                 ),
                 const SizedBox(height: 10),
                 for (final entry in subjectScores.entries)
@@ -142,8 +143,9 @@ class _MockResultsScreenState extends State<MockResultsScreen> {
               const SizedBox(height: 22),
               Text(
                 'Review your answers',
-                style: Theme.of(context).textTheme.titleLarge
-                    ?.copyWith(fontSize: 18),
+                style: Theme.of(
+                  context,
+                ).textTheme.titleLarge?.copyWith(fontSize: 18),
               ),
               const SizedBox(height: 10),
               for (var i = 0; i < session.questions.length; i++)
@@ -154,8 +156,10 @@ class _MockResultsScreenState extends State<MockResultsScreen> {
                 ),
               const SizedBox(height: 12),
               FilledButton.icon(
-                onPressed: () =>
-                    Navigator.of(context).popUntil((route) => route.isFirst),
+                onPressed:
+                    () => Navigator.of(
+                      context,
+                    ).popUntil((route) => route.isFirst),
                 icon: const Icon(Icons.home_rounded),
                 label: const Text('Back to home'),
               ),
@@ -223,9 +227,10 @@ class _SubjectScoreRow extends StatelessWidget {
               textAlign: TextAlign.end,
               style: TextStyle(
                 fontWeight: FontWeight.w700,
-                color: score.percentage >= 50
-                    ? AppPalette.oliveInk
-                    : AppPalette.orangeInk,
+                color:
+                    score.percentage >= 50
+                        ? AppPalette.oliveInk
+                        : AppPalette.orangeInk,
               ),
             ),
           ),

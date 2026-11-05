@@ -51,9 +51,9 @@ class StudyRepository {
   }) async {
     const settingKey = 'bundled_questions_fingerprint';
     final fingerprint = _questionPackFingerprint(packSource);
-    final setting = await (database.select(
-      database.appSettings,
-    )..where((table) => table.key.equals(settingKey))).getSingleOrNull();
+    final setting =
+        await (database.select(database.appSettings)
+          ..where((table) => table.key.equals(settingKey))).getSingleOrNull();
     if (setting?.value == fingerprint &&
         await _containsAllQuestionIds(questions)) {
       return;
@@ -72,9 +72,8 @@ class StudyRepository {
   Future<bool> isBundledPackSynced({required String packSource}) async {
     final setting =
         await (database.select(database.appSettings)..where(
-              (table) => table.key.equals('bundled_questions_fingerprint'),
-            ))
-            .getSingleOrNull();
+          (table) => table.key.equals('bundled_questions_fingerprint'),
+        )).getSingleOrNull();
     return setting?.value == _questionPackFingerprint(packSource);
   }
 
@@ -114,17 +113,17 @@ class StudyRepository {
 
   Future<int> questionCount() async {
     final countExp = database.questions.id.count();
-    final row = await (database.selectOnly(
-      database.questions,
-    )..addColumns([countExp])).getSingle();
+    final row =
+        await (database.selectOnly(database.questions)
+          ..addColumns([countExp])).getSingle();
     return row.read(countExp) ?? 0;
   }
 
   Future<bool> hasCompletedWelcome() async {
     final setting =
-        await (database.select(database.appSettings)
-              ..where((table) => table.key.equals('welcome_completed')))
-            .getSingleOrNull();
+        await (database.select(database.appSettings)..where(
+          (table) => table.key.equals('welcome_completed'),
+        )).getSingleOrNull();
     return setting?.value == 'true';
   }
 
@@ -139,13 +138,12 @@ class StudyRepository {
   Future<StudentGoals> loadStudentGoals() async {
     final rows =
         await (database.select(database.appSettings)..where(
-              (table) => table.key.isIn([
-                'student_exam_date',
-                'student_target_score',
-                'student_school_choice',
-              ]),
-            ))
-            .get();
+          (table) => table.key.isIn([
+            'student_exam_date',
+            'student_target_score',
+            'student_school_choice',
+          ]),
+        )).get();
     final values = {for (final row in rows) row.key: row.value};
     return StudentGoals(
       examDate: DateTime.tryParse(values['student_exam_date'] ?? ''),
@@ -157,10 +155,8 @@ class StudyRepository {
   Future<StudentProfile> loadStudentProfile() async {
     final rows =
         await (database.select(database.appSettings)..where(
-              (table) =>
-                  table.key.isIn(['student_display_name', 'student_school']),
-            ))
-            .get();
+          (table) => table.key.isIn(['student_display_name', 'student_school']),
+        )).get();
     final values = {for (final row in rows) row.key: row.value};
     return StudentProfile(
       name: values['student_display_name'],
@@ -172,9 +168,8 @@ class StudyRepository {
     await database.transaction(() async {
       Future<void> save(String key, String? value) async {
         if (value == null || value.trim().isEmpty) {
-          await (database.delete(
-            database.appSettings,
-          )..where((table) => table.key.equals(key))).go();
+          await (database.delete(database.appSettings)
+            ..where((table) => table.key.equals(key))).go();
         } else {
           await database
               .into(database.appSettings)
@@ -193,9 +188,8 @@ class StudyRepository {
   Future<List<Map<String, String>>> loadSavedAccounts() async {
     final rows =
         await (database.select(database.appSettings)..where(
-              (table) => table.key.isIn(['account_slot_1', 'account_slot_2']),
-            ))
-            .get();
+          (table) => table.key.isIn(['account_slot_1', 'account_slot_2']),
+        )).get();
     final accounts = <Map<String, String>>[];
     for (final row in rows) {
       try {
@@ -249,9 +243,8 @@ class StudyRepository {
                 ),
               );
         } else {
-          await (database.delete(
-            database.appSettings,
-          )..where((table) => table.key.equals(key))).go();
+          await (database.delete(database.appSettings)
+            ..where((table) => table.key.equals(key))).go();
         }
       }
     });
@@ -274,9 +267,8 @@ class StudyRepository {
                 ),
               );
         } else {
-          await (database.delete(
-            database.appSettings,
-          )..where((table) => table.key.equals(key))).go();
+          await (database.delete(database.appSettings)
+            ..where((table) => table.key.equals(key))).go();
         }
       }
     });
@@ -290,9 +282,8 @@ class StudyRepository {
       final settings = await database.select(database.appSettings).get();
       for (final setting in settings) {
         if (_isLocalOnlyCloudSetting(setting.key)) continue;
-        await (database.delete(
-          database.appSettings,
-        )..where((table) => table.key.equals(setting.key))).go();
+        await (database.delete(database.appSettings)
+          ..where((table) => table.key.equals(setting.key))).go();
       }
       final currentGeneration = await loadCloudDataChangeGeneration();
       await database
@@ -344,9 +335,8 @@ class StudyRepository {
   ) async {
     final setting =
         await (database.select(database.appSettings)..where(
-              (table) => table.key.equals('leaderboard_cache_$weekStart'),
-            ))
-            .getSingleOrNull();
+          (table) => table.key.equals('leaderboard_cache_$weekStart'),
+        )).getSingleOrNull();
     if (setting == null) return null;
     try {
       final decoded = jsonDecode(setting.value);
@@ -365,9 +355,8 @@ class StudyRepository {
     await database.transaction(() async {
       Future<void> save(String key, String? value) async {
         if (value == null || value.trim().isEmpty) {
-          await (database.delete(
-            database.appSettings,
-          )..where((table) => table.key.equals(key))).go();
+          await (database.delete(database.appSettings)
+            ..where((table) => table.key.equals(key))).go();
         } else {
           await database
               .into(database.appSettings)
@@ -382,10 +371,10 @@ class StudyRepository {
         goals.examDate == null
             ? null
             : DateTime(
-                goals.examDate!.year,
-                goals.examDate!.month,
-                goals.examDate!.day,
-              ).toIso8601String(),
+              goals.examDate!.year,
+              goals.examDate!.month,
+              goals.examDate!.day,
+            ).toIso8601String(),
       );
       await save('student_target_score', goals.targetScore?.toString());
       await save('student_school_choice', goals.schoolChoice);
@@ -400,14 +389,13 @@ class StudyRepository {
     return database.transaction(() async {
       final rows =
           await (database.select(database.appSettings)..where(
-                (table) => table.key.isIn([
-                  'leaderboard_opted_in',
-                  'leaderboard_display_name',
-                  'leaderboard_opt_out_pending',
-                  'leaderboard_public_entry_id',
-                ]),
-              ))
-              .get();
+            (table) => table.key.isIn([
+              'leaderboard_opted_in',
+              'leaderboard_display_name',
+              'leaderboard_opt_out_pending',
+              'leaderboard_public_entry_id',
+            ]),
+          )).get();
       final values = {for (final row in rows) row.key: row.value};
       var publicEntryId = values['leaderboard_public_entry_id'];
       if (publicEntryId == null || publicEntryId.isEmpty) {
@@ -457,9 +445,8 @@ class StudyRepository {
       }
       if (optedIn) {
         await (database.delete(database.appSettings)..where(
-              (table) => table.key.equals('leaderboard_opt_out_pending'),
-            ))
-            .go();
+          (table) => table.key.equals('leaderboard_opt_out_pending'),
+        )).go();
       } else {
         await database
             .into(database.appSettings)
@@ -475,16 +462,16 @@ class StudyRepository {
   }
 
   Future<void> clearLeaderboardOptOutPending() async {
-    await (database.delete(
-      database.appSettings,
-    )..where((table) => table.key.equals('leaderboard_opt_out_pending'))).go();
+    await (database.delete(database.appSettings)
+      ..where((table) => table.key.equals('leaderboard_opt_out_pending'))).go();
   }
 
   void _validateLeaderboardAlias(String alias) {
     if (alias.length < 3 ||
         alias.length > 24 ||
-        !RegExp(r'^[A-Za-z0-9][A-Za-z0-9 ._-]{0,22}[A-Za-z0-9]$')
-            .hasMatch(alias)) {
+        !RegExp(
+          r'^[A-Za-z0-9][A-Za-z0-9 ._-]{0,22}[A-Za-z0-9]$',
+        ).hasMatch(alias)) {
       throw ArgumentError.value(
         alias,
         'displayName',
@@ -496,9 +483,9 @@ class StudyRepository {
 
   Future<Map<String, TopicConfidence>> loadTopicConfidence() async {
     final setting =
-        await (database.select(database.appSettings)
-              ..where((table) => table.key.equals('topic_confidence')))
-            .getSingleOrNull();
+        await (database.select(database.appSettings)..where(
+          (table) => table.key.equals('topic_confidence'),
+        )).getSingleOrNull();
     if (setting == null) return const {};
     try {
       final decoded = jsonDecode(setting.value);
@@ -548,16 +535,15 @@ class StudyRepository {
 
   Future<bool> hasUnsyncedCloudData() async {
     final setting =
-        await (database.select(database.appSettings)
-              ..where((table) => table.key.equals('cloud_data_changed_at_ms')))
-            .getSingleOrNull();
+        await (database.select(database.appSettings)..where(
+          (table) => table.key.equals('cloud_data_changed_at_ms'),
+        )).getSingleOrNull();
     // Preserve pending changes from older app versions that stored a clock value.
     final changedGeneration = await loadCloudDataChangeGeneration();
     final syncedSetting =
         await (database.select(database.appSettings)..where(
-              (table) => table.key.equals('cloud_data_synced_generation'),
-            ))
-            .getSingleOrNull();
+          (table) => table.key.equals('cloud_data_synced_generation'),
+        )).getSingleOrNull();
     final syncedGeneration = int.tryParse(syncedSetting?.value ?? '') ?? 0;
     return (setting != null && setting.value != 'clean') ||
         changedGeneration > syncedGeneration;
@@ -566,27 +552,24 @@ class StudyRepository {
   Future<int> loadCloudDataChangeGeneration() async {
     final setting =
         await (database.select(database.appSettings)..where(
-              (table) => table.key.equals('cloud_data_change_generation'),
-            ))
-            .getSingleOrNull();
+          (table) => table.key.equals('cloud_data_change_generation'),
+        )).getSingleOrNull();
     return int.tryParse(setting?.value ?? '') ?? 0;
   }
 
   Future<int?> loadCloudSyncRevision(String uid) async {
     final setting =
         await (database.select(database.appSettings)..where(
-              (table) => table.key.equals('cloud_sync_server_revision_$uid'),
-            ))
-            .getSingleOrNull();
+          (table) => table.key.equals('cloud_sync_server_revision_$uid'),
+        )).getSingleOrNull();
     return int.tryParse(setting?.value ?? '');
   }
 
   Future<bool> shouldForceRemoteCloudSync() async {
     final setting =
         await (database.select(database.appSettings)..where(
-              (table) => table.key.equals('cloud_data_force_remote_sync'),
-            ))
-            .getSingleOrNull();
+          (table) => table.key.equals('cloud_data_force_remote_sync'),
+        )).getSingleOrNull();
     return setting?.value == 'true';
   }
 
@@ -609,10 +592,9 @@ class StudyRepository {
               value: 'dirty',
             ),
           );
-      await (database.delete(
-            database.appSettings,
-          )..where((table) => table.key.equals('cloud_data_force_remote_sync')))
-          .go();
+      await (database.delete(database.appSettings)..where(
+        (table) => table.key.equals('cloud_data_force_remote_sync'),
+      )).go();
     });
   }
 
@@ -647,10 +629,9 @@ class StudyRepository {
               value: revision.toString(),
             ),
           );
-      await (database.delete(
-            database.appSettings,
-          )..where((table) => table.key.equals('cloud_data_force_remote_sync')))
-          .go();
+      await (database.delete(database.appSettings)..where(
+        (table) => table.key.equals('cloud_data_force_remote_sync'),
+      )).go();
     });
   }
 
@@ -664,9 +645,9 @@ class StudyRepository {
                 ..where((table) => table.sessionId.equals(session.id))
                 ..orderBy([(table) => OrderingTerm.asc(table.position)]))
               .get();
-      final answers = await (database.select(
-        database.sessionAnswers,
-      )..where((table) => table.sessionId.equals(session.id))).get();
+      final answers =
+          await (database.select(database.sessionAnswers)
+            ..where((table) => table.sessionId.equals(session.id))).get();
       sessionData.add({
         'id': session.id,
         'startedAtMs': session.startedAtMs,
@@ -732,9 +713,10 @@ class StudyRepository {
       throw const FormatException('Invalid cloud data snapshot.');
     }
     await database.transaction(() async {
-      final localSettingRows = preferLocalSettings
-          ? await database.select(database.appSettings).get()
-          : const <AppSetting>[];
+      final localSettingRows =
+          preferLocalSettings
+              ? await database.select(database.appSettings).get()
+              : const <AppSetting>[];
       final localSettingKeys = {for (final row in localSettingRows) row.key};
       for (final entry in settings.entries) {
         if (entry.key is! String || entry.value is! String) continue;
@@ -755,9 +737,9 @@ class StudyRepository {
         if (rawSession is! Map) continue;
         final id = rawSession['id'];
         if (id is! String || id.isEmpty) continue;
-        final existing = await (database.select(
-          database.studySessions,
-        )..where((table) => table.id.equals(id))).getSingleOrNull();
+        final existing =
+            await (database.select(database.studySessions)
+              ..where((table) => table.id.equals(id))).getSingleOrNull();
         final remoteUpdatedAt = _cloudInt(rawSession['updatedAtMs']);
         final shouldApplyRemote =
             preferRemoteRecords || existing == null || !preferLocalRecords;
@@ -816,11 +798,10 @@ class StudyRepository {
             final questionId = rawAnswer['questionId'] as String;
             final existingAnswer =
                 await (database.select(database.sessionAnswers)..where(
-                      (table) =>
-                          table.sessionId.equals(id) &
-                          table.questionId.equals(questionId),
-                    ))
-                    .getSingleOrNull();
+                  (table) =>
+                      table.sessionId.equals(id) &
+                      table.questionId.equals(questionId),
+                )).getSingleOrNull();
             final remoteAnswerAt = _cloudInt(rawAnswer['updatedAtMs']);
             if (existingAnswer != null && preferLocalRecords) continue;
             await database
@@ -875,44 +856,48 @@ class StudyRepository {
   Future<StudyProgress> loadStudyProgress() async {
     final now = DateTime.now();
     final tzOffsetMs = now.timeZoneOffset.inMilliseconds;
-    final correctRow = await database
-        .customSelect(
-          'SELECT COUNT(*) AS total FROM session_answers AS a '
-          'INNER JOIN questions AS q ON q.id = a.question_id '
-          'WHERE a.selected_option_id IS NOT NULL '
-          'AND a.selected_option_id = q.correct_option_id',
-        )
-        .getSingle();
+    final correctRow =
+        await database
+            .customSelect(
+              'SELECT COUNT(*) AS total FROM session_answers AS a '
+              'INNER JOIN questions AS q ON q.id = a.question_id '
+              'WHERE a.selected_option_id IS NOT NULL '
+              'AND a.selected_option_id = q.correct_option_id',
+            )
+            .getSingle();
     final correctAnswers = correctRow.read<int>('total');
-    final sessionsRow = await database
-        .customSelect(
-          'SELECT COUNT(*) AS total FROM study_sessions '
-          'WHERE status = ?',
-          variables: [Variable.withString('completed')],
-        )
-        .getSingle();
+    final sessionsRow =
+        await database
+            .customSelect(
+              'SELECT COUNT(*) AS total FROM study_sessions '
+              'WHERE status = ?',
+              variables: [Variable.withString('completed')],
+            )
+            .getSingle();
     final completedSessions = sessionsRow.read<int>('total');
 
     final confidence = await loadTopicConfidence();
-    final confidentTopics = confidence.values
-        .where((state) => state == TopicConfidence.confident)
-        .length;
+    final confidentTopics =
+        confidence.values
+            .where((state) => state == TopicConfidence.confident)
+            .length;
 
     // Distinct local calendar days with an answered question, aggregated in
     // SQLite so the row count stays bounded by the number of active days.
-    final dayRows = await database
-        .customSelect(
-          'SELECT DISTINCT (updated_at_ms + ?) / 86400000 AS day '
-          'FROM session_answers '
-          'WHERE selected_option_id IS NOT NULL',
-          variables: [Variable.withInt(tzOffsetMs)],
-        )
-        .get();
+    final dayRows =
+        await database
+            .customSelect(
+              'SELECT DISTINCT (updated_at_ms + ?) / 86400000 AS day '
+              'FROM session_answers '
+              'WHERE selected_option_id IS NOT NULL',
+              variables: [Variable.withInt(tzOffsetMs)],
+            )
+            .get();
     final activityDays = <int>{for (final row in dayRows) row.read<int>('day')};
     final activitySetting =
-        await (database.select(database.appSettings)
-              ..where((table) => table.key.equals('study_activity_dates')))
-            .getSingleOrNull();
+        await (database.select(database.appSettings)..where(
+          (table) => table.key.equals('study_activity_dates'),
+        )).getSingleOrNull();
     if (activitySetting != null) {
       try {
         final decoded = jsonDecode(activitySetting.value);
@@ -941,9 +926,9 @@ class StudyRepository {
       cursor -= 1;
     }
     final bestStreakSetting =
-        await (database.select(database.appSettings)
-              ..where((table) => table.key.equals('best_streak_days')))
-            .getSingleOrNull();
+        await (database.select(database.appSettings)..where(
+          (table) => table.key.equals('best_streak_days'),
+        )).getSingleOrNull();
     final savedBestStreak = int.tryParse(bestStreakSetting?.value ?? '') ?? 0;
     final bestStreak = streak > savedBestStreak ? streak : savedBestStreak;
     if (bestStreak > savedBestStreak) {
@@ -957,35 +942,38 @@ class StudyRepository {
           );
     }
 
-    final weekStartMs = DateTime(now.year, now.month, now.day)
-        .subtract(Duration(days: now.weekday - DateTime.monday))
-        .millisecondsSinceEpoch;
-    final weeklyCorrectRow = await database
-        .customSelect(
-          'SELECT COUNT(*) AS total FROM session_answers AS a '
-          'INNER JOIN questions AS q ON q.id = a.question_id '
-          'WHERE a.selected_option_id IS NOT NULL '
-          'AND a.updated_at_ms >= ? '
-          'AND a.selected_option_id = q.correct_option_id',
-          variables: [Variable.withInt(weekStartMs)],
-        )
-        .getSingle();
+    final weekStartMs =
+        DateTime(now.year, now.month, now.day)
+            .subtract(Duration(days: now.weekday - DateTime.monday))
+            .millisecondsSinceEpoch;
+    final weeklyCorrectRow =
+        await database
+            .customSelect(
+              'SELECT COUNT(*) AS total FROM session_answers AS a '
+              'INNER JOIN questions AS q ON q.id = a.question_id '
+              'WHERE a.selected_option_id IS NOT NULL '
+              'AND a.updated_at_ms >= ? '
+              'AND a.selected_option_id = q.correct_option_id',
+              variables: [Variable.withInt(weekStartMs)],
+            )
+            .getSingle();
     final weeklyCorrectAnswers = weeklyCorrectRow.read<int>('total');
-    final weeklySessionsRow = await database
-        .customSelect(
-          'SELECT COUNT(*) AS total FROM study_sessions AS s '
-          'WHERE s.status = ? AND s.updated_at_ms >= ? '
-          'AND EXISTS (SELECT 1 FROM session_answers AS a '
-          'WHERE a.session_id = s.id '
-          'AND a.selected_option_id IS NOT NULL '
-          'AND a.updated_at_ms >= ?)',
-          variables: [
-            Variable.withString('completed'),
-            Variable.withInt(weekStartMs),
-            Variable.withInt(weekStartMs),
-          ],
-        )
-        .getSingle();
+    final weeklySessionsRow =
+        await database
+            .customSelect(
+              'SELECT COUNT(*) AS total FROM study_sessions AS s '
+              'WHERE s.status = ? AND s.updated_at_ms >= ? '
+              'AND EXISTS (SELECT 1 FROM session_answers AS a '
+              'WHERE a.session_id = s.id '
+              'AND a.selected_option_id IS NOT NULL '
+              'AND a.updated_at_ms >= ?)',
+              variables: [
+                Variable.withString('completed'),
+                Variable.withInt(weekStartMs),
+                Variable.withInt(weekStartMs),
+              ],
+            )
+            .getSingle();
     final weeklyCompletedSessions = weeklySessionsRow.read<int>('total');
 
     final streakBonusXp = StreakReward.bonusXpForBestStreak(bestStreak);
@@ -1028,18 +1016,19 @@ class StudyRepository {
   /// as a student practised; the aggregate query keeps RAM usage flat
   /// regardless of history size.
   Future<List<TopicStat>> topicPerformance() async {
-    final rows = await database
-        .customSelect(
-          'SELECT q.subject_id AS subjectId, q.topic AS topic, '
-          'COUNT(*) AS attempted, '
-          'SUM(CASE WHEN a.selected_option_id = q.correct_option_id '
-          'THEN 1 ELSE 0 END) AS correct '
-          'FROM session_answers AS a '
-          'INNER JOIN questions AS q ON q.id = a.question_id '
-          'WHERE a.selected_option_id IS NOT NULL '
-          'GROUP BY q.subject_id, q.topic',
-        )
-        .get();
+    final rows =
+        await database
+            .customSelect(
+              'SELECT q.subject_id AS subjectId, q.topic AS topic, '
+              'COUNT(*) AS attempted, '
+              'SUM(CASE WHEN a.selected_option_id = q.correct_option_id '
+              'THEN 1 ELSE 0 END) AS correct '
+              'FROM session_answers AS a '
+              'INNER JOIN questions AS q ON q.id = a.question_id '
+              'WHERE a.selected_option_id IS NOT NULL '
+              'GROUP BY q.subject_id, q.topic',
+            )
+            .get();
     final stats = [
       for (final row in rows)
         TopicStat(
@@ -1221,14 +1210,13 @@ class StudyRepository {
         throw StateError('No downloaded questions are available.');
       }
       selectedIds.addAll(
-        ([
-          for (final row in idRows) row.read(idExp)!,
-        ]..shuffle()).take(questionLimit ?? 10).toList(),
+        ([for (final row in idRows) row.read(idExp)!]
+          ..shuffle()).take(questionLimit ?? 10).toList(),
       );
     }
-    final selectedRows = await (database.select(
-      database.questions,
-    )..where((table) => table.id.isIn(selectedIds))).get();
+    final selectedRows =
+        await (database.select(database.questions)
+          ..where((table) => table.id.isIn(selectedIds))).get();
     final rowById = {for (final row in selectedRows) row.id: row};
     final selectedQuestions = [
       for (final idValue in selectedIds)
@@ -1237,11 +1225,12 @@ class StudyRepository {
 
     final id = _uuid.v4();
     final now = DateTime.now().millisecondsSinceEpoch;
-    final deadlineAtMs = timeLimit != null
-        ? now + timeLimit.inMilliseconds
-        : pomodoroPreset == null
-        ? null
-        : now + pomodoroPreset.focusSeconds * 1000;
+    final deadlineAtMs =
+        timeLimit != null
+            ? now + timeLimit.inMilliseconds
+            : pomodoroPreset == null
+            ? null
+            : now + pomodoroPreset.focusSeconds * 1000;
     await database.transaction(() async {
       final activeSession =
           await (database.select(database.studySessions)
@@ -1291,9 +1280,9 @@ class StudyRepository {
     bool skipBreak = false,
   }) async {
     await database.transaction(() async {
-      final session = await (database.select(
-        database.studySessions,
-      )..where((table) => table.id.equals(sessionId))).getSingleOrNull();
+      final session =
+          await (database.select(database.studySessions)
+            ..where((table) => table.id.equals(sessionId))).getSingleOrNull();
       if (session == null) throw StateError('Study session was not found.');
       final phase = pomodoroPhaseFromStorage(session.pomodoroPhase);
       final focusSeconds = session.pomodoroFocusSeconds;
@@ -1314,15 +1303,14 @@ class StudyRepository {
         throw StateError('The current Pomodoro phase has not ended yet.');
       }
 
-      final nextPhase = phase == PomodoroPhase.focus
-          ? PomodoroPhase.breakTime
-          : PomodoroPhase.focus;
-      final nextDurationSeconds = nextPhase == PomodoroPhase.focus
-          ? focusSeconds
-          : breakSeconds;
-      await (database.update(
-        database.studySessions,
-      )..where((table) => table.id.equals(sessionId))).write(
+      final nextPhase =
+          phase == PomodoroPhase.focus
+              ? PomodoroPhase.breakTime
+              : PomodoroPhase.focus;
+      final nextDurationSeconds =
+          nextPhase == PomodoroPhase.focus ? focusSeconds : breakSeconds;
+      await (database.update(database.studySessions)
+        ..where((table) => table.id.equals(sessionId))).write(
         StudySessionsCompanion(
           pomodoroPhase: Value(nextPhase.name),
           deadlineAtMs: Value(now + nextDurationSeconds * 1000),
@@ -1338,9 +1326,9 @@ class StudyRepository {
   }
 
   Future<SessionSnapshot?> loadSession(String sessionId) async {
-    final session = await (database.select(
-      database.studySessions,
-    )..where((table) => table.id.equals(sessionId))).getSingleOrNull();
+    final session =
+        await (database.select(database.studySessions)
+          ..where((table) => table.id.equals(sessionId))).getSingleOrNull();
     if (session == null) return null;
 
     final links =
@@ -1349,23 +1337,23 @@ class StudyRepository {
               ..orderBy([(table) => OrderingTerm.asc(table.position)]))
             .get();
     final questionIds = links.map((link) => link.questionId).toList();
-    final rows = questionIds.isEmpty
-        ? <Question>[]
-        : await (database.select(
-            database.questions,
-          )..where((table) => table.id.isIn(questionIds))).get();
+    final rows =
+        questionIds.isEmpty
+            ? <Question>[]
+            : await (database.select(database.questions)
+              ..where((table) => table.id.isIn(questionIds))).get();
     final rowById = {for (final row in rows) row.id: row};
     final questions = [
       for (final link in links)
         if (rowById[link.questionId] case final row?)
           StudyQuestion.fromRow(row),
     ];
-    final answerRows = await (database.select(
-      database.sessionAnswers,
-    )..where((table) => table.sessionId.equals(sessionId))).get();
-    final flagRows = await (database.select(
-      database.sessionFlags,
-    )..where((table) => table.sessionId.equals(sessionId))).get();
+    final answerRows =
+        await (database.select(database.sessionAnswers)
+          ..where((table) => table.sessionId.equals(sessionId))).get();
+    final flagRows =
+        await (database.select(database.sessionFlags)
+          ..where((table) => table.sessionId.equals(sessionId))).get();
     return SessionSnapshot(
       id: session.id,
       questions: questions,
@@ -1381,9 +1369,10 @@ class StudyRepository {
       status: session.status,
       startedAt: DateTime.fromMillisecondsSinceEpoch(session.startedAtMs),
       mode: sessionModeFromStorage(session.mode),
-      deadlineAt: session.deadlineAtMs == null
-          ? null
-          : DateTime.fromMillisecondsSinceEpoch(session.deadlineAtMs!),
+      deadlineAt:
+          session.deadlineAtMs == null
+              ? null
+              : DateTime.fromMillisecondsSinceEpoch(session.deadlineAtMs!),
       pomodoroFocusSeconds: session.pomodoroFocusSeconds,
       pomodoroBreakSeconds: session.pomodoroBreakSeconds,
       pomodoroPhase: pomodoroPhaseFromStorage(session.pomodoroPhase),
@@ -1401,21 +1390,22 @@ class StudyRepository {
       await _ensureSessionCanBeEdited(sessionId, now);
       final sessionQuestion =
           await (database.select(database.sessionQuestions)..where(
-                (table) =>
-                    table.sessionId.equals(sessionId) &
-                    table.questionId.equals(questionId),
-              ))
-              .getSingleOrNull();
+            (table) =>
+                table.sessionId.equals(sessionId) &
+                table.questionId.equals(questionId),
+          )).getSingleOrNull();
       if (sessionQuestion == null) {
         throw StateError('This question is not part of the study session.');
       }
       if (optionId != null) {
-        final question = await (database.select(
-          database.questions,
-        )..where((table) => table.id.equals(questionId))).getSingleOrNull();
-        final options = question == null
-            ? const <dynamic>[]
-            : jsonDecode(question.optionsJson) as List<dynamic>;
+        final question =
+            await (database.select(
+              database.questions,
+            )..where((table) => table.id.equals(questionId))).getSingleOrNull();
+        final options =
+            question == null
+                ? const <dynamic>[]
+                : jsonDecode(question.optionsJson) as List<dynamic>;
         if (!options.any(
           (option) =>
               option is Map<String, dynamic> && option['id'] == optionId,
@@ -1433,9 +1423,9 @@ class StudyRepository {
               updatedAtMs: now,
             ),
           );
-      await (database.update(database.studySessions)
-            ..where((table) => table.id.equals(sessionId)))
-          .write(StudySessionsCompanion(updatedAtMs: Value(now)));
+      await (database.update(database.studySessions)..where(
+        (table) => table.id.equals(sessionId),
+      )).write(StudySessionsCompanion(updatedAtMs: Value(now)));
       if (optionId != null) await _recordStudyActivity(now);
     });
     await _markCloudDataChanged();
@@ -1452,11 +1442,10 @@ class StudyRepository {
       await _ensureSessionCanBeEdited(sessionId, now);
       final sessionQuestion =
           await (database.select(database.sessionQuestions)..where(
-                (table) =>
-                    table.sessionId.equals(sessionId) &
-                    table.questionId.equals(questionId),
-              ))
-              .getSingleOrNull();
+            (table) =>
+                table.sessionId.equals(sessionId) &
+                table.questionId.equals(questionId),
+          )).getSingleOrNull();
       if (sessionQuestion == null) {
         throw StateError('This question is not part of the study session.');
       }
@@ -1472,24 +1461,23 @@ class StudyRepository {
             );
       } else {
         await (database.delete(database.sessionFlags)..where(
-              (table) =>
-                  table.sessionId.equals(sessionId) &
-                  table.questionId.equals(questionId),
-            ))
-            .go();
+          (table) =>
+              table.sessionId.equals(sessionId) &
+              table.questionId.equals(questionId),
+        )).go();
       }
-      await (database.update(database.studySessions)
-            ..where((table) => table.id.equals(sessionId)))
-          .write(StudySessionsCompanion(updatedAtMs: Value(now)));
+      await (database.update(database.studySessions)..where(
+        (table) => table.id.equals(sessionId),
+      )).write(StudySessionsCompanion(updatedAtMs: Value(now)));
     });
     await _markCloudDataChanged();
   }
 
   Future<void> _recordStudyActivity(int timestampMs) async {
     const key = 'study_activity_dates';
-    final existing = await (database.select(
-      database.appSettings,
-    )..where((table) => table.key.equals(key))).getSingleOrNull();
+    final existing =
+        await (database.select(database.appSettings)
+          ..where((table) => table.key.equals(key))).getSingleOrNull();
     final dates = <String>{};
     if (existing != null) {
       try {
@@ -1547,9 +1535,8 @@ class StudyRepository {
     await database.transaction(() async {
       final now = DateTime.now().millisecondsSinceEpoch;
       await _ensureSessionCanBeEdited(sessionId, now);
-      await (database.update(
-        database.studySessions,
-      )..where((table) => table.id.equals(sessionId))).write(
+      await (database.update(database.studySessions)
+        ..where((table) => table.id.equals(sessionId))).write(
         StudySessionsCompanion(
           currentIndex: Value(index),
           updatedAtMs: Value(now),
@@ -1560,9 +1547,9 @@ class StudyRepository {
   }
 
   Future<void> _ensureSessionCanBeEdited(String sessionId, int now) async {
-    final session = await (database.select(
-      database.studySessions,
-    )..where((table) => table.id.equals(sessionId))).getSingleOrNull();
+    final session =
+        await (database.select(database.studySessions)
+          ..where((table) => table.id.equals(sessionId))).getSingleOrNull();
     if (session == null) throw StateError('Study session was not found.');
     if (session.status != 'in_progress') {
       throw StateError('This study session has already been completed.');
@@ -1574,9 +1561,8 @@ class StudyRepository {
   }
 
   Future<void> completeSession(String sessionId) async {
-    await (database.update(
-      database.studySessions,
-    )..where((table) => table.id.equals(sessionId))).write(
+    await (database.update(database.studySessions)
+      ..where((table) => table.id.equals(sessionId))).write(
       StudySessionsCompanion(
         status: const Value('completed'),
         updatedAtMs: Value(DateTime.now().millisecondsSinceEpoch),

@@ -19,12 +19,13 @@ void main() {
         4,
         (index) => StudyQuestion(
           id: 'q$index',
-          subjectId: const [
-            'mathematics',
-            'physics',
-            'chemistry',
-            'use-of-english',
-          ][index],
+          subjectId:
+              const [
+                'mathematics',
+                'physics',
+                'chemistry',
+                'use-of-english',
+              ][index],
           topic: 'Algebra',
           prompt: 'Question $index',
           options: const [
@@ -289,9 +290,8 @@ void main() {
         expect(await repository.questionCount(), 1);
         final firstFingerprint =
             await (database.select(database.appSettings)..where(
-                  (table) => table.key.equals('bundled_questions_fingerprint'),
-                ))
-                .getSingle();
+              (table) => table.key.equals('bundled_questions_fingerprint'),
+            )).getSingle();
 
         await repository.syncBundledQuestionsIfChanged(
           packSource: 'starter-pack-v1',
@@ -312,9 +312,8 @@ void main() {
         );
         final latestFingerprint =
             await (database.select(database.appSettings)..where(
-                  (table) => table.key.equals('bundled_questions_fingerprint'),
-                ))
-                .getSingle();
+              (table) => table.key.equals('bundled_questions_fingerprint'),
+            )).getSingle();
         expect(latestFingerprint.value, isNot(firstFingerprint.value));
 
         await database
@@ -331,16 +330,16 @@ void main() {
                 sourceLabel: 'Legacy content',
               ),
             );
-        await (database.delete(
-          database.questions,
-        )..where((table) => table.id.equals(question.id))).go();
+        await (database.delete(database.questions)
+          ..where((table) => table.id.equals(question.id))).go();
         await repository.syncBundledQuestionsIfChanged(
           packSource: 'starter-pack-v2',
           questions: [question],
         );
-        final restoredQuestion = await (database.select(
-          database.questions,
-        )..where((table) => table.id.equals(question.id))).getSingleOrNull();
+        final restoredQuestion =
+            await (database.select(database.questions)..where(
+              (table) => table.id.equals(question.id),
+            )).getSingleOrNull();
         expect(restoredQuestion, isNotNull);
       } finally {
         await database.close();

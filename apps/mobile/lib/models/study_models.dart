@@ -197,9 +197,10 @@ String displaySubjectName(String subjectId) {
   return subjectId
       .split('-')
       .map(
-        (word) => word.isEmpty
-            ? word
-            : '${word[0].toUpperCase()}${word.substring(1)}',
+        (word) =>
+            word.isEmpty
+                ? word
+                : '${word[0].toUpperCase()}${word.substring(1)}',
       )
       .join(' ');
 }

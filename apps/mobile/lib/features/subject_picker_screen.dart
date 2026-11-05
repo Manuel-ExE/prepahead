@@ -37,13 +37,14 @@ class _SubjectPickerScreenState extends State<SubjectPickerScreen> {
         if (!snapshot.hasData) {
           return const Center(child: CircularProgressIndicator());
         }
-        final subjects = snapshot.data!
-            .where(
-              (subject) => subject.name.toLowerCase().contains(
-                _query.trim().toLowerCase(),
-              ),
-            )
-            .toList();
+        final subjects =
+            snapshot.data!
+                .where(
+                  (subject) => subject.name.toLowerCase().contains(
+                    _query.trim().toLowerCase(),
+                  ),
+                )
+                .toList();
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -72,13 +73,14 @@ class _SubjectPickerScreenState extends State<SubjectPickerScreen> {
                     decoration: InputDecoration(
                       hintText: 'Search subjects',
                       prefixIcon: const Icon(Icons.search_rounded),
-                      suffixIcon: _query.isEmpty
-                          ? null
-                          : IconButton(
-                              tooltip: 'Clear search',
-                              onPressed: () => setState(() => _query = ''),
-                              icon: const Icon(Icons.close_rounded),
-                            ),
+                      suffixIcon:
+                          _query.isEmpty
+                              ? null
+                              : IconButton(
+                                tooltip: 'Clear search',
+                                onPressed: () => setState(() => _query = ''),
+                                icon: const Icon(Icons.close_rounded),
+                              ),
                       filled: true,
                       fillColor: Colors.white,
                       border: OutlineInputBorder(
@@ -91,48 +93,50 @@ class _SubjectPickerScreenState extends State<SubjectPickerScreen> {
               ),
             ),
             Expanded(
-              child: subjects.isEmpty
-                  ? Center(
-                      child: Text(
-                        _query.isEmpty
-                            ? 'No subjects are available offline yet.'
-                            : 'No subjects match “$_query”.',
+              child:
+                  subjects.isEmpty
+                      ? Center(
+                        child: Text(
+                          _query.isEmpty
+                              ? 'No subjects are available offline yet.'
+                              : 'No subjects match “$_query”.',
+                        ),
+                      )
+                      : ListView.separated(
+                        padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
+                        itemCount: subjects.length,
+                        separatorBuilder: (_, __) => const SizedBox(height: 9),
+                        itemBuilder: (context, index) {
+                          final subject = subjects[index];
+                          return Card(
+                            child: ListTile(
+                              onTap:
+                                  () => Navigator.of(context).pop(subject.id),
+                              leading: CircleAvatar(
+                                backgroundColor: AppPalette.oliveTint,
+                                child: Icon(
+                                  _iconForSubject(subject.id),
+                                  color: AppPalette.oliveInk,
+                                ),
+                              ),
+                              title: Text(
+                                subject.name,
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                              subtitle: Text(
+                                '${subject.questionCount} demo questions available offline',
+                              ),
+                              trailing: const Icon(Icons.chevron_right_rounded),
+                              contentPadding: const EdgeInsets.symmetric(
+                                horizontal: 15,
+                                vertical: 5,
+                              ),
+                            ),
+                          );
+                        },
                       ),
-                    )
-                  : ListView.separated(
-                      padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
-                      itemCount: subjects.length,
-                      separatorBuilder: (_, __) => const SizedBox(height: 9),
-                      itemBuilder: (context, index) {
-                        final subject = subjects[index];
-                        return Card(
-                          child: ListTile(
-                            onTap: () => Navigator.of(context).pop(subject.id),
-                            leading: CircleAvatar(
-                              backgroundColor: AppPalette.oliveTint,
-                              child: Icon(
-                                _iconForSubject(subject.id),
-                                color: AppPalette.oliveInk,
-                              ),
-                            ),
-                            title: Text(
-                              subject.name,
-                              style: const TextStyle(
-                                fontWeight: FontWeight.w700,
-                              ),
-                            ),
-                            subtitle: Text(
-                              '${subject.questionCount} demo questions available offline',
-                            ),
-                            trailing: const Icon(Icons.chevron_right_rounded),
-                            contentPadding: const EdgeInsets.symmetric(
-                              horizontal: 15,
-                              vertical: 5,
-                            ),
-                          ),
-                        );
-                      },
-                    ),
             ),
             const Padding(
               padding: EdgeInsets.fromLTRB(20, 0, 20, 16),

@@ -20,19 +20,23 @@ void main() {
       await tester.pumpWidget(
         MaterialApp(
           home: Builder(
-            builder: (context) => Scaffold(
-              body: Center(
-                child: TextButton(
-                  onPressed: () => Navigator.of(context).push<void>(
-                    MaterialPageRoute<void>(
-                      builder: (_) =>
-                          StudentGoalsScreen(repository: repository),
+            builder:
+                (context) => Scaffold(
+                  body: Center(
+                    child: TextButton(
+                      onPressed:
+                          () => Navigator.of(context).push<void>(
+                            MaterialPageRoute<void>(
+                              builder:
+                                  (_) => StudentGoalsScreen(
+                                    repository: repository,
+                                  ),
+                            ),
+                          ),
+                      child: const Text('Open goals'),
                     ),
                   ),
-                  child: const Text('Open goals'),
                 ),
-              ),
-            ),
           ),
         ),
       );
@@ -185,14 +189,13 @@ void main() {
           optionId: 'A',
         );
         final now = DateTime.now();
-        final weekStartMs = DateTime(now.year, now.month, now.day)
-            .subtract(Duration(days: now.weekday - DateTime.monday))
-            .millisecondsSinceEpoch;
-        await (database.update(
-          database.sessionAnswers,
-        )..where((table) => table.sessionId.equals(session.id))).write(
-          SessionAnswersCompanion(updatedAtMs: Value(weekStartMs - 1)),
-        );
+        final weekStartMs =
+            DateTime(now.year, now.month, now.day)
+                .subtract(Duration(days: now.weekday - DateTime.monday))
+                .millisecondsSinceEpoch;
+        await (database.update(database.sessionAnswers)..where(
+          (table) => table.sessionId.equals(session.id),
+        )).write(SessionAnswersCompanion(updatedAtMs: Value(weekStartMs - 1)));
         await repository.completeSession(session.id);
 
         final progress = await repository.loadStudyProgress();
