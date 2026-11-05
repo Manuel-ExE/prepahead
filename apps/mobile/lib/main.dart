@@ -92,10 +92,10 @@ class _PrepAheadAppState extends State<PrepAheadApp> {
       theme: ThemeData(
         useMaterial3: true,
         colorScheme: ColorScheme.fromSeed(
-          seedColor: AppPalette.limedSpruce,
-          primary: AppPalette.oliveInk,
-          secondary: AppPalette.regentBlue,
-          tertiary: AppPalette.fadedOrange,
+          seedColor: AppPalette.spruce,
+          primary: AppPalette.spruce,
+          secondary: AppPalette.asparagus,
+          tertiary: AppPalette.spruce,
           surface: AppPalette.surface,
         ),
         scaffoldBackgroundColor: AppPalette.paper,
