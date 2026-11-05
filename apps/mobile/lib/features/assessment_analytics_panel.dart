@@ -54,8 +54,7 @@ class AssessmentAnalyticsPanel extends StatelessWidget {
               else
                 const _NoSignal(
                   title: 'Strength signal',
-                  message:
-                      'No topic reached 75% accuracy yet. Keep practising to build a stronger signal.',
+                  message: 'No topic reached 75% accuracy yet. Keep practising to build a stronger signal.',
                 ),
               const SizedBox(height: 8),
               if (focus != null)
@@ -122,8 +121,9 @@ class _HeadlineSignal extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final subjectPrefix =
-        stat.subjectName == null ? '' : '${stat.subjectName} · ';
+    final subjectPrefix = stat.subjectName == null
+        ? ''
+        : '${stat.subjectName} · ';
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(11),
@@ -139,26 +139,35 @@ class _HeadlineSignal extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(title,
-                    style: TextStyle(
-                        fontSize: 11,
-                        fontWeight: FontWeight.w700,
-                        color: color)),
+                Text(
+                  title,
+                  style: TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w700,
+                    color: color,
+                  ),
+                ),
                 const SizedBox(height: 2),
                 Text(
                   '$subjectPrefix${stat.name} · ${stat.correct}/${stat.attempted} correct',
                   style: const TextStyle(fontWeight: FontWeight.w700),
                 ),
                 if (stat.isEarlySignal)
-                  const Text('Early signal · practise more for confidence',
-                      style:
-                          TextStyle(fontSize: 10, color: AppPalette.mutedInk)),
+                  const Text(
+                    'Early signal · practise more for confidence',
+                    style: TextStyle(fontSize: 10, color: AppPalette.mutedInk),
+                  ),
               ],
             ),
           ),
-          Text('${stat.accuracyPercent.round()}%',
-              style: TextStyle(
-                  fontWeight: FontWeight.w800, color: color, fontSize: 16)),
+          Text(
+            '${stat.accuracyPercent.round()}%',
+            style: TextStyle(
+              fontWeight: FontWeight.w800,
+              color: color,
+              fontSize: 16,
+            ),
+          ),
         ],
       ),
     );
@@ -173,15 +182,17 @@ class _NoSignal extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-        width: double.infinity,
-        padding: const EdgeInsets.all(11),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(14),
-        ),
-        child: Text('$title · $message',
-            style: const TextStyle(fontSize: 12, color: AppPalette.mutedInk)),
-      );
+    width: double.infinity,
+    padding: const EdgeInsets.all(11),
+    decoration: BoxDecoration(
+      color: Colors.white,
+      borderRadius: BorderRadius.circular(14),
+    ),
+    child: Text(
+      '$title · $message',
+      style: const TextStyle(fontSize: 12, color: AppPalette.mutedInk),
+    ),
+  );
 }
 
 class _SkillRow extends StatelessWidget {
@@ -198,18 +209,26 @@ class _SkillRow extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           if (stat.subjectName != null)
-            Text(stat.subjectName!,
-                style:
-                    const TextStyle(fontSize: 10, color: AppPalette.mutedInk)),
+            Text(
+              stat.subjectName!,
+              style: const TextStyle(fontSize: 10, color: AppPalette.mutedInk),
+            ),
           Row(
             children: [
               Expanded(
-                child: Text(stat.name,
-                    style: const TextStyle(fontWeight: FontWeight.w700)),
+                child: Text(
+                  stat.name,
+                  style: const TextStyle(fontWeight: FontWeight.w700),
+                ),
               ),
-              Text('${stat.accuracyPercent.round()}% · ${stat.signal.label}',
-                  style: TextStyle(
-                      fontSize: 11, fontWeight: FontWeight.w700, color: color)),
+              Text(
+                '${stat.accuracyPercent.round()}% · ${stat.signal.label}',
+                style: TextStyle(
+                  fontSize: 11,
+                  fontWeight: FontWeight.w700,
+                  color: color,
+                ),
+              ),
             ],
           ),
           const SizedBox(height: 4),
@@ -240,27 +259,26 @@ class _CompactSkillRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.symmetric(vertical: 4),
-        child: Row(
-          children: [
-            Expanded(
-                child: Text(stat.name, style: const TextStyle(fontSize: 12))),
-            Text(
-              '${stat.correct}/${stat.attempted} · ${stat.signal.label}',
-              style: TextStyle(
-                fontSize: 11,
-                fontWeight: FontWeight.w700,
-                color: _signalColor(stat.signal),
-              ),
-            ),
-          ],
+    padding: const EdgeInsets.symmetric(vertical: 4),
+    child: Row(
+      children: [
+        Expanded(child: Text(stat.name, style: const TextStyle(fontSize: 12))),
+        Text(
+          '${stat.correct}/${stat.attempted} · ${stat.signal.label}',
+          style: TextStyle(
+            fontSize: 11,
+            fontWeight: FontWeight.w700,
+            color: _signalColor(stat.signal),
+          ),
         ),
-      );
+      ],
+    ),
+  );
 }
 
 Color _signalColor(SkillSignal signal) => switch (signal) {
-      SkillSignal.strength => AppPalette.oliveInk,
-      SkillSignal.needsWork => AppPalette.orangeInk,
-      SkillSignal.developing => AppPalette.regentBlue,
-      SkillSignal.notMeasured => AppPalette.mutedInk,
-    };
+  SkillSignal.strength => AppPalette.oliveInk,
+  SkillSignal.needsWork => AppPalette.orangeInk,
+  SkillSignal.developing => AppPalette.regentBlue,
+  SkillSignal.notMeasured => AppPalette.mutedInk,
+};

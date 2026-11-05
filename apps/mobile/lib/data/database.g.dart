@@ -12,84 +12,130 @@ class $QuestionsTable extends Questions
   static const VerificationMeta _idMeta = const VerificationMeta('id');
   @override
   late final GeneratedColumn<String> id = GeneratedColumn<String>(
-      'id', aliasedName, false,
-      type: DriftSqlType.string, requiredDuringInsert: true);
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
   static const VerificationMeta _examMeta = const VerificationMeta('exam');
   @override
   late final GeneratedColumn<String> exam = GeneratedColumn<String>(
-      'exam', aliasedName, false,
-      type: DriftSqlType.string,
-      requiredDuringInsert: false,
-      defaultValue: const Constant('JAMB_UTME'));
-  static const VerificationMeta _subjectIdMeta =
-      const VerificationMeta('subjectId');
+    'exam',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('JAMB_UTME'),
+  );
+  static const VerificationMeta _subjectIdMeta = const VerificationMeta(
+    'subjectId',
+  );
   @override
   late final GeneratedColumn<String> subjectId = GeneratedColumn<String>(
-      'subject_id', aliasedName, false,
-      type: DriftSqlType.string, requiredDuringInsert: true);
+    'subject_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
   static const VerificationMeta _topicMeta = const VerificationMeta('topic');
   @override
   late final GeneratedColumn<String> topic = GeneratedColumn<String>(
-      'topic', aliasedName, false,
-      type: DriftSqlType.string, requiredDuringInsert: true);
+    'topic',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
   static const VerificationMeta _promptMeta = const VerificationMeta('prompt');
   @override
   late final GeneratedColumn<String> prompt = GeneratedColumn<String>(
-      'prompt', aliasedName, false,
-      type: DriftSqlType.string, requiredDuringInsert: true);
-  static const VerificationMeta _optionsJsonMeta =
-      const VerificationMeta('optionsJson');
+    'prompt',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _optionsJsonMeta = const VerificationMeta(
+    'optionsJson',
+  );
   @override
   late final GeneratedColumn<String> optionsJson = GeneratedColumn<String>(
-      'options_json', aliasedName, false,
-      type: DriftSqlType.string, requiredDuringInsert: true);
-  static const VerificationMeta _correctOptionIdMeta =
-      const VerificationMeta('correctOptionId');
+    'options_json',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _correctOptionIdMeta = const VerificationMeta(
+    'correctOptionId',
+  );
   @override
   late final GeneratedColumn<String> correctOptionId = GeneratedColumn<String>(
-      'correct_option_id', aliasedName, false,
-      type: DriftSqlType.string, requiredDuringInsert: true);
-  static const VerificationMeta _explanationMeta =
-      const VerificationMeta('explanation');
+    'correct_option_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _explanationMeta = const VerificationMeta(
+    'explanation',
+  );
   @override
   late final GeneratedColumn<String> explanation = GeneratedColumn<String>(
-      'explanation', aliasedName, false,
-      type: DriftSqlType.string, requiredDuringInsert: true);
-  static const VerificationMeta _sourceLabelMeta =
-      const VerificationMeta('sourceLabel');
+    'explanation',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _sourceLabelMeta = const VerificationMeta(
+    'sourceLabel',
+  );
   @override
   late final GeneratedColumn<String> sourceLabel = GeneratedColumn<String>(
-      'source_label', aliasedName, false,
-      type: DriftSqlType.string, requiredDuringInsert: true);
-  static const VerificationMeta _schemaVersionMeta =
-      const VerificationMeta('schemaVersion');
+    'source_label',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _schemaVersionMeta = const VerificationMeta(
+    'schemaVersion',
+  );
   @override
   late final GeneratedColumn<int> schemaVersion = GeneratedColumn<int>(
-      'schema_version', aliasedName, false,
-      type: DriftSqlType.int,
-      requiredDuringInsert: false,
-      defaultValue: const Constant(1));
+    'schema_version',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(1),
+  );
   @override
   List<GeneratedColumn> get $columns => [
-        id,
-        exam,
-        subjectId,
-        topic,
-        prompt,
-        optionsJson,
-        correctOptionId,
-        explanation,
-        sourceLabel,
-        schemaVersion
-      ];
+    id,
+    exam,
+    subjectId,
+    topic,
+    prompt,
+    optionsJson,
+    correctOptionId,
+    explanation,
+    sourceLabel,
+    schemaVersion,
+  ];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
   String get actualTableName => $name;
   static const String $name = 'questions';
   @override
-  VerificationContext validateIntegrity(Insertable<Question> instance,
-      {bool isInserting = false}) {
+  VerificationContext validateIntegrity(
+    Insertable<Question> instance, {
+    bool isInserting = false,
+  }) {
     final context = VerificationContext();
     final data = instance.toColumns(true);
     if (data.containsKey('id')) {
@@ -99,63 +145,86 @@ class $QuestionsTable extends Questions
     }
     if (data.containsKey('exam')) {
       context.handle(
-          _examMeta, exam.isAcceptableOrUnknown(data['exam']!, _examMeta));
+        _examMeta,
+        exam.isAcceptableOrUnknown(data['exam']!, _examMeta),
+      );
     }
     if (data.containsKey('subject_id')) {
-      context.handle(_subjectIdMeta,
-          subjectId.isAcceptableOrUnknown(data['subject_id']!, _subjectIdMeta));
+      context.handle(
+        _subjectIdMeta,
+        subjectId.isAcceptableOrUnknown(data['subject_id']!, _subjectIdMeta),
+      );
     } else if (isInserting) {
       context.missing(_subjectIdMeta);
     }
     if (data.containsKey('topic')) {
       context.handle(
-          _topicMeta, topic.isAcceptableOrUnknown(data['topic']!, _topicMeta));
+        _topicMeta,
+        topic.isAcceptableOrUnknown(data['topic']!, _topicMeta),
+      );
     } else if (isInserting) {
       context.missing(_topicMeta);
     }
     if (data.containsKey('prompt')) {
-      context.handle(_promptMeta,
-          prompt.isAcceptableOrUnknown(data['prompt']!, _promptMeta));
+      context.handle(
+        _promptMeta,
+        prompt.isAcceptableOrUnknown(data['prompt']!, _promptMeta),
+      );
     } else if (isInserting) {
       context.missing(_promptMeta);
     }
     if (data.containsKey('options_json')) {
       context.handle(
+        _optionsJsonMeta,
+        optionsJson.isAcceptableOrUnknown(
+          data['options_json']!,
           _optionsJsonMeta,
-          optionsJson.isAcceptableOrUnknown(
-              data['options_json']!, _optionsJsonMeta));
+        ),
+      );
     } else if (isInserting) {
       context.missing(_optionsJsonMeta);
     }
     if (data.containsKey('correct_option_id')) {
       context.handle(
+        _correctOptionIdMeta,
+        correctOptionId.isAcceptableOrUnknown(
+          data['correct_option_id']!,
           _correctOptionIdMeta,
-          correctOptionId.isAcceptableOrUnknown(
-              data['correct_option_id']!, _correctOptionIdMeta));
+        ),
+      );
     } else if (isInserting) {
       context.missing(_correctOptionIdMeta);
     }
     if (data.containsKey('explanation')) {
       context.handle(
+        _explanationMeta,
+        explanation.isAcceptableOrUnknown(
+          data['explanation']!,
           _explanationMeta,
-          explanation.isAcceptableOrUnknown(
-              data['explanation']!, _explanationMeta));
+        ),
+      );
     } else if (isInserting) {
       context.missing(_explanationMeta);
     }
     if (data.containsKey('source_label')) {
       context.handle(
+        _sourceLabelMeta,
+        sourceLabel.isAcceptableOrUnknown(
+          data['source_label']!,
           _sourceLabelMeta,
-          sourceLabel.isAcceptableOrUnknown(
-              data['source_label']!, _sourceLabelMeta));
+        ),
+      );
     } else if (isInserting) {
       context.missing(_sourceLabelMeta);
     }
     if (data.containsKey('schema_version')) {
       context.handle(
+        _schemaVersionMeta,
+        schemaVersion.isAcceptableOrUnknown(
+          data['schema_version']!,
           _schemaVersionMeta,
-          schemaVersion.isAcceptableOrUnknown(
-              data['schema_version']!, _schemaVersionMeta));
+        ),
+      );
     }
     return context;
   }
@@ -166,26 +235,46 @@ class $QuestionsTable extends Questions
   Question map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return Question(
-      id: attachedDatabase.typeMapping
-          .read(DriftSqlType.string, data['${effectivePrefix}id'])!,
-      exam: attachedDatabase.typeMapping
-          .read(DriftSqlType.string, data['${effectivePrefix}exam'])!,
-      subjectId: attachedDatabase.typeMapping
-          .read(DriftSqlType.string, data['${effectivePrefix}subject_id'])!,
-      topic: attachedDatabase.typeMapping
-          .read(DriftSqlType.string, data['${effectivePrefix}topic'])!,
-      prompt: attachedDatabase.typeMapping
-          .read(DriftSqlType.string, data['${effectivePrefix}prompt'])!,
-      optionsJson: attachedDatabase.typeMapping
-          .read(DriftSqlType.string, data['${effectivePrefix}options_json'])!,
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      exam: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}exam'],
+      )!,
+      subjectId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}subject_id'],
+      )!,
+      topic: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}topic'],
+      )!,
+      prompt: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}prompt'],
+      )!,
+      optionsJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}options_json'],
+      )!,
       correctOptionId: attachedDatabase.typeMapping.read(
-          DriftSqlType.string, data['${effectivePrefix}correct_option_id'])!,
-      explanation: attachedDatabase.typeMapping
-          .read(DriftSqlType.string, data['${effectivePrefix}explanation'])!,
-      sourceLabel: attachedDatabase.typeMapping
-          .read(DriftSqlType.string, data['${effectivePrefix}source_label'])!,
-      schemaVersion: attachedDatabase.typeMapping
-          .read(DriftSqlType.int, data['${effectivePrefix}schema_version'])!,
+        DriftSqlType.string,
+        data['${effectivePrefix}correct_option_id'],
+      )!,
+      explanation: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}explanation'],
+      )!,
+      sourceLabel: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}source_label'],
+      )!,
+      schemaVersion: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}schema_version'],
+      )!,
     );
   }
 
@@ -206,17 +295,18 @@ class Question extends DataClass implements Insertable<Question> {
   final String explanation;
   final String sourceLabel;
   final int schemaVersion;
-  const Question(
-      {required this.id,
-      required this.exam,
-      required this.subjectId,
-      required this.topic,
-      required this.prompt,
-      required this.optionsJson,
-      required this.correctOptionId,
-      required this.explanation,
-      required this.sourceLabel,
-      required this.schemaVersion});
+  const Question({
+    required this.id,
+    required this.exam,
+    required this.subjectId,
+    required this.topic,
+    required this.prompt,
+    required this.optionsJson,
+    required this.correctOptionId,
+    required this.explanation,
+    required this.sourceLabel,
+    required this.schemaVersion,
+  });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
@@ -248,8 +338,10 @@ class Question extends DataClass implements Insertable<Question> {
     );
   }
 
-  factory Question.fromJson(Map<String, dynamic> json,
-      {ValueSerializer? serializer}) {
+  factory Question.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return Question(
       id: serializer.fromJson<String>(json['id']),
@@ -281,29 +373,29 @@ class Question extends DataClass implements Insertable<Question> {
     };
   }
 
-  Question copyWith(
-          {String? id,
-          String? exam,
-          String? subjectId,
-          String? topic,
-          String? prompt,
-          String? optionsJson,
-          String? correctOptionId,
-          String? explanation,
-          String? sourceLabel,
-          int? schemaVersion}) =>
-      Question(
-        id: id ?? this.id,
-        exam: exam ?? this.exam,
-        subjectId: subjectId ?? this.subjectId,
-        topic: topic ?? this.topic,
-        prompt: prompt ?? this.prompt,
-        optionsJson: optionsJson ?? this.optionsJson,
-        correctOptionId: correctOptionId ?? this.correctOptionId,
-        explanation: explanation ?? this.explanation,
-        sourceLabel: sourceLabel ?? this.sourceLabel,
-        schemaVersion: schemaVersion ?? this.schemaVersion,
-      );
+  Question copyWith({
+    String? id,
+    String? exam,
+    String? subjectId,
+    String? topic,
+    String? prompt,
+    String? optionsJson,
+    String? correctOptionId,
+    String? explanation,
+    String? sourceLabel,
+    int? schemaVersion,
+  }) => Question(
+    id: id ?? this.id,
+    exam: exam ?? this.exam,
+    subjectId: subjectId ?? this.subjectId,
+    topic: topic ?? this.topic,
+    prompt: prompt ?? this.prompt,
+    optionsJson: optionsJson ?? this.optionsJson,
+    correctOptionId: correctOptionId ?? this.correctOptionId,
+    explanation: explanation ?? this.explanation,
+    sourceLabel: sourceLabel ?? this.sourceLabel,
+    schemaVersion: schemaVersion ?? this.schemaVersion,
+  );
   Question copyWithCompanion(QuestionsCompanion data) {
     return Question(
       id: data.id.present ? data.id.value : this.id,
@@ -311,15 +403,18 @@ class Question extends DataClass implements Insertable<Question> {
       subjectId: data.subjectId.present ? data.subjectId.value : this.subjectId,
       topic: data.topic.present ? data.topic.value : this.topic,
       prompt: data.prompt.present ? data.prompt.value : this.prompt,
-      optionsJson:
-          data.optionsJson.present ? data.optionsJson.value : this.optionsJson,
+      optionsJson: data.optionsJson.present
+          ? data.optionsJson.value
+          : this.optionsJson,
       correctOptionId: data.correctOptionId.present
           ? data.correctOptionId.value
           : this.correctOptionId,
-      explanation:
-          data.explanation.present ? data.explanation.value : this.explanation,
-      sourceLabel:
-          data.sourceLabel.present ? data.sourceLabel.value : this.sourceLabel,
+      explanation: data.explanation.present
+          ? data.explanation.value
+          : this.explanation,
+      sourceLabel: data.sourceLabel.present
+          ? data.sourceLabel.value
+          : this.sourceLabel,
       schemaVersion: data.schemaVersion.present
           ? data.schemaVersion.value
           : this.schemaVersion,
@@ -344,8 +439,18 @@ class Question extends DataClass implements Insertable<Question> {
   }
 
   @override
-  int get hashCode => Object.hash(id, exam, subjectId, topic, prompt,
-      optionsJson, correctOptionId, explanation, sourceLabel, schemaVersion);
+  int get hashCode => Object.hash(
+    id,
+    exam,
+    subjectId,
+    topic,
+    prompt,
+    optionsJson,
+    correctOptionId,
+    explanation,
+    sourceLabel,
+    schemaVersion,
+  );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -399,14 +504,14 @@ class QuestionsCompanion extends UpdateCompanion<Question> {
     required String sourceLabel,
     this.schemaVersion = const Value.absent(),
     this.rowid = const Value.absent(),
-  })  : id = Value(id),
-        subjectId = Value(subjectId),
-        topic = Value(topic),
-        prompt = Value(prompt),
-        optionsJson = Value(optionsJson),
-        correctOptionId = Value(correctOptionId),
-        explanation = Value(explanation),
-        sourceLabel = Value(sourceLabel);
+  }) : id = Value(id),
+       subjectId = Value(subjectId),
+       topic = Value(topic),
+       prompt = Value(prompt),
+       optionsJson = Value(optionsJson),
+       correctOptionId = Value(correctOptionId),
+       explanation = Value(explanation),
+       sourceLabel = Value(sourceLabel);
   static Insertable<Question> custom({
     Expression<String>? id,
     Expression<String>? exam,
@@ -435,18 +540,19 @@ class QuestionsCompanion extends UpdateCompanion<Question> {
     });
   }
 
-  QuestionsCompanion copyWith(
-      {Value<String>? id,
-      Value<String>? exam,
-      Value<String>? subjectId,
-      Value<String>? topic,
-      Value<String>? prompt,
-      Value<String>? optionsJson,
-      Value<String>? correctOptionId,
-      Value<String>? explanation,
-      Value<String>? sourceLabel,
-      Value<int>? schemaVersion,
-      Value<int>? rowid}) {
+  QuestionsCompanion copyWith({
+    Value<String>? id,
+    Value<String>? exam,
+    Value<String>? subjectId,
+    Value<String>? topic,
+    Value<String>? prompt,
+    Value<String>? optionsJson,
+    Value<String>? correctOptionId,
+    Value<String>? explanation,
+    Value<String>? sourceLabel,
+    Value<int>? schemaVersion,
+    Value<int>? rowid,
+  }) {
     return QuestionsCompanion(
       id: id ?? this.id,
       exam: exam ?? this.exam,
@@ -529,96 +635,144 @@ class $StudySessionsTable extends StudySessions
   static const VerificationMeta _idMeta = const VerificationMeta('id');
   @override
   late final GeneratedColumn<String> id = GeneratedColumn<String>(
-      'id', aliasedName, false,
-      type: DriftSqlType.string, requiredDuringInsert: true);
-  static const VerificationMeta _startedAtMsMeta =
-      const VerificationMeta('startedAtMs');
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _startedAtMsMeta = const VerificationMeta(
+    'startedAtMs',
+  );
   @override
   late final GeneratedColumn<int> startedAtMs = GeneratedColumn<int>(
-      'started_at_ms', aliasedName, false,
-      type: DriftSqlType.int, requiredDuringInsert: true);
-  static const VerificationMeta _updatedAtMsMeta =
-      const VerificationMeta('updatedAtMs');
+    'started_at_ms',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _updatedAtMsMeta = const VerificationMeta(
+    'updatedAtMs',
+  );
   @override
   late final GeneratedColumn<int> updatedAtMs = GeneratedColumn<int>(
-      'updated_at_ms', aliasedName, false,
-      type: DriftSqlType.int, requiredDuringInsert: true);
-  static const VerificationMeta _currentIndexMeta =
-      const VerificationMeta('currentIndex');
+    'updated_at_ms',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _currentIndexMeta = const VerificationMeta(
+    'currentIndex',
+  );
   @override
   late final GeneratedColumn<int> currentIndex = GeneratedColumn<int>(
-      'current_index', aliasedName, false,
-      type: DriftSqlType.int,
-      requiredDuringInsert: false,
-      defaultValue: const Constant(0));
+    'current_index',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
   static const VerificationMeta _statusMeta = const VerificationMeta('status');
   @override
   late final GeneratedColumn<String> status = GeneratedColumn<String>(
-      'status', aliasedName, false,
-      type: DriftSqlType.string,
-      requiredDuringInsert: false,
-      defaultValue: const Constant('in_progress'));
+    'status',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('in_progress'),
+  );
   static const VerificationMeta _modeMeta = const VerificationMeta('mode');
   @override
   late final GeneratedColumn<String> mode = GeneratedColumn<String>(
-      'mode', aliasedName, false,
-      type: DriftSqlType.string,
-      requiredDuringInsert: false,
-      defaultValue: const Constant('practice'));
-  static const VerificationMeta _deadlineAtMsMeta =
-      const VerificationMeta('deadlineAtMs');
+    'mode',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('practice'),
+  );
+  static const VerificationMeta _deadlineAtMsMeta = const VerificationMeta(
+    'deadlineAtMs',
+  );
   @override
   late final GeneratedColumn<int> deadlineAtMs = GeneratedColumn<int>(
-      'deadline_at_ms', aliasedName, true,
-      type: DriftSqlType.int, requiredDuringInsert: false);
+    'deadline_at_ms',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _pomodoroFocusSecondsMeta =
       const VerificationMeta('pomodoroFocusSeconds');
   @override
   late final GeneratedColumn<int> pomodoroFocusSeconds = GeneratedColumn<int>(
-      'pomodoro_focus_seconds', aliasedName, true,
-      type: DriftSqlType.int, requiredDuringInsert: false);
+    'pomodoro_focus_seconds',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _pomodoroBreakSecondsMeta =
       const VerificationMeta('pomodoroBreakSeconds');
   @override
   late final GeneratedColumn<int> pomodoroBreakSeconds = GeneratedColumn<int>(
-      'pomodoro_break_seconds', aliasedName, true,
-      type: DriftSqlType.int, requiredDuringInsert: false);
-  static const VerificationMeta _pomodoroPhaseMeta =
-      const VerificationMeta('pomodoroPhase');
+    'pomodoro_break_seconds',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _pomodoroPhaseMeta = const VerificationMeta(
+    'pomodoroPhase',
+  );
   @override
   late final GeneratedColumn<String> pomodoroPhase = GeneratedColumn<String>(
-      'pomodoro_phase', aliasedName, true,
-      type: DriftSqlType.string, requiredDuringInsert: false);
+    'pomodoro_phase',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _pomodoroCyclesCompletedMeta =
       const VerificationMeta('pomodoroCyclesCompleted');
   @override
   late final GeneratedColumn<int> pomodoroCyclesCompleted =
-      GeneratedColumn<int>('pomodoro_cycles_completed', aliasedName, false,
-          type: DriftSqlType.int,
-          requiredDuringInsert: false,
-          defaultValue: const Constant(0));
+      GeneratedColumn<int>(
+        'pomodoro_cycles_completed',
+        aliasedName,
+        false,
+        type: DriftSqlType.int,
+        requiredDuringInsert: false,
+        defaultValue: const Constant(0),
+      );
   @override
   List<GeneratedColumn> get $columns => [
-        id,
-        startedAtMs,
-        updatedAtMs,
-        currentIndex,
-        status,
-        mode,
-        deadlineAtMs,
-        pomodoroFocusSeconds,
-        pomodoroBreakSeconds,
-        pomodoroPhase,
-        pomodoroCyclesCompleted
-      ];
+    id,
+    startedAtMs,
+    updatedAtMs,
+    currentIndex,
+    status,
+    mode,
+    deadlineAtMs,
+    pomodoroFocusSeconds,
+    pomodoroBreakSeconds,
+    pomodoroPhase,
+    pomodoroCyclesCompleted,
+  ];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
   String get actualTableName => $name;
   static const String $name = 'study_sessions';
   @override
-  VerificationContext validateIntegrity(Insertable<StudySession> instance,
-      {bool isInserting = false}) {
+  VerificationContext validateIntegrity(
+    Insertable<StudySession> instance, {
+    bool isInserting = false,
+  }) {
     final context = VerificationContext();
     final data = instance.toColumns(true);
     if (data.containsKey('id')) {
@@ -628,64 +782,91 @@ class $StudySessionsTable extends StudySessions
     }
     if (data.containsKey('started_at_ms')) {
       context.handle(
+        _startedAtMsMeta,
+        startedAtMs.isAcceptableOrUnknown(
+          data['started_at_ms']!,
           _startedAtMsMeta,
-          startedAtMs.isAcceptableOrUnknown(
-              data['started_at_ms']!, _startedAtMsMeta));
+        ),
+      );
     } else if (isInserting) {
       context.missing(_startedAtMsMeta);
     }
     if (data.containsKey('updated_at_ms')) {
       context.handle(
+        _updatedAtMsMeta,
+        updatedAtMs.isAcceptableOrUnknown(
+          data['updated_at_ms']!,
           _updatedAtMsMeta,
-          updatedAtMs.isAcceptableOrUnknown(
-              data['updated_at_ms']!, _updatedAtMsMeta));
+        ),
+      );
     } else if (isInserting) {
       context.missing(_updatedAtMsMeta);
     }
     if (data.containsKey('current_index')) {
       context.handle(
+        _currentIndexMeta,
+        currentIndex.isAcceptableOrUnknown(
+          data['current_index']!,
           _currentIndexMeta,
-          currentIndex.isAcceptableOrUnknown(
-              data['current_index']!, _currentIndexMeta));
+        ),
+      );
     }
     if (data.containsKey('status')) {
-      context.handle(_statusMeta,
-          status.isAcceptableOrUnknown(data['status']!, _statusMeta));
+      context.handle(
+        _statusMeta,
+        status.isAcceptableOrUnknown(data['status']!, _statusMeta),
+      );
     }
     if (data.containsKey('mode')) {
       context.handle(
-          _modeMeta, mode.isAcceptableOrUnknown(data['mode']!, _modeMeta));
+        _modeMeta,
+        mode.isAcceptableOrUnknown(data['mode']!, _modeMeta),
+      );
     }
     if (data.containsKey('deadline_at_ms')) {
       context.handle(
+        _deadlineAtMsMeta,
+        deadlineAtMs.isAcceptableOrUnknown(
+          data['deadline_at_ms']!,
           _deadlineAtMsMeta,
-          deadlineAtMs.isAcceptableOrUnknown(
-              data['deadline_at_ms']!, _deadlineAtMsMeta));
+        ),
+      );
     }
     if (data.containsKey('pomodoro_focus_seconds')) {
       context.handle(
+        _pomodoroFocusSecondsMeta,
+        pomodoroFocusSeconds.isAcceptableOrUnknown(
+          data['pomodoro_focus_seconds']!,
           _pomodoroFocusSecondsMeta,
-          pomodoroFocusSeconds.isAcceptableOrUnknown(
-              data['pomodoro_focus_seconds']!, _pomodoroFocusSecondsMeta));
+        ),
+      );
     }
     if (data.containsKey('pomodoro_break_seconds')) {
       context.handle(
+        _pomodoroBreakSecondsMeta,
+        pomodoroBreakSeconds.isAcceptableOrUnknown(
+          data['pomodoro_break_seconds']!,
           _pomodoroBreakSecondsMeta,
-          pomodoroBreakSeconds.isAcceptableOrUnknown(
-              data['pomodoro_break_seconds']!, _pomodoroBreakSecondsMeta));
+        ),
+      );
     }
     if (data.containsKey('pomodoro_phase')) {
       context.handle(
+        _pomodoroPhaseMeta,
+        pomodoroPhase.isAcceptableOrUnknown(
+          data['pomodoro_phase']!,
           _pomodoroPhaseMeta,
-          pomodoroPhase.isAcceptableOrUnknown(
-              data['pomodoro_phase']!, _pomodoroPhaseMeta));
+        ),
+      );
     }
     if (data.containsKey('pomodoro_cycles_completed')) {
       context.handle(
+        _pomodoroCyclesCompletedMeta,
+        pomodoroCyclesCompleted.isAcceptableOrUnknown(
+          data['pomodoro_cycles_completed']!,
           _pomodoroCyclesCompletedMeta,
-          pomodoroCyclesCompleted.isAcceptableOrUnknown(
-              data['pomodoro_cycles_completed']!,
-              _pomodoroCyclesCompletedMeta));
+        ),
+      );
     }
     return context;
   }
@@ -696,29 +877,50 @@ class $StudySessionsTable extends StudySessions
   StudySession map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return StudySession(
-      id: attachedDatabase.typeMapping
-          .read(DriftSqlType.string, data['${effectivePrefix}id'])!,
-      startedAtMs: attachedDatabase.typeMapping
-          .read(DriftSqlType.int, data['${effectivePrefix}started_at_ms'])!,
-      updatedAtMs: attachedDatabase.typeMapping
-          .read(DriftSqlType.int, data['${effectivePrefix}updated_at_ms'])!,
-      currentIndex: attachedDatabase.typeMapping
-          .read(DriftSqlType.int, data['${effectivePrefix}current_index'])!,
-      status: attachedDatabase.typeMapping
-          .read(DriftSqlType.string, data['${effectivePrefix}status'])!,
-      mode: attachedDatabase.typeMapping
-          .read(DriftSqlType.string, data['${effectivePrefix}mode'])!,
-      deadlineAtMs: attachedDatabase.typeMapping
-          .read(DriftSqlType.int, data['${effectivePrefix}deadline_at_ms']),
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      startedAtMs: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}started_at_ms'],
+      )!,
+      updatedAtMs: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}updated_at_ms'],
+      )!,
+      currentIndex: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}current_index'],
+      )!,
+      status: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}status'],
+      )!,
+      mode: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}mode'],
+      )!,
+      deadlineAtMs: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}deadline_at_ms'],
+      ),
       pomodoroFocusSeconds: attachedDatabase.typeMapping.read(
-          DriftSqlType.int, data['${effectivePrefix}pomodoro_focus_seconds']),
+        DriftSqlType.int,
+        data['${effectivePrefix}pomodoro_focus_seconds'],
+      ),
       pomodoroBreakSeconds: attachedDatabase.typeMapping.read(
-          DriftSqlType.int, data['${effectivePrefix}pomodoro_break_seconds']),
-      pomodoroPhase: attachedDatabase.typeMapping
-          .read(DriftSqlType.string, data['${effectivePrefix}pomodoro_phase']),
+        DriftSqlType.int,
+        data['${effectivePrefix}pomodoro_break_seconds'],
+      ),
+      pomodoroPhase: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}pomodoro_phase'],
+      ),
       pomodoroCyclesCompleted: attachedDatabase.typeMapping.read(
-          DriftSqlType.int,
-          data['${effectivePrefix}pomodoro_cycles_completed'])!,
+        DriftSqlType.int,
+        data['${effectivePrefix}pomodoro_cycles_completed'],
+      )!,
     );
   }
 
@@ -740,18 +942,19 @@ class StudySession extends DataClass implements Insertable<StudySession> {
   final int? pomodoroBreakSeconds;
   final String? pomodoroPhase;
   final int pomodoroCyclesCompleted;
-  const StudySession(
-      {required this.id,
-      required this.startedAtMs,
-      required this.updatedAtMs,
-      required this.currentIndex,
-      required this.status,
-      required this.mode,
-      this.deadlineAtMs,
-      this.pomodoroFocusSeconds,
-      this.pomodoroBreakSeconds,
-      this.pomodoroPhase,
-      required this.pomodoroCyclesCompleted});
+  const StudySession({
+    required this.id,
+    required this.startedAtMs,
+    required this.updatedAtMs,
+    required this.currentIndex,
+    required this.status,
+    required this.mode,
+    this.deadlineAtMs,
+    this.pomodoroFocusSeconds,
+    this.pomodoroBreakSeconds,
+    this.pomodoroPhase,
+    required this.pomodoroCyclesCompleted,
+  });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
@@ -801,8 +1004,10 @@ class StudySession extends DataClass implements Insertable<StudySession> {
     );
   }
 
-  factory StudySession.fromJson(Map<String, dynamic> json,
-      {ValueSerializer? serializer}) {
+  factory StudySession.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return StudySession(
       id: serializer.fromJson<String>(json['id']),
@@ -812,13 +1017,16 @@ class StudySession extends DataClass implements Insertable<StudySession> {
       status: serializer.fromJson<String>(json['status']),
       mode: serializer.fromJson<String>(json['mode']),
       deadlineAtMs: serializer.fromJson<int?>(json['deadlineAtMs']),
-      pomodoroFocusSeconds:
-          serializer.fromJson<int?>(json['pomodoroFocusSeconds']),
-      pomodoroBreakSeconds:
-          serializer.fromJson<int?>(json['pomodoroBreakSeconds']),
+      pomodoroFocusSeconds: serializer.fromJson<int?>(
+        json['pomodoroFocusSeconds'],
+      ),
+      pomodoroBreakSeconds: serializer.fromJson<int?>(
+        json['pomodoroBreakSeconds'],
+      ),
       pomodoroPhase: serializer.fromJson<String?>(json['pomodoroPhase']),
-      pomodoroCyclesCompleted:
-          serializer.fromJson<int>(json['pomodoroCyclesCompleted']),
+      pomodoroCyclesCompleted: serializer.fromJson<int>(
+        json['pomodoroCyclesCompleted'],
+      ),
     );
   }
   @override
@@ -835,50 +1043,53 @@ class StudySession extends DataClass implements Insertable<StudySession> {
       'pomodoroFocusSeconds': serializer.toJson<int?>(pomodoroFocusSeconds),
       'pomodoroBreakSeconds': serializer.toJson<int?>(pomodoroBreakSeconds),
       'pomodoroPhase': serializer.toJson<String?>(pomodoroPhase),
-      'pomodoroCyclesCompleted':
-          serializer.toJson<int>(pomodoroCyclesCompleted),
+      'pomodoroCyclesCompleted': serializer.toJson<int>(
+        pomodoroCyclesCompleted,
+      ),
     };
   }
 
-  StudySession copyWith(
-          {String? id,
-          int? startedAtMs,
-          int? updatedAtMs,
-          int? currentIndex,
-          String? status,
-          String? mode,
-          Value<int?> deadlineAtMs = const Value.absent(),
-          Value<int?> pomodoroFocusSeconds = const Value.absent(),
-          Value<int?> pomodoroBreakSeconds = const Value.absent(),
-          Value<String?> pomodoroPhase = const Value.absent(),
-          int? pomodoroCyclesCompleted}) =>
-      StudySession(
-        id: id ?? this.id,
-        startedAtMs: startedAtMs ?? this.startedAtMs,
-        updatedAtMs: updatedAtMs ?? this.updatedAtMs,
-        currentIndex: currentIndex ?? this.currentIndex,
-        status: status ?? this.status,
-        mode: mode ?? this.mode,
-        deadlineAtMs:
-            deadlineAtMs.present ? deadlineAtMs.value : this.deadlineAtMs,
-        pomodoroFocusSeconds: pomodoroFocusSeconds.present
-            ? pomodoroFocusSeconds.value
-            : this.pomodoroFocusSeconds,
-        pomodoroBreakSeconds: pomodoroBreakSeconds.present
-            ? pomodoroBreakSeconds.value
-            : this.pomodoroBreakSeconds,
-        pomodoroPhase:
-            pomodoroPhase.present ? pomodoroPhase.value : this.pomodoroPhase,
-        pomodoroCyclesCompleted:
-            pomodoroCyclesCompleted ?? this.pomodoroCyclesCompleted,
-      );
+  StudySession copyWith({
+    String? id,
+    int? startedAtMs,
+    int? updatedAtMs,
+    int? currentIndex,
+    String? status,
+    String? mode,
+    Value<int?> deadlineAtMs = const Value.absent(),
+    Value<int?> pomodoroFocusSeconds = const Value.absent(),
+    Value<int?> pomodoroBreakSeconds = const Value.absent(),
+    Value<String?> pomodoroPhase = const Value.absent(),
+    int? pomodoroCyclesCompleted,
+  }) => StudySession(
+    id: id ?? this.id,
+    startedAtMs: startedAtMs ?? this.startedAtMs,
+    updatedAtMs: updatedAtMs ?? this.updatedAtMs,
+    currentIndex: currentIndex ?? this.currentIndex,
+    status: status ?? this.status,
+    mode: mode ?? this.mode,
+    deadlineAtMs: deadlineAtMs.present ? deadlineAtMs.value : this.deadlineAtMs,
+    pomodoroFocusSeconds: pomodoroFocusSeconds.present
+        ? pomodoroFocusSeconds.value
+        : this.pomodoroFocusSeconds,
+    pomodoroBreakSeconds: pomodoroBreakSeconds.present
+        ? pomodoroBreakSeconds.value
+        : this.pomodoroBreakSeconds,
+    pomodoroPhase: pomodoroPhase.present
+        ? pomodoroPhase.value
+        : this.pomodoroPhase,
+    pomodoroCyclesCompleted:
+        pomodoroCyclesCompleted ?? this.pomodoroCyclesCompleted,
+  );
   StudySession copyWithCompanion(StudySessionsCompanion data) {
     return StudySession(
       id: data.id.present ? data.id.value : this.id,
-      startedAtMs:
-          data.startedAtMs.present ? data.startedAtMs.value : this.startedAtMs,
-      updatedAtMs:
-          data.updatedAtMs.present ? data.updatedAtMs.value : this.updatedAtMs,
+      startedAtMs: data.startedAtMs.present
+          ? data.startedAtMs.value
+          : this.startedAtMs,
+      updatedAtMs: data.updatedAtMs.present
+          ? data.updatedAtMs.value
+          : this.updatedAtMs,
       currentIndex: data.currentIndex.present
           ? data.currentIndex.value
           : this.currentIndex,
@@ -922,17 +1133,18 @@ class StudySession extends DataClass implements Insertable<StudySession> {
 
   @override
   int get hashCode => Object.hash(
-      id,
-      startedAtMs,
-      updatedAtMs,
-      currentIndex,
-      status,
-      mode,
-      deadlineAtMs,
-      pomodoroFocusSeconds,
-      pomodoroBreakSeconds,
-      pomodoroPhase,
-      pomodoroCyclesCompleted);
+    id,
+    startedAtMs,
+    updatedAtMs,
+    currentIndex,
+    status,
+    mode,
+    deadlineAtMs,
+    pomodoroFocusSeconds,
+    pomodoroBreakSeconds,
+    pomodoroPhase,
+    pomodoroCyclesCompleted,
+  );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -990,9 +1202,9 @@ class StudySessionsCompanion extends UpdateCompanion<StudySession> {
     this.pomodoroPhase = const Value.absent(),
     this.pomodoroCyclesCompleted = const Value.absent(),
     this.rowid = const Value.absent(),
-  })  : id = Value(id),
-        startedAtMs = Value(startedAtMs),
-        updatedAtMs = Value(updatedAtMs);
+  }) : id = Value(id),
+       startedAtMs = Value(startedAtMs),
+       updatedAtMs = Value(updatedAtMs);
   static Insertable<StudySession> custom({
     Expression<String>? id,
     Expression<int>? startedAtMs,
@@ -1026,19 +1238,20 @@ class StudySessionsCompanion extends UpdateCompanion<StudySession> {
     });
   }
 
-  StudySessionsCompanion copyWith(
-      {Value<String>? id,
-      Value<int>? startedAtMs,
-      Value<int>? updatedAtMs,
-      Value<int>? currentIndex,
-      Value<String>? status,
-      Value<String>? mode,
-      Value<int?>? deadlineAtMs,
-      Value<int?>? pomodoroFocusSeconds,
-      Value<int?>? pomodoroBreakSeconds,
-      Value<String?>? pomodoroPhase,
-      Value<int>? pomodoroCyclesCompleted,
-      Value<int>? rowid}) {
+  StudySessionsCompanion copyWith({
+    Value<String>? id,
+    Value<int>? startedAtMs,
+    Value<int>? updatedAtMs,
+    Value<int>? currentIndex,
+    Value<String>? status,
+    Value<String>? mode,
+    Value<int?>? deadlineAtMs,
+    Value<int?>? pomodoroFocusSeconds,
+    Value<int?>? pomodoroBreakSeconds,
+    Value<String?>? pomodoroPhase,
+    Value<int>? pomodoroCyclesCompleted,
+    Value<int>? rowid,
+  }) {
     return StudySessionsCompanion(
       id: id ?? this.id,
       startedAtMs: startedAtMs ?? this.startedAtMs,
@@ -1090,8 +1303,9 @@ class StudySessionsCompanion extends UpdateCompanion<StudySession> {
       map['pomodoro_phase'] = Variable<String>(pomodoroPhase.value);
     }
     if (pomodoroCyclesCompleted.present) {
-      map['pomodoro_cycles_completed'] =
-          Variable<int>(pomodoroCyclesCompleted.value);
+      map['pomodoro_cycles_completed'] = Variable<int>(
+        pomodoroCyclesCompleted.value,
+      );
     }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
@@ -1125,24 +1339,39 @@ class $SessionQuestionsTable extends SessionQuestions
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
   $SessionQuestionsTable(this.attachedDatabase, [this._alias]);
-  static const VerificationMeta _sessionIdMeta =
-      const VerificationMeta('sessionId');
+  static const VerificationMeta _sessionIdMeta = const VerificationMeta(
+    'sessionId',
+  );
   @override
   late final GeneratedColumn<String> sessionId = GeneratedColumn<String>(
-      'session_id', aliasedName, false,
-      type: DriftSqlType.string, requiredDuringInsert: true);
-  static const VerificationMeta _questionIdMeta =
-      const VerificationMeta('questionId');
+    'session_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _questionIdMeta = const VerificationMeta(
+    'questionId',
+  );
   @override
   late final GeneratedColumn<String> questionId = GeneratedColumn<String>(
-      'question_id', aliasedName, false,
-      type: DriftSqlType.string, requiredDuringInsert: true);
-  static const VerificationMeta _positionMeta =
-      const VerificationMeta('position');
+    'question_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _positionMeta = const VerificationMeta(
+    'position',
+  );
   @override
   late final GeneratedColumn<int> position = GeneratedColumn<int>(
-      'position', aliasedName, false,
-      type: DriftSqlType.int, requiredDuringInsert: true);
+    'position',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
   @override
   List<GeneratedColumn> get $columns => [sessionId, questionId, position];
   @override
@@ -1151,27 +1380,33 @@ class $SessionQuestionsTable extends SessionQuestions
   String get actualTableName => $name;
   static const String $name = 'session_questions';
   @override
-  VerificationContext validateIntegrity(Insertable<SessionQuestion> instance,
-      {bool isInserting = false}) {
+  VerificationContext validateIntegrity(
+    Insertable<SessionQuestion> instance, {
+    bool isInserting = false,
+  }) {
     final context = VerificationContext();
     final data = instance.toColumns(true);
     if (data.containsKey('session_id')) {
-      context.handle(_sessionIdMeta,
-          sessionId.isAcceptableOrUnknown(data['session_id']!, _sessionIdMeta));
+      context.handle(
+        _sessionIdMeta,
+        sessionId.isAcceptableOrUnknown(data['session_id']!, _sessionIdMeta),
+      );
     } else if (isInserting) {
       context.missing(_sessionIdMeta);
     }
     if (data.containsKey('question_id')) {
       context.handle(
-          _questionIdMeta,
-          questionId.isAcceptableOrUnknown(
-              data['question_id']!, _questionIdMeta));
+        _questionIdMeta,
+        questionId.isAcceptableOrUnknown(data['question_id']!, _questionIdMeta),
+      );
     } else if (isInserting) {
       context.missing(_questionIdMeta);
     }
     if (data.containsKey('position')) {
-      context.handle(_positionMeta,
-          position.isAcceptableOrUnknown(data['position']!, _positionMeta));
+      context.handle(
+        _positionMeta,
+        position.isAcceptableOrUnknown(data['position']!, _positionMeta),
+      );
     } else if (isInserting) {
       context.missing(_positionMeta);
     }
@@ -1184,12 +1419,18 @@ class $SessionQuestionsTable extends SessionQuestions
   SessionQuestion map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return SessionQuestion(
-      sessionId: attachedDatabase.typeMapping
-          .read(DriftSqlType.string, data['${effectivePrefix}session_id'])!,
-      questionId: attachedDatabase.typeMapping
-          .read(DriftSqlType.string, data['${effectivePrefix}question_id'])!,
-      position: attachedDatabase.typeMapping
-          .read(DriftSqlType.int, data['${effectivePrefix}position'])!,
+      sessionId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}session_id'],
+      )!,
+      questionId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}question_id'],
+      )!,
+      position: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}position'],
+      )!,
     );
   }
 
@@ -1203,10 +1444,11 @@ class SessionQuestion extends DataClass implements Insertable<SessionQuestion> {
   final String sessionId;
   final String questionId;
   final int position;
-  const SessionQuestion(
-      {required this.sessionId,
-      required this.questionId,
-      required this.position});
+  const SessionQuestion({
+    required this.sessionId,
+    required this.questionId,
+    required this.position,
+  });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
@@ -1224,8 +1466,10 @@ class SessionQuestion extends DataClass implements Insertable<SessionQuestion> {
     );
   }
 
-  factory SessionQuestion.fromJson(Map<String, dynamic> json,
-      {ValueSerializer? serializer}) {
+  factory SessionQuestion.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return SessionQuestion(
       sessionId: serializer.fromJson<String>(json['sessionId']),
@@ -1243,18 +1487,21 @@ class SessionQuestion extends DataClass implements Insertable<SessionQuestion> {
     };
   }
 
-  SessionQuestion copyWith(
-          {String? sessionId, String? questionId, int? position}) =>
-      SessionQuestion(
-        sessionId: sessionId ?? this.sessionId,
-        questionId: questionId ?? this.questionId,
-        position: position ?? this.position,
-      );
+  SessionQuestion copyWith({
+    String? sessionId,
+    String? questionId,
+    int? position,
+  }) => SessionQuestion(
+    sessionId: sessionId ?? this.sessionId,
+    questionId: questionId ?? this.questionId,
+    position: position ?? this.position,
+  );
   SessionQuestion copyWithCompanion(SessionQuestionsCompanion data) {
     return SessionQuestion(
       sessionId: data.sessionId.present ? data.sessionId.value : this.sessionId,
-      questionId:
-          data.questionId.present ? data.questionId.value : this.questionId,
+      questionId: data.questionId.present
+          ? data.questionId.value
+          : this.questionId,
       position: data.position.present ? data.position.value : this.position,
     );
   }
@@ -1296,9 +1543,9 @@ class SessionQuestionsCompanion extends UpdateCompanion<SessionQuestion> {
     required String questionId,
     required int position,
     this.rowid = const Value.absent(),
-  })  : sessionId = Value(sessionId),
-        questionId = Value(questionId),
-        position = Value(position);
+  }) : sessionId = Value(sessionId),
+       questionId = Value(questionId),
+       position = Value(position);
   static Insertable<SessionQuestion> custom({
     Expression<String>? sessionId,
     Expression<String>? questionId,
@@ -1313,11 +1560,12 @@ class SessionQuestionsCompanion extends UpdateCompanion<SessionQuestion> {
     });
   }
 
-  SessionQuestionsCompanion copyWith(
-      {Value<String>? sessionId,
-      Value<String>? questionId,
-      Value<int>? position,
-      Value<int>? rowid}) {
+  SessionQuestionsCompanion copyWith({
+    Value<String>? sessionId,
+    Value<String>? questionId,
+    Value<int>? position,
+    Value<int>? rowid,
+  }) {
     return SessionQuestionsCompanion(
       sessionId: sessionId ?? this.sessionId,
       questionId: questionId ?? this.questionId,
@@ -1362,68 +1610,102 @@ class $SessionAnswersTable extends SessionAnswers
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
   $SessionAnswersTable(this.attachedDatabase, [this._alias]);
-  static const VerificationMeta _sessionIdMeta =
-      const VerificationMeta('sessionId');
+  static const VerificationMeta _sessionIdMeta = const VerificationMeta(
+    'sessionId',
+  );
   @override
   late final GeneratedColumn<String> sessionId = GeneratedColumn<String>(
-      'session_id', aliasedName, false,
-      type: DriftSqlType.string, requiredDuringInsert: true);
-  static const VerificationMeta _questionIdMeta =
-      const VerificationMeta('questionId');
+    'session_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _questionIdMeta = const VerificationMeta(
+    'questionId',
+  );
   @override
   late final GeneratedColumn<String> questionId = GeneratedColumn<String>(
-      'question_id', aliasedName, false,
-      type: DriftSqlType.string, requiredDuringInsert: true);
-  static const VerificationMeta _selectedOptionIdMeta =
-      const VerificationMeta('selectedOptionId');
+    'question_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _selectedOptionIdMeta = const VerificationMeta(
+    'selectedOptionId',
+  );
   @override
   late final GeneratedColumn<String> selectedOptionId = GeneratedColumn<String>(
-      'selected_option_id', aliasedName, true,
-      type: DriftSqlType.string, requiredDuringInsert: false);
-  static const VerificationMeta _updatedAtMsMeta =
-      const VerificationMeta('updatedAtMs');
+    'selected_option_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _updatedAtMsMeta = const VerificationMeta(
+    'updatedAtMs',
+  );
   @override
   late final GeneratedColumn<int> updatedAtMs = GeneratedColumn<int>(
-      'updated_at_ms', aliasedName, false,
-      type: DriftSqlType.int, requiredDuringInsert: true);
+    'updated_at_ms',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
   @override
-  List<GeneratedColumn> get $columns =>
-      [sessionId, questionId, selectedOptionId, updatedAtMs];
+  List<GeneratedColumn> get $columns => [
+    sessionId,
+    questionId,
+    selectedOptionId,
+    updatedAtMs,
+  ];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
   String get actualTableName => $name;
   static const String $name = 'session_answers';
   @override
-  VerificationContext validateIntegrity(Insertable<SessionAnswer> instance,
-      {bool isInserting = false}) {
+  VerificationContext validateIntegrity(
+    Insertable<SessionAnswer> instance, {
+    bool isInserting = false,
+  }) {
     final context = VerificationContext();
     final data = instance.toColumns(true);
     if (data.containsKey('session_id')) {
-      context.handle(_sessionIdMeta,
-          sessionId.isAcceptableOrUnknown(data['session_id']!, _sessionIdMeta));
+      context.handle(
+        _sessionIdMeta,
+        sessionId.isAcceptableOrUnknown(data['session_id']!, _sessionIdMeta),
+      );
     } else if (isInserting) {
       context.missing(_sessionIdMeta);
     }
     if (data.containsKey('question_id')) {
       context.handle(
-          _questionIdMeta,
-          questionId.isAcceptableOrUnknown(
-              data['question_id']!, _questionIdMeta));
+        _questionIdMeta,
+        questionId.isAcceptableOrUnknown(data['question_id']!, _questionIdMeta),
+      );
     } else if (isInserting) {
       context.missing(_questionIdMeta);
     }
     if (data.containsKey('selected_option_id')) {
       context.handle(
+        _selectedOptionIdMeta,
+        selectedOptionId.isAcceptableOrUnknown(
+          data['selected_option_id']!,
           _selectedOptionIdMeta,
-          selectedOptionId.isAcceptableOrUnknown(
-              data['selected_option_id']!, _selectedOptionIdMeta));
+        ),
+      );
     }
     if (data.containsKey('updated_at_ms')) {
       context.handle(
+        _updatedAtMsMeta,
+        updatedAtMs.isAcceptableOrUnknown(
+          data['updated_at_ms']!,
           _updatedAtMsMeta,
-          updatedAtMs.isAcceptableOrUnknown(
-              data['updated_at_ms']!, _updatedAtMsMeta));
+        ),
+      );
     } else if (isInserting) {
       context.missing(_updatedAtMsMeta);
     }
@@ -1436,14 +1718,22 @@ class $SessionAnswersTable extends SessionAnswers
   SessionAnswer map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return SessionAnswer(
-      sessionId: attachedDatabase.typeMapping
-          .read(DriftSqlType.string, data['${effectivePrefix}session_id'])!,
-      questionId: attachedDatabase.typeMapping
-          .read(DriftSqlType.string, data['${effectivePrefix}question_id'])!,
+      sessionId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}session_id'],
+      )!,
+      questionId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}question_id'],
+      )!,
       selectedOptionId: attachedDatabase.typeMapping.read(
-          DriftSqlType.string, data['${effectivePrefix}selected_option_id']),
-      updatedAtMs: attachedDatabase.typeMapping
-          .read(DriftSqlType.int, data['${effectivePrefix}updated_at_ms'])!,
+        DriftSqlType.string,
+        data['${effectivePrefix}selected_option_id'],
+      ),
+      updatedAtMs: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}updated_at_ms'],
+      )!,
     );
   }
 
@@ -1458,11 +1748,12 @@ class SessionAnswer extends DataClass implements Insertable<SessionAnswer> {
   final String questionId;
   final String? selectedOptionId;
   final int updatedAtMs;
-  const SessionAnswer(
-      {required this.sessionId,
-      required this.questionId,
-      this.selectedOptionId,
-      required this.updatedAtMs});
+  const SessionAnswer({
+    required this.sessionId,
+    required this.questionId,
+    this.selectedOptionId,
+    required this.updatedAtMs,
+  });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
@@ -1486,8 +1777,10 @@ class SessionAnswer extends DataClass implements Insertable<SessionAnswer> {
     );
   }
 
-  factory SessionAnswer.fromJson(Map<String, dynamic> json,
-      {ValueSerializer? serializer}) {
+  factory SessionAnswer.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return SessionAnswer(
       sessionId: serializer.fromJson<String>(json['sessionId']),
@@ -1507,29 +1800,31 @@ class SessionAnswer extends DataClass implements Insertable<SessionAnswer> {
     };
   }
 
-  SessionAnswer copyWith(
-          {String? sessionId,
-          String? questionId,
-          Value<String?> selectedOptionId = const Value.absent(),
-          int? updatedAtMs}) =>
-      SessionAnswer(
-        sessionId: sessionId ?? this.sessionId,
-        questionId: questionId ?? this.questionId,
-        selectedOptionId: selectedOptionId.present
-            ? selectedOptionId.value
-            : this.selectedOptionId,
-        updatedAtMs: updatedAtMs ?? this.updatedAtMs,
-      );
+  SessionAnswer copyWith({
+    String? sessionId,
+    String? questionId,
+    Value<String?> selectedOptionId = const Value.absent(),
+    int? updatedAtMs,
+  }) => SessionAnswer(
+    sessionId: sessionId ?? this.sessionId,
+    questionId: questionId ?? this.questionId,
+    selectedOptionId: selectedOptionId.present
+        ? selectedOptionId.value
+        : this.selectedOptionId,
+    updatedAtMs: updatedAtMs ?? this.updatedAtMs,
+  );
   SessionAnswer copyWithCompanion(SessionAnswersCompanion data) {
     return SessionAnswer(
       sessionId: data.sessionId.present ? data.sessionId.value : this.sessionId,
-      questionId:
-          data.questionId.present ? data.questionId.value : this.questionId,
+      questionId: data.questionId.present
+          ? data.questionId.value
+          : this.questionId,
       selectedOptionId: data.selectedOptionId.present
           ? data.selectedOptionId.value
           : this.selectedOptionId,
-      updatedAtMs:
-          data.updatedAtMs.present ? data.updatedAtMs.value : this.updatedAtMs,
+      updatedAtMs: data.updatedAtMs.present
+          ? data.updatedAtMs.value
+          : this.updatedAtMs,
     );
   }
 
@@ -1576,9 +1871,9 @@ class SessionAnswersCompanion extends UpdateCompanion<SessionAnswer> {
     this.selectedOptionId = const Value.absent(),
     required int updatedAtMs,
     this.rowid = const Value.absent(),
-  })  : sessionId = Value(sessionId),
-        questionId = Value(questionId),
-        updatedAtMs = Value(updatedAtMs);
+  }) : sessionId = Value(sessionId),
+       questionId = Value(questionId),
+       updatedAtMs = Value(updatedAtMs);
   static Insertable<SessionAnswer> custom({
     Expression<String>? sessionId,
     Expression<String>? questionId,
@@ -1595,12 +1890,13 @@ class SessionAnswersCompanion extends UpdateCompanion<SessionAnswer> {
     });
   }
 
-  SessionAnswersCompanion copyWith(
-      {Value<String>? sessionId,
-      Value<String>? questionId,
-      Value<String?>? selectedOptionId,
-      Value<int>? updatedAtMs,
-      Value<int>? rowid}) {
+  SessionAnswersCompanion copyWith({
+    Value<String>? sessionId,
+    Value<String>? questionId,
+    Value<String?>? selectedOptionId,
+    Value<int>? updatedAtMs,
+    Value<int>? rowid,
+  }) {
     return SessionAnswersCompanion(
       sessionId: sessionId ?? this.sessionId,
       questionId: questionId ?? this.questionId,
@@ -1653,13 +1949,21 @@ class $AppSettingsTable extends AppSettings
   static const VerificationMeta _keyMeta = const VerificationMeta('key');
   @override
   late final GeneratedColumn<String> key = GeneratedColumn<String>(
-      'key', aliasedName, false,
-      type: DriftSqlType.string, requiredDuringInsert: true);
+    'key',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
   static const VerificationMeta _valueMeta = const VerificationMeta('value');
   @override
   late final GeneratedColumn<String> value = GeneratedColumn<String>(
-      'value', aliasedName, false,
-      type: DriftSqlType.string, requiredDuringInsert: true);
+    'value',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
   @override
   List<GeneratedColumn> get $columns => [key, value];
   @override
@@ -1668,19 +1972,25 @@ class $AppSettingsTable extends AppSettings
   String get actualTableName => $name;
   static const String $name = 'app_settings';
   @override
-  VerificationContext validateIntegrity(Insertable<AppSetting> instance,
-      {bool isInserting = false}) {
+  VerificationContext validateIntegrity(
+    Insertable<AppSetting> instance, {
+    bool isInserting = false,
+  }) {
     final context = VerificationContext();
     final data = instance.toColumns(true);
     if (data.containsKey('key')) {
       context.handle(
-          _keyMeta, key.isAcceptableOrUnknown(data['key']!, _keyMeta));
+        _keyMeta,
+        key.isAcceptableOrUnknown(data['key']!, _keyMeta),
+      );
     } else if (isInserting) {
       context.missing(_keyMeta);
     }
     if (data.containsKey('value')) {
       context.handle(
-          _valueMeta, value.isAcceptableOrUnknown(data['value']!, _valueMeta));
+        _valueMeta,
+        value.isAcceptableOrUnknown(data['value']!, _valueMeta),
+      );
     } else if (isInserting) {
       context.missing(_valueMeta);
     }
@@ -1693,10 +2003,14 @@ class $AppSettingsTable extends AppSettings
   AppSetting map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return AppSetting(
-      key: attachedDatabase.typeMapping
-          .read(DriftSqlType.string, data['${effectivePrefix}key'])!,
-      value: attachedDatabase.typeMapping
-          .read(DriftSqlType.string, data['${effectivePrefix}value'])!,
+      key: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}key'],
+      )!,
+      value: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}value'],
+      )!,
     );
   }
 
@@ -1719,14 +2033,13 @@ class AppSetting extends DataClass implements Insertable<AppSetting> {
   }
 
   AppSettingsCompanion toCompanion(bool nullToAbsent) {
-    return AppSettingsCompanion(
-      key: Value(key),
-      value: Value(value),
-    );
+    return AppSettingsCompanion(key: Value(key), value: Value(value));
   }
 
-  factory AppSetting.fromJson(Map<String, dynamic> json,
-      {ValueSerializer? serializer}) {
+  factory AppSetting.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return AppSetting(
       key: serializer.fromJson<String>(json['key']),
@@ -1742,10 +2055,8 @@ class AppSetting extends DataClass implements Insertable<AppSetting> {
     };
   }
 
-  AppSetting copyWith({String? key, String? value}) => AppSetting(
-        key: key ?? this.key,
-        value: value ?? this.value,
-      );
+  AppSetting copyWith({String? key, String? value}) =>
+      AppSetting(key: key ?? this.key, value: value ?? this.value);
   AppSetting copyWithCompanion(AppSettingsCompanion data) {
     return AppSetting(
       key: data.key.present ? data.key.value : this.key,
@@ -1785,8 +2096,8 @@ class AppSettingsCompanion extends UpdateCompanion<AppSetting> {
     required String key,
     required String value,
     this.rowid = const Value.absent(),
-  })  : key = Value(key),
-        value = Value(value);
+  }) : key = Value(key),
+       value = Value(value);
   static Insertable<AppSetting> custom({
     Expression<String>? key,
     Expression<String>? value,
@@ -1799,8 +2110,11 @@ class AppSettingsCompanion extends UpdateCompanion<AppSetting> {
     });
   }
 
-  AppSettingsCompanion copyWith(
-      {Value<String>? key, Value<String>? value, Value<int>? rowid}) {
+  AppSettingsCompanion copyWith({
+    Value<String>? key,
+    Value<String>? value,
+    Value<int>? rowid,
+  }) {
     return AppSettingsCompanion(
       key: key ?? this.key,
       value: value ?? this.value,
@@ -1839,16 +2153,22 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
   late final $QuestionsTable questions = $QuestionsTable(this);
   late final $StudySessionsTable studySessions = $StudySessionsTable(this);
-  late final $SessionQuestionsTable sessionQuestions =
-      $SessionQuestionsTable(this);
+  late final $SessionQuestionsTable sessionQuestions = $SessionQuestionsTable(
+    this,
+  );
   late final $SessionAnswersTable sessionAnswers = $SessionAnswersTable(this);
   late final $AppSettingsTable appSettings = $AppSettingsTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
   @override
-  List<DatabaseSchemaEntity> get allSchemaEntities =>
-      [questions, studySessions, sessionQuestions, sessionAnswers, appSettings];
+  List<DatabaseSchemaEntity> get allSchemaEntities => [
+    questions,
+    studySessions,
+    sessionQuestions,
+    sessionAnswers,
+    appSettings,
+  ];
 }
 
 typedef $$QuestionsTableCreateCompanionBuilder = QuestionsCompanion Function({
@@ -1888,35 +2208,54 @@ class $$QuestionsTableFilterComposer
     super.$removeJoinBuilderFromRootComposer,
   });
   ColumnFilters<String> get id => $composableBuilder(
-      column: $table.id, builder: (column) => ColumnFilters(column));
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get exam => $composableBuilder(
-      column: $table.exam, builder: (column) => ColumnFilters(column));
+    column: $table.exam,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get subjectId => $composableBuilder(
-      column: $table.subjectId, builder: (column) => ColumnFilters(column));
+    column: $table.subjectId,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get topic => $composableBuilder(
-      column: $table.topic, builder: (column) => ColumnFilters(column));
+    column: $table.topic,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get prompt => $composableBuilder(
-      column: $table.prompt, builder: (column) => ColumnFilters(column));
+    column: $table.prompt,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get optionsJson => $composableBuilder(
-      column: $table.optionsJson, builder: (column) => ColumnFilters(column));
+    column: $table.optionsJson,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get correctOptionId => $composableBuilder(
-      column: $table.correctOptionId,
-      builder: (column) => ColumnFilters(column));
+    column: $table.correctOptionId,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get explanation => $composableBuilder(
-      column: $table.explanation, builder: (column) => ColumnFilters(column));
+    column: $table.explanation,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get sourceLabel => $composableBuilder(
-      column: $table.sourceLabel, builder: (column) => ColumnFilters(column));
+    column: $table.sourceLabel,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<int> get schemaVersion => $composableBuilder(
-      column: $table.schemaVersion, builder: (column) => ColumnFilters(column));
+    column: $table.schemaVersion,
+    builder: (column) => ColumnFilters(column),
+  );
 }
 
 class $$QuestionsTableOrderingComposer
@@ -1929,36 +2268,54 @@ class $$QuestionsTableOrderingComposer
     super.$removeJoinBuilderFromRootComposer,
   });
   ColumnOrderings<String> get id => $composableBuilder(
-      column: $table.id, builder: (column) => ColumnOrderings(column));
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get exam => $composableBuilder(
-      column: $table.exam, builder: (column) => ColumnOrderings(column));
+    column: $table.exam,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get subjectId => $composableBuilder(
-      column: $table.subjectId, builder: (column) => ColumnOrderings(column));
+    column: $table.subjectId,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get topic => $composableBuilder(
-      column: $table.topic, builder: (column) => ColumnOrderings(column));
+    column: $table.topic,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get prompt => $composableBuilder(
-      column: $table.prompt, builder: (column) => ColumnOrderings(column));
+    column: $table.prompt,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get optionsJson => $composableBuilder(
-      column: $table.optionsJson, builder: (column) => ColumnOrderings(column));
+    column: $table.optionsJson,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get correctOptionId => $composableBuilder(
-      column: $table.correctOptionId,
-      builder: (column) => ColumnOrderings(column));
+    column: $table.correctOptionId,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get explanation => $composableBuilder(
-      column: $table.explanation, builder: (column) => ColumnOrderings(column));
+    column: $table.explanation,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get sourceLabel => $composableBuilder(
-      column: $table.sourceLabel, builder: (column) => ColumnOrderings(column));
+    column: $table.sourceLabel,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<int> get schemaVersion => $composableBuilder(
-      column: $table.schemaVersion,
-      builder: (column) => ColumnOrderings(column));
+    column: $table.schemaVersion,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$QuestionsTableAnnotationComposer
@@ -1986,35 +2343,49 @@ class $$QuestionsTableAnnotationComposer
       $composableBuilder(column: $table.prompt, builder: (column) => column);
 
   GeneratedColumn<String> get optionsJson => $composableBuilder(
-      column: $table.optionsJson, builder: (column) => column);
+    column: $table.optionsJson,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<String> get correctOptionId => $composableBuilder(
-      column: $table.correctOptionId, builder: (column) => column);
+    column: $table.correctOptionId,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<String> get explanation => $composableBuilder(
-      column: $table.explanation, builder: (column) => column);
+    column: $table.explanation,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<String> get sourceLabel => $composableBuilder(
-      column: $table.sourceLabel, builder: (column) => column);
+    column: $table.sourceLabel,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<int> get schemaVersion => $composableBuilder(
-      column: $table.schemaVersion, builder: (column) => column);
+    column: $table.schemaVersion,
+    builder: (column) => column,
+  );
 }
 
-class $$QuestionsTableTableManager extends RootTableManager<
-    _$AppDatabase,
-    $QuestionsTable,
-    Question,
-    $$QuestionsTableFilterComposer,
-    $$QuestionsTableOrderingComposer,
-    $$QuestionsTableAnnotationComposer,
-    $$QuestionsTableCreateCompanionBuilder,
-    $$QuestionsTableUpdateCompanionBuilder,
-    (Question, BaseReferences<_$AppDatabase, $QuestionsTable, Question>),
-    Question,
-    PrefetchHooks Function()> {
+class $$QuestionsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $QuestionsTable,
+          Question,
+          $$QuestionsTableFilterComposer,
+          $$QuestionsTableOrderingComposer,
+          $$QuestionsTableAnnotationComposer,
+          $$QuestionsTableCreateCompanionBuilder,
+          $$QuestionsTableUpdateCompanionBuilder,
+          (Question, BaseReferences<_$AppDatabase, $QuestionsTable, Question>),
+          Question,
+          PrefetchHooks Function()
+        > {
   $$QuestionsTableTableManager(_$AppDatabase db, $QuestionsTable table)
-      : super(TableManagerState(
+    : super(
+        TableManagerState(
           db: db,
           table: table,
           createFilteringComposer: () =>
@@ -2023,107 +2394,110 @@ class $$QuestionsTableTableManager extends RootTableManager<
               $$QuestionsTableOrderingComposer($db: db, $table: table),
           createComputedFieldComposer: () =>
               $$QuestionsTableAnnotationComposer($db: db, $table: table),
-          updateCompanionCallback: ({
-            Value<String> id = const Value.absent(),
-            Value<String> exam = const Value.absent(),
-            Value<String> subjectId = const Value.absent(),
-            Value<String> topic = const Value.absent(),
-            Value<String> prompt = const Value.absent(),
-            Value<String> optionsJson = const Value.absent(),
-            Value<String> correctOptionId = const Value.absent(),
-            Value<String> explanation = const Value.absent(),
-            Value<String> sourceLabel = const Value.absent(),
-            Value<int> schemaVersion = const Value.absent(),
-            Value<int> rowid = const Value.absent(),
-          }) =>
-              QuestionsCompanion(
-            id: id,
-            exam: exam,
-            subjectId: subjectId,
-            topic: topic,
-            prompt: prompt,
-            optionsJson: optionsJson,
-            correctOptionId: correctOptionId,
-            explanation: explanation,
-            sourceLabel: sourceLabel,
-            schemaVersion: schemaVersion,
-            rowid: rowid,
-          ),
-          createCompanionCallback: ({
-            required String id,
-            Value<String> exam = const Value.absent(),
-            required String subjectId,
-            required String topic,
-            required String prompt,
-            required String optionsJson,
-            required String correctOptionId,
-            required String explanation,
-            required String sourceLabel,
-            Value<int> schemaVersion = const Value.absent(),
-            Value<int> rowid = const Value.absent(),
-          }) =>
-              QuestionsCompanion.insert(
-            id: id,
-            exam: exam,
-            subjectId: subjectId,
-            topic: topic,
-            prompt: prompt,
-            optionsJson: optionsJson,
-            correctOptionId: correctOptionId,
-            explanation: explanation,
-            sourceLabel: sourceLabel,
-            schemaVersion: schemaVersion,
-            rowid: rowid,
-          ),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> exam = const Value.absent(),
+                Value<String> subjectId = const Value.absent(),
+                Value<String> topic = const Value.absent(),
+                Value<String> prompt = const Value.absent(),
+                Value<String> optionsJson = const Value.absent(),
+                Value<String> correctOptionId = const Value.absent(),
+                Value<String> explanation = const Value.absent(),
+                Value<String> sourceLabel = const Value.absent(),
+                Value<int> schemaVersion = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => QuestionsCompanion(
+                id: id,
+                exam: exam,
+                subjectId: subjectId,
+                topic: topic,
+                prompt: prompt,
+                optionsJson: optionsJson,
+                correctOptionId: correctOptionId,
+                explanation: explanation,
+                sourceLabel: sourceLabel,
+                schemaVersion: schemaVersion,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                Value<String> exam = const Value.absent(),
+                required String subjectId,
+                required String topic,
+                required String prompt,
+                required String optionsJson,
+                required String correctOptionId,
+                required String explanation,
+                required String sourceLabel,
+                Value<int> schemaVersion = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => QuestionsCompanion.insert(
+                id: id,
+                exam: exam,
+                subjectId: subjectId,
+                topic: topic,
+                prompt: prompt,
+                optionsJson: optionsJson,
+                correctOptionId: correctOptionId,
+                explanation: explanation,
+                sourceLabel: sourceLabel,
+                schemaVersion: schemaVersion,
+                rowid: rowid,
+              ),
           withReferenceMapper: (p0) => p0
               .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
               .toList(),
           prefetchHooksCallback: null,
-        ));
+        ),
+      );
 }
 
-typedef $$QuestionsTableProcessedTableManager = ProcessedTableManager<
-    _$AppDatabase,
-    $QuestionsTable,
-    Question,
-    $$QuestionsTableFilterComposer,
-    $$QuestionsTableOrderingComposer,
-    $$QuestionsTableAnnotationComposer,
-    $$QuestionsTableCreateCompanionBuilder,
-    $$QuestionsTableUpdateCompanionBuilder,
-    (Question, BaseReferences<_$AppDatabase, $QuestionsTable, Question>),
-    Question,
-    PrefetchHooks Function()>;
-typedef $$StudySessionsTableCreateCompanionBuilder = StudySessionsCompanion
-    Function({
-  required String id,
-  required int startedAtMs,
-  required int updatedAtMs,
-  Value<int> currentIndex,
-  Value<String> status,
-  Value<String> mode,
-  Value<int?> deadlineAtMs,
-  Value<int?> pomodoroFocusSeconds,
-  Value<int?> pomodoroBreakSeconds,
-  Value<String?> pomodoroPhase,
-  Value<int> pomodoroCyclesCompleted,
-  Value<int> rowid,
-});
-typedef $$StudySessionsTableUpdateCompanionBuilder = StudySessionsCompanion
-    Function({
-  Value<String> id,
-  Value<int> startedAtMs,
-  Value<int> updatedAtMs,
-  Value<int> currentIndex,
-  Value<String> status,
-  Value<String> mode,
-  Value<int?> deadlineAtMs,
-  Value<int?> pomodoroFocusSeconds,
-  Value<int?> pomodoroBreakSeconds,
-  Value<String?> pomodoroPhase,
-  Value<int> pomodoroCyclesCompleted,
-  Value<int> rowid,
-});
+typedef $$QuestionsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $QuestionsTable,
+      Question,
+      $$QuestionsTableFilterComposer,
+      $$QuestionsTableOrderingComposer,
+      $$QuestionsTableAnnotationComposer,
+      $$QuestionsTableCreateCompanionBuilder,
+      $$QuestionsTableUpdateCompanionBuilder,
+      (Question, BaseReferences<_$AppDatabase, $QuestionsTable, Question>),
+      Question,
+      PrefetchHooks Function()
+    >;
+typedef $$StudySessionsTableCreateCompanionBuilder =
+    StudySessionsCompanion Function({
+      required String id,
+      required int startedAtMs,
+      required int updatedAtMs,
+      Value<int> currentIndex,
+      Value<String> status,
+      Value<String> mode,
+      Value<int?> deadlineAtMs,
+      Value<int?> pomodoroFocusSeconds,
+      Value<int?> pomodoroBreakSeconds,
+      Value<String?> pomodoroPhase,
+      Value<int> pomodoroCyclesCompleted,
+      Value<int> rowid,
+    });
+typedef $$StudySessionsTableUpdateCompanionBuilder =
+    StudySessionsCompanion Function({
+      Value<String> id,
+      Value<int> startedAtMs,
+      Value<int> updatedAtMs,
+      Value<int> currentIndex,
+      Value<String> status,
+      Value<String> mode,
+      Value<int?> deadlineAtMs,
+      Value<int?> pomodoroFocusSeconds,
+      Value<int?> pomodoroBreakSeconds,
+      Value<String?> pomodoroPhase,
+      Value<int> pomodoroCyclesCompleted,
+      Value<int> rowid,
+    });
 
 class $$StudySessionsTableFilterComposer
     extends Composer<_$AppDatabase, $StudySessionsTable> {
@@ -2135,40 +2509,59 @@ class $$StudySessionsTableFilterComposer
     super.$removeJoinBuilderFromRootComposer,
   });
   ColumnFilters<String> get id => $composableBuilder(
-      column: $table.id, builder: (column) => ColumnFilters(column));
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<int> get startedAtMs => $composableBuilder(
-      column: $table.startedAtMs, builder: (column) => ColumnFilters(column));
+    column: $table.startedAtMs,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<int> get updatedAtMs => $composableBuilder(
-      column: $table.updatedAtMs, builder: (column) => ColumnFilters(column));
+    column: $table.updatedAtMs,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<int> get currentIndex => $composableBuilder(
-      column: $table.currentIndex, builder: (column) => ColumnFilters(column));
+    column: $table.currentIndex,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get status => $composableBuilder(
-      column: $table.status, builder: (column) => ColumnFilters(column));
+    column: $table.status,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get mode => $composableBuilder(
-      column: $table.mode, builder: (column) => ColumnFilters(column));
+    column: $table.mode,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<int> get deadlineAtMs => $composableBuilder(
-      column: $table.deadlineAtMs, builder: (column) => ColumnFilters(column));
+    column: $table.deadlineAtMs,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<int> get pomodoroFocusSeconds => $composableBuilder(
-      column: $table.pomodoroFocusSeconds,
-      builder: (column) => ColumnFilters(column));
+    column: $table.pomodoroFocusSeconds,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<int> get pomodoroBreakSeconds => $composableBuilder(
-      column: $table.pomodoroBreakSeconds,
-      builder: (column) => ColumnFilters(column));
+    column: $table.pomodoroBreakSeconds,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get pomodoroPhase => $composableBuilder(
-      column: $table.pomodoroPhase, builder: (column) => ColumnFilters(column));
+    column: $table.pomodoroPhase,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<int> get pomodoroCyclesCompleted => $composableBuilder(
-      column: $table.pomodoroCyclesCompleted,
-      builder: (column) => ColumnFilters(column));
+    column: $table.pomodoroCyclesCompleted,
+    builder: (column) => ColumnFilters(column),
+  );
 }
 
 class $$StudySessionsTableOrderingComposer
@@ -2181,43 +2574,59 @@ class $$StudySessionsTableOrderingComposer
     super.$removeJoinBuilderFromRootComposer,
   });
   ColumnOrderings<String> get id => $composableBuilder(
-      column: $table.id, builder: (column) => ColumnOrderings(column));
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<int> get startedAtMs => $composableBuilder(
-      column: $table.startedAtMs, builder: (column) => ColumnOrderings(column));
+    column: $table.startedAtMs,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<int> get updatedAtMs => $composableBuilder(
-      column: $table.updatedAtMs, builder: (column) => ColumnOrderings(column));
+    column: $table.updatedAtMs,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<int> get currentIndex => $composableBuilder(
-      column: $table.currentIndex,
-      builder: (column) => ColumnOrderings(column));
+    column: $table.currentIndex,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get status => $composableBuilder(
-      column: $table.status, builder: (column) => ColumnOrderings(column));
+    column: $table.status,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get mode => $composableBuilder(
-      column: $table.mode, builder: (column) => ColumnOrderings(column));
+    column: $table.mode,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<int> get deadlineAtMs => $composableBuilder(
-      column: $table.deadlineAtMs,
-      builder: (column) => ColumnOrderings(column));
+    column: $table.deadlineAtMs,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<int> get pomodoroFocusSeconds => $composableBuilder(
-      column: $table.pomodoroFocusSeconds,
-      builder: (column) => ColumnOrderings(column));
+    column: $table.pomodoroFocusSeconds,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<int> get pomodoroBreakSeconds => $composableBuilder(
-      column: $table.pomodoroBreakSeconds,
-      builder: (column) => ColumnOrderings(column));
+    column: $table.pomodoroBreakSeconds,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get pomodoroPhase => $composableBuilder(
-      column: $table.pomodoroPhase,
-      builder: (column) => ColumnOrderings(column));
+    column: $table.pomodoroPhase,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<int> get pomodoroCyclesCompleted => $composableBuilder(
-      column: $table.pomodoroCyclesCompleted,
-      builder: (column) => ColumnOrderings(column));
+    column: $table.pomodoroCyclesCompleted,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$StudySessionsTableAnnotationComposer
@@ -2233,13 +2642,19 @@ class $$StudySessionsTableAnnotationComposer
       $composableBuilder(column: $table.id, builder: (column) => column);
 
   GeneratedColumn<int> get startedAtMs => $composableBuilder(
-      column: $table.startedAtMs, builder: (column) => column);
+    column: $table.startedAtMs,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<int> get updatedAtMs => $composableBuilder(
-      column: $table.updatedAtMs, builder: (column) => column);
+    column: $table.updatedAtMs,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<int> get currentIndex => $composableBuilder(
-      column: $table.currentIndex, builder: (column) => column);
+    column: $table.currentIndex,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<String> get status =>
       $composableBuilder(column: $table.status, builder: (column) => column);
@@ -2248,38 +2663,52 @@ class $$StudySessionsTableAnnotationComposer
       $composableBuilder(column: $table.mode, builder: (column) => column);
 
   GeneratedColumn<int> get deadlineAtMs => $composableBuilder(
-      column: $table.deadlineAtMs, builder: (column) => column);
+    column: $table.deadlineAtMs,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<int> get pomodoroFocusSeconds => $composableBuilder(
-      column: $table.pomodoroFocusSeconds, builder: (column) => column);
+    column: $table.pomodoroFocusSeconds,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<int> get pomodoroBreakSeconds => $composableBuilder(
-      column: $table.pomodoroBreakSeconds, builder: (column) => column);
+    column: $table.pomodoroBreakSeconds,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<String> get pomodoroPhase => $composableBuilder(
-      column: $table.pomodoroPhase, builder: (column) => column);
+    column: $table.pomodoroPhase,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<int> get pomodoroCyclesCompleted => $composableBuilder(
-      column: $table.pomodoroCyclesCompleted, builder: (column) => column);
+    column: $table.pomodoroCyclesCompleted,
+    builder: (column) => column,
+  );
 }
 
-class $$StudySessionsTableTableManager extends RootTableManager<
-    _$AppDatabase,
-    $StudySessionsTable,
-    StudySession,
-    $$StudySessionsTableFilterComposer,
-    $$StudySessionsTableOrderingComposer,
-    $$StudySessionsTableAnnotationComposer,
-    $$StudySessionsTableCreateCompanionBuilder,
-    $$StudySessionsTableUpdateCompanionBuilder,
-    (
-      StudySession,
-      BaseReferences<_$AppDatabase, $StudySessionsTable, StudySession>
-    ),
-    StudySession,
-    PrefetchHooks Function()> {
+class $$StudySessionsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $StudySessionsTable,
+          StudySession,
+          $$StudySessionsTableFilterComposer,
+          $$StudySessionsTableOrderingComposer,
+          $$StudySessionsTableAnnotationComposer,
+          $$StudySessionsTableCreateCompanionBuilder,
+          $$StudySessionsTableUpdateCompanionBuilder,
+          (
+            StudySession,
+            BaseReferences<_$AppDatabase, $StudySessionsTable, StudySession>,
+          ),
+          StudySession,
+          PrefetchHooks Function()
+        > {
   $$StudySessionsTableTableManager(_$AppDatabase db, $StudySessionsTable table)
-      : super(TableManagerState(
+    : super(
+        TableManagerState(
           db: db,
           table: table,
           createFilteringComposer: () =>
@@ -2288,98 +2717,101 @@ class $$StudySessionsTableTableManager extends RootTableManager<
               $$StudySessionsTableOrderingComposer($db: db, $table: table),
           createComputedFieldComposer: () =>
               $$StudySessionsTableAnnotationComposer($db: db, $table: table),
-          updateCompanionCallback: ({
-            Value<String> id = const Value.absent(),
-            Value<int> startedAtMs = const Value.absent(),
-            Value<int> updatedAtMs = const Value.absent(),
-            Value<int> currentIndex = const Value.absent(),
-            Value<String> status = const Value.absent(),
-            Value<String> mode = const Value.absent(),
-            Value<int?> deadlineAtMs = const Value.absent(),
-            Value<int?> pomodoroFocusSeconds = const Value.absent(),
-            Value<int?> pomodoroBreakSeconds = const Value.absent(),
-            Value<String?> pomodoroPhase = const Value.absent(),
-            Value<int> pomodoroCyclesCompleted = const Value.absent(),
-            Value<int> rowid = const Value.absent(),
-          }) =>
-              StudySessionsCompanion(
-            id: id,
-            startedAtMs: startedAtMs,
-            updatedAtMs: updatedAtMs,
-            currentIndex: currentIndex,
-            status: status,
-            mode: mode,
-            deadlineAtMs: deadlineAtMs,
-            pomodoroFocusSeconds: pomodoroFocusSeconds,
-            pomodoroBreakSeconds: pomodoroBreakSeconds,
-            pomodoroPhase: pomodoroPhase,
-            pomodoroCyclesCompleted: pomodoroCyclesCompleted,
-            rowid: rowid,
-          ),
-          createCompanionCallback: ({
-            required String id,
-            required int startedAtMs,
-            required int updatedAtMs,
-            Value<int> currentIndex = const Value.absent(),
-            Value<String> status = const Value.absent(),
-            Value<String> mode = const Value.absent(),
-            Value<int?> deadlineAtMs = const Value.absent(),
-            Value<int?> pomodoroFocusSeconds = const Value.absent(),
-            Value<int?> pomodoroBreakSeconds = const Value.absent(),
-            Value<String?> pomodoroPhase = const Value.absent(),
-            Value<int> pomodoroCyclesCompleted = const Value.absent(),
-            Value<int> rowid = const Value.absent(),
-          }) =>
-              StudySessionsCompanion.insert(
-            id: id,
-            startedAtMs: startedAtMs,
-            updatedAtMs: updatedAtMs,
-            currentIndex: currentIndex,
-            status: status,
-            mode: mode,
-            deadlineAtMs: deadlineAtMs,
-            pomodoroFocusSeconds: pomodoroFocusSeconds,
-            pomodoroBreakSeconds: pomodoroBreakSeconds,
-            pomodoroPhase: pomodoroPhase,
-            pomodoroCyclesCompleted: pomodoroCyclesCompleted,
-            rowid: rowid,
-          ),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<int> startedAtMs = const Value.absent(),
+                Value<int> updatedAtMs = const Value.absent(),
+                Value<int> currentIndex = const Value.absent(),
+                Value<String> status = const Value.absent(),
+                Value<String> mode = const Value.absent(),
+                Value<int?> deadlineAtMs = const Value.absent(),
+                Value<int?> pomodoroFocusSeconds = const Value.absent(),
+                Value<int?> pomodoroBreakSeconds = const Value.absent(),
+                Value<String?> pomodoroPhase = const Value.absent(),
+                Value<int> pomodoroCyclesCompleted = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => StudySessionsCompanion(
+                id: id,
+                startedAtMs: startedAtMs,
+                updatedAtMs: updatedAtMs,
+                currentIndex: currentIndex,
+                status: status,
+                mode: mode,
+                deadlineAtMs: deadlineAtMs,
+                pomodoroFocusSeconds: pomodoroFocusSeconds,
+                pomodoroBreakSeconds: pomodoroBreakSeconds,
+                pomodoroPhase: pomodoroPhase,
+                pomodoroCyclesCompleted: pomodoroCyclesCompleted,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required int startedAtMs,
+                required int updatedAtMs,
+                Value<int> currentIndex = const Value.absent(),
+                Value<String> status = const Value.absent(),
+                Value<String> mode = const Value.absent(),
+                Value<int?> deadlineAtMs = const Value.absent(),
+                Value<int?> pomodoroFocusSeconds = const Value.absent(),
+                Value<int?> pomodoroBreakSeconds = const Value.absent(),
+                Value<String?> pomodoroPhase = const Value.absent(),
+                Value<int> pomodoroCyclesCompleted = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => StudySessionsCompanion.insert(
+                id: id,
+                startedAtMs: startedAtMs,
+                updatedAtMs: updatedAtMs,
+                currentIndex: currentIndex,
+                status: status,
+                mode: mode,
+                deadlineAtMs: deadlineAtMs,
+                pomodoroFocusSeconds: pomodoroFocusSeconds,
+                pomodoroBreakSeconds: pomodoroBreakSeconds,
+                pomodoroPhase: pomodoroPhase,
+                pomodoroCyclesCompleted: pomodoroCyclesCompleted,
+                rowid: rowid,
+              ),
           withReferenceMapper: (p0) => p0
               .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
               .toList(),
           prefetchHooksCallback: null,
-        ));
+        ),
+      );
 }
 
-typedef $$StudySessionsTableProcessedTableManager = ProcessedTableManager<
-    _$AppDatabase,
-    $StudySessionsTable,
-    StudySession,
-    $$StudySessionsTableFilterComposer,
-    $$StudySessionsTableOrderingComposer,
-    $$StudySessionsTableAnnotationComposer,
-    $$StudySessionsTableCreateCompanionBuilder,
-    $$StudySessionsTableUpdateCompanionBuilder,
-    (
+typedef $$StudySessionsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $StudySessionsTable,
       StudySession,
-      BaseReferences<_$AppDatabase, $StudySessionsTable, StudySession>
-    ),
-    StudySession,
-    PrefetchHooks Function()>;
-typedef $$SessionQuestionsTableCreateCompanionBuilder
-    = SessionQuestionsCompanion Function({
-  required String sessionId,
-  required String questionId,
-  required int position,
-  Value<int> rowid,
-});
-typedef $$SessionQuestionsTableUpdateCompanionBuilder
-    = SessionQuestionsCompanion Function({
-  Value<String> sessionId,
-  Value<String> questionId,
-  Value<int> position,
-  Value<int> rowid,
-});
+      $$StudySessionsTableFilterComposer,
+      $$StudySessionsTableOrderingComposer,
+      $$StudySessionsTableAnnotationComposer,
+      $$StudySessionsTableCreateCompanionBuilder,
+      $$StudySessionsTableUpdateCompanionBuilder,
+      (
+        StudySession,
+        BaseReferences<_$AppDatabase, $StudySessionsTable, StudySession>,
+      ),
+      StudySession,
+      PrefetchHooks Function()
+    >;
+typedef $$SessionQuestionsTableCreateCompanionBuilder =
+    SessionQuestionsCompanion Function({
+      required String sessionId,
+      required String questionId,
+      required int position,
+      Value<int> rowid,
+    });
+typedef $$SessionQuestionsTableUpdateCompanionBuilder =
+    SessionQuestionsCompanion Function({
+      Value<String> sessionId,
+      Value<String> questionId,
+      Value<int> position,
+      Value<int> rowid,
+    });
 
 class $$SessionQuestionsTableFilterComposer
     extends Composer<_$AppDatabase, $SessionQuestionsTable> {
@@ -2391,13 +2823,19 @@ class $$SessionQuestionsTableFilterComposer
     super.$removeJoinBuilderFromRootComposer,
   });
   ColumnFilters<String> get sessionId => $composableBuilder(
-      column: $table.sessionId, builder: (column) => ColumnFilters(column));
+    column: $table.sessionId,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get questionId => $composableBuilder(
-      column: $table.questionId, builder: (column) => ColumnFilters(column));
+    column: $table.questionId,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<int> get position => $composableBuilder(
-      column: $table.position, builder: (column) => ColumnFilters(column));
+    column: $table.position,
+    builder: (column) => ColumnFilters(column),
+  );
 }
 
 class $$SessionQuestionsTableOrderingComposer
@@ -2410,13 +2848,19 @@ class $$SessionQuestionsTableOrderingComposer
     super.$removeJoinBuilderFromRootComposer,
   });
   ColumnOrderings<String> get sessionId => $composableBuilder(
-      column: $table.sessionId, builder: (column) => ColumnOrderings(column));
+    column: $table.sessionId,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get questionId => $composableBuilder(
-      column: $table.questionId, builder: (column) => ColumnOrderings(column));
+    column: $table.questionId,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<int> get position => $composableBuilder(
-      column: $table.position, builder: (column) => ColumnOrderings(column));
+    column: $table.position,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$SessionQuestionsTableAnnotationComposer
@@ -2432,30 +2876,41 @@ class $$SessionQuestionsTableAnnotationComposer
       $composableBuilder(column: $table.sessionId, builder: (column) => column);
 
   GeneratedColumn<String> get questionId => $composableBuilder(
-      column: $table.questionId, builder: (column) => column);
+    column: $table.questionId,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<int> get position =>
       $composableBuilder(column: $table.position, builder: (column) => column);
 }
 
-class $$SessionQuestionsTableTableManager extends RootTableManager<
-    _$AppDatabase,
-    $SessionQuestionsTable,
-    SessionQuestion,
-    $$SessionQuestionsTableFilterComposer,
-    $$SessionQuestionsTableOrderingComposer,
-    $$SessionQuestionsTableAnnotationComposer,
-    $$SessionQuestionsTableCreateCompanionBuilder,
-    $$SessionQuestionsTableUpdateCompanionBuilder,
-    (
-      SessionQuestion,
-      BaseReferences<_$AppDatabase, $SessionQuestionsTable, SessionQuestion>
-    ),
-    SessionQuestion,
-    PrefetchHooks Function()> {
+class $$SessionQuestionsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $SessionQuestionsTable,
+          SessionQuestion,
+          $$SessionQuestionsTableFilterComposer,
+          $$SessionQuestionsTableOrderingComposer,
+          $$SessionQuestionsTableAnnotationComposer,
+          $$SessionQuestionsTableCreateCompanionBuilder,
+          $$SessionQuestionsTableUpdateCompanionBuilder,
+          (
+            SessionQuestion,
+            BaseReferences<
+              _$AppDatabase,
+              $SessionQuestionsTable,
+              SessionQuestion
+            >,
+          ),
+          SessionQuestion,
+          PrefetchHooks Function()
+        > {
   $$SessionQuestionsTableTableManager(
-      _$AppDatabase db, $SessionQuestionsTable table)
-      : super(TableManagerState(
+    _$AppDatabase db,
+    $SessionQuestionsTable table,
+  ) : super(
+        TableManagerState(
           db: db,
           table: table,
           createFilteringComposer: () =>
@@ -2464,68 +2919,71 @@ class $$SessionQuestionsTableTableManager extends RootTableManager<
               $$SessionQuestionsTableOrderingComposer($db: db, $table: table),
           createComputedFieldComposer: () =>
               $$SessionQuestionsTableAnnotationComposer($db: db, $table: table),
-          updateCompanionCallback: ({
-            Value<String> sessionId = const Value.absent(),
-            Value<String> questionId = const Value.absent(),
-            Value<int> position = const Value.absent(),
-            Value<int> rowid = const Value.absent(),
-          }) =>
-              SessionQuestionsCompanion(
-            sessionId: sessionId,
-            questionId: questionId,
-            position: position,
-            rowid: rowid,
-          ),
-          createCompanionCallback: ({
-            required String sessionId,
-            required String questionId,
-            required int position,
-            Value<int> rowid = const Value.absent(),
-          }) =>
-              SessionQuestionsCompanion.insert(
-            sessionId: sessionId,
-            questionId: questionId,
-            position: position,
-            rowid: rowid,
-          ),
+          updateCompanionCallback:
+              ({
+                Value<String> sessionId = const Value.absent(),
+                Value<String> questionId = const Value.absent(),
+                Value<int> position = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => SessionQuestionsCompanion(
+                sessionId: sessionId,
+                questionId: questionId,
+                position: position,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String sessionId,
+                required String questionId,
+                required int position,
+                Value<int> rowid = const Value.absent(),
+              }) => SessionQuestionsCompanion.insert(
+                sessionId: sessionId,
+                questionId: questionId,
+                position: position,
+                rowid: rowid,
+              ),
           withReferenceMapper: (p0) => p0
               .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
               .toList(),
           prefetchHooksCallback: null,
-        ));
+        ),
+      );
 }
 
-typedef $$SessionQuestionsTableProcessedTableManager = ProcessedTableManager<
-    _$AppDatabase,
-    $SessionQuestionsTable,
-    SessionQuestion,
-    $$SessionQuestionsTableFilterComposer,
-    $$SessionQuestionsTableOrderingComposer,
-    $$SessionQuestionsTableAnnotationComposer,
-    $$SessionQuestionsTableCreateCompanionBuilder,
-    $$SessionQuestionsTableUpdateCompanionBuilder,
-    (
+typedef $$SessionQuestionsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $SessionQuestionsTable,
       SessionQuestion,
-      BaseReferences<_$AppDatabase, $SessionQuestionsTable, SessionQuestion>
-    ),
-    SessionQuestion,
-    PrefetchHooks Function()>;
-typedef $$SessionAnswersTableCreateCompanionBuilder = SessionAnswersCompanion
-    Function({
-  required String sessionId,
-  required String questionId,
-  Value<String?> selectedOptionId,
-  required int updatedAtMs,
-  Value<int> rowid,
-});
-typedef $$SessionAnswersTableUpdateCompanionBuilder = SessionAnswersCompanion
-    Function({
-  Value<String> sessionId,
-  Value<String> questionId,
-  Value<String?> selectedOptionId,
-  Value<int> updatedAtMs,
-  Value<int> rowid,
-});
+      $$SessionQuestionsTableFilterComposer,
+      $$SessionQuestionsTableOrderingComposer,
+      $$SessionQuestionsTableAnnotationComposer,
+      $$SessionQuestionsTableCreateCompanionBuilder,
+      $$SessionQuestionsTableUpdateCompanionBuilder,
+      (
+        SessionQuestion,
+        BaseReferences<_$AppDatabase, $SessionQuestionsTable, SessionQuestion>,
+      ),
+      SessionQuestion,
+      PrefetchHooks Function()
+    >;
+typedef $$SessionAnswersTableCreateCompanionBuilder =
+    SessionAnswersCompanion Function({
+      required String sessionId,
+      required String questionId,
+      Value<String?> selectedOptionId,
+      required int updatedAtMs,
+      Value<int> rowid,
+    });
+typedef $$SessionAnswersTableUpdateCompanionBuilder =
+    SessionAnswersCompanion Function({
+      Value<String> sessionId,
+      Value<String> questionId,
+      Value<String?> selectedOptionId,
+      Value<int> updatedAtMs,
+      Value<int> rowid,
+    });
 
 class $$SessionAnswersTableFilterComposer
     extends Composer<_$AppDatabase, $SessionAnswersTable> {
@@ -2537,17 +2995,24 @@ class $$SessionAnswersTableFilterComposer
     super.$removeJoinBuilderFromRootComposer,
   });
   ColumnFilters<String> get sessionId => $composableBuilder(
-      column: $table.sessionId, builder: (column) => ColumnFilters(column));
+    column: $table.sessionId,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get questionId => $composableBuilder(
-      column: $table.questionId, builder: (column) => ColumnFilters(column));
+    column: $table.questionId,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get selectedOptionId => $composableBuilder(
-      column: $table.selectedOptionId,
-      builder: (column) => ColumnFilters(column));
+    column: $table.selectedOptionId,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<int> get updatedAtMs => $composableBuilder(
-      column: $table.updatedAtMs, builder: (column) => ColumnFilters(column));
+    column: $table.updatedAtMs,
+    builder: (column) => ColumnFilters(column),
+  );
 }
 
 class $$SessionAnswersTableOrderingComposer
@@ -2560,17 +3025,24 @@ class $$SessionAnswersTableOrderingComposer
     super.$removeJoinBuilderFromRootComposer,
   });
   ColumnOrderings<String> get sessionId => $composableBuilder(
-      column: $table.sessionId, builder: (column) => ColumnOrderings(column));
+    column: $table.sessionId,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get questionId => $composableBuilder(
-      column: $table.questionId, builder: (column) => ColumnOrderings(column));
+    column: $table.questionId,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get selectedOptionId => $composableBuilder(
-      column: $table.selectedOptionId,
-      builder: (column) => ColumnOrderings(column));
+    column: $table.selectedOptionId,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<int> get updatedAtMs => $composableBuilder(
-      column: $table.updatedAtMs, builder: (column) => ColumnOrderings(column));
+    column: $table.updatedAtMs,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$SessionAnswersTableAnnotationComposer
@@ -2586,33 +3058,44 @@ class $$SessionAnswersTableAnnotationComposer
       $composableBuilder(column: $table.sessionId, builder: (column) => column);
 
   GeneratedColumn<String> get questionId => $composableBuilder(
-      column: $table.questionId, builder: (column) => column);
+    column: $table.questionId,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<String> get selectedOptionId => $composableBuilder(
-      column: $table.selectedOptionId, builder: (column) => column);
+    column: $table.selectedOptionId,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<int> get updatedAtMs => $composableBuilder(
-      column: $table.updatedAtMs, builder: (column) => column);
+    column: $table.updatedAtMs,
+    builder: (column) => column,
+  );
 }
 
-class $$SessionAnswersTableTableManager extends RootTableManager<
-    _$AppDatabase,
-    $SessionAnswersTable,
-    SessionAnswer,
-    $$SessionAnswersTableFilterComposer,
-    $$SessionAnswersTableOrderingComposer,
-    $$SessionAnswersTableAnnotationComposer,
-    $$SessionAnswersTableCreateCompanionBuilder,
-    $$SessionAnswersTableUpdateCompanionBuilder,
-    (
-      SessionAnswer,
-      BaseReferences<_$AppDatabase, $SessionAnswersTable, SessionAnswer>
-    ),
-    SessionAnswer,
-    PrefetchHooks Function()> {
+class $$SessionAnswersTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $SessionAnswersTable,
+          SessionAnswer,
+          $$SessionAnswersTableFilterComposer,
+          $$SessionAnswersTableOrderingComposer,
+          $$SessionAnswersTableAnnotationComposer,
+          $$SessionAnswersTableCreateCompanionBuilder,
+          $$SessionAnswersTableUpdateCompanionBuilder,
+          (
+            SessionAnswer,
+            BaseReferences<_$AppDatabase, $SessionAnswersTable, SessionAnswer>,
+          ),
+          SessionAnswer,
+          PrefetchHooks Function()
+        > {
   $$SessionAnswersTableTableManager(
-      _$AppDatabase db, $SessionAnswersTable table)
-      : super(TableManagerState(
+    _$AppDatabase db,
+    $SessionAnswersTable table,
+  ) : super(
+        TableManagerState(
           db: db,
           table: table,
           createFilteringComposer: () =>
@@ -2621,68 +3104,71 @@ class $$SessionAnswersTableTableManager extends RootTableManager<
               $$SessionAnswersTableOrderingComposer($db: db, $table: table),
           createComputedFieldComposer: () =>
               $$SessionAnswersTableAnnotationComposer($db: db, $table: table),
-          updateCompanionCallback: ({
-            Value<String> sessionId = const Value.absent(),
-            Value<String> questionId = const Value.absent(),
-            Value<String?> selectedOptionId = const Value.absent(),
-            Value<int> updatedAtMs = const Value.absent(),
-            Value<int> rowid = const Value.absent(),
-          }) =>
-              SessionAnswersCompanion(
-            sessionId: sessionId,
-            questionId: questionId,
-            selectedOptionId: selectedOptionId,
-            updatedAtMs: updatedAtMs,
-            rowid: rowid,
-          ),
-          createCompanionCallback: ({
-            required String sessionId,
-            required String questionId,
-            Value<String?> selectedOptionId = const Value.absent(),
-            required int updatedAtMs,
-            Value<int> rowid = const Value.absent(),
-          }) =>
-              SessionAnswersCompanion.insert(
-            sessionId: sessionId,
-            questionId: questionId,
-            selectedOptionId: selectedOptionId,
-            updatedAtMs: updatedAtMs,
-            rowid: rowid,
-          ),
+          updateCompanionCallback:
+              ({
+                Value<String> sessionId = const Value.absent(),
+                Value<String> questionId = const Value.absent(),
+                Value<String?> selectedOptionId = const Value.absent(),
+                Value<int> updatedAtMs = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => SessionAnswersCompanion(
+                sessionId: sessionId,
+                questionId: questionId,
+                selectedOptionId: selectedOptionId,
+                updatedAtMs: updatedAtMs,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String sessionId,
+                required String questionId,
+                Value<String?> selectedOptionId = const Value.absent(),
+                required int updatedAtMs,
+                Value<int> rowid = const Value.absent(),
+              }) => SessionAnswersCompanion.insert(
+                sessionId: sessionId,
+                questionId: questionId,
+                selectedOptionId: selectedOptionId,
+                updatedAtMs: updatedAtMs,
+                rowid: rowid,
+              ),
           withReferenceMapper: (p0) => p0
               .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
               .toList(),
           prefetchHooksCallback: null,
-        ));
+        ),
+      );
 }
 
-typedef $$SessionAnswersTableProcessedTableManager = ProcessedTableManager<
-    _$AppDatabase,
-    $SessionAnswersTable,
-    SessionAnswer,
-    $$SessionAnswersTableFilterComposer,
-    $$SessionAnswersTableOrderingComposer,
-    $$SessionAnswersTableAnnotationComposer,
-    $$SessionAnswersTableCreateCompanionBuilder,
-    $$SessionAnswersTableUpdateCompanionBuilder,
-    (
+typedef $$SessionAnswersTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $SessionAnswersTable,
       SessionAnswer,
-      BaseReferences<_$AppDatabase, $SessionAnswersTable, SessionAnswer>
-    ),
-    SessionAnswer,
-    PrefetchHooks Function()>;
-typedef $$AppSettingsTableCreateCompanionBuilder = AppSettingsCompanion
-    Function({
-  required String key,
-  required String value,
-  Value<int> rowid,
-});
-typedef $$AppSettingsTableUpdateCompanionBuilder = AppSettingsCompanion
-    Function({
-  Value<String> key,
-  Value<String> value,
-  Value<int> rowid,
-});
+      $$SessionAnswersTableFilterComposer,
+      $$SessionAnswersTableOrderingComposer,
+      $$SessionAnswersTableAnnotationComposer,
+      $$SessionAnswersTableCreateCompanionBuilder,
+      $$SessionAnswersTableUpdateCompanionBuilder,
+      (
+        SessionAnswer,
+        BaseReferences<_$AppDatabase, $SessionAnswersTable, SessionAnswer>,
+      ),
+      SessionAnswer,
+      PrefetchHooks Function()
+    >;
+typedef $$AppSettingsTableCreateCompanionBuilder =
+    AppSettingsCompanion Function({
+      required String key,
+      required String value,
+      Value<int> rowid,
+    });
+typedef $$AppSettingsTableUpdateCompanionBuilder =
+    AppSettingsCompanion Function({
+      Value<String> key,
+      Value<String> value,
+      Value<int> rowid,
+    });
 
 class $$AppSettingsTableFilterComposer
     extends Composer<_$AppDatabase, $AppSettingsTable> {
@@ -2694,10 +3180,14 @@ class $$AppSettingsTableFilterComposer
     super.$removeJoinBuilderFromRootComposer,
   });
   ColumnFilters<String> get key => $composableBuilder(
-      column: $table.key, builder: (column) => ColumnFilters(column));
+    column: $table.key,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get value => $composableBuilder(
-      column: $table.value, builder: (column) => ColumnFilters(column));
+    column: $table.value,
+    builder: (column) => ColumnFilters(column),
+  );
 }
 
 class $$AppSettingsTableOrderingComposer
@@ -2710,10 +3200,14 @@ class $$AppSettingsTableOrderingComposer
     super.$removeJoinBuilderFromRootComposer,
   });
   ColumnOrderings<String> get key => $composableBuilder(
-      column: $table.key, builder: (column) => ColumnOrderings(column));
+    column: $table.key,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get value => $composableBuilder(
-      column: $table.value, builder: (column) => ColumnOrderings(column));
+    column: $table.value,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$AppSettingsTableAnnotationComposer
@@ -2732,20 +3226,27 @@ class $$AppSettingsTableAnnotationComposer
       $composableBuilder(column: $table.value, builder: (column) => column);
 }
 
-class $$AppSettingsTableTableManager extends RootTableManager<
-    _$AppDatabase,
-    $AppSettingsTable,
-    AppSetting,
-    $$AppSettingsTableFilterComposer,
-    $$AppSettingsTableOrderingComposer,
-    $$AppSettingsTableAnnotationComposer,
-    $$AppSettingsTableCreateCompanionBuilder,
-    $$AppSettingsTableUpdateCompanionBuilder,
-    (AppSetting, BaseReferences<_$AppDatabase, $AppSettingsTable, AppSetting>),
-    AppSetting,
-    PrefetchHooks Function()> {
+class $$AppSettingsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $AppSettingsTable,
+          AppSetting,
+          $$AppSettingsTableFilterComposer,
+          $$AppSettingsTableOrderingComposer,
+          $$AppSettingsTableAnnotationComposer,
+          $$AppSettingsTableCreateCompanionBuilder,
+          $$AppSettingsTableUpdateCompanionBuilder,
+          (
+            AppSetting,
+            BaseReferences<_$AppDatabase, $AppSettingsTable, AppSetting>,
+          ),
+          AppSetting,
+          PrefetchHooks Function()
+        > {
   $$AppSettingsTableTableManager(_$AppDatabase db, $AppSettingsTable table)
-      : super(TableManagerState(
+    : super(
+        TableManagerState(
           db: db,
           table: table,
           createFilteringComposer: () =>
@@ -2758,41 +3259,42 @@ class $$AppSettingsTableTableManager extends RootTableManager<
             Value<String> key = const Value.absent(),
             Value<String> value = const Value.absent(),
             Value<int> rowid = const Value.absent(),
-          }) =>
-              AppSettingsCompanion(
-            key: key,
-            value: value,
-            rowid: rowid,
-          ),
-          createCompanionCallback: ({
-            required String key,
-            required String value,
-            Value<int> rowid = const Value.absent(),
-          }) =>
-              AppSettingsCompanion.insert(
-            key: key,
-            value: value,
-            rowid: rowid,
-          ),
+          }) => AppSettingsCompanion(key: key, value: value, rowid: rowid),
+          createCompanionCallback:
+              ({
+                required String key,
+                required String value,
+                Value<int> rowid = const Value.absent(),
+              }) => AppSettingsCompanion.insert(
+                key: key,
+                value: value,
+                rowid: rowid,
+              ),
           withReferenceMapper: (p0) => p0
               .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
               .toList(),
           prefetchHooksCallback: null,
-        ));
+        ),
+      );
 }
 
-typedef $$AppSettingsTableProcessedTableManager = ProcessedTableManager<
-    _$AppDatabase,
-    $AppSettingsTable,
-    AppSetting,
-    $$AppSettingsTableFilterComposer,
-    $$AppSettingsTableOrderingComposer,
-    $$AppSettingsTableAnnotationComposer,
-    $$AppSettingsTableCreateCompanionBuilder,
-    $$AppSettingsTableUpdateCompanionBuilder,
-    (AppSetting, BaseReferences<_$AppDatabase, $AppSettingsTable, AppSetting>),
-    AppSetting,
-    PrefetchHooks Function()>;
+typedef $$AppSettingsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $AppSettingsTable,
+      AppSetting,
+      $$AppSettingsTableFilterComposer,
+      $$AppSettingsTableOrderingComposer,
+      $$AppSettingsTableAnnotationComposer,
+      $$AppSettingsTableCreateCompanionBuilder,
+      $$AppSettingsTableUpdateCompanionBuilder,
+      (
+        AppSetting,
+        BaseReferences<_$AppDatabase, $AppSettingsTable, AppSetting>,
+      ),
+      AppSetting,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;

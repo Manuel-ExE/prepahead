@@ -11,8 +11,9 @@ import 'package:prepahead_mobile/models/student_progress.dart';
 import 'package:prepahead_mobile/features/student_goals_screen.dart';
 
 void main() {
-  testWidgets('goals form validates score and saves student preferences',
-      (tester) async {
+  testWidgets('goals form validates score and saves student preferences', (
+    tester,
+  ) async {
     final database = AppDatabase.forTesting(NativeDatabase.memory());
     try {
       final repository = StudyRepository(database);
@@ -47,7 +48,9 @@ void main() {
 
       await tester.enterText(find.byType(TextFormField).first, '285');
       await tester.enterText(
-          find.byType(TextFormField).last, 'University of Lagos');
+        find.byType(TextFormField).last,
+        'University of Lagos',
+      );
       await tester.ensureVisible(find.text('Save my goals'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Save my goals'));
@@ -155,155 +158,168 @@ void main() {
     }
   });
 
-  test('weekly set bonus requires an answer updated during the same week',
-      () async {
-    final database = AppDatabase.forTesting(NativeDatabase.memory());
-    try {
-      final repository = StudyRepository(database);
-      const question = StudyQuestion(
-        id: 'weekly-old-answer-q1',
-        subjectId: 'mathematics',
-        topic: 'Algebra',
-        prompt: 'What is 5 + 5?',
-        options: [
-          QuestionOption(id: 'A', text: '10'),
-          QuestionOption(id: 'B', text: '11'),
-        ],
-        correctOptionId: 'A',
-        explanation: 'Five plus five is ten.',
-        sourceLabel: 'Original demonstration content',
-      );
-      await repository.syncBundledQuestions([question]);
-      final session = await repository.startSession(questionLimit: 1);
-      await repository.saveAnswer(
-        sessionId: session.id,
-        questionId: question.id,
-        optionId: 'A',
-      );
-      final now = DateTime.now();
-      final weekStartMs = DateTime(now.year, now.month, now.day)
-          .subtract(Duration(days: now.weekday - DateTime.monday))
-          .millisecondsSinceEpoch;
-      await (database.update(database.sessionAnswers)
-            ..where((table) => table.sessionId.equals(session.id)))
-          .write(SessionAnswersCompanion(
-        updatedAtMs: Value(weekStartMs - 1),
-      ));
-      await repository.completeSession(session.id);
+  test(
+    'weekly set bonus requires an answer updated during the same week',
+    () async {
+      final database = AppDatabase.forTesting(NativeDatabase.memory());
+      try {
+        final repository = StudyRepository(database);
+        const question = StudyQuestion(
+          id: 'weekly-old-answer-q1',
+          subjectId: 'mathematics',
+          topic: 'Algebra',
+          prompt: 'What is 5 + 5?',
+          options: [
+            QuestionOption(id: 'A', text: '10'),
+            QuestionOption(id: 'B', text: '11'),
+          ],
+          correctOptionId: 'A',
+          explanation: 'Five plus five is ten.',
+          sourceLabel: 'Original demonstration content',
+        );
+        await repository.syncBundledQuestions([question]);
+        final session = await repository.startSession(questionLimit: 1);
+        await repository.saveAnswer(
+          sessionId: session.id,
+          questionId: question.id,
+          optionId: 'A',
+        );
+        final now = DateTime.now();
+        final weekStartMs = DateTime(now.year, now.month, now.day)
+            .subtract(Duration(days: now.weekday - DateTime.monday))
+            .millisecondsSinceEpoch;
+        await (database.update(
+          database.sessionAnswers,
+        )..where((table) => table.sessionId.equals(session.id))).write(
+          SessionAnswersCompanion(updatedAtMs: Value(weekStartMs - 1)),
+        );
+        await repository.completeSession(session.id);
 
-      final progress = await repository.loadStudyProgress();
-      expect(progress.completedSessions, 1);
-      expect(progress.correctAnswers, 1);
-      expect(progress.weeklyXp, 0);
-    } finally {
-      await database.close();
-    }
-  });
+        final progress = await repository.loadStudyProgress();
+        expect(progress.completedSessions, 1);
+        expect(progress.correctAnswers, 1);
+        expect(progress.weeklyXp, 0);
+      } finally {
+        await database.close();
+      }
+    },
+  );
 
-  test('streak milestone rewards remain unlocked after the active streak ends',
-      () async {
-    final database = AppDatabase.forTesting(NativeDatabase.memory());
-    try {
-      await database.into(database.appSettings).insert(
-            AppSettingsCompanion.insert(
-              key: 'best_streak_days',
-              value: '7',
-            ),
-          );
-      final progress = await StudyRepository(database).loadStudyProgress();
+  test(
+    'streak milestone rewards remain unlocked after the active streak ends',
+    () async {
+      final database = AppDatabase.forTesting(NativeDatabase.memory());
+      try {
+        await database
+            .into(database.appSettings)
+            .insert(
+              AppSettingsCompanion.insert(key: 'best_streak_days', value: '7'),
+            );
+        final progress = await StudyRepository(database).loadStudyProgress();
 
-      expect(progress.streakDays, 0);
-      expect(progress.bestStreakDays, 7);
-      expect(progress.streakBonusXp, 100);
-      expect(progress.xp, 100);
-      expect(
+        expect(progress.streakDays, 0);
+        expect(progress.bestStreakDays, 7);
+        expect(progress.streakBonusXp, 100);
+        expect(progress.xp, 100);
+        expect(
           progress.unlockedStreakRewards.map((reward) => reward.daysRequired),
-          [3, 7]);
-      expect(progress.nextStreakReward?.daysRequired, 14);
-      expect(StreakReward.bonusXpForBestStreak(30), 550);
-    } finally {
-      await database.close();
-    }
-  });
+          [3, 7],
+        );
+        expect(progress.nextStreakReward?.daysRequired, 14);
+        expect(StreakReward.bonusXpForBestStreak(30), 550);
+      } finally {
+        await database.close();
+      }
+    },
+  );
 
-  test('answer edits preserve earlier study activity dates for the streak',
-      () async {
-    final database = AppDatabase.forTesting(NativeDatabase.memory());
-    try {
-      final repository = StudyRepository(database);
-      final now = DateTime.now();
-      final today = DateTime(now.year, now.month, now.day);
-      final yesterday = today.subtract(const Duration(days: 1));
-      String key(DateTime date) => '${date.year.toString().padLeft(4, '0')}-'
-          '${date.month.toString().padLeft(2, '0')}-'
-          '${date.day.toString().padLeft(2, '0')}';
-      await database.into(database.appSettings).insert(
-            AppSettingsCompanion.insert(
-              key: 'study_activity_dates',
-              value: jsonEncode([key(yesterday)]),
-            ),
-          );
-      const question = StudyQuestion(
-        id: 'streak-ledger-q1',
-        subjectId: 'mathematics',
-        topic: 'Algebra',
-        prompt: 'What is 3 + 3?',
-        options: [
-          QuestionOption(id: 'A', text: '6'),
-          QuestionOption(id: 'B', text: '7'),
-        ],
-        correctOptionId: 'A',
-        explanation: 'Three plus three is six.',
-        sourceLabel: 'Original demonstration content',
-      );
-      await repository.syncBundledQuestions([question]);
-      final session = await repository.startSession(questionLimit: 1);
-      await repository.saveAnswer(
-        sessionId: session.id,
-        questionId: question.id,
-        optionId: 'B',
-      );
+  test(
+    'answer edits preserve earlier study activity dates for the streak',
+    () async {
+      final database = AppDatabase.forTesting(NativeDatabase.memory());
+      try {
+        final repository = StudyRepository(database);
+        final now = DateTime.now();
+        final today = DateTime(now.year, now.month, now.day);
+        final yesterday = today.subtract(const Duration(days: 1));
+        String key(DateTime date) =>
+            '${date.year.toString().padLeft(4, '0')}-'
+            '${date.month.toString().padLeft(2, '0')}-'
+            '${date.day.toString().padLeft(2, '0')}';
+        await database
+            .into(database.appSettings)
+            .insert(
+              AppSettingsCompanion.insert(
+                key: 'study_activity_dates',
+                value: jsonEncode([key(yesterday)]),
+              ),
+            );
+        const question = StudyQuestion(
+          id: 'streak-ledger-q1',
+          subjectId: 'mathematics',
+          topic: 'Algebra',
+          prompt: 'What is 3 + 3?',
+          options: [
+            QuestionOption(id: 'A', text: '6'),
+            QuestionOption(id: 'B', text: '7'),
+          ],
+          correctOptionId: 'A',
+          explanation: 'Three plus three is six.',
+          sourceLabel: 'Original demonstration content',
+        );
+        await repository.syncBundledQuestions([question]);
+        final session = await repository.startSession(questionLimit: 1);
+        await repository.saveAnswer(
+          sessionId: session.id,
+          questionId: question.id,
+          optionId: 'B',
+        );
 
-      final progress = await repository.loadStudyProgress();
-      expect(progress.streakDays, 2);
-      expect(progress.bestStreakDays, 2);
-    } finally {
-      await database.close();
-    }
-  });
+        final progress = await repository.loadStudyProgress();
+        expect(progress.streakDays, 2);
+        expect(progress.bestStreakDays, 2);
+      } finally {
+        await database.close();
+      }
+    },
+  );
 
-  test('leaderboard preferences save locally and mark pending opt-out deletion',
-      () async {
-    final database = AppDatabase.forTesting(NativeDatabase.memory());
-    try {
-      final repository = StudyRepository(database);
-      final alias = repository.createLeaderboardAlias();
-      expect(alias, matches(RegExp(r'^Learner-[A-F0-9]{4}$')));
+  test(
+    'leaderboard preferences save locally and mark pending opt-out deletion',
+    () async {
+      final database = AppDatabase.forTesting(NativeDatabase.memory());
+      try {
+        final repository = StudyRepository(database);
+        final alias = repository.createLeaderboardAlias();
+        expect(alias, matches(RegExp(r'^Learner-[A-F0-9]{4}$')));
 
-      await repository.saveLeaderboardPreferences(
-        optedIn: true,
-        displayName: alias,
-      );
-      var preferences = await repository.loadLeaderboardPreferences();
-      expect(preferences.optedIn, isTrue);
-      expect(preferences.displayName, alias);
-      expect(preferences.optOutPending, isFalse);
-      final publicEntryId = preferences.publicEntryId;
-      expect(publicEntryId, matches(RegExp(r'^[0-9a-fA-F-]{36}$')));
+        await repository.saveLeaderboardPreferences(
+          optedIn: true,
+          displayName: alias,
+        );
+        var preferences = await repository.loadLeaderboardPreferences();
+        expect(preferences.optedIn, isTrue);
+        expect(preferences.displayName, alias);
+        expect(preferences.optOutPending, isFalse);
+        final publicEntryId = preferences.publicEntryId;
+        expect(publicEntryId, matches(RegExp(r'^[0-9a-fA-F-]{36}$')));
 
-      await repository.saveLeaderboardPreferences(
-        optedIn: false,
-        displayName: alias,
-      );
-      preferences = await repository.loadLeaderboardPreferences();
-      expect(preferences.optedIn, isFalse);
-      expect(preferences.optOutPending, isTrue);
-      expect(preferences.publicEntryId, publicEntryId);
-      await repository.clearLeaderboardOptOutPending();
-      expect((await repository.loadLeaderboardPreferences()).optOutPending,
-          isFalse);
-    } finally {
-      await database.close();
-    }
-  });
+        await repository.saveLeaderboardPreferences(
+          optedIn: false,
+          displayName: alias,
+        );
+        preferences = await repository.loadLeaderboardPreferences();
+        expect(preferences.optedIn, isFalse);
+        expect(preferences.optOutPending, isTrue);
+        expect(preferences.publicEntryId, publicEntryId);
+        await repository.clearLeaderboardOptOutPending();
+        expect(
+          (await repository.loadLeaderboardPreferences()).optOutPending,
+          isFalse,
+        );
+      } finally {
+        await database.close();
+      }
+    },
+  );
 }

@@ -8,8 +8,9 @@ import 'package:sqlite3/sqlite3.dart' as sqlite;
 
 void main() {
   test('schema version 1 upgrades by adding local app settings', () async {
-    final directory =
-        await Directory.systemTemp.createTemp('prepahead-migration-test-');
+    final directory = await Directory.systemTemp.createTemp(
+      'prepahead-migration-test-',
+    );
     final file = File('${directory.path}/legacy.sqlite');
     final legacyDatabase = sqlite.sqlite3.open(file.path);
     legacyDatabase.execute('''
@@ -35,8 +36,9 @@ void main() {
     expect(await repository.hasCompletedWelcome(), isFalse);
     await repository.completeWelcome();
     expect(await repository.hasCompletedWelcome(), isTrue);
-    final legacySession =
-        await database.select(database.studySessions).getSingle();
+    final legacySession = await database
+        .select(database.studySessions)
+        .getSingle();
     expect(legacySession.id, 'legacy-session');
     expect(legacySession.currentIndex, 2);
     expect(legacySession.mode, 'practice');

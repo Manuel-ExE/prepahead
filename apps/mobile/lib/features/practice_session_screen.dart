@@ -8,8 +8,11 @@ import '../models/study_models.dart';
 import 'assessment_analytics_panel.dart';
 
 class PracticeSessionScreen extends StatefulWidget {
-  const PracticeSessionScreen(
-      {super.key, required this.repository, required this.sessionId});
+  const PracticeSessionScreen({
+    super.key,
+    required this.repository,
+    required this.sessionId,
+  });
   final StudyRepository repository;
   final String sessionId;
 
@@ -53,11 +56,15 @@ class _PracticeSessionScreenState extends State<PracticeSessionScreen>
   void _reload() {
     final future = widget.repository.loadSession(widget.sessionId);
     _future = future;
-    unawaited(future.then((session) {
-      if (!mounted || session == null) return;
-      _loadedSession = session;
-      _refreshPomodoroCountdown();
-    }).catchError((Object _) {}));
+    unawaited(
+      future
+          .then((session) {
+            if (!mounted || session == null) return;
+            _loadedSession = session;
+            _refreshPomodoroCountdown();
+          })
+          .catchError((Object _) {}),
+    );
   }
 
   bool _isOnPomodoroBreak(SessionSnapshot session) =>
@@ -110,12 +117,18 @@ class _PracticeSessionScreenState extends State<PracticeSessionScreen>
   }
 
   Future<void> _answer(
-      SessionSnapshot session, StudyQuestion question, String optionId) async {
+    SessionSnapshot session,
+    StudyQuestion question,
+    String optionId,
+  ) async {
     if (_isOnPomodoroBreak(session) || _changingPomodoroPhase) return;
     setState(() => _busy = true);
     try {
       await widget.repository.saveAnswer(
-          sessionId: session.id, questionId: question.id, optionId: optionId);
+        sessionId: session.id,
+        questionId: question.id,
+        optionId: optionId,
+      );
       if (mounted) {
         setState(() {
           _reload();
@@ -123,8 +136,9 @@ class _PracticeSessionScreenState extends State<PracticeSessionScreen>
       }
     } catch (error) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text('Answer was not saved: $error')));
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text('Answer was not saved: $error')));
       }
     } finally {
       if (mounted) setState(() => _busy = false);
@@ -141,8 +155,10 @@ class _PracticeSessionScreenState extends State<PracticeSessionScreen>
     }
     setState(() => _busy = true);
     try {
-      await widget.repository
-          .updateCurrentIndex(sessionId: session.id, index: nextIndex);
+      await widget.repository.updateCurrentIndex(
+        sessionId: session.id,
+        index: nextIndex,
+      );
       if (mounted) {
         setState(() {
           _reload();
@@ -159,14 +175,17 @@ class _PracticeSessionScreenState extends State<PracticeSessionScreen>
       builder: (context) => AlertDialog(
         title: const Text('Finish this practice?'),
         content: const Text(
-            'Your answers are saved on this device. You can review them after finishing.'),
+          'Your answers are saved on this device. You can review them after finishing.',
+        ),
         actions: [
           TextButton(
-              onPressed: () => Navigator.pop(context, false),
-              child: const Text('Keep practicing')),
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Keep practicing'),
+          ),
           FilledButton(
-              onPressed: () => Navigator.pop(context, true),
-              child: const Text('Finish')),
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Finish'),
+          ),
         ],
       ),
     );
@@ -176,9 +195,11 @@ class _PracticeSessionScreenState extends State<PracticeSessionScreen>
       await widget.repository.completeSession(session.id);
       final complete = await widget.repository.loadSession(session.id);
       if (!mounted || complete == null) return;
-      await Navigator.of(context).pushReplacement(MaterialPageRoute<void>(
-        builder: (_) => PracticeResultsScreen(session: complete),
-      ));
+      await Navigator.of(context).pushReplacement(
+        MaterialPageRoute<void>(
+          builder: (_) => PracticeResultsScreen(session: complete),
+        ),
+      );
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -186,219 +207,264 @@ class _PracticeSessionScreenState extends State<PracticeSessionScreen>
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(
-          title: const Text('Practice'),
-          actions: [
-            TextButton.icon(
-              onPressed: () => Navigator.of(context).pop(),
-              icon: const Icon(Icons.bookmark_border_rounded, size: 18),
-              label: const Text('Save & exit'),
-            ),
-          ],
+    appBar: AppBar(
+      title: const Text('Practice'),
+      actions: [
+        TextButton.icon(
+          onPressed: () => Navigator.of(context).pop(),
+          icon: const Icon(Icons.bookmark_border_rounded, size: 18),
+          label: const Text('Save & exit'),
         ),
-        body: FutureBuilder<SessionSnapshot?>(
-          future: _future,
-          builder: (context, snapshot) {
-            if (snapshot.hasError) {
-              return Center(
-                  child:
-                      Text('Could not load this session. ${snapshot.error}'));
-            }
-            if (!snapshot.hasData) {
-              return const Center(child: CircularProgressIndicator());
-            }
-            final session = snapshot.data;
-            if (session == null || session.questions.isEmpty) {
-              return const Center(
-                  child: Text('This practice session is no longer available.'));
-            }
-            final index = session.currentIndex;
-            final question = session.questions[index];
-            final selected = session.answers[question.id];
-            final correctOption = question.options.firstWhere(
-              (option) => option.id == question.correctOptionId,
-            );
-            final answered =
-                session.answers.values.where((answer) => answer != null).length;
-            final progress = (index + 1) / session.questions.length;
+      ],
+    ),
+    body: FutureBuilder<SessionSnapshot?>(
+      future: _future,
+      builder: (context, snapshot) {
+        if (snapshot.hasError) {
+          return Center(
+            child: Text('Could not load this session. ${snapshot.error}'),
+          );
+        }
+        if (!snapshot.hasData) {
+          return const Center(child: CircularProgressIndicator());
+        }
+        final session = snapshot.data;
+        if (session == null || session.questions.isEmpty) {
+          return const Center(
+            child: Text('This practice session is no longer available.'),
+          );
+        }
+        final index = session.currentIndex;
+        final question = session.questions[index];
+        final selected = session.answers[question.id];
+        final correctOption = question.options.firstWhere(
+          (option) => option.id == question.correctOptionId,
+        );
+        final answered = session.answers.values
+            .where((answer) => answer != null)
+            .length;
+        final progress = (index + 1) / session.questions.length;
 
-            return Column(children: [
-              Padding(
-                padding: const EdgeInsets.fromLTRB(20, 4, 20, 12),
-                child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(children: [
-                        Text('Question ${index + 1}',
-                            style: Theme.of(context).textTheme.titleLarge),
-                        const Spacer(),
-                        Text('${session.questions.length} total',
-                            style: const TextStyle(color: AppPalette.mutedInk))
-                      ]),
-                      const SizedBox(height: 10),
-                      LinearProgressIndicator(
-                          value: progress,
-                          minHeight: 6,
-                          borderRadius: BorderRadius.circular(10)),
-                      const SizedBox(height: 7),
-                      Text('$answered answered · saved on this device',
-                          style: const TextStyle(
-                              color: AppPalette.mutedInk, fontSize: 12)),
-                    ]),
-              ),
-              if (session.hasPomodoro)
-                _PomodoroBanner(
-                  phase: session.pomodoroPhase!,
-                  remainingSeconds: _pomodoroRemaining,
-                  completedBlocks: session.pomodoroCyclesCompleted,
-                  busy: _changingPomodoroPhase,
-                  error: _pomodoroError,
-                  onSkipBreak: session.pomodoroPhase == PomodoroPhase.breakTime
-                      ? () => _advancePomodoroPhase(
-                            session.id,
-                            skipBreak: true,
-                          )
-                      : null,
-                ),
-              Expanded(
-                child: ListView(
-                    padding: const EdgeInsets.fromLTRB(20, 6, 20, 16),
+        return Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 4, 20, 12),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
                     children: [
                       Text(
-                          question.subjectId.replaceAll('-', ' ').toUpperCase(),
-                          style: const TextStyle(
-                              color: AppPalette.oliveInk,
-                              fontWeight: FontWeight.w700,
-                              fontSize: 12,
-                              letterSpacing: .7)),
-                      const SizedBox(height: 8),
-                      Text(question.topic,
-                          style: const TextStyle(
-                              color: AppPalette.mutedInk, fontSize: 13)),
-                      const SizedBox(height: 14),
-                      Text(question.prompt,
-                          style: const TextStyle(
-                              fontSize: 21,
-                              fontWeight: FontWeight.w700,
-                              height: 1.3,
-                              color: AppPalette.ink)),
-                      const SizedBox(height: 18),
-                      RadioGroup<String>(
-                        groupValue: selected,
-                        onChanged: _busy ||
-                                _changingPomodoroPhase ||
-                                _isOnPomodoroBreak(session)
-                            ? (_) {}
-                            : (value) {
-                                if (value != null) {
-                                  _answer(session, question, value);
-                                }
-                              },
-                        child: Column(children: [
-                          for (final option in question.options)
-                            Padding(
-                              padding: const EdgeInsets.only(bottom: 9),
-                              child: Card(
-                                child: RadioListTile<String>(
-                                  value: option.id,
-                                  title: Text(option.text),
-                                  secondary: CircleAvatar(
-                                      radius: 15,
-                                      backgroundColor: AppPalette.blueTint,
-                                      child: Text(option.id,
-                                          style: const TextStyle(
-                                              fontSize: 12,
-                                              fontWeight: FontWeight.w700))),
-                                  contentPadding: const EdgeInsets.symmetric(
-                                      horizontal: 12, vertical: 3),
-                                  activeColor: AppPalette.oliveInk,
+                        'Question ${index + 1}',
+                        style: Theme.of(context).textTheme.titleLarge,
+                      ),
+                      const Spacer(),
+                      Text(
+                        '${session.questions.length} total',
+                        style: const TextStyle(color: AppPalette.mutedInk),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 10),
+                  LinearProgressIndicator(
+                    value: progress,
+                    minHeight: 6,
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  const SizedBox(height: 7),
+                  Text(
+                    '$answered answered · saved on this device',
+                    style: const TextStyle(
+                      color: AppPalette.mutedInk,
+                      fontSize: 12,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            if (session.hasPomodoro)
+              _PomodoroBanner(
+                phase: session.pomodoroPhase!,
+                remainingSeconds: _pomodoroRemaining,
+                completedBlocks: session.pomodoroCyclesCompleted,
+                busy: _changingPomodoroPhase,
+                error: _pomodoroError,
+                onSkipBreak: session.pomodoroPhase == PomodoroPhase.breakTime
+                    ? () => _advancePomodoroPhase(session.id, skipBreak: true)
+                    : null,
+              ),
+            Expanded(
+              child: ListView(
+                padding: const EdgeInsets.fromLTRB(20, 6, 20, 16),
+                children: [
+                  Text(
+                    question.subjectId.replaceAll('-', ' ').toUpperCase(),
+                    style: const TextStyle(
+                      color: AppPalette.oliveInk,
+                      fontWeight: FontWeight.w700,
+                      fontSize: 12,
+                      letterSpacing: .7,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    question.topic,
+                    style: const TextStyle(
+                      color: AppPalette.mutedInk,
+                      fontSize: 13,
+                    ),
+                  ),
+                  const SizedBox(height: 14),
+                  Text(
+                    question.prompt,
+                    style: const TextStyle(
+                      fontSize: 21,
+                      fontWeight: FontWeight.w700,
+                      height: 1.3,
+                      color: AppPalette.ink,
+                    ),
+                  ),
+                  const SizedBox(height: 18),
+                  RadioGroup<String>(
+                    groupValue: selected,
+                    onChanged:
+                        _busy ||
+                            _changingPomodoroPhase ||
+                            _isOnPomodoroBreak(session)
+                        ? (_) {}
+                        : (value) {
+                            if (value != null) {
+                              _answer(session, question, value);
+                            }
+                          },
+                    child: Column(
+                      children: [
+                        for (final option in question.options)
+                          Padding(
+                            padding: const EdgeInsets.only(bottom: 9),
+                            child: Card(
+                              child: RadioListTile<String>(
+                                value: option.id,
+                                title: Text(option.text),
+                                secondary: CircleAvatar(
+                                  radius: 15,
+                                  backgroundColor: AppPalette.blueTint,
+                                  child: Text(
+                                    option.id,
+                                    style: const TextStyle(
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                  ),
                                 ),
+                                contentPadding: const EdgeInsets.symmetric(
+                                  horizontal: 12,
+                                  vertical: 3,
+                                ),
+                                activeColor: AppPalette.oliveInk,
                               ),
                             ),
-                        ]),
-                      ),
-                      if (selected != null) ...[
-                        const SizedBox(height: 6),
-                        Container(
-                          padding: const EdgeInsets.all(15),
-                          decoration: BoxDecoration(
-                            color: selected == question.correctOptionId
-                                ? AppPalette.oliveTint
-                                : AppPalette.orangeTint,
-                            borderRadius: BorderRadius.circular(16),
                           ),
-                          child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                    selected == question.correctOptionId
-                                        ? 'That’s right · why it works'
-                                        : 'Not quite · let’s learn it',
-                                    style: TextStyle(
-                                        fontWeight: FontWeight.w700,
-                                        color:
-                                            selected == question.correctOptionId
-                                                ? AppPalette.oliveInk
-                                                : AppPalette.orangeInk)),
-                                if (selected != question.correctOptionId) ...[
-                                  const SizedBox(height: 5),
-                                  Text(
-                                    'Correct answer: ${correctOption.id} · ${correctOption.text}',
-                                    style: const TextStyle(
-                                        fontWeight: FontWeight.w600),
-                                  ),
-                                ],
-                                const SizedBox(height: 5),
-                                Text(question.explanation,
-                                    style: const TextStyle(height: 1.4)),
-                                const SizedBox(height: 8),
-                                const Text(
-                                  'Quick recall: explain the idea in your own words before moving on.',
-                                  style: TextStyle(
-                                      fontSize: 12,
-                                      fontStyle: FontStyle.italic,
-                                      color: AppPalette.mutedInk),
-                                ),
-                              ]),
-                        ),
                       ],
-                    ]),
+                    ),
+                  ),
+                  if (selected != null) ...[
+                    const SizedBox(height: 6),
+                    Container(
+                      padding: const EdgeInsets.all(15),
+                      decoration: BoxDecoration(
+                        color: selected == question.correctOptionId
+                            ? AppPalette.oliveTint
+                            : AppPalette.orangeTint,
+                        borderRadius: BorderRadius.circular(16),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            selected == question.correctOptionId
+                                ? 'That’s right · why it works'
+                                : 'Not quite · let’s learn it',
+                            style: TextStyle(
+                              fontWeight: FontWeight.w700,
+                              color: selected == question.correctOptionId
+                                  ? AppPalette.oliveInk
+                                  : AppPalette.orangeInk,
+                            ),
+                          ),
+                          if (selected != question.correctOptionId) ...[
+                            const SizedBox(height: 5),
+                            Text(
+                              'Correct answer: ${correctOption.id} · ${correctOption.text}',
+                              style: const TextStyle(
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ],
+                          const SizedBox(height: 5),
+                          Text(
+                            question.explanation,
+                            style: const TextStyle(height: 1.4),
+                          ),
+                          const SizedBox(height: 8),
+                          const Text(
+                            'Quick recall: explain the idea in your own words before moving on.',
+                            style: TextStyle(
+                              fontSize: 12,
+                              fontStyle: FontStyle.italic,
+                              color: AppPalette.mutedInk,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ],
               ),
-              SafeArea(
-                top: false,
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
-                  child: Row(children: [
+            ),
+            SafeArea(
+              top: false,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
+                child: Row(
+                  children: [
                     OutlinedButton.icon(
-                        onPressed: index > 0 &&
-                                !_busy &&
-                                !_changingPomodoroPhase &&
-                                !_isOnPomodoroBreak(session)
-                            ? () => _move(session, index - 1)
-                            : null,
-                        icon: const Icon(Icons.arrow_back_rounded),
-                        label: const Text('Previous')),
+                      onPressed:
+                          index > 0 &&
+                              !_busy &&
+                              !_changingPomodoroPhase &&
+                              !_isOnPomodoroBreak(session)
+                          ? () => _move(session, index - 1)
+                          : null,
+                      icon: const Icon(Icons.arrow_back_rounded),
+                      label: const Text('Previous'),
+                    ),
                     const Spacer(),
                     if (index < session.questions.length - 1)
                       FilledButton.icon(
-                          onPressed: _busy ||
-                                  _changingPomodoroPhase ||
-                                  _isOnPomodoroBreak(session)
-                              ? null
-                              : () => _move(session, index + 1),
-                          icon: const Icon(Icons.arrow_forward_rounded),
-                          label: const Text('Next'))
+                        onPressed:
+                            _busy ||
+                                _changingPomodoroPhase ||
+                                _isOnPomodoroBreak(session)
+                            ? null
+                            : () => _move(session, index + 1),
+                        icon: const Icon(Icons.arrow_forward_rounded),
+                        label: const Text('Next'),
+                      )
                     else
                       FilledButton(
-                          onPressed: _busy ? null : () => _finish(session),
-                          child: const Text('Finish practice')),
-                  ]),
+                        onPressed: _busy ? null : () => _finish(session),
+                        child: const Text('Finish practice'),
+                      ),
+                  ],
                 ),
               ),
-            ]);
-          },
-        ),
-      );
+            ),
+          ],
+        );
+      },
+    ),
+  );
 }
 
 class _PomodoroBanner extends StatelessWidget {
@@ -463,9 +529,13 @@ class _PomodoroBanner extends StatelessWidget {
                     ),
                   ),
                   if (error != null)
-                    Text(error!,
-                        style: const TextStyle(
-                            color: AppPalette.orangeInk, fontSize: 10)),
+                    Text(
+                      error!,
+                      style: const TextStyle(
+                        color: AppPalette.orangeInk,
+                        fontSize: 10,
+                      ),
+                    ),
                   if (onSkipBreak != null)
                     TextButton(
                       onPressed: busy ? null : onSkipBreak,
@@ -505,70 +575,87 @@ class PracticeResultsScreen extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(title: const Text('Practice review')),
       body: ListView(
-          padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
-          children: [
-            Card(
-                child: Padding(
-                    padding: const EdgeInsets.all(22),
-                    child: Column(children: [
-                      const Text('Session complete',
-                          style: TextStyle(
-                              fontWeight: FontWeight.w700, fontSize: 19)),
-                      const SizedBox(height: 8),
-                      Text('${score.correct} / ${score.total}',
-                          style: const TextStyle(
-                              fontSize: 42,
-                              fontWeight: FontWeight.w800,
-                              color: AppPalette.oliveInk)),
-                      Text(
-                          '${score.percentage.toStringAsFixed(0)}% · ${score.incorrect} incorrect · ${score.unanswered} unanswered',
-                          textAlign: TextAlign.center,
-                          style: const TextStyle(color: AppPalette.mutedInk)),
-                      if (session.pomodoroFocusSeconds != null) ...[
-                        const SizedBox(height: 6),
-                        Text(
-                          '${session.pomodoroCyclesCompleted} Pomodoro focus blocks completed',
-                          textAlign: TextAlign.center,
-                          style: const TextStyle(
-                              fontSize: 12, color: AppPalette.mutedInk),
-                        ),
-                      ],
-                      const SizedBox(height: 10),
-                      const Text(
-                          'Practice result only — not an official JAMB score.',
-                          textAlign: TextAlign.center,
-                          style: TextStyle(
-                              fontSize: 12, color: AppPalette.mutedInk)),
-                    ]))),
-            const SizedBox(height: 18),
-            AssessmentAnalyticsPanel(
-              questions: session.questions,
-              answers: session.answers,
+        padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
+        children: [
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(22),
+              child: Column(
+                children: [
+                  const Text(
+                    'Session complete',
+                    style: TextStyle(fontWeight: FontWeight.w700, fontSize: 19),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    '${score.correct} / ${score.total}',
+                    style: const TextStyle(
+                      fontSize: 42,
+                      fontWeight: FontWeight.w800,
+                      color: AppPalette.oliveInk,
+                    ),
+                  ),
+                  Text(
+                    '${score.percentage.toStringAsFixed(0)}% · ${score.incorrect} incorrect · ${score.unanswered} unanswered',
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(color: AppPalette.mutedInk),
+                  ),
+                  if (session.pomodoroFocusSeconds != null) ...[
+                    const SizedBox(height: 6),
+                    Text(
+                      '${session.pomodoroCyclesCompleted} Pomodoro focus blocks completed',
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(
+                        fontSize: 12,
+                        color: AppPalette.mutedInk,
+                      ),
+                    ),
+                  ],
+                  const SizedBox(height: 10),
+                  const Text(
+                    'Practice result only — not an official JAMB score.',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(fontSize: 12, color: AppPalette.mutedInk),
+                  ),
+                ],
+              ),
             ),
-            const SizedBox(height: 18),
-            const Text('Review answers',
-                style: TextStyle(fontSize: 19, fontWeight: FontWeight.w700)),
-            const SizedBox(height: 8),
-            for (var i = 0; i < session.questions.length; i++)
-              _ReviewQuestion(
-                  index: i + 1,
-                  question: session.questions[i],
-                  selectedOptionId: session.answers[session.questions[i].id]),
-            const SizedBox(height: 12),
-            FilledButton(
-                onPressed: () =>
-                    Navigator.of(context).popUntil((route) => route.isFirst),
-                child: const Text('Back to home')),
-          ]),
+          ),
+          const SizedBox(height: 18),
+          AssessmentAnalyticsPanel(
+            questions: session.questions,
+            answers: session.answers,
+          ),
+          const SizedBox(height: 18),
+          const Text(
+            'Review answers',
+            style: TextStyle(fontSize: 19, fontWeight: FontWeight.w700),
+          ),
+          const SizedBox(height: 8),
+          for (var i = 0; i < session.questions.length; i++)
+            _ReviewQuestion(
+              index: i + 1,
+              question: session.questions[i],
+              selectedOptionId: session.answers[session.questions[i].id],
+            ),
+          const SizedBox(height: 12),
+          FilledButton(
+            onPressed: () =>
+                Navigator.of(context).popUntil((route) => route.isFirst),
+            child: const Text('Back to home'),
+          ),
+        ],
+      ),
     );
   }
 }
 
 class _ReviewQuestion extends StatelessWidget {
-  const _ReviewQuestion(
-      {required this.index,
-      required this.question,
-      required this.selectedOptionId});
+  const _ReviewQuestion({
+    required this.index,
+    required this.question,
+    required this.selectedOptionId,
+  });
   final int index;
   final StudyQuestion question;
   final String? selectedOptionId;
@@ -579,28 +666,35 @@ class _ReviewQuestion extends StatelessWidget {
     return Card(
       margin: const EdgeInsets.symmetric(vertical: 5),
       child: Padding(
-          padding: const EdgeInsets.all(15),
-          child:
-              Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text('$index. ${question.prompt}',
-                style:
-                    const TextStyle(fontWeight: FontWeight.w600, height: 1.35)),
+        padding: const EdgeInsets.all(15),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              '$index. ${question.prompt}',
+              style: const TextStyle(fontWeight: FontWeight.w600, height: 1.35),
+            ),
             const SizedBox(height: 8),
             Text(
-                selectedOptionId == null
-                    ? 'Not answered'
-                    : correct
-                        ? 'Your answer is correct'
-                        : 'Your answer: $selectedOptionId · Correct answer: ${question.correctOptionId}',
-                style: TextStyle(
-                    color: correct ? AppPalette.oliveInk : AppPalette.orangeInk,
-                    fontWeight: FontWeight.w600,
-                    fontSize: 13)),
+              selectedOptionId == null
+                  ? 'Not answered'
+                  : correct
+                  ? 'Your answer is correct'
+                  : 'Your answer: $selectedOptionId · Correct answer: ${question.correctOptionId}',
+              style: TextStyle(
+                color: correct ? AppPalette.oliveInk : AppPalette.orangeInk,
+                fontWeight: FontWeight.w600,
+                fontSize: 13,
+              ),
+            ),
             const SizedBox(height: 6),
-            Text(question.explanation,
-                style:
-                    const TextStyle(height: 1.4, color: AppPalette.mutedInk)),
-          ])),
+            Text(
+              question.explanation,
+              style: const TextStyle(height: 1.4, color: AppPalette.mutedInk),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

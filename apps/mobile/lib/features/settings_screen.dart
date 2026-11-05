@@ -65,9 +65,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
         ),
       );
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Profile saved.')),
-        );
+        ScaffoldMessenger.of(context)
+            .showSnackBar(const SnackBar(content: Text('Profile saved.')));
       }
     } catch (error) {
       _showError('Could not save your profile: $error');
@@ -109,8 +108,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
             children: [
               const ListTile(
                 title: Text('Add or switch account'),
-                subtitle:
-                    Text('You can keep up to two accounts on this device.'),
+                subtitle: Text(
+                  'You can keep up to two accounts on this device.',
+                ),
               ),
               ListTile(
                 leading: const Icon(Icons.g_mobiledata_rounded),
@@ -167,7 +167,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
         setState(_reload);
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
-              content: Text('Account data is ready on this device.')),
+            content: Text('Account data is ready on this device.'),
+          ),
         );
       }
     } on FirebaseAuthException catch (error) {
@@ -187,9 +188,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
       await _prepareAccountChange();
       if (mounted) {
         setState(_reload);
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('You are logged out.')),
-        );
+        ScaffoldMessenger.of(context)
+            .showSnackBar(const SnackBar(content: Text('You are logged out.')));
       }
     } catch (error) {
       _showError('Could not log out: $error');
@@ -228,9 +228,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
       await service.deleteAccount(widget.repository);
       if (mounted) {
         setState(_reload);
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Account deleted.')),
-        );
+        ScaffoldMessenger.of(context)
+            .showSnackBar(const SnackBar(content: Text('Account deleted.')));
       }
     } on FirebaseAuthException catch (error) {
       _showError(
@@ -307,8 +306,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
         'invalid-email' => 'Enter a valid email address.',
         'invalid-credential' ||
         'wrong-password' ||
-        'user-not-found' =>
-          'The email or password is incorrect.',
+        'user-not-found' => 'The email or password is incorrect.',
         'email-already-in-use' => 'That email already has an account.',
         'weak-password' => 'Use a stronger password.',
         _ => error.message ?? 'Authentication failed.',
@@ -392,9 +390,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       ListTile(
                         contentPadding: EdgeInsets.zero,
                         leading: CircleAvatar(
-                          child: Icon(account['provider'] == 'Google'
-                              ? Icons.g_mobiledata_rounded
-                              : Icons.person_outline_rounded),
+                          child: Icon(
+                            account['provider'] == 'Google'
+                                ? Icons.g_mobiledata_rounded
+                                : Icons.person_outline_rounded,
+                          ),
                         ),
                         title: Text(
                           account['email'] ??
@@ -405,8 +405,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         trailing: user?.uid == account['uid']
                             ? const Chip(label: Text('Current'))
                             : TextButton(
-                                onPressed:
-                                    _accountBusy ? null : _addOrSwitchAccount,
+                                onPressed: _accountBusy
+                                    ? null
+                                    : _addOrSwitchAccount,
                                 child: const Text('Switch'),
                               ),
                       ),
@@ -432,8 +433,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 onPressed: _accountBusy ? null : _deleteAccount,
                 icon: const Icon(Icons.delete_forever_outlined),
                 label: const Text('Delete account and cloud data'),
-                style:
-                    TextButton.styleFrom(foregroundColor: Colors.red.shade700),
+                style: TextButton.styleFrom(
+                  foregroundColor: Colors.red.shade700,
+                ),
               ),
             ],
           ],

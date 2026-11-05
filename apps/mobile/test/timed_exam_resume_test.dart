@@ -17,22 +17,21 @@ StudyQuestion _question(
   String id, {
   String topic = 'Algebra',
   String correctOptionId = 'B',
-}) =>
-    StudyQuestion(
-      id: id,
-      subjectId: 'mathematics',
-      topic: topic,
-      prompt: 'What is 1 + 1?',
-      options: const [
-        QuestionOption(id: 'A', text: '1'),
-        QuestionOption(id: 'B', text: '2'),
-        QuestionOption(id: 'C', text: '3'),
-        QuestionOption(id: 'D', text: '4'),
-      ],
-      correctOptionId: correctOptionId,
-      explanation: 'Adding one and one gives two.',
-      sourceLabel: 'Original demonstration content',
-    );
+}) => StudyQuestion(
+  id: id,
+  subjectId: 'mathematics',
+  topic: topic,
+  prompt: 'What is 1 + 1?',
+  options: const [
+    QuestionOption(id: 'A', text: '1'),
+    QuestionOption(id: 'B', text: '2'),
+    QuestionOption(id: 'C', text: '3'),
+    QuestionOption(id: 'D', text: '4'),
+  ],
+  correctOptionId: correctOptionId,
+  explanation: 'Adding one and one gives two.',
+  sourceLabel: 'Original demonstration content',
+);
 
 SessionSnapshot _session({
   String id = 'timed-session',
@@ -46,21 +45,20 @@ SessionSnapshot _session({
   int? pomodoroBreakSeconds,
   PomodoroPhase? pomodoroPhase,
   int pomodoroCyclesCompleted = 0,
-}) =>
-    SessionSnapshot(
-      id: id,
-      questions: questions,
-      currentIndex: currentIndex,
-      answers: answers,
-      status: 'in_progress',
-      startedAt: startedAt,
-      mode: mode,
-      deadlineAt: deadlineAt,
-      pomodoroFocusSeconds: pomodoroFocusSeconds,
-      pomodoroBreakSeconds: pomodoroBreakSeconds,
-      pomodoroPhase: pomodoroPhase,
-      pomodoroCyclesCompleted: pomodoroCyclesCompleted,
-    );
+}) => SessionSnapshot(
+  id: id,
+  questions: questions,
+  currentIndex: currentIndex,
+  answers: answers,
+  status: 'in_progress',
+  startedAt: startedAt,
+  mode: mode,
+  deadlineAt: deadlineAt,
+  pomodoroFocusSeconds: pomodoroFocusSeconds,
+  pomodoroBreakSeconds: pomodoroBreakSeconds,
+  pomodoroPhase: pomodoroPhase,
+  pomodoroCyclesCompleted: pomodoroCyclesCompleted,
+);
 
 Future<void> _pumpUntil(WidgetTester tester, Finder finder) async {
   for (var attempt = 0; attempt < 40 && finder.evaluate().isEmpty; attempt++) {
@@ -118,14 +116,14 @@ class _FakeStudyRepository extends StudyRepository {
 
   @override
   Future<StudyProgress> loadStudyProgress() async => const StudyProgress(
-        xp: 0,
-        weeklyXp: 0,
-        streakDays: 0,
-        bestStreakDays: 0,
-        streakBonusXp: 0,
-        completedSessions: 0,
-        correctAnswers: 0,
-      );
+    xp: 0,
+    weeklyXp: 0,
+    streakDays: 0,
+    bestStreakDays: 0,
+    streakBonusXp: 0,
+    completedSessions: 0,
+    correctAnswers: 0,
+  );
 
   @override
   Future<Map<String, TopicConfidence>> loadTopicConfidence() async => const {};
@@ -192,37 +190,40 @@ void main() {
     await tester.pumpWidget(const SizedBox.shrink());
   });
 
-  testWidgets('startup renders promptly and onboarding avoids setState errors',
-      (tester) async {
-    final now = DateTime.now();
-    final repository = _FakeStudyRepository(
-      _session(
-        questions: [_question('startup-q1')],
-        startedAt: now,
-        deadlineAt: now,
-      ),
-    );
-    final startup = Completer<void>();
-    await tester.pumpWidget(
-      MaterialApp(
-        home: PrepAheadRoot(
-          repository: repository,
-          questionPackStartup: startup.future,
+  testWidgets(
+    'startup renders promptly and onboarding avoids setState errors',
+    (tester) async {
+      final now = DateTime.now();
+      final repository = _FakeStudyRepository(
+        _session(
+          questions: [_question('startup-q1')],
+          startedAt: now,
+          deadlineAt: now,
         ),
-      ),
-    );
+      );
+      final startup = Completer<void>();
+      await tester.pumpWidget(
+        MaterialApp(
+          home: PrepAheadRoot(
+            repository: repository,
+            questionPackStartup: startup.future,
+          ),
+        ),
+      );
 
-    expect(find.text('Getting your study space ready'), findsOneWidget);
-    startup.complete();
-    await _pumpUntil(tester, find.text('Start learning'));
-    await tester.tap(find.text('Start learning'));
-    await _pumpUntil(tester, find.text('Ready for your next study session?'));
-    expect(tester.takeException(), isNull);
-    await tester.pumpWidget(const SizedBox.shrink());
-  });
+      expect(find.text('Getting your study space ready'), findsOneWidget);
+      startup.complete();
+      await _pumpUntil(tester, find.text('Start learning'));
+      await tester.tap(find.text('Start learning'));
+      await _pumpUntil(tester, find.text('Ready for your next study session?'));
+      expect(tester.takeException(), isNull);
+      await tester.pumpWidget(const SizedBox.shrink());
+    },
+  );
 
-  testWidgets('home routes a recovered timed exam to MockExamScreen',
-      (tester) async {
+  testWidgets('home routes a recovered timed exam to MockExamScreen', (
+    tester,
+  ) async {
     final now = DateTime.now();
     final repository = _FakeStudyRepository(
       _session(
@@ -272,15 +273,17 @@ void main() {
     await _pumpUntil(
       tester,
       find.text(
-          'Resume or finish an existing session before starting another.'),
+        'Resume or finish an existing session before starting another.',
+      ),
     );
 
     expect(find.text('Continue timed exam'), findsNWidgets(2));
     await tester.pumpWidget(const SizedBox.shrink());
   });
 
-  testWidgets('answering practice question does not show a setState error',
-      (tester) async {
+  testWidgets('answering practice question does not show a setState error', (
+    tester,
+  ) async {
     final now = DateTime.now();
     final repository = _FakeStudyRepository(
       _session(
@@ -307,8 +310,9 @@ void main() {
     await tester.pumpWidget(const SizedBox.shrink());
   });
 
-  testWidgets('Submit stays disabled until a pending answer is saved',
-      (tester) async {
+  testWidgets('Submit stays disabled until a pending answer is saved', (
+    tester,
+  ) async {
     final answerSave = Completer<void>();
     final now = DateTime.now();
     final repository = _FakeStudyRepository(
@@ -342,8 +346,9 @@ void main() {
     await tester.pumpWidget(const SizedBox.shrink());
   });
 
-  testWidgets('timed exam cannot be popped while submission is pending',
-      (tester) async {
+  testWidgets('timed exam cannot be popped while submission is pending', (
+    tester,
+  ) async {
     final completion = Completer<void>();
     final now = DateTime.now();
     final repository = _FakeStudyRepository(
@@ -391,8 +396,9 @@ void main() {
     await tester.pumpWidget(const SizedBox.shrink());
   });
 
-  testWidgets('an expired timed exam submits when resumed after restart',
-      (tester) async {
+  testWidgets('an expired timed exam submits when resumed after restart', (
+    tester,
+  ) async {
     final now = DateTime.now();
     final repository = _FakeStudyRepository(
       _session(
@@ -416,8 +422,9 @@ void main() {
     await tester.pumpWidget(const SizedBox.shrink());
   });
 
-  testWidgets('practice results show strengths and focus areas',
-      (tester) async {
+  testWidgets('practice results show strengths and focus areas', (
+    tester,
+  ) async {
     final now = DateTime.now();
     final session = _session(
       questions: [
@@ -441,39 +448,42 @@ void main() {
     await tester.pumpWidget(const SizedBox.shrink());
   });
 
-  testWidgets('timed exam results show the same strengths and focus analytics',
-      (tester) async {
-    final now = DateTime.now();
-    final session = _session(
-      questions: [
-        _question('exam-strong'),
-        _question('exam-focus', topic: 'Indices', correctOptionId: 'A'),
-      ],
-      startedAt: now,
-      deadlineAt: now.add(const Duration(minutes: 20)),
-      answers: const {'exam-strong': 'B', 'exam-focus': 'D'},
-    );
-    final repository = _FakeStudyRepository(session);
+  testWidgets(
+    'timed exam results show the same strengths and focus analytics',
+    (tester) async {
+      final now = DateTime.now();
+      final session = _session(
+        questions: [
+          _question('exam-strong'),
+          _question('exam-focus', topic: 'Indices', correctOptionId: 'A'),
+        ],
+        startedAt: now,
+        deadlineAt: now.add(const Duration(minutes: 20)),
+        answers: const {'exam-strong': 'B', 'exam-focus': 'D'},
+      );
+      final repository = _FakeStudyRepository(session);
 
-    await tester.pumpWidget(
-      MaterialApp(
-        home: MockResultsScreen(
-          repository: repository,
-          sessionId: session.id,
-          timeUsedSeconds: 60,
+      await tester.pumpWidget(
+        MaterialApp(
+          home: MockResultsScreen(
+            repository: repository,
+            sessionId: session.id,
+            timeUsedSeconds: 60,
+          ),
         ),
-      ),
-    );
-    await _pumpUntil(tester, find.text('Strengths & areas to revisit'));
+      );
+      await _pumpUntil(tester, find.text('Strengths & areas to revisit'));
 
-    expect(find.text('Strength this session'), findsOneWidget);
-    expect(find.text('Focus next'), findsOneWidget);
-    expect(find.text('Exam results'), findsOneWidget);
-    await tester.pumpWidget(const SizedBox.shrink());
-  });
+      expect(find.text('Strength this session'), findsOneWidget);
+      expect(find.text('Focus next'), findsOneWidget);
+      expect(find.text('Exam results'), findsOneWidget);
+      await tester.pumpWidget(const SizedBox.shrink());
+    },
+  );
 
-  testWidgets('Pomodoro break displays countdown and prevents answer saving',
-      (tester) async {
+  testWidgets('Pomodoro break displays countdown and prevents answer saving', (
+    tester,
+  ) async {
     final now = DateTime.now();
     final session = _session(
       id: 'pomodoro-break',

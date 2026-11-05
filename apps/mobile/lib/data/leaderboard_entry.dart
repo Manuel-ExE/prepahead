@@ -18,10 +18,12 @@ final class LeaderboardEntry {
   static const int maxWeeklyXp = 100000;
   static const int maxCurrentStreak = 10000;
 
-  static final RegExp _displayNamePattern =
-      RegExp(r'^[A-Za-z0-9][A-Za-z0-9 ._-]{0,23}$');
-  static final RegExp _weekStartPattern =
-      RegExp(r'^[0-9]{4}-[0-9]{2}-[0-9]{2}$');
+  static final RegExp _displayNamePattern = RegExp(
+    r'^[A-Za-z0-9][A-Za-z0-9 ._-]{0,23}$',
+  );
+  static final RegExp _weekStartPattern = RegExp(
+    r'^[0-9]{4}-[0-9]{2}-[0-9]{2}$',
+  );
 
   final String displayName;
   final String weekStart;
@@ -102,7 +104,10 @@ final class LeaderboardEntry {
     }
     if (!_weekStartPattern.hasMatch(weekStart)) {
       throw ArgumentError.value(
-          weekStart, 'weekStart', 'Invalid ISO date key.');
+        weekStart,
+        'weekStart',
+        'Invalid ISO date key.',
+      );
     }
     final parsedWeek = DateTime.tryParse(weekStart);
     if (parsedWeek == null ||

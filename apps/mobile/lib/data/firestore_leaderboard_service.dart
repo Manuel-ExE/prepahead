@@ -16,8 +16,8 @@ final class FirestoreLeaderboardService {
   FirestoreLeaderboardService({
     FirebaseFirestore? firestore,
     FirebaseAuth? auth,
-  })  : _firestoreOverride = firestore,
-        _authOverride = auth;
+  }) : _firestoreOverride = firestore,
+       _authOverride = auth;
 
   static const int maxPageSize = 100;
   static final RegExp _publicIdPattern = RegExp(r'^[0-9a-fA-F-]{36}$');
@@ -47,15 +47,16 @@ final class FirestoreLeaderboardService {
   Stream<User?> get authStateChanges => _auth.authStateChanges();
 
   String get currentProvider {
-    final providers = _auth.currentUser?.providerData
+    final providers =
+        _auth.currentUser?.providerData
             .map((info) => info.providerId)
             .toList() ??
         const <String>[];
     final provider = providers.contains('google.com')
         ? 'google.com'
         : providers.contains('password')
-            ? 'password'
-            : null;
+        ? 'password'
+        : null;
     return switch (provider) {
       'google.com' => 'Google',
       'password' => 'Email and password',
@@ -174,9 +175,7 @@ final class FirestoreLeaderboardService {
     return user;
   }
 
-  Future<User> _signInWithEmailCredential(
-    AuthCredential credential,
-  ) async {
+  Future<User> _signInWithEmailCredential(AuthCredential credential) async {
     final current = _auth.currentUser;
     if (current?.isAnonymous == true) {
       try {
@@ -200,8 +199,11 @@ final class FirestoreLeaderboardService {
 
   /// Returns the ISO Monday date (`YYYY-MM-DD`) for [date]'s calendar week.
   static String weekKeyFor(DateTime date) {
-    final monday = DateTime(date.year, date.month, date.day)
-        .subtract(Duration(days: date.weekday - DateTime.monday));
+    final monday = DateTime(
+      date.year,
+      date.month,
+      date.day,
+    ).subtract(Duration(days: date.weekday - DateTime.monday));
     return '${monday.year.toString().padLeft(4, '0')}-'
         '${monday.month.toString().padLeft(2, '0')}-'
         '${monday.day.toString().padLeft(2, '0')}';
@@ -230,7 +232,10 @@ final class FirestoreLeaderboardService {
     _validateWeekKey(weekStart);
     if (limit < 1 || limit > maxPageSize) {
       throw ArgumentError.value(
-          limit, 'limit', 'Must be between 1 and $maxPageSize.');
+        limit,
+        'limit',
+        'Must be between 1 and $maxPageSize.',
+      );
     }
 
     await _ensureAnonymousUser();
@@ -399,7 +404,10 @@ final class FirestoreLeaderboardService {
   static void _validateWeekKey(String weekStart) {
     if (!RegExp(r'^[0-9]{4}-[0-9]{2}-[0-9]{2}$').hasMatch(weekStart)) {
       throw ArgumentError.value(
-          weekStart, 'weekStart', 'Invalid ISO date key.');
+        weekStart,
+        'weekStart',
+        'Invalid ISO date key.',
+      );
     }
     final parsed = DateTime.tryParse(weekStart);
     if (parsed == null ||

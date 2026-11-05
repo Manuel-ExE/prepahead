@@ -6,11 +6,7 @@ class StudentProfile {
 }
 
 class StudentGoals {
-  const StudentGoals({
-    this.examDate,
-    this.targetScore,
-    this.schoolChoice,
-  });
+  const StudentGoals({this.examDate, this.targetScore, this.schoolChoice});
 
   final DateTime? examDate;
   final int? targetScore;
@@ -64,9 +60,9 @@ class StreakReward {
       .fold(0, (total, reward) => total + reward.bonusXp);
 
   static List<StreakReward> unlockedFor(int bestStreakDays) =>
-      List.unmodifiable(milestones.where(
-        (reward) => bestStreakDays >= reward.daysRequired,
-      ));
+      List.unmodifiable(
+        milestones.where((reward) => bestStreakDays >= reward.daysRequired),
+      );
 
   static StreakReward? nextFor(int bestStreakDays) {
     for (final reward in milestones) {

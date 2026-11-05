@@ -34,8 +34,9 @@ class _CoverageScreenState extends State<CoverageScreen> {
   }
 
   void _load() {
-    _coverage =
-        rootBundle.loadString('assets/syllabus.json').then((source) async {
+    _coverage = rootBundle.loadString('assets/syllabus.json').then((
+      source,
+    ) async {
       final coverage = await widget.repository.syllabusCoverage(
         parseSyllabus(source).subjects,
       );
@@ -101,133 +102,137 @@ class _CoverageScreenState extends State<CoverageScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: const Text('Syllabus coverage')),
-        body: SafeArea(
-          child: FutureBuilder<_CoveragePageData>(
-            future: _coverage,
-            builder: (context, snapshot) {
-              if (snapshot.hasError) {
-                return Center(
-                  child: Text(
-                    'Could not load the syllabus. ${snapshot.error}',
-                    textAlign: TextAlign.center,
-                  ),
-                );
+    appBar: AppBar(title: const Text('Syllabus coverage')),
+    body: SafeArea(
+      child: FutureBuilder<_CoveragePageData>(
+        future: _coverage,
+        builder: (context, snapshot) {
+          if (snapshot.hasError) {
+            return Center(
+              child: Text(
+                'Could not load the syllabus. ${snapshot.error}',
+                textAlign: TextAlign.center,
+              ),
+            );
+          }
+          if (!snapshot.hasData) {
+            return const Center(child: CircularProgressIndicator());
+          }
+          final data = snapshot.data!;
+          final coverage = data.coverage;
+          final confident = [
+            for (final topic in coverage)
+              if (data.confidence[_topicKey(topic)] ==
+                  TopicConfidence.confident)
+                topic,
+          ];
+          final needsWork = [
+            for (final topic in coverage)
+              if (data.confidence[_topicKey(topic)] ==
+                  TopicConfidence.needsWork)
+                topic,
+          ];
+          if (coverage.isEmpty) {
+            return const Center(
+              child: Text('No syllabus topics are available yet.'),
+            );
+          }
+          final bySubject = <String, List<TopicCoverage>>{};
+          for (final entry in coverage) {
+            bySubject.putIfAbsent(entry.subjectName, () => []).add(entry);
+          }
+          final untouched = untouchedTopics(coverage);
+          return RefreshIndicator(
+            onRefresh: () async {
+              setState(() {
+                _load();
+              });
+              try {
+                await _coverage;
+              } catch (_) {
+                // FutureBuilder renders the refresh error in the page.
               }
-              if (!snapshot.hasData) {
-                return const Center(child: CircularProgressIndicator());
-              }
-              final data = snapshot.data!;
-              final coverage = data.coverage;
-              final confident = [
-                for (final topic in coverage)
-                  if (data.confidence[_topicKey(topic)] ==
-                      TopicConfidence.confident)
-                    topic,
-              ];
-              final needsWork = [
-                for (final topic in coverage)
-                  if (data.confidence[_topicKey(topic)] ==
-                      TopicConfidence.needsWork)
-                    topic,
-              ];
-              if (coverage.isEmpty) {
-                return const Center(
-                  child: Text('No syllabus topics are available yet.'),
-                );
-              }
-              final bySubject = <String, List<TopicCoverage>>{};
-              for (final entry in coverage) {
-                bySubject.putIfAbsent(entry.subjectName, () => []).add(entry);
-              }
-              final untouched = untouchedTopics(coverage);
-              return RefreshIndicator(
-                onRefresh: () async {
-                  setState(() {
-                    _load();
-                  });
-                  try {
-                    await _coverage;
-                  } catch (_) {
-                    // FutureBuilder renders the refresh error in the page.
-                  }
-                },
-                child: ListView(
-                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 28),
-                  children: [
-                    const Text(
-                      'Track what feels solid and what still needs a little '
-                      'work. Your checklist stays on this device.',
-                      style:
-                          TextStyle(color: AppPalette.mutedInk, fontSize: 13),
-                    ),
-                    const SizedBox(height: 14),
-                    const Text('YOUR TOPIC CHECKLISTS',
-                        style: TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w800,
-                            letterSpacing: 1,
-                            color: AppPalette.mutedInk)),
-                    const SizedBox(height: 8),
-                    _TopicChecklistCard(
-                      title: 'I understand this',
-                      subtitle: 'Topics you feel ready to answer',
-                      topics: confident,
-                      icon: Icons.check_circle_rounded,
-                      color: AppPalette.oliveInk,
-                    ),
-                    const SizedBox(height: 8),
-                    _TopicChecklistCard(
-                      title: 'Needs more practice',
-                      subtitle: 'Your personal list of topics to revisit',
-                      topics: needsWork,
-                      icon: Icons.refresh_rounded,
-                      color: AppPalette.orangeInk,
-                    ),
-                    const SizedBox(height: 14),
-                    const Text('FULL JAMB SYLLABUS',
-                        style: TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w800,
-                            letterSpacing: 1,
-                            color: AppPalette.mutedInk)),
-                    const SizedBox(height: 8),
-                    if (!widget.canStartSession) ...[
-                      const SizedBox(height: 8),
-                      const Text(
-                        'Resume or finish your current session before starting more practice.',
-                        style:
-                            TextStyle(fontSize: 12, color: AppPalette.mutedInk),
-                      ),
-                    ],
-                    const SizedBox(height: 12),
-                    if (untouched.isNotEmpty) ...[
-                      _UntouchedCard(
-                        topics: untouched,
-                        busy: _starting,
-                        onTap: _starting || !widget.canStartSession
-                            ? null
-                            : () => _practiseUntouched(untouched),
-                      ),
-                      const SizedBox(height: 12),
-                    ],
-                    for (final entry in bySubject.entries) ...[
-                      _SubjectCard(
-                        subjectName: entry.key,
-                        topics: entry.value,
-                        confidence: data.confidence,
-                        onConfidenceChanged: _setConfidence,
-                        topicKey: _topicKey,
-                      ),
-                      const SizedBox(height: 12),
-                    ],
-                  ],
-                ),
-              );
             },
-          ),
-        ),
-      );
+            child: ListView(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 28),
+              children: [
+                const Text(
+                  'Track what feels solid and what still needs a little '
+                  'work. Your checklist stays on this device.',
+                  style: TextStyle(color: AppPalette.mutedInk, fontSize: 13),
+                ),
+                const SizedBox(height: 14),
+                const Text(
+                  'YOUR TOPIC CHECKLISTS',
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: 1,
+                    color: AppPalette.mutedInk,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                _TopicChecklistCard(
+                  title: 'I understand this',
+                  subtitle: 'Topics you feel ready to answer',
+                  topics: confident,
+                  icon: Icons.check_circle_rounded,
+                  color: AppPalette.oliveInk,
+                ),
+                const SizedBox(height: 8),
+                _TopicChecklistCard(
+                  title: 'Needs more practice',
+                  subtitle: 'Your personal list of topics to revisit',
+                  topics: needsWork,
+                  icon: Icons.refresh_rounded,
+                  color: AppPalette.orangeInk,
+                ),
+                const SizedBox(height: 14),
+                const Text(
+                  'FULL JAMB SYLLABUS',
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: 1,
+                    color: AppPalette.mutedInk,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                if (!widget.canStartSession) ...[
+                  const SizedBox(height: 8),
+                  const Text(
+                    'Resume or finish your current session before starting more practice.',
+                    style: TextStyle(fontSize: 12, color: AppPalette.mutedInk),
+                  ),
+                ],
+                const SizedBox(height: 12),
+                if (untouched.isNotEmpty) ...[
+                  _UntouchedCard(
+                    topics: untouched,
+                    busy: _starting,
+                    onTap: _starting || !widget.canStartSession
+                        ? null
+                        : () => _practiseUntouched(untouched),
+                  ),
+                  const SizedBox(height: 12),
+                ],
+                for (final entry in bySubject.entries) ...[
+                  _SubjectCard(
+                    subjectName: entry.key,
+                    topics: entry.value,
+                    confidence: data.confidence,
+                    onConfidenceChanged: _setConfidence,
+                    topicKey: _topicKey,
+                  ),
+                  const SizedBox(height: 12),
+                ],
+              ],
+            ),
+          );
+        },
+      ),
+    ),
+  );
 }
 
 class _CoveragePageData {
@@ -254,33 +259,32 @@ class _TopicChecklistCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Card(
-        child: ExpansionTile(
-          leading: Icon(icon, color: color),
-          title:
-              Text(title, style: const TextStyle(fontWeight: FontWeight.w700)),
-          subtitle: Text('${topics.length} topics · $subtitle'),
-          childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-          children: [
-            if (topics.isEmpty)
-              const Align(
-                alignment: Alignment.centerLeft,
-                child: Padding(
-                  padding: EdgeInsets.only(bottom: 8),
-                  child: Text('Choose a status in the syllabus below.'),
-                ),
-              )
-            else
-              for (final topic in topics)
-                Align(
-                  alignment: Alignment.centerLeft,
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 4),
-                    child: Text('• ${topic.subjectName}  ·  ${topic.topic}'),
-                  ),
-                ),
-          ],
-        ),
-      );
+    child: ExpansionTile(
+      leading: Icon(icon, color: color),
+      title: Text(title, style: const TextStyle(fontWeight: FontWeight.w700)),
+      subtitle: Text('${topics.length} topics · $subtitle'),
+      childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+      children: [
+        if (topics.isEmpty)
+          const Align(
+            alignment: Alignment.centerLeft,
+            child: Padding(
+              padding: EdgeInsets.only(bottom: 8),
+              child: Text('Choose a status in the syllabus below.'),
+            ),
+          )
+        else
+          for (final topic in topics)
+            Align(
+              alignment: Alignment.centerLeft,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 4),
+                child: Text('• ${topic.subjectName}  ·  ${topic.topic}'),
+              ),
+            ),
+      ],
+    ),
+  );
 }
 
 class _UntouchedCard extends StatelessWidget {
@@ -296,8 +300,10 @@ class _UntouchedCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final questionCount =
-        topics.fold<int>(0, (total, entry) => total + entry.available);
+    final questionCount = topics.fold<int>(
+      0,
+      (total, entry) => total + entry.available,
+    );
     final subjectNames = [
       for (final name in {for (final entry in topics) entry.subjectName}) name,
     ];
@@ -368,7 +374,7 @@ class _SubjectCard extends StatelessWidget {
   final List<TopicCoverage> topics;
   final Map<String, TopicConfidence> confidence;
   final Future<void> Function(TopicCoverage, TopicConfidence?)
-      onConfidenceChanged;
+  onConfidenceChanged;
   final String Function(TopicCoverage) topicKey;
 
   @override
@@ -439,16 +445,16 @@ class _TopicRow extends StatelessWidget {
     final barColor = !topic.hasQuestions
         ? AppPalette.blueTint
         : topic.isAttempted
-            ? AppPalette.oliveInk
-            : AppPalette.asparagus;
+        ? AppPalette.oliveInk
+        : AppPalette.asparagus;
     final status = !topic.hasQuestions
         ? 'No questions yet'
         : topic.isAttempted
-            ? '${topic.attempted}/${topic.available} practised · '
-                '${topic.correct}/${topic.attempted} correct '
-                '(${topic.accuracy.round()}%)'
-            : '${topic.available} question${topic.available == 1 ? '' : 's'} '
-                'available';
+        ? '${topic.attempted}/${topic.available} practised · '
+              '${topic.correct}/${topic.attempted} correct '
+              '(${topic.accuracy.round()}%)'
+        : '${topic.available} question${topic.available == 1 ? '' : 's'} '
+              'available';
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -462,14 +468,18 @@ class _TopicRow extends StatelessWidget {
                 value == 'confident'
                     ? TopicConfidence.confident
                     : value == 'needsWork'
-                        ? TopicConfidence.needsWork
-                        : null,
+                    ? TopicConfidence.needsWork
+                    : null,
               ),
               itemBuilder: (context) => const [
                 PopupMenuItem(
-                    value: 'confident', child: Text('I understand this')),
+                  value: 'confident',
+                  child: Text('I understand this'),
+                ),
                 PopupMenuItem(
-                    value: 'needsWork', child: Text('Needs more practice')),
+                  value: 'needsWork',
+                  child: Text('Needs more practice'),
+                ),
                 PopupMenuItem(value: 'clear', child: Text('Clear my status')),
               ],
               child: Padding(
@@ -478,13 +488,13 @@ class _TopicRow extends StatelessWidget {
                   confidence == TopicConfidence.confident
                       ? Icons.check_circle_rounded
                       : confidence == TopicConfidence.needsWork
-                          ? Icons.refresh_rounded
-                          : Icons.radio_button_unchecked_rounded,
+                      ? Icons.refresh_rounded
+                      : Icons.radio_button_unchecked_rounded,
                   color: confidence == TopicConfidence.confident
                       ? AppPalette.oliveInk
                       : confidence == TopicConfidence.needsWork
-                          ? AppPalette.orangeInk
-                          : AppPalette.mutedInk,
+                      ? AppPalette.orangeInk
+                      : AppPalette.mutedInk,
                   size: 20,
                 ),
               ),
@@ -511,8 +521,9 @@ class _TopicRow extends StatelessWidget {
         ClipRRect(
           borderRadius: BorderRadius.circular(6),
           child: LinearProgressIndicator(
-            value:
-                topic.hasQuestions ? topic.practisedRatio.clamp(0.0, 1.0) : 0,
+            value: topic.hasQuestions
+                ? topic.practisedRatio.clamp(0.0, 1.0)
+                : 0,
             minHeight: 6,
             backgroundColor: AppPalette.outline,
             valueColor: AlwaysStoppedAnimation<Color>(barColor),

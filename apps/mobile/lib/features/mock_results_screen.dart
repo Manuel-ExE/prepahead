@@ -38,118 +38,115 @@ class _MockResultsScreenState extends State<MockResultsScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: const Text('Exam results')),
-        body: SafeArea(
-          child: FutureBuilder<SessionSnapshot?>(
-            future: _future,
-            builder: (context, snapshot) {
-              if (snapshot.hasError) {
-                return Center(
-                  child: Text('Could not load your results. ${snapshot.error}'),
-                );
-              }
-              if (!snapshot.hasData) {
-                return const Center(child: CircularProgressIndicator());
-              }
-              final session = snapshot.data;
-              if (session == null || session.questions.isEmpty) {
-                return const Center(child: Text('No questions in this exam.'));
-              }
-              final score = calculateScore(session.questions, session.answers);
-              return ListView(
-                padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
-                children: [
-                  Container(
-                    padding: const EdgeInsets.all(22),
-                    decoration: BoxDecoration(
-                      color: AppPalette.ink,
-                      borderRadius: BorderRadius.circular(22),
+    appBar: AppBar(title: const Text('Exam results')),
+    body: SafeArea(
+      child: FutureBuilder<SessionSnapshot?>(
+        future: _future,
+        builder: (context, snapshot) {
+          if (snapshot.hasError) {
+            return Center(
+              child: Text('Could not load your results. ${snapshot.error}'),
+            );
+          }
+          if (!snapshot.hasData) {
+            return const Center(child: CircularProgressIndicator());
+          }
+          final session = snapshot.data;
+          if (session == null || session.questions.isEmpty) {
+            return const Center(child: Text('No questions in this exam.'));
+          }
+          final score = calculateScore(session.questions, session.answers);
+          return ListView(
+            padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
+            children: [
+              Container(
+                padding: const EdgeInsets.all(22),
+                decoration: BoxDecoration(
+                  color: AppPalette.ink,
+                  borderRadius: BorderRadius.circular(22),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      '${score.percentage.toStringAsFixed(0)}%',
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 52,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: -1.5,
+                      ),
                     ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+                    const SizedBox(height: 4),
+                    Text(
+                      '${score.correct} of ${score.total} questions correct',
+                      style: const TextStyle(
+                        color: AppPalette.softSlate,
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
                       children: [
-                        Text(
-                          '${score.percentage.toStringAsFixed(0)}%',
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 52,
-                            fontWeight: FontWeight.w800,
-                            letterSpacing: -1.5,
-                          ),
+                        _ResultChip(
+                          label: '${score.correct} correct',
+                          color: AppPalette.oliveInk,
                         ),
-                        const SizedBox(height: 4),
-                        Text(
-                          '${score.correct} of ${score.total} questions correct',
-                          style: const TextStyle(
-                            color: AppPalette.softSlate,
-                            fontSize: 14,
-                            fontWeight: FontWeight.w600,
-                          ),
+                        _ResultChip(
+                          label: '${score.incorrect} incorrect',
+                          color: AppPalette.orangeInk,
                         ),
-                        const SizedBox(height: 16),
-                        Wrap(
-                          spacing: 8,
-                          runSpacing: 8,
-                          children: [
-                            _ResultChip(
-                              label: '${score.correct} correct',
-                              color: AppPalette.oliveInk,
-                            ),
-                            _ResultChip(
-                              label: '${score.incorrect} incorrect',
-                              color: AppPalette.orangeInk,
-                            ),
-                            _ResultChip(
-                              label: '${score.unanswered} unanswered',
-                              color: AppPalette.mutedInk,
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 14),
-                        Text(
-                          'Time used: $_timeLabel',
-                          style: const TextStyle(
-                            color: AppPalette.softSlate,
-                            fontSize: 13,
-                          ),
+                        _ResultChip(
+                          label: '${score.unanswered} unanswered',
+                          color: AppPalette.mutedInk,
                         ),
                       ],
                     ),
-                  ),
-                  const SizedBox(height: 20),
-                  AssessmentAnalyticsPanel(
-                    questions: session.questions,
-                    answers: session.answers,
-                  ),
-                  const SizedBox(height: 22),
-                  Text(
-                    'Review your answers',
-                    style: Theme.of(context)
-                        .textTheme
-                        .titleLarge
-                        ?.copyWith(fontSize: 18),
-                  ),
-                  const SizedBox(height: 10),
-                  for (var i = 0; i < session.questions.length; i++)
-                    _ReviewCard(
-                      index: i + 1,
-                      question: session.questions[i],
-                      selectedOptionId:
-                          session.answers[session.questions[i].id],
+                    const SizedBox(height: 14),
+                    Text(
+                      'Time used: $_timeLabel',
+                      style: const TextStyle(
+                        color: AppPalette.softSlate,
+                        fontSize: 13,
+                      ),
                     ),
-                  const SizedBox(height: 12),
-                  FilledButton.icon(
-                    onPressed: () => Navigator.of(context)
-                        .popUntil((route) => route.isFirst),
-                    icon: const Icon(Icons.home_rounded),
-                    label: const Text('Back to home'),
-                  ),
-                ],
-              );
-            },
-          ),
-        ),
-      );
+                  ],
+                ),
+              ),
+              const SizedBox(height: 20),
+              AssessmentAnalyticsPanel(
+                questions: session.questions,
+                answers: session.answers,
+              ),
+              const SizedBox(height: 22),
+              Text(
+                'Review your answers',
+                style: Theme.of(context).textTheme.titleLarge
+                    ?.copyWith(fontSize: 18),
+              ),
+              const SizedBox(height: 10),
+              for (var i = 0; i < session.questions.length; i++)
+                _ReviewCard(
+                  index: i + 1,
+                  question: session.questions[i],
+                  selectedOptionId: session.answers[session.questions[i].id],
+                ),
+              const SizedBox(height: 12),
+              FilledButton.icon(
+                onPressed: () =>
+                    Navigator.of(context).popUntil((route) => route.isFirst),
+                icon: const Icon(Icons.home_rounded),
+                label: const Text('Back to home'),
+              ),
+            ],
+          );
+        },
+      ),
+    ),
+  );
 }
 
 class _ResultChip extends StatelessWidget {
@@ -160,21 +157,21 @@ class _ResultChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
-        decoration: BoxDecoration(
-          color: Colors.white.withValues(alpha: 0.12),
-          borderRadius: BorderRadius.circular(30),
-          border: Border.all(color: color),
-        ),
-        child: Text(
-          label,
-          style: const TextStyle(
-            color: Colors.white,
-            fontWeight: FontWeight.w600,
-            fontSize: 12,
-          ),
-        ),
-      );
+    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+    decoration: BoxDecoration(
+      color: Colors.white.withValues(alpha: 0.12),
+      borderRadius: BorderRadius.circular(30),
+      border: Border.all(color: color),
+    ),
+    child: Text(
+      label,
+      style: const TextStyle(
+        color: Colors.white,
+        fontWeight: FontWeight.w600,
+        fontSize: 12,
+      ),
+    ),
+  );
 }
 
 class _ReviewCard extends StatelessWidget {
@@ -207,8 +204,8 @@ class _ReviewCard extends StatelessWidget {
               selectedOptionId == null
                   ? 'Not answered · Correct answer: ${question.correctOptionId}'
                   : correct
-                      ? 'Your answer is correct'
-                      : 'Your answer: $selectedOptionId · Correct answer: ${question.correctOptionId}',
+                  ? 'Your answer is correct'
+                  : 'Your answer: $selectedOptionId · Correct answer: ${question.correctOptionId}',
               style: TextStyle(
                 color: correct ? AppPalette.oliveInk : AppPalette.orangeInk,
                 fontWeight: FontWeight.w600,
@@ -224,8 +221,10 @@ class _ReviewCard extends StatelessWidget {
               const SizedBox(height: 6),
               Text(
                 'Source: ${question.sourceLabel}',
-                style:
-                    const TextStyle(fontSize: 11, color: AppPalette.regentBlue),
+                style: const TextStyle(
+                  fontSize: 11,
+                  color: AppPalette.regentBlue,
+                ),
               ),
             ],
           ],

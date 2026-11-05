@@ -8,39 +8,40 @@ class StudySessionSetupScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: const Text('Choose your study rhythm')),
-        body: ListView(
-          padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
-          children: [
-            Text(
-              'Small steps count.',
-              style: Theme.of(context)
-                  .textTheme
-                  .headlineMedium
-                  ?.copyWith(fontSize: 26),
-            ),
-            const SizedBox(height: 7),
-            const Text(
-              'Pick a focus block. PrepAhead will keep the timer with your saved session and guide you into breaks.',
-              style: TextStyle(height: 1.4, color: AppPalette.mutedInk),
-            ),
-            const SizedBox(height: 20),
-            for (final preset in PomodoroPreset.values) ...[
-              _PresetCard(
-                preset: preset,
-                onTap: () => Navigator.of(context).pop(preset),
-              ),
-              const SizedBox(height: 12),
-            ],
-            const SizedBox(height: 4),
-            const Text(
-              'The timer continues while the app is in the background. During a break, your answers stay saved and you can skip ahead to focus early.',
-              style: TextStyle(
-                  fontSize: 12, height: 1.4, color: AppPalette.mutedInk),
-            ),
-          ],
+    appBar: AppBar(title: const Text('Choose your study rhythm')),
+    body: ListView(
+      padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
+      children: [
+        Text(
+          'Small steps count.',
+          style: Theme.of(context).textTheme.headlineMedium
+              ?.copyWith(fontSize: 26),
         ),
-      );
+        const SizedBox(height: 7),
+        const Text(
+          'Pick a focus block. PrepAhead will keep the timer with your saved session and guide you into breaks.',
+          style: TextStyle(height: 1.4, color: AppPalette.mutedInk),
+        ),
+        const SizedBox(height: 20),
+        for (final preset in PomodoroPreset.values) ...[
+          _PresetCard(
+            preset: preset,
+            onTap: () => Navigator.of(context).pop(preset),
+          ),
+          const SizedBox(height: 12),
+        ],
+        const SizedBox(height: 4),
+        const Text(
+          'The timer continues while the app is in the background. During a break, your answers stay saved and you can skip ahead to focus early.',
+          style: TextStyle(
+            fontSize: 12,
+            height: 1.4,
+            color: AppPalette.mutedInk,
+          ),
+        ),
+      ],
+    ),
+  );
 }
 
 class _PresetCard extends StatelessWidget {
@@ -126,22 +127,25 @@ class _PresetPill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
-        decoration: BoxDecoration(
-          color: background,
-          borderRadius: BorderRadius.circular(30),
+    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+    decoration: BoxDecoration(
+      color: background,
+      borderRadius: BorderRadius.circular(30),
+    ),
+    child: Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(icon, size: 15, color: foreground),
+        const SizedBox(width: 5),
+        Text(
+          text,
+          style: TextStyle(
+            color: foreground,
+            fontSize: 12,
+            fontWeight: FontWeight.w700,
+          ),
         ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(icon, size: 15, color: foreground),
-            const SizedBox(width: 5),
-            Text(text,
-                style: TextStyle(
-                    color: foreground,
-                    fontSize: 12,
-                    fontWeight: FontWeight.w700)),
-          ],
-        ),
-      );
+      ],
+    ),
+  );
 }

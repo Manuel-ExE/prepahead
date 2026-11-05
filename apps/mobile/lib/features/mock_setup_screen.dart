@@ -58,91 +58,88 @@ class _MockSetupScreenState extends State<MockSetupScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: const Text('Timed mock exam')),
-        body: SafeArea(
-          child: FutureBuilder<List<SubjectInfo>>(
-            future: _subjects,
-            builder: (context, snapshot) {
-              if (snapshot.hasError) {
-                return Center(
-                  child: Text('Could not load subjects. ${snapshot.error}'),
-                );
-              }
-              if (!snapshot.hasData) {
-                return const Center(child: CircularProgressIndicator());
-              }
-              final subjects = snapshot.data!;
-              return ListView(
-                padding: const EdgeInsets.fromLTRB(20, 8, 20, 28),
-                children: [
-                  Text(
-                    'Practise under exam conditions.',
-                    style: Theme.of(context)
-                        .textTheme
-                        .headlineMedium
-                        ?.copyWith(fontSize: 24),
+    appBar: AppBar(title: const Text('Timed mock exam')),
+    body: SafeArea(
+      child: FutureBuilder<List<SubjectInfo>>(
+        future: _subjects,
+        builder: (context, snapshot) {
+          if (snapshot.hasError) {
+            return Center(
+              child: Text('Could not load subjects. ${snapshot.error}'),
+            );
+          }
+          if (!snapshot.hasData) {
+            return const Center(child: CircularProgressIndicator());
+          }
+          final subjects = snapshot.data!;
+          return ListView(
+            padding: const EdgeInsets.fromLTRB(20, 8, 20, 28),
+            children: [
+              Text(
+                'Practise under exam conditions.',
+                style: Theme.of(context).textTheme.headlineMedium
+                    ?.copyWith(fontSize: 24),
+              ),
+              const SizedBox(height: 6),
+              const Text(
+                'A countdown timer, a question navigator, and your score at the end — like the real CBT.',
+                style: TextStyle(color: AppPalette.mutedInk, height: 1.4),
+              ),
+              const SizedBox(height: 22),
+              const _SectionLabel('Subject'),
+              const SizedBox(height: 8),
+              DropdownButtonFormField<String?>(
+                initialValue: _subjectId,
+                decoration: _fieldDecoration,
+                items: [
+                  const DropdownMenuItem<String?>(
+                    value: null,
+                    child: Text('All subjects'),
                   ),
-                  const SizedBox(height: 6),
-                  const Text(
-                    'A countdown timer, a question navigator, and your score at the end — like the real CBT.',
-                    style: TextStyle(color: AppPalette.mutedInk, height: 1.4),
-                  ),
-                  const SizedBox(height: 22),
-                  const _SectionLabel('Subject'),
-                  const SizedBox(height: 8),
-                  DropdownButtonFormField<String?>(
-                    initialValue: _subjectId,
-                    decoration: _fieldDecoration,
-                    items: [
-                      const DropdownMenuItem<String?>(
-                        value: null,
-                        child: Text('All subjects'),
-                      ),
-                      for (final subject in subjects)
-                        DropdownMenuItem<String?>(
-                          value: subject.id,
-                          child: Text(subject.name),
-                        ),
-                    ],
-                    onChanged: (value) => setState(() => _subjectId = value),
-                  ),
-                  const SizedBox(height: 18),
-                  const _SectionLabel('Number of questions'),
-                  const SizedBox(height: 8),
-                  SegmentedButton<int>(
-                    segments: [
-                      for (final count in const [10, 20, 30])
-                        ButtonSegment(value: count, label: Text('$count')),
-                    ],
-                    selected: {_questionCount},
-                    onSelectionChanged: (selection) =>
-                        setState(() => _questionCount = selection.first),
-                  ),
-                  const SizedBox(height: 18),
-                  const _SectionLabel('Time limit'),
-                  const SizedBox(height: 8),
-                  SegmentedButton<int>(
-                    segments: [
-                      for (final minutes in const [10, 20, 30])
-                        ButtonSegment(
-                            value: minutes, label: Text('$minutes min')),
-                    ],
-                    selected: {_durationMinutes},
-                    onSelectionChanged: (selection) =>
-                        setState(() => _durationMinutes = selection.first),
-                  ),
-                  const SizedBox(height: 28),
-                  FilledButton.icon(
-                    onPressed: _starting ? null : _start,
-                    icon: const Icon(Icons.timer_outlined),
-                    label: const Text('Start exam'),
-                  ),
+                  for (final subject in subjects)
+                    DropdownMenuItem<String?>(
+                      value: subject.id,
+                      child: Text(subject.name),
+                    ),
                 ],
-              );
-            },
-          ),
-        ),
-      );
+                onChanged: (value) => setState(() => _subjectId = value),
+              ),
+              const SizedBox(height: 18),
+              const _SectionLabel('Number of questions'),
+              const SizedBox(height: 8),
+              SegmentedButton<int>(
+                segments: [
+                  for (final count in const [10, 20, 30])
+                    ButtonSegment(value: count, label: Text('$count')),
+                ],
+                selected: {_questionCount},
+                onSelectionChanged: (selection) =>
+                    setState(() => _questionCount = selection.first),
+              ),
+              const SizedBox(height: 18),
+              const _SectionLabel('Time limit'),
+              const SizedBox(height: 8),
+              SegmentedButton<int>(
+                segments: [
+                  for (final minutes in const [10, 20, 30])
+                    ButtonSegment(value: minutes, label: Text('$minutes min')),
+                ],
+                selected: {_durationMinutes},
+                onSelectionChanged: (selection) =>
+                    setState(() => _durationMinutes = selection.first),
+              ),
+              const SizedBox(height: 28),
+              FilledButton.icon(
+                onPressed: _starting ? null : _start,
+                icon: const Icon(Icons.timer_outlined),
+                label: const Text('Start exam'),
+              ),
+            ],
+          );
+        },
+      ),
+    ),
+  );
 }
 
 class _SectionLabel extends StatelessWidget {
@@ -152,13 +149,13 @@ class _SectionLabel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Text(
-        text,
-        style: const TextStyle(
-          fontWeight: FontWeight.w700,
-          fontSize: 13,
-          color: AppPalette.ink,
-        ),
-      );
+    text,
+    style: const TextStyle(
+      fontWeight: FontWeight.w700,
+      fontSize: 13,
+      color: AppPalette.ink,
+    ),
+  );
 }
 
 final _fieldDecoration = InputDecoration(

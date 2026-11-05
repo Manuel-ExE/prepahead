@@ -66,13 +66,15 @@ class AppSettings extends Table {
   Set<Column<Object>> get primaryKey => {key};
 }
 
-@DriftDatabase(tables: [
-  Questions,
-  StudySessions,
-  SessionQuestions,
-  SessionAnswers,
-  AppSettings
-])
+@DriftDatabase(
+  tables: [
+    Questions,
+    StudySessions,
+    SessionQuestions,
+    SessionAnswers,
+    AppSettings,
+  ],
+)
 class AppDatabase extends _$AppDatabase {
   AppDatabase() : super(driftDatabase(name: 'prepahead.sqlite'));
   AppDatabase.forTesting(super.executor);
@@ -82,24 +84,21 @@ class AppDatabase extends _$AppDatabase {
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
-        onCreate: (m) => m.createAll(),
-        onUpgrade: (m, from, to) async {
-          if (from < 2) {
-            await m.createTable(appSettings);
-          }
-          if (from < 3) {
-            await m.addColumn(studySessions, studySessions.mode);
-            await m.addColumn(studySessions, studySessions.deadlineAtMs);
-          }
-          if (from < 4) {
-            await m.addColumn(
-                studySessions, studySessions.pomodoroFocusSeconds);
-            await m.addColumn(
-                studySessions, studySessions.pomodoroBreakSeconds);
-            await m.addColumn(studySessions, studySessions.pomodoroPhase);
-            await m.addColumn(
-                studySessions, studySessions.pomodoroCyclesCompleted);
-          }
-        },
-      );
+    onCreate: (m) => m.createAll(),
+    onUpgrade: (m, from, to) async {
+      if (from < 2) {
+        await m.createTable(appSettings);
+      }
+      if (from < 3) {
+        await m.addColumn(studySessions, studySessions.mode);
+        await m.addColumn(studySessions, studySessions.deadlineAtMs);
+      }
+      if (from < 4) {
+        await m.addColumn(studySessions, studySessions.pomodoroFocusSeconds);
+        await m.addColumn(studySessions, studySessions.pomodoroBreakSeconds);
+        await m.addColumn(studySessions, studySessions.pomodoroPhase);
+        await m.addColumn(studySessions, studySessions.pomodoroCyclesCompleted);
+      }
+    },
+  );
 }

@@ -7,22 +7,21 @@ StudyQuestion _question(
   String subject,
   String topic,
   String correct,
-) =>
-    StudyQuestion(
-      id: id,
-      subjectId: subject,
-      topic: topic,
-      prompt: 'Question $id',
-      options: const [
-        QuestionOption(id: 'A', text: 'One'),
-        QuestionOption(id: 'B', text: 'Two'),
-        QuestionOption(id: 'C', text: 'Three'),
-        QuestionOption(id: 'D', text: 'Four'),
-      ],
-      correctOptionId: correct,
-      explanation: 'Because.',
-      sourceLabel: 'Original demonstration content',
-    );
+) => StudyQuestion(
+  id: id,
+  subjectId: subject,
+  topic: topic,
+  prompt: 'Question $id',
+  options: const [
+    QuestionOption(id: 'A', text: 'One'),
+    QuestionOption(id: 'B', text: 'Two'),
+    QuestionOption(id: 'C', text: 'Three'),
+    QuestionOption(id: 'D', text: 'Four'),
+  ],
+  correctOptionId: correct,
+  explanation: 'Because.',
+  sourceLabel: 'Original demonstration content',
+);
 
 void main() {
   test('short and long study presets expose distinct Pomodoro rhythms', () {
@@ -57,10 +56,12 @@ void main() {
     expect(result.score.unanswered, 1);
     expect(result.topics, hasLength(2));
 
-    final mathematics =
-        result.topics.singleWhere((stat) => stat.subjectName == 'Mathematics');
-    final physics =
-        result.topics.singleWhere((stat) => stat.subjectName == 'Physics');
+    final mathematics = result.topics.singleWhere(
+      (stat) => stat.subjectName == 'Mathematics',
+    );
+    final physics = result.topics.singleWhere(
+      (stat) => stat.subjectName == 'Physics',
+    );
     expect(mathematics.accuracy, closeTo(0.75, 0.001));
     expect(mathematics.signal, SkillSignal.strength);
     expect(mathematics.isEarlySignal, isFalse);
@@ -71,10 +72,9 @@ void main() {
   });
 
   test('unanswered dimensions are not misreported as weak or strong', () {
-    final result = calculateAssessmentAnalytics(
-      [_question('q1', 'chemistry', 'Moles', 'A')],
-      const {},
-    );
+    final result = calculateAssessmentAnalytics([
+      _question('q1', 'chemistry', 'Moles', 'A'),
+    ], const {});
 
     expect(result.topics.single.signal, SkillSignal.notMeasured);
     expect(result.strongestTopic, isNull);

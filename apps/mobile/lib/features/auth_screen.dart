@@ -6,10 +6,7 @@ import '../data/firestore_leaderboard_service.dart';
 import '../widgets/playful_ui.dart';
 
 class AuthScreen extends StatefulWidget {
-  const AuthScreen({
-    super.key,
-    required this.service,
-  });
+  const AuthScreen({super.key, required this.service});
 
   final FirestoreLeaderboardService service;
 
@@ -41,15 +38,19 @@ class _AuthScreenState extends State<AuthScreen> {
     final input = await _showEmailDialog();
     if (input == null || !mounted) return;
     if (input.createAccount) {
-      await _run(() => widget.service.createEmailPasswordAccount(
-            email: input.email,
-            password: input.password,
-          ));
+      await _run(
+        () => widget.service.createEmailPasswordAccount(
+          email: input.email,
+          password: input.password,
+        ),
+      );
     } else {
-      await _run(() => widget.service.signInWithEmailPassword(
-            email: input.email,
-            password: input.password,
-          ));
+      await _run(
+        () => widget.service.signInWithEmailPassword(
+          email: input.email,
+          password: input.password,
+        ),
+      );
     }
   }
 
@@ -122,8 +123,7 @@ class _AuthScreenState extends State<AuthScreen> {
         'invalid-email' => 'Enter a valid email address.',
         'invalid-credential' ||
         'wrong-password' ||
-        'user-not-found' =>
-          'The email or password is incorrect.',
+        'user-not-found' => 'The email or password is incorrect.',
         'email-already-in-use' => 'That email already has an account.',
         'weak-password' => 'Use a stronger password.',
         'network-request-failed' =>
@@ -136,133 +136,132 @@ class _AuthScreenState extends State<AuthScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        body: PlayfulBackground(
-          child: SafeArea(
-            child: Center(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.fromLTRB(24, 36, 24, 32),
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 440),
-                  child: GlassPanel(
-                    padding: const EdgeInsets.fromLTRB(22, 28, 22, 24),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        const AnimatedEntrance(
-                          child: Center(
-                            child: BouncyIcon(
-                              icon: Icons.menu_book_rounded,
-                              size: 76,
-                            ),
-                          ),
+    body: PlayfulBackground(
+      child: SafeArea(
+        child: Center(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(24, 36, 24, 32),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 440),
+              child: GlassPanel(
+                padding: const EdgeInsets.fromLTRB(22, 28, 22, 24),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    const AnimatedEntrance(
+                      child: Center(
+                        child: BouncyIcon(
+                          icon: Icons.menu_book_rounded,
+                          size: 76,
                         ),
-                        const SizedBox(height: 22),
-                        const AnimatedEntrance(
-                          delay: Duration(milliseconds: 80),
-                          child: Text(
-                            'Ready to level up?',
-                            textAlign: TextAlign.center,
-                            style: TextStyle(
-                              fontSize: 30,
-                              fontWeight: FontWeight.w900,
-                              letterSpacing: -1.1,
-                            ),
-                          ),
-                        ),
-                        const SizedBox(height: 10),
-                        const AnimatedEntrance(
-                          delay: Duration(milliseconds: 140),
-                          child: Text(
-                            'Build your streak, earn XP, and keep your study journey synced across devices.',
-                            textAlign: TextAlign.center,
-                            style: TextStyle(
-                              color: AppPalette.mutedInk,
-                              fontSize: 15,
-                              height: 1.45,
-                            ),
-                          ),
-                        ),
-                        const SizedBox(height: 28),
-                        const AnimatedEntrance(
-                          delay: Duration(milliseconds: 210),
-                          child: Text(
-                            'Choose your path',
-                            style: TextStyle(
-                              fontWeight: FontWeight.w800,
-                              color: AppPalette.oliveInk,
-                            ),
-                          ),
-                        ),
-                        const SizedBox(height: 12),
-                        AnimatedEntrance(
-                          delay: const Duration(milliseconds: 250),
-                          child: FilledButton.icon(
-                            onPressed: _busy
-                                ? null
-                                : () => _run(widget.service.signInWithGoogle),
-                            icon: const Icon(Icons.g_mobiledata_rounded,
-                                size: 28),
-                            label: const Text('Continue with Google'),
-                          ),
-                        ),
-                        const SizedBox(height: 12),
-                        AnimatedEntrance(
-                          delay: const Duration(milliseconds: 290),
-                          child: OutlinedButton.icon(
-                            onPressed: _busy ? null : _emailSignIn,
-                            icon: const Icon(Icons.email_outlined),
-                            label: const Text('Use email and password'),
-                          ),
-                        ),
-                        const SizedBox(height: 6),
-                        AnimatedEntrance(
-                          delay: const Duration(milliseconds: 330),
-                          child: TextButton.icon(
-                            onPressed: _busy
-                                ? null
-                                : () => _run(widget.service.signInAnonymously),
-                            icon: const Icon(Icons.person_outline_rounded),
-                            label: const Text('Try a guest account'),
-                          ),
-                        ),
-                        if (_busy) ...[
-                          const SizedBox(height: 22),
-                          const Center(child: CircularProgressIndicator()),
-                        ],
-                        if (_error != null) ...[
-                          const SizedBox(height: 18),
-                          Container(
-                            padding: const EdgeInsets.all(12),
-                            decoration: BoxDecoration(
-                              color: Colors.red.withValues(alpha: 0.08),
-                              borderRadius: BorderRadius.circular(14),
-                            ),
-                            child: Text(
-                              _error!,
-                              textAlign: TextAlign.center,
-                              style: TextStyle(color: Colors.red.shade800),
-                            ),
-                          ),
-                        ],
-                        const SizedBox(height: 22),
-                        const Text(
-                          'Guest accounts keep data on this device. Link Google or email later in Settings to recover it on another device.',
-                          textAlign: TextAlign.center,
-                          style: TextStyle(
-                            color: AppPalette.mutedInk,
-                            fontSize: 12,
-                            height: 1.4,
-                          ),
-                        ),
-                      ],
+                      ),
                     ),
-                  ),
+                    const SizedBox(height: 22),
+                    const AnimatedEntrance(
+                      delay: Duration(milliseconds: 80),
+                      child: Text(
+                        'Ready to level up?',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          fontSize: 30,
+                          fontWeight: FontWeight.w900,
+                          letterSpacing: -1.1,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    const AnimatedEntrance(
+                      delay: Duration(milliseconds: 140),
+                      child: Text(
+                        'Build your streak, earn XP, and keep your study journey synced across devices.',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          color: AppPalette.mutedInk,
+                          fontSize: 15,
+                          height: 1.45,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 28),
+                    const AnimatedEntrance(
+                      delay: Duration(milliseconds: 210),
+                      child: Text(
+                        'Choose your path',
+                        style: TextStyle(
+                          fontWeight: FontWeight.w800,
+                          color: AppPalette.oliveInk,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    AnimatedEntrance(
+                      delay: const Duration(milliseconds: 250),
+                      child: FilledButton.icon(
+                        onPressed: _busy
+                            ? null
+                            : () => _run(widget.service.signInWithGoogle),
+                        icon: const Icon(Icons.g_mobiledata_rounded, size: 28),
+                        label: const Text('Continue with Google'),
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    AnimatedEntrance(
+                      delay: const Duration(milliseconds: 290),
+                      child: OutlinedButton.icon(
+                        onPressed: _busy ? null : _emailSignIn,
+                        icon: const Icon(Icons.email_outlined),
+                        label: const Text('Use email and password'),
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    AnimatedEntrance(
+                      delay: const Duration(milliseconds: 330),
+                      child: TextButton.icon(
+                        onPressed: _busy
+                            ? null
+                            : () => _run(widget.service.signInAnonymously),
+                        icon: const Icon(Icons.person_outline_rounded),
+                        label: const Text('Try a guest account'),
+                      ),
+                    ),
+                    if (_busy) ...[
+                      const SizedBox(height: 22),
+                      const Center(child: CircularProgressIndicator()),
+                    ],
+                    if (_error != null) ...[
+                      const SizedBox(height: 18),
+                      Container(
+                        padding: const EdgeInsets.all(12),
+                        decoration: BoxDecoration(
+                          color: Colors.red.withValues(alpha: 0.08),
+                          borderRadius: BorderRadius.circular(14),
+                        ),
+                        child: Text(
+                          _error!,
+                          textAlign: TextAlign.center,
+                          style: TextStyle(color: Colors.red.shade800),
+                        ),
+                      ),
+                    ],
+                    const SizedBox(height: 22),
+                    const Text(
+                      'Guest accounts keep data on this device. Link Google or email later in Settings to recover it on another device.',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        color: AppPalette.mutedInk,
+                        fontSize: 12,
+                        height: 1.4,
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ),
           ),
         ),
-      );
+      ),
+    ),
+  );
 }
 
 class _EmailAuthInput {
