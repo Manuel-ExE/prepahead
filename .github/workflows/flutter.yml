@@ -42,9 +42,7 @@ jobs:
       - run: cmp ../../content/syllabus.json assets/syllabus.json
       - run: flutter pub get
       - run: dart run build_runner build --delete-conflicting-outputs
-      # TODO(content): the codebase is formatted in the pre-Dart-3.7 style.
-      # Re-enable the gate after a dedicated migration to the tall style:
-      # dart format --output=none --set-exit-if-changed lib test
+      - run: dart format --output=none --set-exit-if-changed lib test
       - run: flutter analyze
       - run: flutter test
       - run: >-
