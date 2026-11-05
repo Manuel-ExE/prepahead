@@ -9,22 +9,21 @@ StudyQuestion _question({
   required String prompt,
   String topic = 'Algebra',
   String correct = 'B',
-}) =>
-    StudyQuestion(
-      id: id,
-      subjectId: 'mathematics',
-      topic: topic,
-      prompt: prompt,
-      options: const [
-        QuestionOption(id: 'A', text: 'One'),
-        QuestionOption(id: 'B', text: 'Two'),
-        QuestionOption(id: 'C', text: 'Three'),
-        QuestionOption(id: 'D', text: 'Four'),
-      ],
-      correctOptionId: correct,
-      explanation: 'A short explanation.',
-      sourceLabel: 'Original demonstration content',
-    );
+}) => StudyQuestion(
+  id: id,
+  subjectId: 'mathematics',
+  topic: topic,
+  prompt: prompt,
+  options: const [
+    QuestionOption(id: 'A', text: 'One'),
+    QuestionOption(id: 'B', text: 'Two'),
+    QuestionOption(id: 'C', text: 'Three'),
+    QuestionOption(id: 'D', text: 'Four'),
+  ],
+  correctOptionId: correct,
+  explanation: 'A short explanation.',
+  sourceLabel: 'Original demonstration content',
+);
 
 void main() {
   test(
@@ -91,76 +90,80 @@ void main() {
     }
   });
 
-  test('non-positive question limits do not create blocking sessions',
-      () async {
-    final database = AppDatabase.forTesting(NativeDatabase.memory());
-    try {
-      final repository = StudyRepository(database);
-      await repository.syncBundledQuestions([
-        _question(id: 'q1', prompt: 'Question one'),
-      ]);
+  test(
+    'non-positive question limits do not create blocking sessions',
+    () async {
+      final database = AppDatabase.forTesting(NativeDatabase.memory());
+      try {
+        final repository = StudyRepository(database);
+        await repository.syncBundledQuestions([
+          _question(id: 'q1', prompt: 'Question one'),
+        ]);
 
-      for (final limit in [0, -1]) {
+        for (final limit in [0, -1]) {
+          await expectLater(
+            repository.startSession(questionLimit: limit),
+            throwsArgumentError,
+          );
+        }
         await expectLater(
-          repository.startSession(questionLimit: limit),
+          repository.startSession(
+            topicsBySubject: const <String, Set<String>>{},
+          ),
           throwsArgumentError,
         );
+        expect(await repository.findActiveSessions(), isEmpty);
+        expect(await repository.startSession(questionLimit: 1), isNotNull);
+      } finally {
+        await database.close();
       }
-      await expectLater(
-        repository.startSession(
-          topicsBySubject: const <String, Set<String>>{},
-        ),
-        throwsArgumentError,
-      );
-      expect(await repository.findActiveSessions(), isEmpty);
-      expect(await repository.startSession(questionLimit: 1), isNotNull);
-    } finally {
-      await database.close();
-    }
-  });
+    },
+  );
 
-  test('answers must belong to the session and use a valid option ID',
-      () async {
-    final database = AppDatabase.forTesting(NativeDatabase.memory());
-    try {
-      final repository = StudyRepository(database);
-      await repository.syncBundledQuestions([
-        _question(id: 'algebra-q', prompt: 'Algebra question'),
-        _question(
-          id: 'geometry-q',
-          prompt: 'Geometry question',
-          topic: 'Geometry',
-        ),
-      ]);
-      final session = await repository.startSession(
-        questionLimit: 1,
-        topicsBySubject: const {
-          'mathematics': {'Algebra'}
-        },
-      );
-      expect(session.questions.single.id, 'algebra-q');
+  test(
+    'answers must belong to the session and use a valid option ID',
+    () async {
+      final database = AppDatabase.forTesting(NativeDatabase.memory());
+      try {
+        final repository = StudyRepository(database);
+        await repository.syncBundledQuestions([
+          _question(id: 'algebra-q', prompt: 'Algebra question'),
+          _question(
+            id: 'geometry-q',
+            prompt: 'Geometry question',
+            topic: 'Geometry',
+          ),
+        ]);
+        final session = await repository.startSession(
+          questionLimit: 1,
+          topicsBySubject: const {
+            'mathematics': {'Algebra'},
+          },
+        );
+        expect(session.questions.single.id, 'algebra-q');
 
-      await expectLater(
-        repository.saveAnswer(
-          sessionId: session.id,
-          questionId: 'geometry-q',
-          optionId: 'A',
-        ),
-        throwsA(isA<StateError>()),
-      );
-      await expectLater(
-        repository.saveAnswer(
-          sessionId: session.id,
-          questionId: 'algebra-q',
-          optionId: 'not-an-option',
-        ),
-        throwsArgumentError,
-      );
-      expect(await database.select(database.sessionAnswers).get(), isEmpty);
-    } finally {
-      await database.close();
-    }
-  });
+        await expectLater(
+          repository.saveAnswer(
+            sessionId: session.id,
+            questionId: 'geometry-q',
+            optionId: 'A',
+          ),
+          throwsA(isA<StateError>()),
+        );
+        await expectLater(
+          repository.saveAnswer(
+            sessionId: session.id,
+            questionId: 'algebra-q',
+            optionId: 'not-an-option',
+          ),
+          throwsArgumentError,
+        );
+        expect(await database.select(database.sessionAnswers).get(), isEmpty);
+      } finally {
+        await database.close();
+      }
+    },
+  );
 
   test('all legacy active sessions remain discoverable for recovery', () async {
     final database = AppDatabase.forTesting(NativeDatabase.memory());
@@ -174,14 +177,18 @@ void main() {
         ('older-session', now - 100),
         ('newer-session', now),
       ]) {
-        await database.into(database.studySessions).insert(
+        await database
+            .into(database.studySessions)
+            .insert(
               StudySessionsCompanion.insert(
                 id: entry.$1,
                 startedAtMs: entry.$2,
                 updatedAtMs: entry.$2,
               ),
             );
-        await database.into(database.sessionQuestions).insert(
+        await database
+            .into(database.sessionQuestions)
+            .insert(
               SessionQuestionsCompanion.insert(
                 sessionId: entry.$1,
                 questionId: question.id,

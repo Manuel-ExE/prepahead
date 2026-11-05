@@ -11,22 +11,21 @@ StudyQuestion question(
   String topic,
   String correct, {
   String subjectId = 'mathematics',
-}) =>
-    StudyQuestion(
-      id: id,
-      subjectId: subjectId,
-      topic: topic,
-      prompt: 'Question $id',
-      options: const [
-        QuestionOption(id: 'A', text: 'One'),
-        QuestionOption(id: 'B', text: 'Two'),
-        QuestionOption(id: 'C', text: 'Three'),
-        QuestionOption(id: 'D', text: 'Four'),
-      ],
-      correctOptionId: correct,
-      explanation: 'Because.',
-      sourceLabel: 'Original PrepAhead demonstration content',
-    );
+}) => StudyQuestion(
+  id: id,
+  subjectId: subjectId,
+  topic: topic,
+  prompt: 'Question $id',
+  options: const [
+    QuestionOption(id: 'A', text: 'One'),
+    QuestionOption(id: 'B', text: 'Two'),
+    QuestionOption(id: 'C', text: 'Three'),
+    QuestionOption(id: 'D', text: 'Four'),
+  ],
+  correctOptionId: correct,
+  explanation: 'Because.',
+  sourceLabel: 'Original PrepAhead demonstration content',
+);
 
 void main() {
   test(
@@ -99,44 +98,48 @@ void main() {
     },
   );
 
-  test('same-named topics stay separate in stats and targeted practice',
-      () async {
-    final database = AppDatabase.forTesting(NativeDatabase.memory());
-    try {
-      final repository = StudyRepository(database);
-      await repository.syncBundledQuestions([
-        question('math-algebra', 'Algebra', 'B'),
-        question('physics-algebra', 'Algebra', 'B', subjectId: 'physics'),
-      ]);
-      final session = await repository.startSession(questionLimit: 2);
-      await repository.saveAnswer(
-        sessionId: session.id,
-        questionId: 'math-algebra',
-        optionId: 'B',
-      );
-      await repository.saveAnswer(
-        sessionId: session.id,
-        questionId: 'physics-algebra',
-        optionId: 'A',
-      );
-      await repository.completeSession(session.id);
+  test(
+    'same-named topics stay separate in stats and targeted practice',
+    () async {
+      final database = AppDatabase.forTesting(NativeDatabase.memory());
+      try {
+        final repository = StudyRepository(database);
+        await repository.syncBundledQuestions([
+          question('math-algebra', 'Algebra', 'B'),
+          question('physics-algebra', 'Algebra', 'B', subjectId: 'physics'),
+        ]);
+        final session = await repository.startSession(questionLimit: 2);
+        await repository.saveAnswer(
+          sessionId: session.id,
+          questionId: 'math-algebra',
+          optionId: 'B',
+        );
+        await repository.saveAnswer(
+          sessionId: session.id,
+          questionId: 'physics-algebra',
+          optionId: 'A',
+        );
+        await repository.completeSession(session.id);
 
-      final stats = await repository.topicPerformance();
-      expect(stats, hasLength(2));
-      expect(stats.map((stat) => stat.subjectId).toSet(),
-          {'mathematics', 'physics'});
-      expect(stats.map((stat) => stat.attempted), everyElement(1));
+        final stats = await repository.topicPerformance();
+        expect(stats, hasLength(2));
+        expect(stats.map((stat) => stat.subjectId).toSet(), {
+          'mathematics',
+          'physics',
+        });
+        expect(stats.map((stat) => stat.attempted), everyElement(1));
 
-      final targeted = await repository.startSession(
-        questionLimit: 10,
-        topicsBySubject: const {
-          'mathematics': {'Algebra'}
-        },
-      );
-      expect(targeted.questions, hasLength(1));
-      expect(targeted.questions.single.subjectId, 'mathematics');
-    } finally {
-      await database.close();
-    }
-  });
+        final targeted = await repository.startSession(
+          questionLimit: 10,
+          topicsBySubject: const {
+            'mathematics': {'Algebra'},
+          },
+        );
+        expect(targeted.questions, hasLength(1));
+        expect(targeted.questions.single.subjectId, 'mathematics');
+      } finally {
+        await database.close();
+      }
+    },
+  );
 }

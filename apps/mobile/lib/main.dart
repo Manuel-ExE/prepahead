@@ -1,4 +1,5 @@
 import 'app_palette.dart';
+
 import 'dart:async';
 import 'dart:isolate';
 
@@ -21,10 +22,12 @@ void main() {
   final database = AppDatabase();
   final repository = StudyRepository(database);
   final questionPackStartup = _syncQuestionPack(repository);
-  runApp(PrepAheadApp(
-    repository: repository,
-    questionPackStartup: questionPackStartup,
-  ));
+  runApp(
+    PrepAheadApp(
+      repository: repository,
+      questionPackStartup: questionPackStartup,
+    ),
+  );
 }
 
 /// Loads the bundled question pack on a background isolate so low-end devices
@@ -76,7 +79,8 @@ class _PrepAheadAppState extends State<PrepAheadApp> {
       }
     } catch (error) {
       debugPrint(
-          'Firebase leaderboard unavailable; continuing offline: $error');
+        'Firebase leaderboard unavailable; continuing offline: $error',
+      );
     }
   }
 
@@ -97,21 +101,26 @@ class _PrepAheadAppState extends State<PrepAheadApp> {
         scaffoldBackgroundColor: AppPalette.paper,
         textTheme: const TextTheme(
           headlineMedium: TextStyle(
-              fontWeight: FontWeight.w900,
-              color: AppPalette.ink,
-              letterSpacing: -1.1),
-          titleLarge:
-              TextStyle(fontWeight: FontWeight.w800, color: AppPalette.ink),
+            fontWeight: FontWeight.w900,
+            color: AppPalette.ink,
+            letterSpacing: -1.1,
+          ),
+          titleLarge: TextStyle(
+            fontWeight: FontWeight.w800,
+            color: AppPalette.ink,
+          ),
           bodyLarge: TextStyle(color: AppPalette.ink, height: 1.45),
         ),
         cardTheme: CardThemeData(
-            color: AppPalette.surface,
-            elevation: 0,
-            shape:
-                RoundedRectangleBorder(borderRadius: BorderRadius.circular(26)),
-            margin: EdgeInsets.zero,
-            shadowColor: AppPalette.ink,
-            surfaceTintColor: Colors.transparent),
+          color: AppPalette.surface,
+          elevation: 0,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(26),
+          ),
+          margin: EdgeInsets.zero,
+          shadowColor: AppPalette.ink,
+          surfaceTintColor: Colors.transparent,
+        ),
         filledButtonTheme: FilledButtonThemeData(
           style: FilledButton.styleFrom(
             minimumSize: const Size.fromHeight(54),
@@ -141,15 +150,20 @@ class _PrepAheadAppState extends State<PrepAheadApp> {
           filled: true,
           fillColor: AppPalette.surface,
           border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(18),
-              borderSide: const BorderSide(color: AppPalette.outline)),
+            borderRadius: BorderRadius.circular(18),
+            borderSide: const BorderSide(color: AppPalette.outline),
+          ),
           enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(18),
-              borderSide: const BorderSide(color: AppPalette.outline)),
+            borderRadius: BorderRadius.circular(18),
+            borderSide: const BorderSide(color: AppPalette.outline),
+          ),
           focusedBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(18),
-              borderSide:
-                  const BorderSide(color: AppPalette.orangeInk, width: 1.7)),
+            borderRadius: BorderRadius.circular(18),
+            borderSide: const BorderSide(
+              color: AppPalette.orangeInk,
+              width: 1.7,
+            ),
+          ),
         ),
       ),
       home: PrepAheadRoot(
@@ -224,7 +238,8 @@ class _PrepAheadRootState extends State<PrepAheadRoot> {
     } catch (error) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text('Could not save this setting: $error')));
+          SnackBar(content: Text('Could not save this setting: $error')),
+        );
       }
     } finally {
       if (mounted) setState(() => _savingWelcome = false);
@@ -233,46 +248,44 @@ class _PrepAheadRootState extends State<PrepAheadRoot> {
 
   @override
   Widget build(BuildContext context) => FutureBuilder<void>(
-        future: _questionPackStartup,
-        builder: (context, startupSnapshot) {
-          if (startupSnapshot.hasError) {
+    future: _questionPackStartup,
+    builder: (context, startupSnapshot) {
+      if (startupSnapshot.hasError) {
+        return StartupErrorApp(
+          message:
+              'PrepAhead could not load its starter question pack. ${startupSnapshot.error}',
+        );
+      }
+      if (startupSnapshot.connectionState != ConnectionState.done) {
+        return const _StartupLoadingScreen();
+      }
+      final service = widget.leaderboardService;
+      if (service != null && service.currentUser == null) {
+        return AuthScreen(service: service);
+      }
+      return FutureBuilder<bool>(
+        future: _welcomeCompleted,
+        builder: (context, snapshot) {
+          if (snapshot.hasError) {
             return StartupErrorApp(
               message:
-                  'PrepAhead could not load its starter question pack. ${startupSnapshot.error}',
+                  'PrepAhead could not open local settings. ${snapshot.error}',
             );
           }
-          if (startupSnapshot.connectionState != ConnectionState.done) {
+          if (!snapshot.hasData) {
             return const _StartupLoadingScreen();
           }
-          final service = widget.leaderboardService;
-          if (service != null && service.currentUser == null) {
-            return AuthScreen(service: service);
+          if (snapshot.data!) {
+            return PrepAheadHome(
+              repository: widget.repository,
+              leaderboardService: widget.leaderboardService,
+            );
           }
-          return FutureBuilder<bool>(
-            future: _welcomeCompleted,
-            builder: (context, snapshot) {
-              if (snapshot.hasError) {
-                return StartupErrorApp(
-                  message:
-                      'PrepAhead could not open local settings. ${snapshot.error}',
-                );
-              }
-              if (!snapshot.hasData) {
-                return const _StartupLoadingScreen();
-              }
-              if (snapshot.data!) {
-                return PrepAheadHome(
-                  repository: widget.repository,
-                  leaderboardService: widget.leaderboardService,
-                );
-              }
-              return WelcomeScreen(
-                onContinue: _savingWelcome ? null : _continue,
-              );
-            },
-          );
+          return WelcomeScreen(onContinue: _savingWelcome ? null : _continue);
         },
       );
+    },
+  );
 }
 
 class _StartupLoadingScreen extends StatelessWidget {
@@ -280,42 +293,40 @@ class _StartupLoadingScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        body: Center(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Container(
-                width: 54,
-                height: 54,
-                decoration: BoxDecoration(
-                  color: AppPalette.blueTint,
-                  borderRadius: BorderRadius.circular(18),
-                ),
-                child: const Icon(
-                  Icons.menu_book_rounded,
-                  color: AppPalette.oliveInk,
-                  size: 30,
-                ),
-              ),
-              const SizedBox(height: 14),
-              Text(
-                'PrepAhead',
-                style: Theme.of(context)
-                    .textTheme
-                    .titleLarge
-                    ?.copyWith(fontWeight: FontWeight.w800),
-              ),
-              const SizedBox(height: 8),
-              const Text('Getting your study space ready'),
-              const SizedBox(height: 20),
-              const SizedBox(
-                width: 160,
-                child: LinearProgressIndicator(minHeight: 4),
-              ),
-            ],
+    body: Center(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            width: 54,
+            height: 54,
+            decoration: BoxDecoration(
+              color: AppPalette.blueTint,
+              borderRadius: BorderRadius.circular(18),
+            ),
+            child: const Icon(
+              Icons.menu_book_rounded,
+              color: AppPalette.oliveInk,
+              size: 30,
+            ),
           ),
-        ),
-      );
+          const SizedBox(height: 14),
+          Text(
+            'PrepAhead',
+            style: Theme.of(context).textTheme.titleLarge
+                ?.copyWith(fontWeight: FontWeight.w800),
+          ),
+          const SizedBox(height: 8),
+          const Text('Getting your study space ready'),
+          const SizedBox(height: 20),
+          const SizedBox(
+            width: 160,
+            child: LinearProgressIndicator(minHeight: 4),
+          ),
+        ],
+      ),
+    ),
+  );
 }
 
 class StartupErrorApp extends StatelessWidget {
@@ -324,13 +335,13 @@ class StartupErrorApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => MaterialApp(
-        home: Scaffold(
-          body: Center(
-            child: Padding(
-              padding: const EdgeInsets.all(24),
-              child: Text(message, textAlign: TextAlign.center),
-            ),
-          ),
+    home: Scaffold(
+      body: Center(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Text(message, textAlign: TextAlign.center),
         ),
-      );
+      ),
+    ),
+  );
 }

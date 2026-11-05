@@ -4,11 +4,11 @@ enum SkillSignal { strength, needsWork, developing, notMeasured }
 
 extension SkillSignalLabel on SkillSignal {
   String get label => switch (this) {
-        SkillSignal.strength => 'Strength',
-        SkillSignal.needsWork => 'Needs practice',
-        SkillSignal.developing => 'Developing',
-        SkillSignal.notMeasured => 'Not measured',
-      };
+    SkillSignal.strength => 'Strength',
+    SkillSignal.needsWork => 'Needs practice',
+    SkillSignal.developing => 'Developing',
+    SkillSignal.notMeasured => 'Not measured',
+  };
 }
 
 class AssessmentSkillStat {
@@ -137,11 +137,11 @@ AssessmentAnalytics calculateAssessmentAnalytics(
             unanswered: entry.value.unanswered,
           ),
       ]..sort((a, b) {
-          if (a.attempted == 0 && b.attempted > 0) return 1;
-          if (b.attempted == 0 && a.attempted > 0) return -1;
-          final byAccuracy = a.accuracy.compareTo(b.accuracy);
-          return byAccuracy != 0 ? byAccuracy : a.name.compareTo(b.name);
-        });
+        if (a.attempted == 0 && b.attempted > 0) return 1;
+        if (b.attempted == 0 && a.attempted > 0) return -1;
+        final byAccuracy = a.accuracy.compareTo(b.accuracy);
+        return byAccuracy != 0 ? byAccuracy : a.name.compareTo(b.name);
+      });
 
   return AssessmentAnalytics(
     score: StudyScore(

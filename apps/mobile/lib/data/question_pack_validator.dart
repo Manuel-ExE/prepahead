@@ -11,7 +11,8 @@ List<StudyQuestion> parseQuestionPack(String source) {
   }
   if (decoded is! List || decoded.isEmpty) {
     throw const FormatException(
-        'Question pack must be a non-empty JSON array.');
+      'Question pack must be a non-empty JSON array.',
+    );
   }
 
   final seenIds = <String>{};
@@ -51,7 +52,8 @@ List<StudyQuestion> parseQuestionPack(String source) {
     final rawOptions = raw['options'];
     if (rawOptions is! List || rawOptions.length != 4) {
       throw FormatException(
-          '$label must have exactly four multiple-choice options.');
+        '$label must have exactly four multiple-choice options.',
+      );
     }
     final options = <QuestionOption>[];
     final optionIds = <String>{};
@@ -71,18 +73,21 @@ List<StudyQuestion> parseQuestionPack(String source) {
     final correctOptionId = requiredText('correctOptionId');
     if (!optionIds.contains(correctOptionId)) {
       throw FormatException(
-          '$label correctOptionId does not match any option.');
+        '$label correctOptionId does not match any option.',
+      );
     }
-    questions.add(StudyQuestion(
-      id: id,
-      subjectId: subjectId,
-      topic: topic,
-      prompt: prompt,
-      options: List.unmodifiable(options),
-      correctOptionId: correctOptionId,
-      explanation: explanation,
-      sourceLabel: '$sourceLabel ($licenseLabel)',
-    ));
+    questions.add(
+      StudyQuestion(
+        id: id,
+        subjectId: subjectId,
+        topic: topic,
+        prompt: prompt,
+        options: List.unmodifiable(options),
+        correctOptionId: correctOptionId,
+        explanation: explanation,
+        sourceLabel: '$sourceLabel ($licenseLabel)',
+      ),
+    );
   }
   return List.unmodifiable(questions);
 }

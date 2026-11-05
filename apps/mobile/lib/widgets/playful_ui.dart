@@ -22,36 +22,36 @@ class GlassPanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-        margin: margin,
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(borderRadius),
-          boxShadow: [
-            BoxShadow(
-              color: AppPalette.ink.withValues(alpha: 0.08),
-              blurRadius: 22,
-              offset: const Offset(0, 10),
-            ),
-          ],
+    margin: margin,
+    decoration: BoxDecoration(
+      borderRadius: BorderRadius.circular(borderRadius),
+      boxShadow: [
+        BoxShadow(
+          color: AppPalette.ink.withValues(alpha: 0.08),
+          blurRadius: 22,
+          offset: const Offset(0, 10),
         ),
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(borderRadius),
-          child: BackdropFilter(
-            filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
-            child: Container(
-              padding: padding,
-              decoration: BoxDecoration(
-                color: (color ?? Colors.white).withValues(alpha: 0.58),
-                borderRadius: BorderRadius.circular(borderRadius),
-                border: Border.all(
-                  color: Colors.white.withValues(alpha: 0.72),
-                  width: 1.2,
-                ),
-              ),
-              child: child,
+      ],
+    ),
+    child: ClipRRect(
+      borderRadius: BorderRadius.circular(borderRadius),
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
+        child: Container(
+          padding: padding,
+          decoration: BoxDecoration(
+            color: (color ?? Colors.white).withValues(alpha: 0.58),
+            borderRadius: BorderRadius.circular(borderRadius),
+            border: Border.all(
+              color: Colors.white.withValues(alpha: 0.72),
+              width: 1.2,
             ),
           ),
+          child: child,
         ),
-      );
+      ),
+    ),
+  );
 }
 
 class PlayfulBackground extends StatelessWidget {
@@ -61,35 +61,35 @@ class PlayfulBackground extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Stack(
-        fit: StackFit.expand,
-        children: [
-          Container(
-            decoration: const BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [AppPalette.paper, Color(0xFFFFF8EC)],
-              ),
-            ),
+    fit: StackFit.expand,
+    children: [
+      Container(
+        decoration: const BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [AppPalette.paper, Color(0xFFFFF8EC)],
           ),
-          Positioned(
-            top: -80,
-            right: -46,
-            child: _Blob(color: AppPalette.pinkTint.withValues(alpha: 0.55)),
-          ),
-          Positioned(
-            top: 250,
-            left: -100,
-            child: _Blob(color: AppPalette.blueTint.withValues(alpha: 0.72)),
-          ),
-          Positioned(
-            bottom: -120,
-            right: -40,
-            child: _Blob(color: AppPalette.oliveTint.withValues(alpha: 0.9)),
-          ),
-          child,
-        ],
-      );
+        ),
+      ),
+      Positioned(
+        top: -80,
+        right: -46,
+        child: _Blob(color: AppPalette.pinkTint.withValues(alpha: 0.55)),
+      ),
+      Positioned(
+        top: 250,
+        left: -100,
+        child: _Blob(color: AppPalette.blueTint.withValues(alpha: 0.72)),
+      ),
+      Positioned(
+        bottom: -120,
+        right: -40,
+        child: _Blob(color: AppPalette.oliveTint.withValues(alpha: 0.9)),
+      ),
+      child,
+    ],
+  );
 }
 
 class _Blob extends StatelessWidget {
@@ -98,12 +98,12 @@ class _Blob extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => IgnorePointer(
-        child: Container(
-          width: 230,
-          height: 230,
-          decoration: BoxDecoration(shape: BoxShape.circle, color: color),
-        ),
-      );
+    child: Container(
+      width: 230,
+      height: 230,
+      decoration: BoxDecoration(shape: BoxShape.circle, color: color),
+    ),
+  );
 }
 
 class AnimatedEntrance extends StatefulWidget {
@@ -189,21 +189,19 @@ class BouncyIcon extends StatelessWidget {
       tween: Tween(begin: 0.9, end: 1),
       duration: const Duration(milliseconds: 650),
       curve: Curves.elasticOut,
-      builder: (context, scale, child) => Transform.scale(
-        scale: scale,
-        child: child,
-      ),
+      builder: (context, scale, child) =>
+          Transform.scale(scale: scale, child: child),
       child: _icon(),
     );
   }
 
   Widget _icon() => Container(
-        width: size,
-        height: size,
-        decoration: BoxDecoration(
-          color: background,
-          borderRadius: BorderRadius.circular(size * 0.34),
-        ),
-        child: Icon(icon, color: color, size: size * 0.5),
-      );
+    width: size,
+    height: size,
+    decoration: BoxDecoration(
+      color: background,
+      borderRadius: BorderRadius.circular(size * 0.34),
+    ),
+    child: Icon(icon, color: color, size: size * 0.5),
+  );
 }

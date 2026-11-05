@@ -14,17 +14,19 @@ void main() {
     expect(FirebaseBackendConfig.options?.projectId, 'prepahead-app');
   });
 
-  test('weekly leaderboard uses ISO Monday date keys across month boundaries',
-      () {
-    expect(
-      FirestoreLeaderboardService.weekKeyFor(DateTime(2026, 11, 1)),
-      '2026-10-26',
-    );
-    expect(
-      FirestoreLeaderboardService.weekKeyFor(DateTime(2027, 2, 1)),
-      '2027-02-01',
-    );
-  });
+  test(
+    'weekly leaderboard uses ISO Monday date keys across month boundaries',
+    () {
+      expect(
+        FirestoreLeaderboardService.weekKeyFor(DateTime(2026, 11, 1)),
+        '2026-10-26',
+      );
+      expect(
+        FirestoreLeaderboardService.weekKeyFor(DateTime(2027, 2, 1)),
+        '2027-02-01',
+      );
+    },
+  );
 
   test('leaderboard entries reject identifying or malformed aliases', () {
     expect(
@@ -65,24 +67,29 @@ void main() {
     );
   });
 
-  testWidgets('unconfigured leaderboard never displays invented rankings',
-      (tester) async {
+  testWidgets('unconfigured leaderboard never displays invented rankings', (
+    tester,
+  ) async {
     final database = AppDatabase.forTesting(NativeDatabase.memory());
     tester.view.physicalSize = const Size(400, 2400);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
     try {
-      await tester.pumpWidget(MaterialApp(
-        home: LeaderboardScreen(repository: StudyRepository(database)),
-      ));
+      await tester.pumpWidget(
+        MaterialApp(
+          home: LeaderboardScreen(repository: StudyRepository(database)),
+        ),
+      );
       await tester.pumpAndSettle();
       final offlineNotice = find.textContaining('No online scores are loaded.');
 
       expect(find.text('Firebase setup required'), findsOneWidget);
       expect(offlineNotice, findsOneWidget);
-      expect(find.textContaining('does not invent sample rankings'),
-          findsOneWidget);
+      expect(
+        find.textContaining('does not invent sample rankings'),
+        findsOneWidget,
+      );
     } finally {
       await database.close();
     }

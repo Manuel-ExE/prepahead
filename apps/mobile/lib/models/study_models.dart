@@ -61,10 +61,8 @@ class QuestionOption {
   final String id;
   final String text;
 
-  factory QuestionOption.fromJson(Map<String, dynamic> json) => QuestionOption(
-        id: json['id'] as String,
-        text: json['text'] as String,
-      );
+  factory QuestionOption.fromJson(Map<String, dynamic> json) =>
+      QuestionOption(id: json['id'] as String, text: json['text'] as String);
 
   Map<String, String> toJson() => {'id': id, 'text': text};
 }
@@ -75,24 +73,24 @@ enum PomodoroPreset { shortStudy, longStudy }
 
 extension PomodoroPresetValues on PomodoroPreset {
   String get title => switch (this) {
-        PomodoroPreset.shortStudy => 'Short study',
-        PomodoroPreset.longStudy => 'Long study',
-      };
+    PomodoroPreset.shortStudy => 'Short study',
+    PomodoroPreset.longStudy => 'Long study',
+  };
 
   int get focusMinutes => switch (this) {
-        PomodoroPreset.shortStudy => 25,
-        PomodoroPreset.longStudy => 50,
-      };
+    PomodoroPreset.shortStudy => 25,
+    PomodoroPreset.longStudy => 50,
+  };
 
   int get breakMinutes => switch (this) {
-        PomodoroPreset.shortStudy => 5,
-        PomodoroPreset.longStudy => 10,
-      };
+    PomodoroPreset.shortStudy => 5,
+    PomodoroPreset.longStudy => 10,
+  };
 
   int get questionLimit => switch (this) {
-        PomodoroPreset.shortStudy => 10,
-        PomodoroPreset.longStudy => 20,
-      };
+    PomodoroPreset.shortStudy => 10,
+    PomodoroPreset.longStudy => 20,
+  };
 
   int get focusSeconds => focusMinutes * 60;
   int get breakSeconds => breakMinutes * 60;
@@ -101,10 +99,10 @@ extension PomodoroPresetValues on PomodoroPreset {
 enum PomodoroPhase { focus, breakTime }
 
 PomodoroPhase? pomodoroPhaseFromStorage(String? value) => switch (value) {
-      'focus' => PomodoroPhase.focus,
-      'breakTime' => PomodoroPhase.breakTime,
-      _ => null,
-    };
+  'focus' => PomodoroPhase.focus,
+  'breakTime' => PomodoroPhase.breakTime,
+  _ => null,
+};
 
 SessionMode sessionModeFromStorage(String value) {
   for (final mode in SessionMode.values) {
@@ -149,10 +147,11 @@ class SessionSnapshot {
 }
 
 class StudyScore {
-  const StudyScore(
-      {required this.correct,
-      required this.incorrect,
-      required this.unanswered});
+  const StudyScore({
+    required this.correct,
+    required this.incorrect,
+    required this.unanswered,
+  });
 
   final int correct;
   final int incorrect;
@@ -180,8 +179,11 @@ class TopicStat {
 }
 
 class SubjectInfo {
-  const SubjectInfo(
-      {required this.id, required this.name, required this.questionCount});
+  const SubjectInfo({
+    required this.id,
+    required this.name,
+    required this.questionCount,
+  });
 
   final String id;
   final String name;
@@ -192,13 +194,18 @@ String displaySubjectName(String subjectId) {
   if (subjectId == 'use-of-english') return 'Use of English';
   return subjectId
       .split('-')
-      .map((word) =>
-          word.isEmpty ? word : '${word[0].toUpperCase()}${word.substring(1)}')
+      .map(
+        (word) => word.isEmpty
+            ? word
+            : '${word[0].toUpperCase()}${word.substring(1)}',
+      )
       .join(' ');
 }
 
 StudyScore calculateScore(
-    List<StudyQuestion> questions, Map<String, String?> answers) {
+  List<StudyQuestion> questions,
+  Map<String, String?> answers,
+) {
   var correct = 0;
   var incorrect = 0;
   var unanswered = 0;
@@ -213,17 +220,22 @@ StudyScore calculateScore(
     }
   }
   return StudyScore(
-      correct: correct, incorrect: incorrect, unanswered: unanswered);
+    correct: correct,
+    incorrect: incorrect,
+    unanswered: unanswered,
+  );
 }
 
 Map<String, StudyScore> calculateTopicScores(
-    List<StudyQuestion> questions, Map<String, String?> answers) {
+  List<StudyQuestion> questions,
+  Map<String, String?> answers,
+) {
   final byTopic = <String, List<StudyQuestion>>{};
   for (final question in questions) {
     byTopic.putIfAbsent(question.topic, () => []).add(question);
   }
   return {
     for (final entry in byTopic.entries)
-      entry.key: calculateScore(entry.value, answers)
+      entry.key: calculateScore(entry.value, answers),
   };
 }

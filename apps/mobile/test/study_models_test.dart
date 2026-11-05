@@ -24,18 +24,19 @@ StudyQuestion sample(String id, String correct, {String topic = 'Algebra'}) =>
 void main() {
   group('calculateScore', () {
     test(
-        'counts correct, incorrect, and unanswered without fabricating a score',
-        () {
-      final score = calculateScore(
-        [sample('q1', 'A'), sample('q2', 'B'), sample('q3', 'C')],
-        {'q1': 'A', 'q2': 'D'},
-      );
-      expect(score.correct, 1);
-      expect(score.incorrect, 1);
-      expect(score.unanswered, 1);
-      expect(score.total, 3);
-      expect(score.percentage, closeTo(100 / 3, 0.001));
-    });
+      'counts correct, incorrect, and unanswered without fabricating a score',
+      () {
+        final score = calculateScore(
+          [sample('q1', 'A'), sample('q2', 'B'), sample('q3', 'C')],
+          {'q1': 'A', 'q2': 'D'},
+        );
+        expect(score.correct, 1);
+        expect(score.incorrect, 1);
+        expect(score.unanswered, 1);
+        expect(score.total, 3);
+        expect(score.percentage, closeTo(100 / 3, 0.001));
+      },
+    );
 
     test('returns zero percent for an empty session', () {
       expect(calculateScore([], {}).percentage, 0);
@@ -44,14 +45,14 @@ void main() {
 
   group('calculateTopicScores', () {
     test('groups scores by topic so weak topics stand out', () {
-      final topics = calculateTopicScores([
-        sample('q1', 'A', topic: 'Algebra'),
-        sample('q2', 'B', topic: 'Algebra'),
-        sample('q3', 'A', topic: 'Indices'),
-      ], {
-        'q1': 'A',
-        'q2': 'D',
-      });
+      final topics = calculateTopicScores(
+        [
+          sample('q1', 'A', topic: 'Algebra'),
+          sample('q2', 'B', topic: 'Algebra'),
+          sample('q3', 'A', topic: 'Indices'),
+        ],
+        {'q1': 'A', 'q2': 'D'},
+      );
       expect(topics.keys, containsAll(['Algebra', 'Indices']));
       expect(topics['Algebra']!.correct, 1);
       expect(topics['Algebra']!.incorrect, 1);
@@ -66,33 +67,34 @@ void main() {
 
   group('parseQuestionPack', () {
     Map<String, dynamic> validQuestion(String id) => {
-          'id': id,
-          'exam': 'JAMB_UTME',
-          'subjectId': 'mathematics',
-          'topic': 'Algebra',
-          'questionType': 'single_choice',
-          'questionText': 'What is 1 + 1?',
-          'options': [
-            {'id': 'A', 'text': '1'},
-            {'id': 'B', 'text': '2'},
-            {'id': 'C', 'text': '3'},
-            {'id': 'D', 'text': '4'},
-          ],
-          'correctOptionId': 'B',
-          'explanation': 'Adding one and one gives two.',
-          'source': 'Original PrepAhead demonstration content',
-          'license': 'CC BY demonstration content',
-          'schemaVersion': 1,
-        };
+      'id': id,
+      'exam': 'JAMB_UTME',
+      'subjectId': 'mathematics',
+      'topic': 'Algebra',
+      'questionType': 'single_choice',
+      'questionText': 'What is 1 + 1?',
+      'options': [
+        {'id': 'A', 'text': '1'},
+        {'id': 'B', 'text': '2'},
+        {'id': 'C', 'text': '3'},
+        {'id': 'D', 'text': '4'},
+      ],
+      'correctOptionId': 'B',
+      'explanation': 'Adding one and one gives two.',
+      'source': 'Original PrepAhead demonstration content',
+      'license': 'CC BY demonstration content',
+      'schemaVersion': 1,
+    };
 
     test('parses a valid four-option original demo question', () {
       final questions = parseQuestionPack(jsonEncode([validQuestion('q1')]));
       expect(questions.single.id, 'q1');
       expect(questions.single.options, hasLength(4));
       expect(
-          questions.single.sourceLabel,
-          'Original PrepAhead demonstration content '
-          '(CC BY demonstration content)');
+        questions.single.sourceLabel,
+        'Original PrepAhead demonstration content '
+        '(CC BY demonstration content)',
+      );
     });
 
     test('trims validated text fields before storing them', () {
@@ -112,27 +114,35 @@ void main() {
 
     test('rejects an answer key that is not one of the options', () {
       final question = validQuestion('q1')..['correctOptionId'] = 'E';
-      expect(() => parseQuestionPack(jsonEncode([question])),
-          throwsFormatException);
+      expect(
+        () => parseQuestionPack(jsonEncode([question])),
+        throwsFormatException,
+      );
     });
 
     test('rejects duplicate question identifiers', () {
       expect(
-          () => parseQuestionPack(
-              jsonEncode([validQuestion('q1'), validQuestion('q1')])),
-          throwsFormatException);
+        () => parseQuestionPack(
+          jsonEncode([validQuestion('q1'), validQuestion('q1')]),
+        ),
+        throwsFormatException,
+      );
     });
 
     test('rejects packs with fewer than four options', () {
       final question = validQuestion('q1')..['options'] = [];
-      expect(() => parseQuestionPack(jsonEncode([question])),
-          throwsFormatException);
+      expect(
+        () => parseQuestionPack(jsonEncode([question])),
+        throwsFormatException,
+      );
     });
 
     test('rejects questions missing a license label', () {
       final question = validQuestion('q1')..remove('license');
-      expect(() => parseQuestionPack(jsonEncode([question])),
-          throwsFormatException);
+      expect(
+        () => parseQuestionPack(jsonEncode([question])),
+        throwsFormatException,
+      );
     });
   });
 }

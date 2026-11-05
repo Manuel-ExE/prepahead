@@ -106,161 +106,176 @@ class _StudentGoalsScreenState extends State<StudentGoalsScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: const Text('My JAMB goals')),
-        body: SafeArea(
-          child: FutureBuilder<StudentGoals>(
-            future: _goalsFuture,
-            builder: (context, snapshot) {
-              if (snapshot.hasError) {
-                return Center(
-                  child: Text('Could not load your goals. ${snapshot.error}'),
-                );
-              }
-              if (!snapshot.hasData) {
-                return const Center(child: CircularProgressIndicator());
-              }
-              _initialize(snapshot.data!);
-              return Form(
-                key: _formKey,
-                child: ListView(
-                  padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.all(20),
-                      decoration: BoxDecoration(
-                        color: AppPalette.orangeTint,
-                        borderRadius: BorderRadius.circular(24),
+    appBar: AppBar(title: const Text('My JAMB goals')),
+    body: SafeArea(
+      child: FutureBuilder<StudentGoals>(
+        future: _goalsFuture,
+        builder: (context, snapshot) {
+          if (snapshot.hasError) {
+            return Center(
+              child: Text('Could not load your goals. ${snapshot.error}'),
+            );
+          }
+          if (!snapshot.hasData) {
+            return const Center(child: CircularProgressIndicator());
+          }
+          _initialize(snapshot.data!);
+          return Form(
+            key: _formKey,
+            child: ListView(
+              padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(20),
+                  decoration: BoxDecoration(
+                    color: AppPalette.orangeTint,
+                    borderRadius: BorderRadius.circular(24),
+                  ),
+                  child: const Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Icon(
+                        Icons.flag_rounded,
+                        color: AppPalette.orangeInk,
+                        size: 28,
                       ),
-                      child: const Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Icon(Icons.flag_rounded,
-                              color: AppPalette.orangeInk, size: 28),
-                          SizedBox(height: 12),
-                          Text(
-                            'Your destination. Your pace.',
-                            style: TextStyle(
-                              fontSize: 21,
-                              fontWeight: FontWeight.w800,
-                              color: AppPalette.ink,
-                            ),
-                          ),
-                          SizedBox(height: 6),
-                          Text(
-                            'Set a personal target. We’ll keep your plan visible on this device.',
-                            style: TextStyle(height: 1.4),
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(height: 24),
-                    const Text('EXAM DATE',
+                      SizedBox(height: 12),
+                      Text(
+                        'Your destination. Your pace.',
                         style: TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w800,
-                            letterSpacing: 1,
-                            color: AppPalette.mutedInk)),
-                    const SizedBox(height: 8),
-                    Card(
-                      child: ListTile(
-                        onTap: _pickExamDate,
-                        leading: const CircleAvatar(
-                          backgroundColor: AppPalette.orangeTint,
-                          child: Icon(Icons.calendar_month_rounded,
-                              color: AppPalette.orangeInk),
-                        ),
-                        title: Text(_dateLabel(_examDate)),
-                        subtitle: Text(_examDate == null
-                            ? 'Add your date to start the countdown'
-                            : 'You can update this whenever your schedule changes'),
-                        trailing: const Icon(Icons.edit_calendar_rounded),
-                      ),
-                    ),
-                    if (_examDate != null)
-                      Align(
-                        alignment: Alignment.centerRight,
-                        child: TextButton.icon(
-                          onPressed: () => setState(() => _examDate = null),
-                          icon: const Icon(Icons.close_rounded, size: 16),
-                          label: const Text('Remove date'),
+                          fontSize: 21,
+                          fontWeight: FontWeight.w800,
+                          color: AppPalette.ink,
                         ),
                       ),
-                    const SizedBox(height: 14),
-                    const Text('TARGET SCORE',
-                        style: TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w800,
-                            letterSpacing: 1,
-                            color: AppPalette.mutedInk)),
-                    const SizedBox(height: 8),
-                    TextFormField(
-                      controller: _scoreController,
-                      keyboardType: TextInputType.number,
-                      inputFormatters: [
-                        FilteringTextInputFormatter.digitsOnly,
-                        LengthLimitingTextInputFormatter(3),
-                      ],
-                      decoration: const InputDecoration(
-                        prefixIcon: Icon(Icons.bolt_rounded),
-                        labelText: 'Your preferred JAMB score',
-                        hintText: 'e.g. 280',
-                        helperText: 'JAMB UTME score range: 0–400',
+                      SizedBox(height: 6),
+                      Text(
+                        'Set a personal target. We’ll keep your plan visible on this device.',
+                        style: TextStyle(height: 1.4),
                       ),
-                      validator: (value) {
-                        if (value == null || value.trim().isEmpty) return null;
-                        final score = int.tryParse(value.trim());
-                        if (score == null || score < 0 || score > 400) {
-                          return 'Enter a score from 0 to 400';
-                        }
-                        return null;
-                      },
-                    ),
-                    const SizedBox(height: 18),
-                    const Text('SCHOOL OF CHOICE',
-                        style: TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w800,
-                            letterSpacing: 1,
-                            color: AppPalette.mutedInk)),
-                    const SizedBox(height: 8),
-                    TextFormField(
-                      controller: _schoolController,
-                      textCapitalization: TextCapitalization.words,
-                      maxLength: 80,
-                      decoration: const InputDecoration(
-                        prefixIcon: Icon(Icons.school_rounded),
-                        labelText: 'University, polytechnic or college',
-                        hintText: 'e.g. University of Lagos',
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                    FilledButton.icon(
-                      onPressed: _saving ? null : _save,
-                      icon: _saving
-                          ? const SizedBox(
-                              width: 18,
-                              height: 18,
-                              child: CircularProgressIndicator(strokeWidth: 2),
-                            )
-                          : const Icon(Icons.check_rounded),
-                      label: Text(_saving ? 'Saving…' : 'Save my goals'),
-                      style: FilledButton.styleFrom(
-                        backgroundColor: AppPalette.orangeInk,
-                        minimumSize: const Size.fromHeight(54),
-                      ),
-                    ),
-                    const SizedBox(height: 10),
-                    const Text(
-                      'Goals are personal planning aids, not a guarantee of admission or a predicted official score.',
-                      textAlign: TextAlign.center,
-                      style:
-                          TextStyle(fontSize: 12, color: AppPalette.mutedInk),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
-              );
-            },
-          ),
-        ),
-      );
+                const SizedBox(height: 24),
+                const Text(
+                  'EXAM DATE',
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: 1,
+                    color: AppPalette.mutedInk,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Card(
+                  child: ListTile(
+                    onTap: _pickExamDate,
+                    leading: const CircleAvatar(
+                      backgroundColor: AppPalette.orangeTint,
+                      child: Icon(
+                        Icons.calendar_month_rounded,
+                        color: AppPalette.orangeInk,
+                      ),
+                    ),
+                    title: Text(_dateLabel(_examDate)),
+                    subtitle: Text(
+                      _examDate == null
+                          ? 'Add your date to start the countdown'
+                          : 'You can update this whenever your schedule changes',
+                    ),
+                    trailing: const Icon(Icons.edit_calendar_rounded),
+                  ),
+                ),
+                if (_examDate != null)
+                  Align(
+                    alignment: Alignment.centerRight,
+                    child: TextButton.icon(
+                      onPressed: () => setState(() => _examDate = null),
+                      icon: const Icon(Icons.close_rounded, size: 16),
+                      label: const Text('Remove date'),
+                    ),
+                  ),
+                const SizedBox(height: 14),
+                const Text(
+                  'TARGET SCORE',
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: 1,
+                    color: AppPalette.mutedInk,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                TextFormField(
+                  controller: _scoreController,
+                  keyboardType: TextInputType.number,
+                  inputFormatters: [
+                    FilteringTextInputFormatter.digitsOnly,
+                    LengthLimitingTextInputFormatter(3),
+                  ],
+                  decoration: const InputDecoration(
+                    prefixIcon: Icon(Icons.bolt_rounded),
+                    labelText: 'Your preferred JAMB score',
+                    hintText: 'e.g. 280',
+                    helperText: 'JAMB UTME score range: 0–400',
+                  ),
+                  validator: (value) {
+                    if (value == null || value.trim().isEmpty) return null;
+                    final score = int.tryParse(value.trim());
+                    if (score == null || score < 0 || score > 400) {
+                      return 'Enter a score from 0 to 400';
+                    }
+                    return null;
+                  },
+                ),
+                const SizedBox(height: 18),
+                const Text(
+                  'SCHOOL OF CHOICE',
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: 1,
+                    color: AppPalette.mutedInk,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                TextFormField(
+                  controller: _schoolController,
+                  textCapitalization: TextCapitalization.words,
+                  maxLength: 80,
+                  decoration: const InputDecoration(
+                    prefixIcon: Icon(Icons.school_rounded),
+                    labelText: 'University, polytechnic or college',
+                    hintText: 'e.g. University of Lagos',
+                  ),
+                ),
+                const SizedBox(height: 12),
+                FilledButton.icon(
+                  onPressed: _saving ? null : _save,
+                  icon: _saving
+                      ? const SizedBox(
+                          width: 18,
+                          height: 18,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      : const Icon(Icons.check_rounded),
+                  label: Text(_saving ? 'Saving…' : 'Save my goals'),
+                  style: FilledButton.styleFrom(
+                    backgroundColor: AppPalette.orangeInk,
+                    minimumSize: const Size.fromHeight(54),
+                  ),
+                ),
+                const SizedBox(height: 10),
+                const Text(
+                  'Goals are personal planning aids, not a guarantee of admission or a predicted official score.',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(fontSize: 12, color: AppPalette.mutedInk),
+                ),
+              ],
+            ),
+          );
+        },
+      ),
+    ),
+  );
 }
