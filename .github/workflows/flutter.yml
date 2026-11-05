@@ -5,6 +5,9 @@ on:
     branches: [main, 'feat/**']
   pull_request:
 
+permissions:
+  contents: read
+
 jobs:
   firestore-rules:
     runs-on: ubuntu-latest
@@ -19,6 +22,7 @@ jobs:
         working-directory: firebase-rules-tests
       - run: npm run test:rules
         working-directory: firebase-rules-tests
+
   content:
     runs-on: ubuntu-latest
     steps:
@@ -27,6 +31,7 @@ jobs:
         with:
           sdk: stable
       - run: dart run tools/pack_lint.dart --pack content/sample-questions/questions.json --syllabus content/syllabus.json
+
   mobile:
     runs-on: ubuntu-latest
     defaults:
@@ -45,21 +50,6 @@ jobs:
       - run: dart format --output=none --set-exit-if-changed lib test
       - run: flutter analyze
       - run: flutter test
-      - name: Decode release keystore
-        env:
-          KEYSTORE_B64: ${{ secrets.PREPAHEAD_KEYSTORE_FILE }}
-        run: echo "$KEYSTORE_B64" | base64 -d > /tmp/prepahead-release.jks
-      - run: >-
-          flutter build apk --release
-          --dart-define=FIREBASE_API_KEY="${{ secrets.FIREBASE_API_KEY }}"
-          --dart-define=FIREBASE_APP_ID="${{ secrets.FIREBASE_APP_ID }}"
-          --dart-define=FIREBASE_PROJECT_ID="${{ secrets.FIREBASE_PROJECT_ID }}"
-          --dart-define=FIREBASE_MESSAGING_SENDER_ID="${{ secrets.FIREBASE_MESSAGING_SENDER_ID }}"
-        env:
-          PREPAHEAD_KEYSTORE_FILE: /tmp/prepahead-release.jks
-          PREPAHEAD_KEYSTORE_PASSWORD: ${{ secrets.PREPAHEAD_KEYSTORE_PASSWORD }}
-          PREPAHEAD_KEY_ALIAS: ${{ secrets.PREPAHEAD_KEY_ALIAS }}
-          PREPAHEAD_KEY_PASSWORD: ${{ secrets.PREPAHEAD_KEY_PASSWORD }}
       - run: flutter build apk --debug
       - uses: actions/upload-artifact@v4
         with:
@@ -69,13 +59,68 @@ jobs:
           retention-days: 14
       - uses: actions/upload-artifact@v4
         with:
-          name: prepahead-android-release-apk
-          path: apps/mobile/build/app/outputs/flutter-apk/app-release.apk
-          if-no-files-found: error
-          retention-days: 14
-      - uses: actions/upload-artifact@v4
-        with:
           name: prepahead-mobile-pubspec-lock
           path: apps/mobile/pubspec.lock
           if-no-files-found: error
           retention-days: 14
+
+  release:
+    name: Signed release APK
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [firestore-rules, content, mobile]
+    runs-on: ubuntu-latest
+    environment:
+      name: release
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: 3.47.9
+          channel: stable
+      - run: flutter pub get
+        working-directory: apps/mobile
+      - run: dart run build_runner build --delete-conflicting-outputs
+        working-directory: apps/mobile
+      - name: Decode release keystore
+        env:
+          KEYSTORE_B64: ${{ secrets.PREPAHEAD_KEYSTORE_FILE }}
+        run: |
+          set -euo pipefail
+          : "${KEYSTORE_B64:?Missing PREPAHEAD_KEYSTORE_FILE environment secret}"
+          printf '%s' "$KEYSTORE_B64" | base64 --decode > "$RUNNER_TEMP/prepahead-release.jks"
+          chmod 600 "$RUNNER_TEMP/prepahead-release.jks"
+          test -s "$RUNNER_TEMP/prepahead-release.jks"
+      - name: Build signed release APK
+        working-directory: apps/mobile
+        env:
+          PREPAHEAD_KEYSTORE_FILE: ${{ runner.temp }}/prepahead-release.jks
+          PREPAHEAD_KEYSTORE_PASSWORD: ${{ secrets.PREPAHEAD_KEYSTORE_PASSWORD }}
+          PREPAHEAD_KEY_ALIAS: ${{ secrets.PREPAHEAD_KEY_ALIAS }}
+          PREPAHEAD_KEY_PASSWORD: ${{ secrets.PREPAHEAD_KEY_PASSWORD }}
+          FIREBASE_API_KEY: ${{ secrets.FIREBASE_API_KEY }}
+          FIREBASE_APP_ID: ${{ secrets.FIREBASE_APP_ID }}
+          FIREBASE_PROJECT_ID: ${{ secrets.FIREBASE_PROJECT_ID }}
+          FIREBASE_MESSAGING_SENDER_ID: ${{ secrets.FIREBASE_MESSAGING_SENDER_ID }}
+        run: |
+          set -euo pipefail
+          : "${PREPAHEAD_KEYSTORE_PASSWORD:?Missing PREPAHEAD_KEYSTORE_PASSWORD environment secret}"
+          : "${PREPAHEAD_KEY_ALIAS:?Missing PREPAHEAD_KEY_ALIAS environment secret}"
+          : "${PREPAHEAD_KEY_PASSWORD:?Missing PREPAHEAD_KEY_PASSWORD environment secret}"
+          : "${FIREBASE_API_KEY:?Missing FIREBASE_API_KEY environment secret}"
+          : "${FIREBASE_APP_ID:?Missing FIREBASE_APP_ID environment secret}"
+          : "${FIREBASE_PROJECT_ID:?Missing FIREBASE_PROJECT_ID environment secret}"
+          : "${FIREBASE_MESSAGING_SENDER_ID:?Missing FIREBASE_MESSAGING_SENDER_ID environment secret}"
+          flutter build apk --release \
+            --dart-define=FIREBASE_API_KEY="$FIREBASE_API_KEY" \
+            --dart-define=FIREBASE_APP_ID="$FIREBASE_APP_ID" \
+            --dart-define=FIREBASE_PROJECT_ID="$FIREBASE_PROJECT_ID" \
+            --dart-define=FIREBASE_MESSAGING_SENDER_ID="$FIREBASE_MESSAGING_SENDER_ID"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: prepahead-android-release-apk
+          path: apps/mobile/build/app/outputs/flutter-apk/app-release.apk
+          if-no-files-found: error
+          retention-days: 14
+      - name: Remove temporary keystore
+        if: always()
+        run: rm -f "$RUNNER_TEMP/prepahead-release.jks"

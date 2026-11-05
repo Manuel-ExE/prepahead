@@ -84,14 +84,12 @@ class _PrepAheadHomeState extends State<PrepAheadHome> {
       weakTopics: weakTopics,
       goals: values[3] as StudentGoals,
       progress: progress,
-      confidentTopics:
-          (values[4] as Map<String, TopicConfidence>).values
-              .where((status) => status == TopicConfidence.confident)
-              .length,
-      needsWorkTopics:
-          (values[4] as Map<String, TopicConfidence>).values
-              .where((status) => status == TopicConfidence.needsWork)
-              .length,
+      confidentTopics: (values[4] as Map<String, TopicConfidence>).values
+          .where((status) => status == TopicConfidence.confident)
+          .length,
+      needsWorkTopics: (values[4] as Map<String, TopicConfidence>).values
+          .where((status) => status == TopicConfidence.needsWork)
+          .length,
     );
   }
 
@@ -148,30 +146,27 @@ class _PrepAheadHomeState extends State<PrepAheadHome> {
   }) async {
     setState(() => _starting = true);
     try {
-      final session =
-          resume
-              ? sessionId == null
-                  ? await widget.repository.findActiveSession()
-                  : await widget.repository.loadSession(sessionId)
-              : await widget.repository.startSession(
-                subjectId: subjectId,
-                questionLimit: pomodoroPreset?.questionLimit ?? 10,
-                pomodoroPreset: pomodoroPreset,
-              );
+      final session = resume
+          ? sessionId == null
+                ? await widget.repository.findActiveSession()
+                : await widget.repository.loadSession(sessionId)
+          : await widget.repository.startSession(
+              subjectId: subjectId,
+              questionLimit: pomodoroPreset?.questionLimit ?? 10,
+              pomodoroPreset: pomodoroPreset,
+            );
       if (session == null || !mounted) return;
       await Navigator.of(context).push(
         MaterialPageRoute<void>(
-          builder:
-              (_) =>
-                  session.mode == SessionMode.timedMock
-                      ? MockExamScreen(
-                        repository: widget.repository,
-                        sessionId: session.id,
-                      )
-                      : PracticeSessionScreen(
-                        repository: widget.repository,
-                        sessionId: session.id,
-                      ),
+          builder: (_) => session.mode == SessionMode.timedMock
+              ? MockExamScreen(
+                  repository: widget.repository,
+                  sessionId: session.id,
+                )
+              : PracticeSessionScreen(
+                  repository: widget.repository,
+                  sessionId: session.id,
+                ),
         ),
       );
       if (mounted) {
@@ -230,11 +225,10 @@ class _PrepAheadHomeState extends State<PrepAheadHome> {
   Future<void> _openLeaderboard() async {
     await Navigator.of(context).push(
       MaterialPageRoute<void>(
-        builder:
-            (_) => LeaderboardScreen(
-              repository: widget.repository,
-              service: widget.leaderboardService,
-            ),
+        builder: (_) => LeaderboardScreen(
+          repository: widget.repository,
+          service: widget.leaderboardService,
+        ),
       ),
     );
     if (mounted) {
@@ -321,11 +315,10 @@ class _PrepAheadHomeState extends State<PrepAheadHome> {
       if (!mounted) return;
       await Navigator.of(context).push(
         MaterialPageRoute<void>(
-          builder:
-              (_) => PracticeSessionScreen(
-                repository: widget.repository,
-                sessionId: session.id,
-              ),
+          builder: (_) => PracticeSessionScreen(
+            repository: widget.repository,
+            sessionId: session.id,
+          ),
         ),
       );
       if (mounted) {
@@ -386,39 +379,53 @@ class _PrepAheadHomeState extends State<PrepAheadHome> {
                 padding: const EdgeInsets.fromLTRB(20, 16, 20, 28),
                 children: [
                   AnimatedEntrance(
-                    child: Row(
+                    child: Wrap(
+                      alignment: WrapAlignment.spaceBetween,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      runSpacing: 4,
                       children: [
-                        Container(
-                          width: 40,
-                          height: 40,
-                          decoration: BoxDecoration(
-                            color: AppPalette.blueTint,
-                            borderRadius: BorderRadius.circular(13),
-                          ),
-                          child: const Icon(
-                            Icons.menu_book_rounded,
-                            color: AppPalette.oliveInk,
-                          ),
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Container(
+                              width: 40,
+                              height: 40,
+                              decoration: BoxDecoration(
+                                color: AppPalette.blueTint,
+                                borderRadius: BorderRadius.circular(13),
+                              ),
+                              child: const Icon(
+                                Icons.menu_book_rounded,
+                                color: AppPalette.oliveInk,
+                              ),
+                            ),
+                            const SizedBox(width: 11),
+                            const Flexible(
+                              child: Text(
+                                'PrepAhead',
+                                style: TextStyle(
+                                  fontWeight: FontWeight.w800,
+                                  fontSize: 20,
+                                  letterSpacing: -0.5,
+                                ),
+                              ),
+                            ),
+                          ],
                         ),
-                        const SizedBox(width: 11),
-                        const Text(
-                          'PrepAhead',
-                          style: TextStyle(
-                            fontWeight: FontWeight.w800,
-                            fontSize: 20,
-                            letterSpacing: -0.5,
-                          ),
-                        ),
-                        const Spacer(),
-                        IconButton(
-                          tooltip: 'Weekly leaderboard',
-                          onPressed: _openLeaderboard,
-                          icon: const Icon(Icons.emoji_events_outlined),
-                        ),
-                        IconButton(
-                          tooltip: 'My JAMB goals',
-                          onPressed: _openGoals,
-                          icon: const Icon(Icons.person_outline_rounded),
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            IconButton(
+                              tooltip: 'Weekly leaderboard',
+                              onPressed: _openLeaderboard,
+                              icon: const Icon(Icons.emoji_events_outlined),
+                            ),
+                            IconButton(
+                              tooltip: 'My JAMB goals',
+                              onPressed: _openGoals,
+                              icon: const Icon(Icons.person_outline_rounded),
+                            ),
+                          ],
                         ),
                       ],
                     ),
@@ -450,17 +457,14 @@ class _PrepAheadHomeState extends State<PrepAheadHome> {
                   const SizedBox(height: 20),
                   for (final active in activeSessions) ...[
                     _ContinueCard(
-                      onTap:
-                          _starting
-                              ? null
-                              : () =>
-                                  _start(resume: true, sessionId: active.id),
-                      title:
-                          active.mode == SessionMode.timedMock
-                              ? 'Continue timed exam'
-                              : active.hasPomodoro
-                              ? 'Continue ${active.pomodoroFocusSeconds == 3000 ? 'long' : 'short'} study'
-                              : 'Continue practice',
+                      onTap: _starting
+                          ? null
+                          : () => _start(resume: true, sessionId: active.id),
+                      title: active.mode == SessionMode.timedMock
+                          ? 'Continue timed exam'
+                          : active.hasPomodoro
+                          ? 'Continue ${active.pomodoroFocusSeconds == 3000 ? 'long' : 'short'} study'
+                          : 'Continue practice',
                       current: active.currentIndex + 1,
                       total: active.questions.length,
                       busy: _starting,
@@ -486,10 +490,9 @@ class _PrepAheadHomeState extends State<PrepAheadHome> {
                         return _StudyMomentumCard(progress: snapshot.data!);
                       }
                       return _StudyProgressLoadingCard(
-                        message:
-                            snapshot.hasError
-                                ? 'Progress is temporarily unavailable.'
-                                : 'Loading your study progress…',
+                        message: snapshot.hasError
+                            ? 'Progress is temporarily unavailable.'
+                            : 'Loading your study progress…',
                       );
                     },
                   ),
@@ -502,25 +505,21 @@ class _PrepAheadHomeState extends State<PrepAheadHome> {
                   _TopicChecklistPreviewCard(
                     confident: home.confidentTopics,
                     needsWork: home.needsWorkTopics,
-                    onTap:
-                        () => _openCoverage(
-                          canStartSession: activeSessions.isEmpty,
-                        ),
+                    onTap: () =>
+                        _openCoverage(canStartSession: activeSessions.isEmpty),
                   ),
                   const SizedBox(height: 20),
                   _MixedPracticeCard(
-                    onTap:
-                        _starting || activeSessions.isNotEmpty
-                            ? null
-                            : _chooseStudyRhythm,
+                    onTap: _starting || activeSessions.isNotEmpty
+                        ? null
+                        : _chooseStudyRhythm,
                     busy: _starting,
                   ),
                   const SizedBox(height: 11),
                   _MockExamCard(
-                    onTap:
-                        _starting || activeSessions.isNotEmpty
-                            ? null
-                            : _openMockSetup,
+                    onTap: _starting || activeSessions.isNotEmpty
+                        ? null
+                        : _openMockSetup,
                     busy: _starting,
                   ),
                   FutureBuilder<List<TopicStat>>(
@@ -538,10 +537,9 @@ class _PrepAheadHomeState extends State<PrepAheadHome> {
                       return Padding(
                         padding: const EdgeInsets.only(top: 11),
                         child: _WeakTopicsCard(
-                          onTap:
-                              _starting || activeSessions.isNotEmpty
-                                  ? null
-                                  : () => _practiseWeakTopics(weakTopics),
+                          onTap: _starting || activeSessions.isNotEmpty
+                              ? null
+                              : () => _practiseWeakTopics(weakTopics),
                           busy: _starting,
                           topics: [
                             for (final stat in weakTopics)
@@ -553,25 +551,21 @@ class _PrepAheadHomeState extends State<PrepAheadHome> {
                   ),
                   const SizedBox(height: 11),
                   _SubjectBrowseCard(
-                    onTap:
-                        _starting || activeSessions.isNotEmpty
-                            ? null
-                            : _chooseSubject,
+                    onTap: _starting || activeSessions.isNotEmpty
+                        ? null
+                        : _chooseSubject,
                     busy: _starting,
                   ),
                   const SizedBox(height: 11),
                   _CoverageCard(
-                    onTap:
-                        () => _openCoverage(
-                          canStartSession: activeSessions.isEmpty,
-                        ),
+                    onTap: () =>
+                        _openCoverage(canStartSession: activeSessions.isEmpty),
                   ),
                   const SizedBox(height: 22),
                   Text(
                     'Available offline',
-                    style: Theme.of(
-                      context,
-                    ).textTheme.titleLarge?.copyWith(fontSize: 18),
+                    style: Theme.of(context).textTheme.titleLarge
+                        ?.copyWith(fontSize: 18),
                   ),
                   const SizedBox(height: 10),
                   _QuestionPackSummary(
@@ -763,12 +757,11 @@ class _ExamGoalCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final date = goals.examDate;
-    final days =
-        date == null
-            ? null
-            : DateUtils.dateOnly(
-              date,
-            ).difference(DateUtils.dateOnly(DateTime.now())).inDays;
+    final days = date == null
+        ? null
+        : DateUtils.dateOnly(date)
+              .difference(DateUtils.dateOnly(DateTime.now()))
+              .inDays;
     final headline = switch (days) {
       null => 'Set your JAMB date',
       < 0 => 'Your date has passed',
@@ -978,16 +971,16 @@ class _StudyMomentumCard extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 12),
-            Row(
+            Wrap(
+              spacing: 16,
+              runSpacing: 8,
               children: [
                 _MomentumMetric(
                   icon: Icons.local_fire_department_outlined,
-                  label:
-                      progress.streakDays == 1
-                          ? '1 day streak'
-                          : '${progress.streakDays} day streak',
+                  label: progress.streakDays == 1
+                      ? '1 day streak'
+                      : '${progress.streakDays} day streak',
                 ),
-                const SizedBox(width: 16),
                 _MomentumMetric(
                   icon: Icons.task_alt_rounded,
                   label: '${progress.completedSessions} sets finished',
@@ -1009,12 +1002,12 @@ class _StudyMomentumCard extends StatelessWidget {
             const SizedBox(height: 5),
             Text(
               '${nextLevel - progress.xp} XP to your next level',
-              style: const TextStyle(color: AppPalette.outline, fontSize: 11),
+              style: const TextStyle(color: AppPalette.outline, fontSize: 13),
             ),
             const SizedBox(height: 4),
             const Text(
               'Earn XP with correct answers, finished sets and topics you understand.',
-              style: TextStyle(color: AppPalette.outline, fontSize: 11),
+              style: TextStyle(color: AppPalette.outline, fontSize: 13),
             ),
             if (progress.bestStreakDays > 0) ...[
               const SizedBox(height: 5),
@@ -1023,7 +1016,7 @@ class _StudyMomentumCard extends StatelessWidget {
                 '${progress.streakBonusXp} reward XP earned',
                 style: const TextStyle(
                   color: AppPalette.fadedOrange,
-                  fontSize: 11,
+                  fontSize: 13,
                   fontWeight: FontWeight.w700,
                 ),
               ),
@@ -1045,7 +1038,7 @@ class _StudyMomentumCard extends StatelessWidget {
                       '${nextStreakReward.daysRequired} days',
                       style: const TextStyle(
                         color: AppPalette.orangeTint,
-                        fontSize: 11,
+                        fontSize: 13,
                         fontWeight: FontWeight.w700,
                       ),
                     ),
@@ -1073,7 +1066,7 @@ class _StudyMomentumCard extends StatelessWidget {
                 'You have unlocked every streak reward. Keep your best alive!',
                 style: TextStyle(
                   color: AppPalette.fadedOrange,
-                  fontSize: 11,
+                  fontSize: 13,
                   fontWeight: FontWeight.w700,
                 ),
               ),
@@ -1152,9 +1145,11 @@ class _MomentumMetric extends StatelessWidget {
     children: [
       Icon(icon, color: AppPalette.outline, size: 15),
       const SizedBox(width: 5),
-      Text(
-        label,
-        style: const TextStyle(color: AppPalette.orangeTint, fontSize: 12),
+      Flexible(
+        child: Text(
+          label,
+          style: const TextStyle(color: AppPalette.orangeTint, fontSize: 13),
+        ),
       ),
     ],
   );
@@ -1558,23 +1553,32 @@ class _QuestionPackSummary extends StatelessWidget {
   Widget build(BuildContext context) => Card(
     child: Padding(
       padding: const EdgeInsets.all(15),
-      child: Row(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Icon(
-            Icons.download_done_rounded,
-            color: AppPalette.oliveInk,
-            size: 22,
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Icon(
+                Icons.download_done_rounded,
+                color: AppPalette.oliveInk,
+                size: 22,
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  '$questionCount demo questions across $subjectCount subjects',
+                  style: const TextStyle(fontWeight: FontWeight.w600),
+                ),
+              ),
+            ],
           ),
-          const SizedBox(width: 12),
-          Expanded(
+          const Padding(
+            padding: EdgeInsets.only(left: 34, top: 6),
             child: Text(
-              '$questionCount demo questions across $subjectCount subjects',
-              style: const TextStyle(fontWeight: FontWeight.w600),
+              'Available offline',
+              style: TextStyle(fontSize: 13, color: AppPalette.mutedInk),
             ),
-          ),
-          const Text(
-            'Available offline',
-            style: TextStyle(fontSize: 11, color: AppPalette.mutedInk),
           ),
         ],
       ),

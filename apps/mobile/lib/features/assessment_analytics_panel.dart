@@ -54,8 +54,7 @@ class AssessmentAnalyticsPanel extends StatelessWidget {
               else
                 const _NoSignal(
                   title: 'Strength signal',
-                  message:
-                      'No topic reached 75% accuracy yet. Keep practising to build a stronger signal.',
+                  message: 'No topic reached 75% accuracy yet. Keep practising to build a stronger signal.',
                 ),
               const SizedBox(height: 8),
               if (focus != null)
@@ -93,7 +92,7 @@ class AssessmentAnalyticsPanel extends StatelessWidget {
             const Text(
               'Accuracy uses answered questions only. Signals based on fewer than 3 answers are early indications; unanswered questions are shown separately.',
               style: TextStyle(
-                fontSize: 11,
+                fontSize: 13,
                 height: 1.35,
                 color: AppPalette.mutedInk,
               ),
@@ -122,8 +121,9 @@ class _HeadlineSignal extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final subjectPrefix =
-        stat.subjectName == null ? '' : '${stat.subjectName} · ';
+    final subjectPrefix = stat.subjectName == null
+        ? ''
+        : '${stat.subjectName} · ';
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(11),
@@ -142,7 +142,7 @@ class _HeadlineSignal extends StatelessWidget {
                 Text(
                   title,
                   style: TextStyle(
-                    fontSize: 11,
+                    fontSize: 13,
                     fontWeight: FontWeight.w700,
                     color: color,
                   ),
@@ -155,7 +155,7 @@ class _HeadlineSignal extends StatelessWidget {
                 if (stat.isEarlySignal)
                   const Text(
                     'Early signal · practise more for confidence',
-                    style: TextStyle(fontSize: 10, color: AppPalette.mutedInk),
+                    style: TextStyle(fontSize: 12, color: AppPalette.mutedInk),
                   ),
               ],
             ),
@@ -211,7 +211,7 @@ class _SkillRow extends StatelessWidget {
           if (stat.subjectName != null)
             Text(
               stat.subjectName!,
-              style: const TextStyle(fontSize: 10, color: AppPalette.mutedInk),
+              style: const TextStyle(fontSize: 12, color: AppPalette.mutedInk),
             ),
           Row(
             children: [
@@ -224,7 +224,7 @@ class _SkillRow extends StatelessWidget {
               Text(
                 '${stat.accuracyPercent.round()}% · ${stat.signal.label}',
                 style: TextStyle(
-                  fontSize: 11,
+                  fontSize: 12,
                   fontWeight: FontWeight.w700,
                   color: color,
                 ),
@@ -244,7 +244,7 @@ class _SkillRow extends StatelessWidget {
           const SizedBox(height: 3),
           Text(
             '${stat.correct} correct · ${stat.incorrect} wrong · ${stat.unanswered} unanswered',
-            style: const TextStyle(fontSize: 10, color: AppPalette.mutedInk),
+            style: const TextStyle(fontSize: 12, color: AppPalette.mutedInk),
           ),
         ],
       ),
@@ -266,7 +266,7 @@ class _CompactSkillRow extends StatelessWidget {
         Text(
           '${stat.correct}/${stat.attempted} · ${stat.signal.label}',
           style: TextStyle(
-            fontSize: 11,
+            fontSize: 12,
             fontWeight: FontWeight.w700,
             color: _signalColor(stat.signal),
           ),

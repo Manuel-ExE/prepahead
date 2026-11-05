@@ -110,6 +110,9 @@ class _PrepAheadAppState extends State<PrepAheadApp> {
             color: AppPalette.ink,
           ),
           bodyLarge: TextStyle(color: AppPalette.ink, height: 1.45),
+          bodyMedium: TextStyle(color: AppPalette.ink, height: 1.45),
+          bodySmall: TextStyle(color: AppPalette.mutedInk, height: 1.4),
+          labelMedium: TextStyle(color: AppPalette.mutedInk),
         ),
         cardTheme: CardThemeData(
           color: AppPalette.surface,
@@ -151,11 +154,11 @@ class _PrepAheadAppState extends State<PrepAheadApp> {
           fillColor: AppPalette.surface,
           border: OutlineInputBorder(
             borderRadius: BorderRadius.circular(18),
-            borderSide: const BorderSide(color: AppPalette.outline),
+            borderSide: const BorderSide(color: AppPalette.controlBorder),
           ),
           enabledBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(18),
-            borderSide: const BorderSide(color: AppPalette.outline),
+            borderSide: const BorderSide(color: AppPalette.controlBorder),
           ),
           focusedBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(18),
@@ -313,9 +316,8 @@ class _StartupLoadingScreen extends StatelessWidget {
           const SizedBox(height: 14),
           Text(
             'PrepAhead',
-            style: Theme.of(
-              context,
-            ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800),
+            style: Theme.of(context).textTheme.titleLarge
+                ?.copyWith(fontWeight: FontWeight.w800),
           ),
           const SizedBox(height: 8),
           const Text('Getting your study space ready'),

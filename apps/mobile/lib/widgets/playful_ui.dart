@@ -40,10 +40,10 @@ class GlassPanel extends StatelessWidget {
         child: Container(
           padding: padding,
           decoration: BoxDecoration(
-            color: (color ?? Colors.white).withValues(alpha: 0.58),
+            color: color ?? AppPalette.surface.withValues(alpha: 0.94),
             borderRadius: BorderRadius.circular(borderRadius),
             border: Border.all(
-              color: Colors.white.withValues(alpha: 0.72),
+              color: AppPalette.controlBorder.withValues(alpha: 0.55),
               width: 1.2,
             ),
           ),
@@ -189,9 +189,8 @@ class BouncyIcon extends StatelessWidget {
       tween: Tween(begin: 0.9, end: 1),
       duration: const Duration(milliseconds: 650),
       curve: Curves.elasticOut,
-      builder:
-          (context, scale, child) =>
-              Transform.scale(scale: scale, child: child),
+      builder: (context, scale, child) =>
+          Transform.scale(scale: scale, child: child),
       child: _icon(),
     );
   }
