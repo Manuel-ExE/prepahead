@@ -65,6 +65,25 @@ class StudyRepository {
         );
   }
 
+  /// True when the bundled pack fingerprint matches the last import, so warm
+  /// launches can skip parsing and importing the asset entirely.
+  Future<bool> isBundledPackSynced({required String packSource}) async {
+    final setting = await (database.select(database.appSettings)
+          ..where((table) => table.key.equals('bundled_questions_fingerprint')))
+        .getSingleOrNull();
+    return setting?.value == _questionPackFingerprint(packSource);
+  }
+
+  /// Records that the currently bundled pack was imported.
+  Future<void> markBundledPackSynced({required String packSource}) async {
+    await database.into(database.appSettings).insertOnConflictUpdate(
+          AppSettingsCompanion.insert(
+            key: 'bundled_questions_fingerprint',
+            value: _questionPackFingerprint(packSource),
+          ),
+        );
+  }
+
   Future<bool> _containsAllQuestionIds(List<StudyQuestion> questions) async {
     if (questions.isEmpty) return true;
     final ids = questions.map((question) => question.id).toSet();
@@ -894,42 +913,31 @@ class StudyRepository {
     ];
   }
 
+  /// Per-topic accuracy, aggregated entirely in SQLite. This used to load
+  /// every answer and question row into memory, which grew without bound
+  /// as a student practised; the aggregate query keeps RAM usage flat
+  /// regardless of history size.
   Future<List<TopicStat>> topicPerformance() async {
-    final answerRows = await (database.select(
-      database.sessionAnswers,
-    )..where((table) => table.selectedOptionId.isNotNull()))
-        .get();
-    if (answerRows.isEmpty) return const [];
-    final questionIds = answerRows.map((row) => row.questionId).toSet();
-    final questionRows = await (database.select(
-      database.questions,
-    )..where((table) => table.id.isIn(questionIds)))
-        .get();
-    final questionById = {for (final row in questionRows) row.id: row};
-    final accuracy = <String, _TopicAccumulator>{};
-    for (final answer in answerRows) {
-      final question = questionById[answer.questionId];
-      if (question == null) continue;
-      final topicKey =
-          '${question.subjectId.toLowerCase()}|${question.topic.toLowerCase()}';
-      final stats = accuracy.putIfAbsent(
-        topicKey,
-        () => _TopicAccumulator(question.subjectId, question.topic),
-      );
-      stats.attempted++;
-      if (answer.selectedOptionId == question.correctOptionId) {
-        stats.correct++;
-      }
-    }
-    return [
-      for (final entry in accuracy.entries)
+    final rows = await database.customSelect(
+      'SELECT q.subject_id AS subjectId, q.topic AS topic, '
+      'COUNT(*) AS attempted, '
+      'SUM(CASE WHEN a.selected_option_id = q.correct_option_id '
+      'THEN 1 ELSE 0 END) AS correct '
+      'FROM session_answers AS a '
+      'INNER JOIN questions AS q ON q.id = a.question_id '
+      'WHERE a.selected_option_id IS NOT NULL '
+      'GROUP BY q.subject_id, q.topic',
+    ).get();
+    final stats = [
+      for (final row in rows)
         TopicStat(
-          topic: entry.value.topic,
-          subjectId: entry.value.subjectId,
-          attempted: entry.value.attempted,
-          correct: entry.value.correct,
+          topic: row.read<String>('topic'),
+          subjectId: row.read<String>('subjectId'),
+          attempted: row.read<int>('attempted'),
+          correct: row.read<int>('correct'),
         ),
     ]..sort((a, b) => a.accuracy.compareTo(b.accuracy));
+    return stats;
   }
 
   /// Coverage of every topic in the syllabus registry: how many
@@ -1236,7 +1244,8 @@ class StudyRepository {
       }
       if (optionId != null) {
         final question = await (database.select(database.questions)
-              ..where((table) => table.id.equals(questionId)))
+              ..where((table) =>
+                  table.id.equals(questionId)))
             .getSingleOrNull();
         final options = question == null
             ? const <dynamic>[]
@@ -1358,13 +1367,4 @@ class StudyRepository {
     );
     await _markCloudDataChanged();
   }
-}
-
-class _TopicAccumulator {
-  _TopicAccumulator(this.subjectId, this.topic);
-
-  final String subjectId;
-  final String topic;
-  int attempted = 0;
-  int correct = 0;
 }
