@@ -121,6 +121,7 @@ class SessionSnapshot {
     required this.startedAt,
     required this.mode,
     required this.deadlineAt,
+    this.flaggedQuestions = const <String>{},
     this.pomodoroFocusSeconds,
     this.pomodoroBreakSeconds,
     this.pomodoroPhase,
@@ -135,6 +136,7 @@ class SessionSnapshot {
   final DateTime startedAt;
   final SessionMode mode;
   final DateTime? deadlineAt;
+  final Set<String> flaggedQuestions;
   final int? pomodoroFocusSeconds;
   final int? pomodoroBreakSeconds;
   final PomodoroPhase? pomodoroPhase;
@@ -195,9 +197,10 @@ String displaySubjectName(String subjectId) {
   return subjectId
       .split('-')
       .map(
-        (word) => word.isEmpty
-            ? word
-            : '${word[0].toUpperCase()}${word.substring(1)}',
+        (word) =>
+            word.isEmpty
+                ? word
+                : '${word[0].toUpperCase()}${word.substring(1)}',
       )
       .join(' ');
 }
@@ -236,6 +239,20 @@ Map<String, StudyScore> calculateTopicScores(
   }
   return {
     for (final entry in byTopic.entries)
+      entry.key: calculateScore(entry.value, answers),
+  };
+}
+
+Map<String, StudyScore> calculateSubjectScores(
+  List<StudyQuestion> questions,
+  Map<String, String?> answers,
+) {
+  final bySubject = <String, List<StudyQuestion>>{};
+  for (final question in questions) {
+    bySubject.putIfAbsent(question.subjectId, () => []).add(question);
+  }
+  return {
+    for (final entry in bySubject.entries)
       entry.key: calculateScore(entry.value, answers),
   };
 }
