@@ -51,6 +51,11 @@ jobs:
           --dart-define=FIREBASE_APP_ID="${{ secrets.FIREBASE_APP_ID }}"
           --dart-define=FIREBASE_PROJECT_ID="${{ secrets.FIREBASE_PROJECT_ID }}"
           --dart-define=FIREBASE_MESSAGING_SENDER_ID="${{ secrets.FIREBASE_MESSAGING_SENDER_ID }}"
+        env:
+          PREPAHEAD_KEYSTORE_FILE: ${{ secrets.PREPAHEAD_KEYSTORE_FILE }}
+          PREPAHEAD_KEYSTORE_PASSWORD: ${{ secrets.PREPAHEAD_KEYSTORE_PASSWORD }}
+          PREPAHEAD_KEY_ALIAS: ${{ secrets.PREPAHEAD_KEY_ALIAS }}
+          PREPAHEAD_KEY_PASSWORD: ${{ secrets.PREPAHEAD_KEY_PASSWORD }}
       - uses: actions/upload-artifact@v4
         with:
           name: prepahead-android-release-apk
