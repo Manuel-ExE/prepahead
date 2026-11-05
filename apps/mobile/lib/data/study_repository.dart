@@ -1115,14 +1115,33 @@ class StudyRepository {
   }
 
   Future<SessionSnapshot> startSession({
-    int questionLimit = 10,
+    int? questionLimit,
     String? subjectId,
     Map<String, Set<String>>? topicsBySubject,
+    Map<String, int>? subjectQuotas,
     SessionMode mode = SessionMode.practice,
     Duration? timeLimit,
     PomodoroPreset? pomodoroPreset,
   }) async {
-    if (questionLimit <= 0) {
+    if (subjectQuotas != null) {
+      if (questionLimit != null ||
+          subjectId != null ||
+          topicsBySubject != null) {
+        throw ArgumentError.value(
+          subjectQuotas,
+          'subjectQuotas',
+          'Subject quotas cannot be combined with other selection filters.',
+        );
+      }
+      if (subjectQuotas.isEmpty ||
+          subjectQuotas.values.any((count) => count <= 0)) {
+        throw ArgumentError.value(
+          subjectQuotas,
+          'subjectQuotas',
+          'Provide a positive question count for at least one subject.',
+        );
+      }
+    } else if (questionLimit != null && questionLimit <= 0) {
       throw ArgumentError.value(
         questionLimit,
         'questionLimit',
@@ -1153,38 +1172,68 @@ class StudyRepository {
     }
 
     final idExp = database.questions.id;
-    final idQuery = database.selectOnly(database.questions)
-      ..addColumns([idExp]);
-    if (subjectId != null) {
-      idQuery.where(database.questions.subjectId.equals(subjectId));
-    }
-    if (topicsBySubject != null) {
-      final topicFilters = <Expression<bool>>[
-        for (final entry in topicsBySubject.entries)
-          if (entry.value.isNotEmpty)
-            database.questions.subjectId.equals(entry.key) &
-                database.questions.topic.isIn(entry.value),
-      ];
-      if (topicFilters.isEmpty) {
-        throw ArgumentError.value(
-          topicsBySubject,
-          'topicsBySubject',
-          'Include at least one subject-topic pair.',
-        );
+    final selectedIds = <String>[];
+    if (subjectQuotas != null) {
+      // Full JAMB-style exams draw a fixed number of questions per subject and
+      // keep them grouped, so the navigator reads as consecutive sections.
+      for (final entry in subjectQuotas.entries) {
+        final subjectRows = await (database.selectOnly(database.questions)
+              ..addColumns([idExp])
+              ..where(database.questions.subjectId.equals(entry.key)))
+            .get();
+        final subjectIds = [
+          for (final row in subjectRows) row.read(idExp)!,
+        ]..shuffle();
+        if (subjectIds.isEmpty) {
+          throw StateError(
+            'No downloaded questions are available for ${entry.key}.',
+          );
+        }
+        selectedIds.addAll(subjectIds.take(entry.value));
       }
-      idQuery.where(topicFilters.reduce((left, right) => left | right));
+      if (selectedIds.isEmpty) {
+        throw StateError('No downloaded questions are available.');
+      }
+    } else {
+      final idQuery = database.selectOnly(database.questions)
+        ..addColumns([idExp]);
+      if (subjectId != null) {
+        idQuery.where(database.questions.subjectId.equals(subjectId));
+      }
+      if (topicsBySubject != null) {
+        final topicFilters = <Expression<bool>>[
+          for (final entry in topicsBySubject.entries)
+            if (entry.value.isNotEmpty)
+              database.questions.subjectId.equals(entry.key) &
+                  database.questions.topic.isIn(entry.value),
+        ];
+        if (topicFilters.isEmpty) {
+          throw ArgumentError.value(
+            topicsBySubject,
+            'topicsBySubject',
+            'Include at least one subject-topic pair.',
+          );
+        }
+        idQuery.where(topicFilters.reduce((left, right) => left | right));
+      }
+      final idRows = await idQuery.get();
+      if (idRows.isEmpty) {
+        throw StateError('No downloaded questions are available.');
+      }
+      selectedIds.addAll(
+        ([for (final row in idRows) row.read(idExp)!]..shuffle())
+            .take(questionLimit ?? 10)
+            .toList(),
+      );
     }
-    final idRows = await idQuery.get();
-    if (idRows.isEmpty) {
-      throw StateError('No downloaded questions are available.');
-    }
-
-    final selectedIds = ([
-      for (final row in idRows) row.read(idExp)!,
-    ]..shuffle()).take(questionLimit).toList();
-    final rows = (await (database.select(
+    final selectedRows = await (database.select(
       database.questions,
-    )..where((table) => table.id.isIn(selectedIds))).get()).toList()..shuffle();
+    )..where((table) => table.id.isIn(selectedIds))).get();
+    final rowById = {for (final row in selectedRows) row.id: row};
+    final selectedQuestions = [
+      for (final idValue in selectedIds)
+        if (rowById[idValue] case final row?) StudyQuestion.fromRow(row),
+    ];
 
     final id = _uuid.v4();
     final now = DateTime.now().millisecondsSinceEpoch;
@@ -1222,10 +1271,10 @@ class StudyRepository {
           );
       await database.batch((batch) {
         batch.insertAll(database.sessionQuestions, [
-          for (var index = 0; index < rows.length; index++)
+          for (var index = 0; index < selectedQuestions.length; index++)
             SessionQuestionsCompanion.insert(
               sessionId: id,
-              questionId: rows[index].id,
+              questionId: selectedQuestions[index].id,
               position: index,
             ),
         ]);
@@ -1314,6 +1363,9 @@ class StudyRepository {
     final answerRows = await (database.select(
       database.sessionAnswers,
     )..where((table) => table.sessionId.equals(sessionId))).get();
+    final flagRows = await (database.select(
+      database.sessionFlags,
+    )..where((table) => table.sessionId.equals(sessionId))).get();
     return SessionSnapshot(
       id: session.id,
       questions: questions,
@@ -1324,6 +1376,9 @@ class StudyRepository {
       answers: {
         for (final answer in answerRows)
           answer.questionId: answer.selectedOptionId,
+      },
+      flaggedQuestions: {
+        for (final flag in flagRows) flag.questionId,
       },
       status: session.status,
       startedAt: DateTime.fromMillisecondsSinceEpoch(session.startedAtMs),
@@ -1384,6 +1439,50 @@ class StudyRepository {
             ..where((table) => table.id.equals(sessionId)))
           .write(StudySessionsCompanion(updatedAtMs: Value(now)));
       if (optionId != null) await _recordStudyActivity(now);
+    });
+    await _markCloudDataChanged();
+  }
+
+  /// Flags or unflags a question for review before submitting the exam.
+  Future<void> setFlagged({
+    required String sessionId,
+    required String questionId,
+    required bool flagged,
+  }) async {
+    await database.transaction(() async {
+      final now = DateTime.now().millisecondsSinceEpoch;
+      await _ensureSessionCanBeEdited(sessionId, now);
+      final sessionQuestion =
+          await (database.select(database.sessionQuestions)..where(
+                (table) =>
+                    table.sessionId.equals(sessionId) &
+                    table.questionId.equals(questionId),
+              ))
+              .getSingleOrNull();
+      if (sessionQuestion == null) {
+        throw StateError('This question is not part of the study session.');
+      }
+      if (flagged) {
+        await database
+            .into(database.sessionFlags)
+            .insertOnConflictUpdate(
+              SessionFlagsCompanion.insert(
+                sessionId: sessionId,
+                questionId: questionId,
+                updatedAtMs: now,
+              ),
+            );
+      } else {
+        await (database.delete(database.sessionFlags)..where(
+              (table) =>
+                  table.sessionId.equals(sessionId) &
+                  table.questionId.equals(questionId),
+            ))
+            .go();
+      }
+      await (database.update(database.studySessions)
+            ..where((table) => table.id.equals(sessionId)))
+          .write(StudySessionsCompanion(updatedAtMs: Value(now)));
     });
     await _markCloudDataChanged();
   }
