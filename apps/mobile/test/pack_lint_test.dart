@@ -25,9 +25,10 @@ Directory _repositoryRoot() {
 String _dartExecutable() {
   final pathEnv = Platform.environment['PATH'] ?? '';
   final separator = Platform.isWindows ? ';' : ':';
-  final names = Platform.isWindows
-      ? <String>['dart.exe', 'dart.bat', 'dart']
-      : <String>['dart'];
+  final names =
+      Platform.isWindows
+          ? <String>['dart.exe', 'dart.bat', 'dart']
+          : <String>['dart'];
   for (final entry in pathEnv.split(separator)) {
     if (entry.isEmpty) continue;
     for (final name in names) {
@@ -81,8 +82,7 @@ void main() {
       expect(
         result.exitCode,
         isNot(0),
-        reason:
-            'stdout:\n${result.stdout}\nstderr:\n${result.stderr}',
+        reason: 'stdout:\n${result.stdout}\nstderr:\n${result.stderr}',
       );
       expect(
         '${result.stdout}\n${result.stderr}',
