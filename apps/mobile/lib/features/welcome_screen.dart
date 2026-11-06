@@ -99,8 +99,7 @@ class WelcomeScreen extends StatelessWidget {
                     style: FilledButton.styleFrom(
                       padding: const EdgeInsets.symmetric(vertical: 17),
                     ),
-                    child:
-                        onContinue == null
+                    child: onContinue == null
                             ? const Semantics(
                               container: true,
                               liveRegion: true,
