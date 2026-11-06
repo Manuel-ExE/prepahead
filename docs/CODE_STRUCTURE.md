@@ -1,54 +1,82 @@
-# Code structure (mobile) — planned cleanup
+# Code cleanup plan (do not merge this branch yet)
 
-## Goal
+## Important
 
-Split oversized files **without changing behavior**:
+This branch was used to prototype a file split. **`study_repository.dart` is not complete on this branch.**
 
-1. `StudyRepository` (~1,500 lines) → Dart `part` files by domain
-2. `home_screen.dart` (~1,600 lines) → keep state in `home_screen.dart`, move cards to `home_screen_widgets.dart`
-
-## Planned StudyRepository parts
-
-| File | Responsibility |
-|------|----------------|
-| `study_repository.dart` | Class declaration and shared fields |
-| `study_repository_questions.dart` | Bundled pack sync, fingerprints, question count |
-| `study_repository_settings.dart` | Welcome, goals, profile, accounts, topic confidence, leaderboard prefs |
-| `study_repository_cloud.dart` | Export/import snapshot, revision, dirty tracking |
-| `study_repository_progress.dart` | XP/streaks, subject list, topic performance, syllabus coverage |
-| `study_repository_sessions.dart` | Start/resume sessions, answers, flags, timed/pomodoro |
-
-Call sites keep using `StudyRepository` only.
-
-## How to apply locally (recommended)
-
-Because the full file is large, apply the split on your machine:
+Before merging or testing this branch, restore the file from `main`:
 
 ```bash
-cd apps/mobile/lib/data
-# 1. Keep a backup
-cp study_repository.dart study_repository.dart.bak
-
-# 2. Create part files with:
-#    part of 'study_repository.dart';
-#    followed by the method groups from the table above
-
-# 3. In study_repository.dart keep only imports, part directives, class fields
-
-# 4. Verify
-cd ../../
+git fetch origin
+git checkout feat/code-cleanup-split-large-files
+git checkout origin/main -- apps/mobile/lib/data/study_repository.dart
+git status
 flutter analyze
 flutter test
 ```
 
-## Home screen
+Then either delete this branch or continue the split locally (recommended).
 
-Move private widgets from `_HomeBottomMenu` downward into:
+## Goal
 
-`lib/features/home_screen_widgets.dart` with `part of 'home_screen.dart';`
+Make large files easier to edit **without changing app behavior**.
 
-and add `part 'home_screen_widgets.dart';` near the top of `home_screen.dart`.
+### 1. Split `StudyRepository` with Dart `part` files
 
-## Status
+Keep one public class. Move method groups into parts:
 
-Branch `feat/code-cleanup-split-large-files` documents the plan. Prefer doing the mechanical split locally so `flutter test` can confirm nothing broke before merge.
+| Part file | Methods / responsibility |
+|-----------|--------------------------|
+| `study_repository.dart` | Imports, `part` directives, class + fields |
+| `study_repository_questions.dart` | Pack sync, fingerprint, `questionCount` |
+| `study_repository_settings.dart` | Welcome, goals, profile, accounts, topic confidence, leaderboard prefs |
+| `study_repository_cloud.dart` | Export/import, revision, dirty flags |
+| `study_repository_progress.dart` | XP/streaks, subjects, topic performance, syllabus coverage |
+| `study_repository_sessions.dart` | Sessions, answers, flags, timed/pomodoro |
+
+Each part file starts with:
+
+```dart
+part of 'study_repository.dart';
+```
+
+Main file adds:
+
+```dart
+part 'study_repository_questions.dart';
+part 'study_repository_settings.dart';
+part 'study_repository_cloud.dart';
+part 'study_repository_progress.dart';
+part 'study_repository_sessions.dart';
+```
+
+Screens and tests keep importing `study_repository.dart` only.
+
+### 2. Split home UI widgets
+
+In `home_screen.dart`, after the imports:
+
+```dart
+part 'home_screen_widgets.dart';
+```
+
+Move everything from `_HomeBottomMenu` downward into `home_screen_widgets.dart` starting with:
+
+```dart
+part of 'home_screen.dart';
+```
+
+### 3. Verify
+
+```bash
+cd apps/mobile
+flutter analyze
+flutter test
+```
+
+## Why this approach
+
+- No call-site changes
+- No behavior changes  
+- Smaller files for review and editing
+- CI stays green if analyze/test pass
