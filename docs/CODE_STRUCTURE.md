@@ -1,9 +1,13 @@
-# Code structure (mobile)
+# Code structure (mobile) — planned cleanup
 
-## Study data (`lib/data/`)
+## Goal
 
-`StudyRepository` is the only public entry point for local study data. Its
-implementation lives in Dart **part** files so each domain stays readable:
+Split oversized files **without changing behavior**:
+
+1. `StudyRepository` (~1,500 lines) → Dart `part` files by domain
+2. `home_screen.dart` (~1,600 lines) → keep state in `home_screen.dart`, move cards to `home_screen_widgets.dart`
+
+## Planned StudyRepository parts
 
 | File | Responsibility |
 |------|----------------|
@@ -14,17 +18,37 @@ implementation lives in Dart **part** files so each domain stays readable:
 | `study_repository_progress.dart` | XP/streaks, subject list, topic performance, syllabus coverage |
 | `study_repository_sessions.dart` | Start/resume sessions, answers, flags, timed/pomodoro |
 
-Call sites should keep using `StudyRepository` only. Do not import the part files.
+Call sites keep using `StudyRepository` only.
 
-## Home UI (`lib/features/`)
+## How to apply locally (recommended)
 
-| File | Responsibility |
-|------|----------------|
-| `home_screen.dart` | `PrepAheadHome` state, navigation, data loading |
-| `home_screen_widgets.dart` | Bottom menu and dashboard cards (part of home_screen) |
+Because the full file is large, apply the split on your machine:
 
-## Why parts?
+```bash
+cd apps/mobile/lib/data
+# 1. Keep a backup
+cp study_repository.dart study_repository.dart.bak
 
-This is a **no-behavior-change** cleanup. Methods stay on the same class, tests
-and screens do not need updates, and files stay under a size that is easy to
-review and edit.
+# 2. Create part files with:
+#    part of 'study_repository.dart';
+#    followed by the method groups from the table above
+
+# 3. In study_repository.dart keep only imports, part directives, class fields
+
+# 4. Verify
+cd ../../
+flutter analyze
+flutter test
+```
+
+## Home screen
+
+Move private widgets from `_HomeBottomMenu` downward into:
+
+`lib/features/home_screen_widgets.dart` with `part of 'home_screen.dart';`
+
+and add `part 'home_screen_widgets.dart';` near the top of `home_screen.dart`.
+
+## Status
+
+Branch `feat/code-cleanup-split-large-files` documents the plan. Prefer doing the mechanical split locally so `flutter test` can confirm nothing broke before merge.
