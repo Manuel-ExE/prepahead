@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:ui';
 
 import 'package:flutter/material.dart';
 
@@ -386,79 +387,9 @@ class _PrepAheadHomeState extends State<PrepAheadHome> {
                 padding: const EdgeInsets.fromLTRB(20, 16, 20, 28),
                 children: [
                   AnimatedEntrance(
-                    child: Wrap(
-                      alignment: WrapAlignment.spaceBetween,
-                      crossAxisAlignment: WrapCrossAlignment.center,
-                      runSpacing: 4,
-                      children: [
-                        Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Container(
-                              width: 40,
-                              height: 40,
-                              decoration: BoxDecoration(
-                                color: AppPalette.blueTint,
-                                borderRadius: BorderRadius.circular(13),
-                              ),
-                              child: const Icon(
-                                Icons.menu_book_rounded,
-                                color: AppPalette.oliveInk,
-                              ),
-                            ),
-                            const SizedBox(width: 11),
-                            const Flexible(
-                              child: Text(
-                                'PrepAhead',
-                                style: TextStyle(
-                                  fontWeight: FontWeight.w800,
-                                  fontSize: 20,
-                                  letterSpacing: -0.5,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                        Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            IconButton(
-                              tooltip: 'Weekly leaderboard',
-                              onPressed: _openLeaderboard,
-                              icon: const Icon(Icons.emoji_events_outlined),
-                            ),
-                            IconButton(
-                              tooltip: 'My JAMB goals',
-                              onPressed: _openGoals,
-                              icon: const Icon(Icons.person_outline_rounded),
-                            ),
-                          ],
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 24),
-                  const AnimatedEntrance(
-                    delay: Duration(milliseconds: 80),
-                    child: Text(
-                      'Ready for your next study session?',
-                      style: TextStyle(
-                        fontSize: 29,
-                        height: 1.12,
-                        fontWeight: FontWeight.w900,
-                        letterSpacing: -1,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  const AnimatedEntrance(
-                    delay: Duration(milliseconds: 130),
-                    child: Text(
-                      'Choose what you want to practise today.',
-                      style: TextStyle(
-                        fontSize: 15,
-                        color: AppPalette.mutedInk,
-                      ),
+                    child: _HeroHeader(
+                      onLeaderboard: _openLeaderboard,
+                      onGoals: _openGoals,
                     ),
                   ),
                   const SizedBox(height: 20),
@@ -522,6 +453,8 @@ class _PrepAheadHomeState extends State<PrepAheadHome> {
                         ),
                   ),
                   const SizedBox(height: 20),
+                  const _SectionHeader(label: 'Practise'),
+                  const SizedBox(height: 10),
                   _MixedPracticeCard(
                     onTap:
                         _starting || activeSessions.isNotEmpty
@@ -642,69 +575,87 @@ class _HomeBottomMenuState extends State<_HomeBottomMenu> {
     top: false,
     minimum: const EdgeInsets.fromLTRB(14, 0, 14, 8),
     child: Container(
-      height: 58,
       decoration: BoxDecoration(
-        color: AppPalette.ink,
         borderRadius: BorderRadius.circular(30),
         boxShadow: [
           BoxShadow(
-            color: AppPalette.ink.withValues(alpha: 0.18),
-            blurRadius: 12,
-            offset: const Offset(0, 5),
+            color: AppPalette.ink.withValues(alpha: 0.14),
+            blurRadius: 16,
+            offset: const Offset(0, 6),
           ),
         ],
       ),
-      child: LayoutBuilder(
-        builder: (context, constraints) {
-          final menuButtons = <Widget>[
-            _MenuIconButton(
-              tooltip: 'Home',
-              icon: Icons.home_outlined,
-              selected: _selectedIndex == 0,
-              onPressed: () => unawaited(_activate(0, widget.onHome)),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(30),
+        child: BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
+          child: Container(
+            height: 58,
+            decoration: BoxDecoration(
+              color: AppPalette.surface.withValues(alpha: 0.72),
+              borderRadius: BorderRadius.circular(30),
+              border: Border.all(
+                color: Colors.white.withValues(alpha: 0.7),
+                width: 1.2,
+              ),
             ),
-            _MenuIconButton(
-              tooltip: 'Browse subjects',
-              icon: Icons.search_rounded,
-              selected: _selectedIndex == 1,
-              onPressed: () => unawaited(_activate(1, widget.onBrowse)),
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                final menuButtons = <Widget>[
+                  _MenuIconButton(
+                    tooltip: 'Home',
+                    icon: Icons.home_outlined,
+                    selected: _selectedIndex == 0,
+                    onPressed: () => unawaited(_activate(0, widget.onHome)),
+                  ),
+                  _MenuIconButton(
+                    tooltip: 'Browse subjects',
+                    icon: Icons.search_rounded,
+                    selected: _selectedIndex == 1,
+                    onPressed: () => unawaited(_activate(1, widget.onBrowse)),
+                  ),
+                  _MenuIconButton(
+                    tooltip: 'Mock exam',
+                    icon: Icons.event_note_outlined,
+                    selected: _selectedIndex == 2,
+                    onPressed: () => unawaited(_activate(2, widget.onMockExam)),
+                  ),
+                  _MenuIconButton(
+                    tooltip: 'Syllabus coverage',
+                    icon: Icons.checklist_rounded,
+                    selected: _selectedIndex == 3,
+                    onPressed: () => unawaited(_activate(3, widget.onCoverage)),
+                  ),
+                  _MenuIconButton(
+                    tooltip: 'My goals',
+                    icon: Icons.person_outline_rounded,
+                    selected: _selectedIndex == 4,
+                    onPressed: () => unawaited(_activate(4, widget.onGoals)),
+                  ),
+                  _MenuIconButton(
+                    tooltip: 'Settings',
+                    icon: Icons.settings_outlined,
+                    selected: _selectedIndex == 5,
+                    onPressed: () => unawaited(_activate(5, widget.onSettings)),
+                  ),
+                ];
+                if (constraints.maxWidth < menuButtons.length * 48) {
+                  return SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: menuButtons,
+                    ),
+                  );
+                }
+                return Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                  children: menuButtons,
+                );
+              },
             ),
-            _MenuIconButton(
-              tooltip: 'Mock exam',
-              icon: Icons.event_note_outlined,
-              selected: _selectedIndex == 2,
-              onPressed: () => unawaited(_activate(2, widget.onMockExam)),
-            ),
-            _MenuIconButton(
-              tooltip: 'Syllabus coverage',
-              icon: Icons.checklist_rounded,
-              selected: _selectedIndex == 3,
-              onPressed: () => unawaited(_activate(3, widget.onCoverage)),
-            ),
-            _MenuIconButton(
-              tooltip: 'My goals',
-              icon: Icons.person_outline_rounded,
-              selected: _selectedIndex == 4,
-              onPressed: () => unawaited(_activate(4, widget.onGoals)),
-            ),
-            _MenuIconButton(
-              tooltip: 'Settings',
-              icon: Icons.settings_outlined,
-              selected: _selectedIndex == 5,
-              onPressed: () => unawaited(_activate(5, widget.onSettings)),
-            ),
-          ];
-          if (constraints.maxWidth < menuButtons.length * 48) {
-            return SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              child: Row(mainAxisSize: MainAxisSize.min, children: menuButtons),
-            );
-          }
-          return Row(
-            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-            children: menuButtons,
-          );
-        },
+          ),
+        ),
       ),
     ),
   );
@@ -752,7 +703,7 @@ class _MenuIconButton extends StatelessWidget {
             child: Icon(
               icon,
               size: 21,
-              color: selected ? AppPalette.pinkInk : Colors.white,
+              color: selected ? AppPalette.pinkInk : AppPalette.mutedInk,
             ),
           ),
         ),
@@ -810,7 +761,7 @@ class _ExamGoalCard extends StatelessWidget {
       0 => 'Your exam is today',
       _ => '$days days to go',
     };
-    return Card(
+    return _GlassCard(
       color: AppPalette.orangeTint,
       child: InkWell(
         onTap: onTap,
@@ -926,7 +877,7 @@ class _StudyProgressLoadingCard extends StatelessWidget {
   final String message;
 
   @override
-  Widget build(BuildContext context) => Card(
+  Widget build(BuildContext context) => _GlassCard(
     color: AppPalette.deepBlue,
     child: Padding(
       padding: const EdgeInsets.all(16),
@@ -978,7 +929,7 @@ class _StudyMomentumCard extends StatelessWidget {
     final nextLevel = ((progress.xp ~/ 100) + 1) * 100;
     final progressInLevel = (progress.xp % 100) / 100;
     final nextStreakReward = progress.nextStreakReward;
-    return Card(
+    return _GlassCard(
       color: AppPalette.deepBlue,
       child: Padding(
         padding: const EdgeInsets.all(16),
@@ -1131,7 +1082,7 @@ class _LeaderboardShortcutCard extends StatelessWidget {
   final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) => Card(
+  Widget build(BuildContext context) => _GlassCard(
     color: AppPalette.pinkTint,
     child: InkWell(
       onTap: onTap,
@@ -1210,7 +1161,7 @@ class _TopicChecklistPreviewCard extends StatelessWidget {
   final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) => Card(
+  Widget build(BuildContext context) => _GlassCard(
     child: InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(20),
@@ -1266,7 +1217,7 @@ class _ContinueCard extends StatelessWidget {
   final bool busy;
 
   @override
-  Widget build(BuildContext context) => Card(
+  Widget build(BuildContext context) => _GlassCard(
     child: InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(18),
@@ -1319,7 +1270,7 @@ class _MixedPracticeCard extends StatelessWidget {
   final bool busy;
 
   @override
-  Widget build(BuildContext context) => Card(
+  Widget build(BuildContext context) => _GlassCard(
     color: AppPalette.oliveInk,
     child: InkWell(
       onTap: onTap,
@@ -1373,7 +1324,7 @@ class _MockExamCard extends StatelessWidget {
   final bool busy;
 
   @override
-  Widget build(BuildContext context) => Card(
+  Widget build(BuildContext context) => _GlassCard(
     color: AppPalette.ink,
     child: InkWell(
       onTap: onTap,
@@ -1433,7 +1384,7 @@ class _WeakTopicsCard extends StatelessWidget {
   final List<String> topics;
 
   @override
-  Widget build(BuildContext context) => Card(
+  Widget build(BuildContext context) => _GlassCard(
     color: AppPalette.orangeTint,
     child: InkWell(
       onTap: onTap,
@@ -1494,7 +1445,7 @@ class _SubjectBrowseCard extends StatelessWidget {
   final bool busy;
 
   @override
-  Widget build(BuildContext context) => Card(
+  Widget build(BuildContext context) => _GlassCard(
     child: InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(18),
@@ -1543,7 +1494,7 @@ class _CoverageCard extends StatelessWidget {
   final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) => Card(
+  Widget build(BuildContext context) => _GlassCard(
     child: InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(18),
@@ -1593,7 +1544,7 @@ class _QuestionPackSummary extends StatelessWidget {
   final int subjectCount;
 
   @override
-  Widget build(BuildContext context) => Card(
+  Widget build(BuildContext context) => _GlassCard(
     child: Padding(
       padding: const EdgeInsets.all(15),
       child: Column(
@@ -1655,6 +1606,153 @@ class _DemoNotice extends StatelessWidget {
           ),
         ),
       ],
+    ),
+  );
+}
+
+class _HeroHeader extends StatelessWidget {
+  const _HeroHeader({required this.onLeaderboard, required this.onGoals});
+
+  final VoidCallback onLeaderboard;
+  final VoidCallback onGoals;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    decoration: BoxDecoration(
+      gradient: const LinearGradient(
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+        colors: [AppPalette.spruce, AppPalette.ink],
+      ),
+      borderRadius: BorderRadius.circular(26),
+      boxShadow: [
+        BoxShadow(
+          color: AppPalette.spruce.withValues(alpha: 0.35),
+          blurRadius: 24,
+          offset: const Offset(0, 12),
+        ),
+      ],
+    ),
+    child: Padding(
+      padding: const EdgeInsets.fromLTRB(20, 16, 10, 22),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                width: 40,
+                height: 40,
+                decoration: BoxDecoration(
+                  color: Colors.white.withValues(alpha: 0.16),
+                  borderRadius: BorderRadius.circular(13),
+                  border: Border.all(
+                    color: Colors.white.withValues(alpha: 0.35),
+                  ),
+                ),
+                child: const Icon(Icons.menu_book_rounded, color: Colors.white),
+              ),
+              const SizedBox(width: 11),
+              const Text(
+                'PrepAhead',
+                style: TextStyle(
+                  color: Colors.white,
+                  fontWeight: FontWeight.w800,
+                  fontSize: 20,
+                  letterSpacing: -0.5,
+                ),
+              ),
+              const Spacer(),
+              IconButton(
+                tooltip: 'Weekly leaderboard',
+                onPressed: onLeaderboard,
+                icon: const Icon(
+                  Icons.emoji_events_outlined,
+                  color: Colors.white,
+                ),
+              ),
+              IconButton(
+                tooltip: 'My JAMB goals',
+                onPressed: onGoals,
+                icon: const Icon(
+                  Icons.person_outline_rounded,
+                  color: Colors.white,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 24),
+          const Text(
+            'Ready for your next study session?',
+            style: TextStyle(
+              fontSize: 27,
+              height: 1.12,
+              fontWeight: FontWeight.w900,
+              letterSpacing: -1,
+              color: Colors.white,
+            ),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            'Prepare today. Be ready tomorrow.',
+            style: TextStyle(fontSize: 15, color: AppPalette.onDarkAccent),
+          ),
+        ],
+      ),
+    ),
+  );
+}
+
+class _SectionHeader extends StatelessWidget {
+  const _SectionHeader({required this.label});
+
+  final String label;
+
+  @override
+  Widget build(BuildContext context) => Text(
+    label,
+    style: const TextStyle(
+      fontWeight: FontWeight.w900,
+      fontSize: 18,
+      letterSpacing: -0.4,
+    ),
+  );
+}
+
+class _GlassCard extends StatelessWidget {
+  const _GlassCard({this.color, required this.child});
+
+  final Color? color;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    decoration: BoxDecoration(
+      borderRadius: BorderRadius.circular(20),
+      boxShadow: const [
+        BoxShadow(
+          color: AppPalette.ink.withValues(alpha: 0.10),
+          blurRadius: 18,
+          offset: const Offset(0, 8),
+        ),
+      ],
+    ),
+    child: ClipRRect(
+      borderRadius: BorderRadius.circular(20),
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 14, sigmaY: 14),
+        child: Container(
+          decoration: BoxDecoration(
+            color: (color ?? AppPalette.surface).withValues(alpha: 0.82),
+            borderRadius: BorderRadius.circular(20),
+            border: const Border.all(
+              color: Colors.white.withValues(alpha: 0.65),
+              width: 1.2,
+            ),
+          ),
+          child: child,
+        ),
+      ),
     ),
   );
 }
