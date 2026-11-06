@@ -6,6 +6,7 @@ import '../app_palette.dart';
 import '../data/study_repository.dart';
 import '../models/study_models.dart';
 import 'assessment_analytics_panel.dart';
+import 'practice_pomodoro_banner.dart';
 import 'practice_results_screen.dart';
 
 class PracticeSessionScreen extends StatefulWidget {
@@ -284,7 +285,7 @@ class _PracticeSessionScreenState extends State<PracticeSessionScreen>
               ),
             ),
             if (session.hasPomodoro)
-              _PomodoroBanner(
+              PracticePomodoroBanner(
                 phase: session.pomodoroPhase!,
                 remainingSeconds: _pomodoroRemaining,
                 completedBlocks: session.pomodoroCyclesCompleted,
@@ -387,8 +388,8 @@ class _PracticeSessionScreenState extends State<PracticeSessionScreen>
                         children: [
                           Text(
                             selected == question.correctOptionId
-                                ? 'That\'s right · why it works'
-                                : 'Not quite · let\'s learn it',
+                                ? "That's right · why it works"
+                                : "Not quite · let's learn it",
                             style: TextStyle(
                               fontWeight: FontWeight.w700,
                               color:
