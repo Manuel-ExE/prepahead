@@ -85,12 +85,14 @@ class _PrepAheadHomeState extends State<PrepAheadHome> {
       weakTopics: weakTopics,
       goals: values[3] as StudentGoals,
       progress: progress,
-      confidentTopics: (values[4] as Map<String, TopicConfidence>).values
-          .where((status) => status == TopicConfidence.confident)
-          .length,
-      needsWorkTopics: (values[4] as Map<String, TopicConfidence>).values
-          .where((status) => status == TopicConfidence.needsWork)
-          .length,
+      confidentTopics:
+          (values[4] as Map<String, TopicConfidence>).values
+              .where((status) => status == TopicConfidence.confident)
+              .length,
+      needsWorkTopics:
+          (values[4] as Map<String, TopicConfidence>).values
+              .where((status) => status == TopicConfidence.needsWork)
+              .length,
     );
   }
 
@@ -147,27 +149,30 @@ class _PrepAheadHomeState extends State<PrepAheadHome> {
   }) async {
     setState(() => _starting = true);
     try {
-      final session = resume
-          ? sessionId == null
-                ? await widget.repository.findActiveSession()
-                : await widget.repository.loadSession(sessionId)
-          : await widget.repository.startSession(
-              subjectId: subjectId,
-              questionLimit: pomodoroPreset?.questionLimit ?? 10,
-              pomodoroPreset: pomodoroPreset,
-            );
+      final session =
+          resume
+              ? sessionId == null
+                  ? await widget.repository.findActiveSession()
+                  : await widget.repository.loadSession(sessionId)
+              : await widget.repository.startSession(
+                subjectId: subjectId,
+                questionLimit: pomodoroPreset?.questionLimit ?? 10,
+                pomodoroPreset: pomodoroPreset,
+              );
       if (session == null || !mounted) return;
       await Navigator.of(context).push(
         MaterialPageRoute<void>(
-          builder: (_) => session.mode == SessionMode.timedMock
-              ? MockExamScreen(
-                  repository: widget.repository,
-                  sessionId: session.id,
-                )
-              : PracticeSessionScreen(
-                  repository: widget.repository,
-                  sessionId: session.id,
-                ),
+          builder:
+              (_) =>
+                  session.mode == SessionMode.timedMock
+                      ? MockExamScreen(
+                        repository: widget.repository,
+                        sessionId: session.id,
+                      )
+                      : PracticeSessionScreen(
+                        repository: widget.repository,
+                        sessionId: session.id,
+                      ),
         ),
       );
       if (mounted) {
@@ -226,10 +231,11 @@ class _PrepAheadHomeState extends State<PrepAheadHome> {
   Future<void> _openLeaderboard() async {
     await Navigator.of(context).push(
       MaterialPageRoute<void>(
-        builder: (_) => LeaderboardScreen(
-          repository: widget.repository,
-          service: widget.leaderboardService,
-        ),
+        builder:
+            (_) => LeaderboardScreen(
+              repository: widget.repository,
+              service: widget.leaderboardService,
+            ),
       ),
     );
     if (mounted) {
@@ -316,10 +322,11 @@ class _PrepAheadHomeState extends State<PrepAheadHome> {
       if (!mounted) return;
       await Navigator.of(context).push(
         MaterialPageRoute<void>(
-          builder: (_) => PracticeSessionScreen(
-            repository: widget.repository,
-            sessionId: session.id,
-          ),
+          builder:
+              (_) => PracticeSessionScreen(
+                repository: widget.repository,
+                sessionId: session.id,
+              ),
         ),
       );
       if (mounted) {
@@ -388,14 +395,17 @@ class _PrepAheadHomeState extends State<PrepAheadHome> {
                   const SizedBox(height: 20),
                   for (final active in activeSessions) ...[
                     _ContinueCard(
-                      onTap: _starting
-                          ? null
-                          : () => _start(resume: true, sessionId: active.id),
-                      title: active.mode == SessionMode.timedMock
-                          ? 'Continue timed exam'
-                          : active.hasPomodoro
-                          ? 'Continue ${active.pomodoroFocusSeconds == 3000 ? 'long' : 'short'} study'
-                          : 'Continue practice',
+                      onTap:
+                          _starting
+                              ? null
+                              : () =>
+                                  _start(resume: true, sessionId: active.id),
+                      title:
+                          active.mode == SessionMode.timedMock
+                              ? 'Continue timed exam'
+                              : active.hasPomodoro
+                              ? 'Continue ${active.pomodoroFocusSeconds == 3000 ? 'long' : 'short'} study'
+                              : 'Continue practice',
                       current: active.currentIndex + 1,
                       total: active.questions.length,
                       busy: _starting,
@@ -421,9 +431,10 @@ class _PrepAheadHomeState extends State<PrepAheadHome> {
                         return _StudyMomentumCard(progress: snapshot.data!);
                       }
                       return _StudyProgressLoadingCard(
-                        message: snapshot.hasError
-                            ? 'Progress is temporarily unavailable.'
-                            : 'Loading your study progress…',
+                        message:
+                            snapshot.hasError
+                                ? 'Progress is temporarily unavailable.'
+                                : 'Loading your study progress…',
                       );
                     },
                   ),
@@ -436,23 +447,27 @@ class _PrepAheadHomeState extends State<PrepAheadHome> {
                   _TopicChecklistPreviewCard(
                     confident: home.confidentTopics,
                     needsWork: home.needsWorkTopics,
-                    onTap: () =>
-                        _openCoverage(canStartSession: activeSessions.isEmpty),
+                    onTap:
+                        () => _openCoverage(
+                          canStartSession: activeSessions.isEmpty,
+                        ),
                   ),
                   const SizedBox(height: 20),
                   const _SectionHeader(label: 'Practise'),
                   const SizedBox(height: 10),
                   _MixedPracticeCard(
-                    onTap: _starting || activeSessions.isNotEmpty
-                        ? null
-                        : _chooseStudyRhythm,
+                    onTap:
+                        _starting || activeSessions.isNotEmpty
+                            ? null
+                            : _chooseStudyRhythm,
                     busy: _starting,
                   ),
                   const SizedBox(height: 11),
                   _MockExamCard(
-                    onTap: _starting || activeSessions.isNotEmpty
-                        ? null
-                        : _openMockSetup,
+                    onTap:
+                        _starting || activeSessions.isNotEmpty
+                            ? null
+                            : _openMockSetup,
                     busy: _starting,
                   ),
                   FutureBuilder<List<TopicStat>>(
@@ -470,9 +485,10 @@ class _PrepAheadHomeState extends State<PrepAheadHome> {
                       return Padding(
                         padding: const EdgeInsets.only(top: 11),
                         child: _WeakTopicsCard(
-                          onTap: _starting || activeSessions.isNotEmpty
-                              ? null
-                              : () => _practiseWeakTopics(weakTopics),
+                          onTap:
+                              _starting || activeSessions.isNotEmpty
+                                  ? null
+                                  : () => _practiseWeakTopics(weakTopics),
                           busy: _starting,
                           topics: [
                             for (final stat in weakTopics)
@@ -484,21 +500,25 @@ class _PrepAheadHomeState extends State<PrepAheadHome> {
                   ),
                   const SizedBox(height: 11),
                   _SubjectBrowseCard(
-                    onTap: _starting || activeSessions.isNotEmpty
-                        ? null
-                        : _chooseSubject,
+                    onTap:
+                        _starting || activeSessions.isNotEmpty
+                            ? null
+                            : _chooseSubject,
                     busy: _starting,
                   ),
                   const SizedBox(height: 11),
                   _CoverageCard(
-                    onTap: () =>
-                        _openCoverage(canStartSession: activeSessions.isEmpty),
+                    onTap:
+                        () => _openCoverage(
+                          canStartSession: activeSessions.isEmpty,
+                        ),
                   ),
                   const SizedBox(height: 22),
                   Text(
                     'Available offline',
-                    style: Theme.of(context).textTheme.titleLarge
-                        ?.copyWith(fontSize: 18),
+                    style: Theme.of(
+                      context,
+                    ).textTheme.titleLarge?.copyWith(fontSize: 18),
                   ),
                   const SizedBox(height: 10),
                   _QuestionPackSummary(
@@ -656,9 +676,10 @@ class _MenuIconButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final duration = MediaQuery.disableAnimationsOf(context)
-        ? Duration.zero
-        : const Duration(milliseconds: 180);
+    final duration =
+        MediaQuery.disableAnimationsOf(context)
+            ? Duration.zero
+            : const Duration(milliseconds: 180);
     return SizedBox(
       width: 48,
       height: 48,
@@ -728,11 +749,12 @@ class _ExamGoalCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final date = goals.examDate;
-    final days = date == null
-        ? null
-        : DateUtils.dateOnly(date)
-              .difference(DateUtils.dateOnly(DateTime.now()))
-              .inDays;
+    final days =
+        date == null
+            ? null
+            : DateUtils.dateOnly(
+              date,
+            ).difference(DateUtils.dateOnly(DateTime.now())).inDays;
     final headline = switch (days) {
       null => 'Set your JAMB date',
       < 0 => 'Your date has passed',
@@ -948,9 +970,10 @@ class _StudyMomentumCard extends StatelessWidget {
               children: [
                 _MomentumMetric(
                   icon: Icons.local_fire_department_outlined,
-                  label: progress.streakDays == 1
-                      ? '1 day streak'
-                      : '${progress.streakDays} day streak',
+                  label:
+                      progress.streakDays == 1
+                          ? '1 day streak'
+                          : '${progress.streakDays} day streak',
                 ),
                 _MomentumMetric(
                   icon: Icons.task_alt_rounded,
