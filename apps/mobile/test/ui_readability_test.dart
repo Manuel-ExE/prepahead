@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:prepahead_mobile/app_palette.dart';
 import 'package:prepahead_mobile/features/welcome_screen.dart';
@@ -79,10 +80,12 @@ void main() {
     await tester.pumpWidget(
       const MaterialApp(home: WelcomeScreen(onContinue: null)),
     );
+    await tester.pump();
 
     final loadingNode = tester.getSemantics(
       find.bySemanticsLabel('Starting learning'),
     );
-    expect(loadingNode.flagsCollection.isLiveRegion, isTrue);
+    // Flutter's semantics flags use Tristate, not bool.
+    expect(loadingNode.flagsCollection.isLiveRegion, Tristate.isTrue);
   });
 }
