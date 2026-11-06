@@ -83,11 +83,11 @@ class WelcomeScreen extends StatelessWidget {
                           container: true,
                           liveRegion: true,
                           label: 'Starting learning',
-                          child: ExcludeSemantics(
-                            child: SizedBox(
+                          child: const ExcludeSemantics(
+                            child: const SizedBox(
                               width: 20,
                               height: 20,
-                              child: CircularProgressIndicator(
+                              child: const CircularProgressIndicator(
                                 strokeWidth: 2,
                                 color: Colors.white,
                               ),
