@@ -1,5 +1,6 @@
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:prepahead_mobile/data/database.dart';
 import 'package:prepahead_mobile/data/study_repository.dart';
@@ -109,7 +110,8 @@ void main() {
     );
     final node = tester.getSemantics(questionOne);
     expect(node.flagsCollection.isButton, isTrue);
-    expect(node.flagsCollection.isSelected, isTrue);
+    // Flutter's semantics flags use Tristate, not bool.
+    expect(node.flagsCollection.isSelected, Tristate.isTrue);
     expect(node.rect.width, 48);
     expect(node.rect.height, 48);
     expect(
