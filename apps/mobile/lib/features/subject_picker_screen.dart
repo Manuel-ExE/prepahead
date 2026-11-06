@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../app_palette.dart';
 import '../data/study_repository.dart';
 import '../models/study_models.dart';
+import '../widgets/playful_ui.dart';
 
 class SubjectPickerScreen extends StatefulWidget {
   const SubjectPickerScreen({super.key, required this.repository});
@@ -30,8 +31,10 @@ class _SubjectPickerScreenState extends State<SubjectPickerScreen> {
       future: _subjects,
       builder: (context, snapshot) {
         if (snapshot.hasError) {
-          return Center(
-            child: Text('Could not load subjects. ${snapshot.error}'),
+          return EmptyStatePanel(
+            icon: Icons.error_outline_rounded,
+            title: 'Could not load subjects',
+            message: '${snapshot.error}',
           );
         }
         if (!snapshot.hasData) {
@@ -95,12 +98,24 @@ class _SubjectPickerScreenState extends State<SubjectPickerScreen> {
             Expanded(
               child:
                   subjects.isEmpty
-                      ? Center(
-                        child: Text(
-                          _query.isEmpty
-                              ? 'No subjects are available offline yet.'
-                              : 'No subjects match “$_query”.',
-                        ),
+                      ? EmptyStatePanel(
+                        icon:
+                            _query.isEmpty
+                                ? Icons.menu_book_outlined
+                                : Icons.search_off_rounded,
+                        title:
+                            _query.isEmpty
+                                ? 'No subjects offline yet'
+                                : 'No match for “$_query”',
+                        message:
+                            _query.isEmpty
+                                ? 'Your offline pack has no subjects yet. Check that the app finished loading its starter questions.'
+                                : 'Try another spelling, or clear the search to see every subject in your pack.',
+                        actionLabel: _query.isEmpty ? null : 'Clear search',
+                        onAction:
+                            _query.isEmpty
+                                ? null
+                                : () => setState(() => _query = ''),
                       )
                       : ListView.separated(
                         padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
@@ -108,6 +123,7 @@ class _SubjectPickerScreenState extends State<SubjectPickerScreen> {
                         separatorBuilder: (_, __) => const SizedBox(height: 9),
                         itemBuilder: (context, index) {
                           final subject = subjects[index];
+                          final sparse = subject.questionCount < 5;
                           return Card(
                             child: ListTile(
                               onTap:
@@ -126,7 +142,9 @@ class _SubjectPickerScreenState extends State<SubjectPickerScreen> {
                                 ),
                               ),
                               subtitle: Text(
-                                '${subject.questionCount} demo questions available offline',
+                                sparse
+                                    ? '${subject.questionCount} demo questions · short set — great for a quick warm-up'
+                                    : '${subject.questionCount} demo questions available offline',
                               ),
                               trailing: const Icon(Icons.chevron_right_rounded),
                               contentPadding: const EdgeInsets.symmetric(
