@@ -83,9 +83,6 @@ void main() {
     final loadingNode = tester.getSemantics(
       find.bySemanticsLabel('Starting learning'),
     );
-    expect(
-      loadingNode.flagsCollection.isLiveRegion,
-      isTrue,
-    );
+    expect(loadingNode.flagsCollection.isLiveRegion, isTrue);
   });
 }
