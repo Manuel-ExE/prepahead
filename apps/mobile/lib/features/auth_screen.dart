@@ -69,35 +69,35 @@ class _AuthScreenState extends State<AuthScreen> {
                   ),
                   content: SingleChildScrollView(
                     child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      TextField(
-                        controller: email,
-                        keyboardType: TextInputType.emailAddress,
-                        decoration: const InputDecoration(
-                          labelText: 'Email address',
-                          prefixIcon: Icon(Icons.email_outlined),
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        TextField(
+                          controller: email,
+                          keyboardType: TextInputType.emailAddress,
+                          decoration: const InputDecoration(
+                            labelText: 'Email address',
+                            prefixIcon: Icon(Icons.email_outlined),
+                          ),
                         ),
-                      ),
-                      const SizedBox(height: 12),
-                      TextField(
-                        controller: password,
-                        obscureText: true,
-                        decoration: const InputDecoration(
-                          labelText: 'Password',
-                          prefixIcon: Icon(Icons.lock_outline_rounded),
+                        const SizedBox(height: 12),
+                        TextField(
+                          controller: password,
+                          obscureText: true,
+                          decoration: const InputDecoration(
+                            labelText: 'Password',
+                            prefixIcon: Icon(Icons.lock_outline_rounded),
+                          ),
                         ),
-                      ),
-                      CheckboxListTile(
-                        contentPadding: EdgeInsets.zero,
-                        value: createAccount,
-                        onChanged:
-                            (value) => setDialogState(
-                              () => createAccount = value ?? false,
-                            ),
-                        title: const Text('Create a new account'),
-                      ),
-                    ],
+                        CheckboxListTile(
+                          contentPadding: EdgeInsets.zero,
+                          value: createAccount,
+                          onChanged:
+                              (value) => setDialogState(
+                                () => createAccount = value ?? false,
+                              ),
+                          title: const Text('Create a new account'),
+                        ),
+                      ],
                     ),
                   ),
                   actions: [
