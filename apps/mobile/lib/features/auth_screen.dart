@@ -67,7 +67,8 @@ class _AuthScreenState extends State<AuthScreen> {
                   title: Text(
                     createAccount ? 'Create your account' : 'Sign in',
                   ),
-                  content: Column(
+                  content: SingleChildScrollView(
+                    child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       TextField(
@@ -97,6 +98,7 @@ class _AuthScreenState extends State<AuthScreen> {
                         title: const Text('Create a new account'),
                       ),
                     ],
+                    ),
                   ),
                   actions: [
                     TextButton(
