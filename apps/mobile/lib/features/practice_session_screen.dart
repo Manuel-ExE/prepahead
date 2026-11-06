@@ -220,13 +220,13 @@ class _PracticeSessionScreenState extends State<PracticeSessionScreen>
     body: FutureBuilder<SessionSnapshot?>(
       future: _future,
       builder: (context, snapshot) {
+        if (snapshot.connectionState == ConnectionState.waiting) {
+          return const Center(child: CircularProgressIndicator());
+        }
         if (snapshot.hasError) {
           return Center(
             child: Text('Could not load this session. ${snapshot.error}'),
           );
-        }
-        if (!snapshot.hasData) {
-          return const Center(child: CircularProgressIndicator());
         }
         final session = snapshot.data;
         if (session == null || session.questions.isEmpty) {

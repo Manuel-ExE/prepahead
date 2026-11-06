@@ -34,6 +34,38 @@ void main() {
     );
   });
 
+  test('requires the expected exam marker', () {
+    expect(
+      () => parseSyllabus(sample.replaceAll('"JAMB_UTME"', '"NECO"')),
+      throwsFormatException,
+    );
+    expect(
+      () => parseSyllabus(
+        sample.replaceAll('  "exam": "JAMB_UTME",\n', ''),
+      ),
+      throwsFormatException,
+    );
+  });
+
+  test('requires a supported syllabus schema version', () {
+    expect(
+      () => parseSyllabus(
+        sample.replaceAll('"schemaVersion": 1', '"schemaVersion": 2'),
+      ),
+      throwsFormatException,
+    );
+    expect(
+      () => parseSyllabus(
+        sample.replaceAll('"schemaVersion": 1', '"schemaVersion": 1.0'),
+      ),
+      throwsFormatException,
+    );
+    expect(
+      () => parseSyllabus(sample.replaceAll('  "schemaVersion": 1,\n', '')),
+      throwsFormatException,
+    );
+  });
+
   test('rejects malformed syllabus JSON', () {
     expect(() => parseSyllabus('not json'), throwsA(isA<FormatException>()));
     expect(
@@ -41,7 +73,9 @@ void main() {
       throwsA(isA<FormatException>()),
     );
     expect(
-      () => parseSyllabus('{"subjects": [{"id": "x"}]}'),
+      () => parseSyllabus(
+        '{"exam":"JAMB_UTME","schemaVersion":1,"subjects":[{"id":"x"}]}',
+      ),
       throwsA(isA<FormatException>()),
     );
   });

@@ -95,6 +95,12 @@ async function main() {
     );
     await assertFails(
       updateDoc(doc(alice, `leaderboardEntries/${publicId}`), {
+        weeklyXp: 5001,
+        updatedAt: serverTimestamp(),
+      }),
+    );
+    await assertFails(
+      updateDoc(doc(alice, `leaderboardEntries/${publicId}`), {
         currentStreak: 10001,
         updatedAt: serverTimestamp(),
       }),
@@ -223,6 +229,12 @@ async function main() {
     await assertSucceeds(
       updateDoc(doc(alice, `leaderboardEntries/${publicId}`), {
         weeklyXp: 160,
+        updatedAt: serverTimestamp(),
+      }),
+    );
+    await assertFails(
+      updateDoc(doc(alice, `leaderboardEntries/${publicId}`), {
+        weeklyXp: 159,
         updatedAt: serverTimestamp(),
       }),
     );

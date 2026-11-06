@@ -124,6 +124,34 @@ class _MockExamScreenState extends State<MockExamScreen>
     }
   }
 
+  Future<void> _toggleFlag(
+    SessionSnapshot session,
+    StudyQuestion question,
+  ) async {
+    if (_busy || _submitting) return;
+    setState(() => _busy = true);
+    try {
+      await widget.repository.setFlagged(
+        sessionId: session.id,
+        questionId: question.id,
+        flagged: !session.flaggedQuestions.contains(question.id),
+      );
+      if (mounted) {
+        setState(() {
+          _reload();
+        });
+      }
+    } catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Could not update the flag: $error')),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
   Future<void> _jump(int index) async {
     if (_busy || _submitting) return;
     setState(() => _busy = true);
@@ -229,7 +257,7 @@ class _MockExamScreenState extends State<MockExamScreen>
               ),
               const SizedBox(height: 6),
               const Text(
-                'Green means answered.',
+                'Green means answered. A flag marks a question to revisit.',
                 style: TextStyle(fontSize: 12, color: AppPalette.mutedInk),
               ),
               const SizedBox(height: 12),
@@ -243,6 +271,9 @@ class _MockExamScreenState extends State<MockExamScreen>
                         _NavigatorBox(
                           number: i + 1,
                           answered: session.answers.containsKey(
+                            session.questions[i].id,
+                          ),
+                          flagged: session.flaggedQuestions.contains(
                             session.questions[i].id,
                           ),
                           current: i == session.currentIndex,
@@ -307,13 +338,25 @@ class _MockExamScreenState extends State<MockExamScreen>
                     ),
                   ),
                   const SizedBox(height: 4),
-                  Text(
-                    question.topic,
-                    style: const TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w600,
-                      color: AppPalette.oliveInk,
-                    ),
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(
+                        child: Text(
+                          question.topic,
+                          style: const TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                            color: AppPalette.oliveInk,
+                          ),
+                        ),
+                      ),
+                      _FlagButton(
+                        flagged: session.flaggedQuestions.contains(question.id),
+                        busy: _busy || _submitting,
+                        onTap: () => _toggleFlag(session, question),
+                      ),
+                    ],
                   ),
                   const SizedBox(height: 12),
                   Text(
@@ -465,6 +508,34 @@ class _TimerChip extends StatelessWidget {
   }
 }
 
+class _FlagButton extends StatelessWidget {
+  const _FlagButton({
+    required this.flagged,
+    required this.busy,
+    required this.onTap,
+  });
+
+  final bool flagged;
+  final bool busy;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+    width: 48,
+    height: 48,
+    child: IconButton(
+      onPressed: busy ? null : onTap,
+      padding: EdgeInsets.zero,
+      icon: Icon(
+        flagged ? Icons.flag_rounded : Icons.flag_outlined,
+        size: 20,
+        color: flagged ? AppPalette.orangeInk : AppPalette.mutedInk,
+      ),
+      tooltip: flagged ? 'Remove review flag' : 'Flag for review',
+    ),
+  );
+}
+
 class _OptionTile extends StatelessWidget {
   const _OptionTile({
     required this.option,
@@ -531,38 +602,75 @@ class _NavigatorBox extends StatelessWidget {
   const _NavigatorBox({
     required this.number,
     required this.answered,
+    required this.flagged,
     required this.current,
     required this.onTap,
   });
 
   final int number;
   final bool answered;
+  final bool flagged;
   final bool current;
   final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) => InkWell(
-    onTap: onTap,
-    borderRadius: BorderRadius.circular(10),
-    child: Container(
-      width: 44,
-      height: 44,
-      alignment: Alignment.center,
-      decoration: BoxDecoration(
-        color: answered ? AppPalette.oliveInk : Colors.white,
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(
-          color: current ? AppPalette.ink : AppPalette.outline,
-          width: current ? 2 : 1,
+  Widget build(BuildContext context) {
+    final states = [
+      if (answered) 'answered' else 'unanswered',
+      if (flagged) 'flagged for review' else 'not flagged',
+      if (current) 'current question',
+    ].join(', ');
+    return Semantics(
+      container: true,
+      button: true,
+      onTap: onTap,
+      selected: current,
+      label: 'Question $number, $states',
+      child: ExcludeSemantics(
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(10),
+          child: Container(
+            width: 48,
+            height: 48,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: answered ? AppPalette.oliveInk : Colors.white,
+              borderRadius: BorderRadius.circular(10),
+              border: Border.all(
+                color: current ? AppPalette.ink : AppPalette.outline,
+                width: current ? 2 : 1,
+              ),
+            ),
+            child: Stack(
+              children: [
+                if (flagged)
+                  Positioned(
+                    top: 3,
+                    right: 3,
+                    child: Container(
+                      width: 8,
+                      height: 8,
+                      decoration: const BoxDecoration(
+                        color: AppPalette.orangeInk,
+                        shape: BoxShape.circle,
+                      ),
+                    ),
+                  ),
+                Center(
+                  child: Text(
+                    '$number',
+                    style: TextStyle(
+                      fontWeight: FontWeight.w700,
+                      color: answered ? Colors.white : AppPalette.ink,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
         ),
       ),
-      child: Text(
-        '$number',
-        style: TextStyle(
-          fontWeight: FontWeight.w700,
-          color: answered ? Colors.white : AppPalette.ink,
-        ),
-      ),
-    ),
-  );
+    );
+  }
 }

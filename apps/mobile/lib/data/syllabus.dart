@@ -81,6 +81,12 @@ Syllabus parseSyllabus(String source) {
   if (decoded is! Map<String, dynamic> || decoded['subjects'] is! List) {
     throw const FormatException('Syllabus must contain a subjects list.');
   }
+  if (decoded['exam'] != 'JAMB_UTME') {
+    throw const FormatException('Syllabus has an unsupported exam.');
+  }
+  if (decoded['schemaVersion'] is! int || decoded['schemaVersion'] != 1) {
+    throw const FormatException('Syllabus has an unsupported schema version.');
+  }
   final subjects = <SyllabusSubject>[];
   for (final rawSubject in decoded['subjects'] as List<dynamic>) {
     if (rawSubject is! Map<String, dynamic> ||
@@ -112,7 +118,7 @@ Syllabus parseSyllabus(String source) {
     );
   }
   return Syllabus(
-    schemaVersion: (decoded['schemaVersion'] as num?)?.toInt() ?? 1,
+    schemaVersion: decoded['schemaVersion'] as int,
     reviewedAt: (decoded['reviewedAt'] as String?) ?? '',
     subjects: subjects,
   );

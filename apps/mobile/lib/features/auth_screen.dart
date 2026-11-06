@@ -64,6 +64,7 @@ class _AuthScreenState extends State<AuthScreen> {
           (context) => StatefulBuilder(
             builder:
                 (context, setDialogState) => AlertDialog(
+                  scrollable: true,
                   title: Text(
                     createAccount ? 'Create your account' : 'Sign in',
                   ),
@@ -138,7 +139,10 @@ class _AuthScreenState extends State<AuthScreen> {
         _ => error.message ?? 'Authentication failed.',
       };
     }
-    return error.toString().replaceFirst('Exception: ', '');
+    return error.toString().replaceFirst(
+      RegExp(r'^(Exception|Bad state): '),
+      '',
+    );
   }
 
   @override

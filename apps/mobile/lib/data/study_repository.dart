@@ -181,8 +181,8 @@ class StudyRepository {
 
       await save('student_display_name', profile.name);
       await save('student_school', profile.school);
+      await _markCloudDataChangedInTransaction();
     });
-    await _markCloudDataChanged();
   }
 
   Future<List<Map<String, String>>> loadSavedAccounts() async {
@@ -378,8 +378,8 @@ class StudyRepository {
       );
       await save('student_target_score', goals.targetScore?.toString());
       await save('student_school_choice', goals.schoolChoice);
+      await _markCloudDataChangedInTransaction();
     });
-    await _markCloudDataChanged();
   }
 
   String createLeaderboardAlias() =>
@@ -457,8 +457,8 @@ class StudyRepository {
               ),
             );
       }
+      await _markCloudDataChangedInTransaction();
     });
-    await _markCloudDataChanged();
   }
 
   Future<void> clearLeaderboardOptOutPending() async {
@@ -529,8 +529,8 @@ class StudyRepository {
               }),
             ),
           );
+      await _markCloudDataChangedInTransaction();
     });
-    await _markCloudDataChanged();
   }
 
   Future<bool> hasUnsyncedCloudData() async {
@@ -648,6 +648,9 @@ class StudyRepository {
       final answers =
           await (database.select(database.sessionAnswers)
             ..where((table) => table.sessionId.equals(session.id))).get();
+      final flags =
+          await (database.select(database.sessionFlags)
+            ..where((table) => table.sessionId.equals(session.id))).get();
       sessionData.add({
         'id': session.id,
         'startedAtMs': session.startedAtMs,
@@ -671,6 +674,10 @@ class StudyRepository {
               'selectedOptionId': answer.selectedOptionId,
               'updatedAtMs': answer.updatedAtMs,
             },
+        ],
+        'flags': [
+          for (final flag in flags)
+            {'questionId': flag.questionId, 'updatedAtMs': flag.updatedAtMs},
         ],
       });
     }
@@ -696,6 +703,14 @@ class StudyRepository {
     'account_slot_2',
   };
 
+  static const _syncableProfileGoalSettingKeys = {
+    'student_display_name',
+    'student_school',
+    'student_exam_date',
+    'student_target_score',
+    'student_school_choice',
+  };
+
   bool _isLocalOnlyCloudSetting(String key) =>
       _localOnlyCloudSettingKeys.contains(key) ||
       key.startsWith('cloud_sync_server_revision_') ||
@@ -706,6 +721,7 @@ class StudyRepository {
     bool preferLocalSettings = false,
     bool preferLocalRecords = false,
     bool preferRemoteRecords = false,
+    int? expectedChangeGeneration,
   }) async {
     final settings = data['settings'];
     final sessions = data['sessions'];
@@ -713,11 +729,30 @@ class StudyRepository {
       throw const FormatException('Invalid cloud data snapshot.');
     }
     await database.transaction(() async {
+      if (expectedChangeGeneration != null &&
+          await loadCloudDataChangeGeneration() != expectedChangeGeneration) {
+        throw StateError(
+          'Local data changed during cloud sync. Retry to merge the latest changes.',
+        );
+      }
       final localSettingRows =
           preferLocalSettings
               ? await database.select(database.appSettings).get()
               : const <AppSetting>[];
       final localSettingKeys = {for (final row in localSettingRows) row.key};
+      if (!preferLocalSettings) {
+        final incomingSettingKeys = {
+          for (final entry in settings.entries)
+            if (entry.key is String && entry.value is String)
+              entry.key as String,
+        };
+        for (final key in _syncableProfileGoalSettingKeys.difference(
+          incomingSettingKeys,
+        )) {
+          await (database.delete(database.appSettings)
+            ..where((table) => table.key.equals(key))).go();
+        }
+      }
       for (final entry in settings.entries) {
         if (entry.key is! String || entry.value is! String) continue;
         final key = entry.key as String;
@@ -789,6 +824,27 @@ class StudyRepository {
                 );
           }
         }
+        final flags = rawSession['flags'];
+        if (shouldApplyRemote) {
+          await (database.delete(database.sessionFlags)
+            ..where((table) => table.sessionId.equals(id))).go();
+          if (flags is List) {
+            for (final rawFlag in flags) {
+              if (rawFlag is! Map || rawFlag['questionId'] is! String) {
+                continue;
+              }
+              await database
+                  .into(database.sessionFlags)
+                  .insertOnConflictUpdate(
+                    SessionFlagsCompanion.insert(
+                      sessionId: id,
+                      questionId: rawFlag['questionId'] as String,
+                      updatedAtMs: _cloudInt(rawFlag['updatedAtMs']),
+                    ),
+                  );
+            }
+          }
+        }
         final answers = rawSession['answers'];
         if (answers is List) {
           for (final rawAnswer in answers) {
@@ -828,25 +884,27 @@ class StudyRepository {
       value == null ? null : _cloudInt(value);
 
   Future<void> _markCloudDataChanged() async {
-    await database.transaction(() async {
-      final nextGeneration = await loadCloudDataChangeGeneration() + 1;
-      await database
-          .into(database.appSettings)
-          .insertOnConflictUpdate(
-            AppSettingsCompanion.insert(
-              key: 'cloud_data_change_generation',
-              value: nextGeneration.toString(),
-            ),
-          );
-      await database
-          .into(database.appSettings)
-          .insertOnConflictUpdate(
-            AppSettingsCompanion.insert(
-              key: 'cloud_data_changed_at_ms',
-              value: 'dirty',
-            ),
-          );
-    });
+    await database.transaction(_markCloudDataChangedInTransaction);
+  }
+
+  Future<void> _markCloudDataChangedInTransaction() async {
+    final nextGeneration = await loadCloudDataChangeGeneration() + 1;
+    await database
+        .into(database.appSettings)
+        .insertOnConflictUpdate(
+          AppSettingsCompanion.insert(
+            key: 'cloud_data_change_generation',
+            value: nextGeneration.toString(),
+          ),
+        );
+    await database
+        .into(database.appSettings)
+        .insertOnConflictUpdate(
+          AppSettingsCompanion.insert(
+            key: 'cloud_data_changed_at_ms',
+            value: 'dirty',
+          ),
+        );
   }
 
   /// Aggregates study progress entirely in SQLite. This used to load every
@@ -1268,8 +1326,8 @@ class StudyRepository {
             ),
         ]);
       });
+      await _markCloudDataChangedInTransaction();
     });
-    await _markCloudDataChanged();
     return (await loadSession(id))!;
   }
 
@@ -1321,8 +1379,8 @@ class StudyRepository {
           updatedAtMs: Value(now),
         ),
       );
+      await _markCloudDataChangedInTransaction();
     });
-    await _markCloudDataChanged();
   }
 
   Future<SessionSnapshot?> loadSession(String sessionId) async {
@@ -1427,8 +1485,8 @@ class StudyRepository {
         (table) => table.id.equals(sessionId),
       )).write(StudySessionsCompanion(updatedAtMs: Value(now)));
       if (optionId != null) await _recordStudyActivity(now);
+      await _markCloudDataChangedInTransaction();
     });
-    await _markCloudDataChanged();
   }
 
   /// Flags or unflags a question for review before submitting the exam.
@@ -1469,8 +1527,8 @@ class StudyRepository {
       await (database.update(database.studySessions)..where(
         (table) => table.id.equals(sessionId),
       )).write(StudySessionsCompanion(updatedAtMs: Value(now)));
+      await _markCloudDataChangedInTransaction();
     });
-    await _markCloudDataChanged();
   }
 
   Future<void> _recordStudyActivity(int timestampMs) async {
@@ -1542,8 +1600,8 @@ class StudyRepository {
           updatedAtMs: Value(now),
         ),
       );
+      await _markCloudDataChangedInTransaction();
     });
-    await _markCloudDataChanged();
   }
 
   Future<void> _ensureSessionCanBeEdited(String sessionId, int now) async {
@@ -1561,13 +1619,15 @@ class StudyRepository {
   }
 
   Future<void> completeSession(String sessionId) async {
-    await (database.update(database.studySessions)
-      ..where((table) => table.id.equals(sessionId))).write(
-      StudySessionsCompanion(
-        status: const Value('completed'),
-        updatedAtMs: Value(DateTime.now().millisecondsSinceEpoch),
-      ),
-    );
-    await _markCloudDataChanged();
+    await database.transaction(() async {
+      await (database.update(database.studySessions)
+        ..where((table) => table.id.equals(sessionId))).write(
+        StudySessionsCompanion(
+          status: const Value('completed'),
+          updatedAtMs: Value(DateTime.now().millisecondsSinceEpoch),
+        ),
+      );
+      await _markCloudDataChangedInTransaction();
+    });
   }
 }

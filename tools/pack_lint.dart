@@ -126,6 +126,7 @@ void main(List<String> arguments) {
       errors.add('$label ($id) must have exactly four options.');
     } else {
       final optionIds = <String>{};
+      final optionLabels = <String>{};
       for (final item in rawOptions) {
         if (item is! Map<String, dynamic> ||
             item['id'] is! String ||
@@ -139,6 +140,16 @@ void main(List<String> arguments) {
             optionText.isEmpty ||
             !optionIds.add(optionId)) {
           errors.add('$label ($id) contains an empty or duplicate option.');
+        }
+        if (optionText.isNotEmpty) {
+          final normalizedLabel = optionText
+              .toLowerCase()
+              .replaceAll(RegExp(r'\s+'), ' ')
+              .trim();
+          if (!optionLabels.add(normalizedLabel)) {
+            errors.add('$label ($id) contains duplicate option labels '
+                'after normalization.');
+          }
         }
       }
       final correctOptionId = requiredText('correctOptionId');

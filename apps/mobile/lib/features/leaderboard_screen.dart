@@ -336,6 +336,9 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
     if (error is ArgumentError) {
       return error.message?.toString() ?? 'Check the alias.';
     }
+    if (error is StateError) {
+      return error.toString().replaceFirst('Bad state: ', '');
+    }
     if (error is FirebaseAuthException) {
       return switch (error.code) {
         'invalid-credential' ||
@@ -732,7 +735,7 @@ class _LeaderboardIntro extends StatelessWidget {
               Text(
                 weekLabel,
                 style: const TextStyle(
-                  color: AppPalette.orangeTint,
+                  color: Colors.white,
                   fontSize: 12,
                 ),
               ),

@@ -264,26 +264,36 @@ class _PrepAheadHomeState extends State<PrepAheadHome> {
     }
   }
 
-  Future<T?> _pushMenuPage<T>(Widget page) => Navigator.of(context).push<T>(
-    PageRouteBuilder<T>(
-      transitionDuration: const Duration(milliseconds: 300),
-      reverseTransitionDuration: const Duration(milliseconds: 240),
-      pageBuilder: (context, animation, secondaryAnimation) => page,
-      transitionsBuilder: (context, animation, secondaryAnimation, child) {
-        final opacity = animation.drive(CurveTween(curve: Curves.easeOutCubic));
-        final slide = animation.drive(
-          Tween<Offset>(
-            begin: const Offset(0.035, 0),
-            end: Offset.zero,
-          ).chain(CurveTween(curve: Curves.easeOutCubic)),
-        );
-        return FadeTransition(
-          opacity: opacity,
-          child: SlideTransition(position: slide, child: child),
-        );
-      },
-    ),
-  );
+  Future<T?> _pushMenuPage<T>(Widget page) {
+    final disableAnimations = MediaQuery.disableAnimationsOf(context);
+    return Navigator.of(context).push<T>(
+      PageRouteBuilder<T>(
+        transitionDuration: disableAnimations
+            ? Duration.zero
+            : const Duration(milliseconds: 300),
+        reverseTransitionDuration: disableAnimations
+            ? Duration.zero
+            : const Duration(milliseconds: 240),
+        pageBuilder: (context, animation, secondaryAnimation) => page,
+        transitionsBuilder: (context, animation, secondaryAnimation, child) {
+          if (disableAnimations) return child;
+          final opacity = animation.drive(
+            CurveTween(curve: Curves.easeOutCubic),
+          );
+          final slide = animation.drive(
+            Tween<Offset>(
+              begin: const Offset(0.035, 0),
+              end: Offset.zero,
+            ).chain(CurveTween(curve: Curves.easeOutCubic)),
+          );
+          return FadeTransition(
+            opacity: opacity,
+            child: SlideTransition(position: slide, child: child),
+          );
+        },
+      ),
+    );
+  }
 
   Future<void> _openCoverageFromMenu() async {
     final activeSessions = await widget.repository.findActiveSessions();
@@ -293,6 +303,10 @@ class _PrepAheadHomeState extends State<PrepAheadHome> {
 
   Future<void> _returnToHomeTop() async {
     if (!_homeScrollController.hasClients) return;
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _homeScrollController.jumpTo(0);
+      return;
+    }
     await _homeScrollController.animateTo(
       0,
       duration: const Duration(milliseconds: 320),

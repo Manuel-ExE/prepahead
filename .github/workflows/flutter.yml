@@ -43,6 +43,11 @@ jobs:
         with:
           flutter-version: 3.47.9
           channel: stable
+      - name: Verify checked-in Android Gradle wrapper
+        run: |
+          test -x android/gradlew
+          test -s android/gradle/wrapper/gradle-wrapper.jar
+          ./android/gradlew --version
       - run: cmp ../../content/sample-questions/questions.json assets/questions.json
       - run: cmp ../../content/syllabus.json assets/syllabus.json
       - run: flutter pub get

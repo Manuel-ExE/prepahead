@@ -103,6 +103,7 @@ final class CloudSyncService {
       await repository.importCloudData(
         Map<String, dynamic>.from(snapshot),
         preferRemoteRecords: true,
+        expectedChangeGeneration: localGeneration,
       );
       if (!isVersioned) {
         // Rewrite legacy device-timestamp documents using the server-versioned
@@ -135,6 +136,7 @@ final class CloudSyncService {
       preferLocalSettings: !remoteChangedSinceLastSync,
       preferLocalRecords: !remoteChangedSinceLastSync,
       preferRemoteRecords: remoteChangedSinceLastSync,
+      expectedChangeGeneration: localGeneration,
     );
     final revision = await _upload(
       reference,

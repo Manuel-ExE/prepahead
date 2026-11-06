@@ -39,11 +39,19 @@ service cloud.firestore {
         && data.weekStart.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
         && data.weeklyXp is int
         && data.weeklyXp >= 0
-        && data.weeklyXp <= 100000
+        && data.weeklyXp <= 5000
         && data.currentStreak is int
         && data.currentStreak >= 0
         && data.currentStreak <= 10000
         && data.updatedAt == request.time;
+    }
+
+    // Same-week XP can only move upward. The hard 5,000 XP ceiling is checked
+    // separately above; these checks still cannot prove client-reported XP.
+    function isSafeLeaderboardUpdate() {
+      return request.resource.data.weekStart >= resource.data.weekStart
+        && (request.resource.data.weekStart != resource.data.weekStart
+          || request.resource.data.weeklyXp >= resource.data.weeklyXp);
     }
 
     function ownsPublicEntry(publicEntryId) {
@@ -105,8 +113,11 @@ service cloud.firestore {
     // can create/update/delete it; signed-in students can read standings.
     match /leaderboardEntries/{publicEntryId} {
       allow get, list: if isSignedIn();
-      allow create, update: if ownsPublicEntry(publicEntryId)
+      allow create: if ownsPublicEntry(publicEntryId)
         && isValidLeaderboardEntry(request.resource.data);
+      allow update: if ownsPublicEntry(publicEntryId)
+        && isValidLeaderboardEntry(request.resource.data)
+        && isSafeLeaderboardUpdate();
       allow delete: if ownsPublicEntry(publicEntryId);
     }
 
