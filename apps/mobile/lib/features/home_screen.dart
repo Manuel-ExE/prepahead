@@ -386,7 +386,7 @@ class _PrepAheadHomeState extends State<PrepAheadHome> {
                 controller: _homeScrollController,
                 padding: const EdgeInsets.fromLTRB(20, 16, 20, 28),
                 children: [
-                  const AnimatedEntrance(
+                  AnimatedEntrance(
                     child: _HeroHeader(
                       onLeaderboard: _openLeaderboard,
                       onGoals: _openGoals,
