@@ -100,7 +100,7 @@ class WelcomeScreen extends StatelessWidget {
                       padding: const EdgeInsets.symmetric(vertical: 17),
                     ),
                     child: onContinue == null
-                            ? const Semantics(
+                        ? const Semantics(
                               container: true,
                               liveRegion: true,
                               label: 'Starting learning',
@@ -115,7 +115,7 @@ class WelcomeScreen extends StatelessWidget {
                                 ),
                               ),
                             )
-                            : const Text('Start learning'),
+                        : const Text('Start learning'),
                   ),
                 ),
               ),
