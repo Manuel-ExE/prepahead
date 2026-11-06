@@ -1,6 +1,6 @@
-import '../app_palette.dart';
-
 import 'package:flutter/material.dart';
+
+import '../app_palette.dart';
 
 class WelcomeScreen extends StatelessWidget {
   const WelcomeScreen({super.key, required this.onContinue});
@@ -84,10 +84,10 @@ class WelcomeScreen extends StatelessWidget {
                           liveRegion: true,
                           label: 'Starting learning',
                           child: const ExcludeSemantics(
-                            child: const SizedBox(
+                            child: SizedBox(
                               width: 20,
                               height: 20,
-                              child: const CircularProgressIndicator(
+                              child: CircularProgressIndicator(
                                 strokeWidth: 2,
                                 color: Colors.white,
                               ),
