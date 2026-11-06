@@ -8,6 +8,8 @@ import '../models/study_models.dart';
 import 'practice_pomodoro_banner.dart';
 import 'practice_results_screen.dart';
 
+export 'practice_results_screen.dart';
+
 class PracticeSessionScreen extends StatefulWidget {
   const PracticeSessionScreen({
     super.key,
