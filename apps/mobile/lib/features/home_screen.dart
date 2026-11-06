@@ -580,56 +580,60 @@ class _HomeBottomMenuState extends State<_HomeBottomMenu> {
               ),
             ),
             child: LayoutBuilder(
-        builder: (context, constraints) {
-          final menuButtons = <Widget>[
-            _MenuIconButton(
-              tooltip: 'Home',
-              icon: Icons.home_outlined,
-              selected: _selectedIndex == 0,
-              onPressed: () => unawaited(_activate(0, widget.onHome)),
+              builder: (context, constraints) {
+                final menuButtons = <Widget>[
+                  _MenuIconButton(
+                    tooltip: 'Home',
+                    icon: Icons.home_outlined,
+                    selected: _selectedIndex == 0,
+                    onPressed: () => unawaited(_activate(0, widget.onHome)),
+                  ),
+                  _MenuIconButton(
+                    tooltip: 'Browse subjects',
+                    icon: Icons.search_rounded,
+                    selected: _selectedIndex == 1,
+                    onPressed: () => unawaited(_activate(1, widget.onBrowse)),
+                  ),
+                  _MenuIconButton(
+                    tooltip: 'Mock exam',
+                    icon: Icons.event_note_outlined,
+                    selected: _selectedIndex == 2,
+                    onPressed: () => unawaited(_activate(2, widget.onMockExam)),
+                  ),
+                  _MenuIconButton(
+                    tooltip: 'Syllabus coverage',
+                    icon: Icons.checklist_rounded,
+                    selected: _selectedIndex == 3,
+                    onPressed: () => unawaited(_activate(3, widget.onCoverage)),
+                  ),
+                  _MenuIconButton(
+                    tooltip: 'My goals',
+                    icon: Icons.person_outline_rounded,
+                    selected: _selectedIndex == 4,
+                    onPressed: () => unawaited(_activate(4, widget.onGoals)),
+                  ),
+                  _MenuIconButton(
+                    tooltip: 'Settings',
+                    icon: Icons.settings_outlined,
+                    selected: _selectedIndex == 5,
+                    onPressed: () => unawaited(_activate(5, widget.onSettings)),
+                  ),
+                ];
+                if (constraints.maxWidth < menuButtons.length * 48) {
+                  return SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: menuButtons,
+                    ),
+                  );
+                }
+                return Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                  children: menuButtons,
+                );
+              },
             ),
-            _MenuIconButton(
-              tooltip: 'Browse subjects',
-              icon: Icons.search_rounded,
-              selected: _selectedIndex == 1,
-              onPressed: () => unawaited(_activate(1, widget.onBrowse)),
-            ),
-            _MenuIconButton(
-              tooltip: 'Mock exam',
-              icon: Icons.event_note_outlined,
-              selected: _selectedIndex == 2,
-              onPressed: () => unawaited(_activate(2, widget.onMockExam)),
-            ),
-            _MenuIconButton(
-              tooltip: 'Syllabus coverage',
-              icon: Icons.checklist_rounded,
-              selected: _selectedIndex == 3,
-              onPressed: () => unawaited(_activate(3, widget.onCoverage)),
-            ),
-            _MenuIconButton(
-              tooltip: 'My goals',
-              icon: Icons.person_outline_rounded,
-              selected: _selectedIndex == 4,
-              onPressed: () => unawaited(_activate(4, widget.onGoals)),
-            ),
-            _MenuIconButton(
-              tooltip: 'Settings',
-              icon: Icons.settings_outlined,
-              selected: _selectedIndex == 5,
-              onPressed: () => unawaited(_activate(5, widget.onSettings)),
-            ),
-          ];
-          if (constraints.maxWidth < menuButtons.length * 48) {
-            return SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              child: Row(mainAxisSize: MainAxisSize.min, children: menuButtons),
-            );
-          }
-          return Row(
-            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-            children: menuButtons,
-          );
-            },
           ),
         ),
       ),
