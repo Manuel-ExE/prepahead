@@ -316,9 +316,8 @@ class _StartupLoadingScreen extends StatelessWidget {
           const SizedBox(height: 14),
           Text(
             'PrepAhead',
-            style: Theme.of(
-              context,
-            ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800),
+            style: Theme.of(context).textTheme.titleLarge
+                ?.copyWith(fontWeight: FontWeight.w800),
           ),
           const SizedBox(height: 8),
           const Text('Getting your study space ready'),
