@@ -40,9 +40,7 @@ void main() {
       throwsFormatException,
     );
     expect(
-      () => parseSyllabus(
-        sample.replaceAll('  "exam": "JAMB_UTME",\n', ''),
-      ),
+      () => parseSyllabus(sample.replaceAll('  "exam": "JAMB_UTME",\n', '')),
       throwsFormatException,
     );
   });

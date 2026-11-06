@@ -69,10 +69,8 @@ List<StudyQuestion> parseQuestionPack(String source) {
       if (optionId.isEmpty || optionText.isEmpty || !optionIds.add(optionId)) {
         throw FormatException('$label contains an empty or duplicate option.');
       }
-      final normalizedLabel = optionText
-          .toLowerCase()
-          .replaceAll(RegExp(r'\s+'), ' ')
-          .trim();
+      final normalizedLabel =
+          optionText.toLowerCase().replaceAll(RegExp(r'\s+'), ' ').trim();
       if (!optionLabels.add(normalizedLabel)) {
         throw FormatException(
           '$label contains duplicate option labels after normalization.',

@@ -22,6 +22,7 @@ final class FirestoreLeaderboardService {
        _authOverride = auth;
 
   static const int maxPageSize = 100;
+
   /// Hard client/rules ceiling to limit the impact of a forged public score.
   static const int maxPublishableWeeklyXp = 5000;
   static final RegExp _publicIdPattern = RegExp(r'^[0-9a-fA-F-]{36}$');
