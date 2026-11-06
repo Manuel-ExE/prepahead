@@ -583,7 +583,10 @@ class _HomeBottomMenuState extends State<_HomeBottomMenu> {
           decoration: BoxDecoration(
             color: AppPalette.ink.withValues(alpha: 0.82),
             borderRadius: BorderRadius.circular(30),
-            border: Border.all(color: Colors.white.withValues(alpha: 0.14), width: 1),
+            border: Border.all(
+              color: Colors.white.withValues(alpha: 0.14),
+              width: 1,
+            ),
             boxShadow: [
               BoxShadow(
                 color: AppPalette.ink.withValues(alpha: 0.18),

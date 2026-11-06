@@ -77,11 +77,16 @@ void main() {
     final semantics = tester.ensureSemantics();
     addTearDown(semantics.dispose);
 
-    await tester.pumpWidget(const MaterialApp(home: WelcomeScreen(onContinue: null)));
+    await tester.pumpWidget(
+      const MaterialApp(home: WelcomeScreen(onContinue: null)),
+    );
 
     final loadingNode = tester.getSemantics(
       find.bySemanticsLabel('Starting learning'),
     );
-    expect(loadingNode.flagsCollection.hasFlag(SemanticsFlag.isLiveRegion), isTrue);
+    expect(
+      loadingNode.flagsCollection.hasFlag(SemanticsFlag.isLiveRegion),
+      isTrue,
+    );
   });
 }
