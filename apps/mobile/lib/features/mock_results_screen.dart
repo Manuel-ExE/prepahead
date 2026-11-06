@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../app_palette.dart';
 import '../data/study_repository.dart';
 import '../models/study_models.dart';
+import '../widgets/playful_ui.dart';
 import 'assessment_analytics_panel.dart';
 
 class MockResultsScreen extends StatefulWidget {
@@ -44,8 +45,12 @@ class _MockResultsScreenState extends State<MockResultsScreen> {
         future: _future,
         builder: (context, snapshot) {
           if (snapshot.hasError) {
-            return Center(
-              child: Text('Could not load your results. ${snapshot.error}'),
+            return EmptyStatePanel(
+              icon: Icons.error_outline_rounded,
+              title: 'Could not load results',
+              message: '${snapshot.error}',
+              actionLabel: 'Back to home',
+              onAction: () => Navigator.of(context).popUntil((r) => r.isFirst),
             );
           }
           if (!snapshot.hasData) {
@@ -53,67 +58,93 @@ class _MockResultsScreenState extends State<MockResultsScreen> {
           }
           final session = snapshot.data;
           if (session == null || session.questions.isEmpty) {
-            return const Center(child: Text('No questions in this exam.'));
+            return EmptyStatePanel(
+              icon: Icons.quiz_outlined,
+              title: 'No questions in this exam',
+              message:
+                  'This session has no questions to review. Start a new mock exam from home.',
+              actionLabel: 'Back to home',
+              onAction: () => Navigator.of(context).popUntil((r) => r.isFirst),
+            );
           }
           final score = calculateScore(session.questions, session.answers);
           return ListView(
             padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
             children: [
-              Container(
-                padding: const EdgeInsets.all(22),
-                decoration: BoxDecoration(
-                  color: AppPalette.ink,
-                  borderRadius: BorderRadius.circular(22),
+              AnimatedEntrance(
+                child: Container(
+                  padding: const EdgeInsets.all(22),
+                  decoration: BoxDecoration(
+                    color: AppPalette.ink,
+                    borderRadius: BorderRadius.circular(22),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text(
+                        'Mock exam complete',
+                        style: TextStyle(
+                          color: AppPalette.softSlate,
+                          fontWeight: FontWeight.w600,
+                          fontSize: 13,
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      Text(
+                        '${score.percentage.toStringAsFixed(0)}%',
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 52,
+                          fontWeight: FontWeight.w800,
+                          letterSpacing: -1.5,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        '${score.correct} of ${score.total} questions correct',
+                        style: const TextStyle(
+                          color: AppPalette.softSlate,
+                          fontSize: 14,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 8,
+                        children: [
+                          _ResultChip(
+                            label: '${score.correct} correct',
+                            color: AppPalette.oliveInk,
+                          ),
+                          _ResultChip(
+                            label: '${score.incorrect} incorrect',
+                            color: AppPalette.orangeInk,
+                          ),
+                          _ResultChip(
+                            label: '${score.unanswered} unanswered',
+                            color: AppPalette.mutedInk,
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 14),
+                      Text(
+                        'Time used: $_timeLabel',
+                        style: const TextStyle(
+                          color: AppPalette.softSlate,
+                          fontSize: 13,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      '${score.percentage.toStringAsFixed(0)}%',
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 52,
-                        fontWeight: FontWeight.w800,
-                        letterSpacing: -1.5,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      '${score.correct} of ${score.total} questions correct',
-                      style: const TextStyle(
-                        color: AppPalette.softSlate,
-                        fontSize: 14,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    const SizedBox(height: 16),
-                    Wrap(
-                      spacing: 8,
-                      runSpacing: 8,
-                      children: [
-                        _ResultChip(
-                          label: '${score.correct} correct',
-                          color: AppPalette.oliveInk,
-                        ),
-                        _ResultChip(
-                          label: '${score.incorrect} incorrect',
-                          color: AppPalette.orangeInk,
-                        ),
-                        _ResultChip(
-                          label: '${score.unanswered} unanswered',
-                          color: AppPalette.mutedInk,
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 14),
-                    Text(
-                      'Time used: $_timeLabel',
-                      style: const TextStyle(
-                        color: AppPalette.softSlate,
-                        fontSize: 13,
-                      ),
-                    ),
-                  ],
+              ),
+              const SizedBox(height: 14),
+              const AnimatedEntrance(
+                delay: Duration(milliseconds: 80),
+                child: PracticeScoreBanner(
+                  message:
+                      'Practice result only — not an official JAMB score. Use the review below to strengthen weak topics.',
                 ),
               ),
               const SizedBox(height: 20),
