@@ -86,7 +86,8 @@ class WelcomeScreen extends StatelessWidget {
                 child: _WelcomeBenefit(
                   icon: Icons.flag_outlined,
                   title: 'Track your JAMB goals',
-                  detail: 'Set a target score and exam date when you are ready.',
+                  detail:
+                      'Set a target score and exam date when you are ready.',
                 ),
               ),
               const SizedBox(height: 32),
@@ -99,8 +100,9 @@ class WelcomeScreen extends StatelessWidget {
                     style: FilledButton.styleFrom(
                       padding: const EdgeInsets.symmetric(vertical: 17),
                     ),
-                    child: onContinue == null
-                        ? const Semantics(
+                    child:
+                        onContinue == null
+                            ? const Semantics(
                               container: true,
                               liveRegion: true,
                               label: 'Starting learning',
@@ -115,7 +117,7 @@ class WelcomeScreen extends StatelessWidget {
                                 ),
                               ),
                             )
-                        : const Text('Start learning'),
+                            : const Text('Start learning'),
                   ),
                 ),
               ),
