@@ -583,10 +583,7 @@ class _HomeBottomMenuState extends State<_HomeBottomMenu> {
           decoration: BoxDecoration(
             color: AppPalette.ink.withValues(alpha: 0.82),
             borderRadius: BorderRadius.circular(30),
-            border: Border.all(
-              color: Colors.white.withValues(alpha: 0.14),
-              width: 1,
-            ),
+            border: Border.all(color: Colors.white.withValues(alpha: 0.14), width: 1),
             boxShadow: [
               BoxShadow(
                 color: AppPalette.ink.withValues(alpha: 0.18),
@@ -1617,10 +1614,7 @@ class _HeroHeader extends StatelessWidget {
       gradient: LinearGradient(
         begin: Alignment.topLeft,
         end: Alignment.bottomRight,
-        colors: [
-          AppPalette.spruce,
-          AppPalette.spruceDark,
-        ],
+        colors: [AppPalette.spruce, AppPalette.ink],
       ),
       borderRadius: BorderRadius.circular(24),
       boxShadow: [
@@ -1648,10 +1642,7 @@ class _HeroHeader extends StatelessWidget {
                   width: 1,
                 ),
               ),
-              child: const Icon(
-                Icons.menu_book_rounded,
-                color: Colors.white,
-              ),
+              child: const Icon(Icons.menu_book_rounded, color: Colors.white),
             ),
             const SizedBox(width: 11),
             const Flexible(
@@ -1740,8 +1731,7 @@ class _GlassCard extends StatelessWidget {
       filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
       child: Container(
         decoration: BoxDecoration(
-          color:
-              color ?? Colors.white.withValues(alpha: 0.55),
+          color: color ?? Colors.white.withValues(alpha: 0.55),
           borderRadius: BorderRadius.circular(20),
           border: Border.all(
             color: Colors.white.withValues(alpha: 0.6),
