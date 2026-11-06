@@ -79,7 +79,7 @@ class WelcomeScreen extends StatelessWidget {
                 ),
                 child:
                     onContinue == null
-                        ? const Semantics(
+                        ? Semantics(
                           container: true,
                           liveRegion: true,
                           label: 'Starting learning',

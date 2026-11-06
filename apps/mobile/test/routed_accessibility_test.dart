@@ -108,8 +108,8 @@ void main() {
       'Question 1, answered, flagged for review, current question',
     );
     final node = tester.getSemantics(questionOne);
-    expect(node.hasFlag(SemanticsFlag.isButton), isTrue);
-    expect(node.hasFlag(SemanticsFlag.isSelected), isTrue);
+    expect(node.flagsCollection.isButton, isTrue);
+    expect(node.flagsCollection.isSelected, isTrue);
     expect(node.rect.width, 48);
     expect(node.rect.height, 48);
     expect(

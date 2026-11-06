@@ -883,10 +883,6 @@ class StudyRepository {
   int? _cloudNullableInt(dynamic value) =>
       value == null ? null : _cloudInt(value);
 
-  Future<void> _markCloudDataChanged() async {
-    await database.transaction(_markCloudDataChangedInTransaction);
-  }
-
   Future<void> _markCloudDataChangedInTransaction() async {
     final nextGeneration = await loadCloudDataChangeGeneration() + 1;
     await database
