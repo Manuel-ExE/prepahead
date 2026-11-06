@@ -91,4 +91,3 @@ The bundled pack is original demonstration content created for PrepAhead and is 
 ## Current limitations and roadmap
 
 Practice answers, goals, checklist state, streak records, profile fields, and weekly XP are stored locally first. After recoverable authentication, the private study snapshot synchronizes to the user's UID-scoped Firestore document; the public leaderboard receives only a pseudonymous display name and current-week XP/current streak after explicit participation. Review the [Firebase privacy/security notes](docs/FIREBASE_LEADERBOARD.md) before production deployment. See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for data boundaries and [docs/TESTING.md](docs/TESTING.md) for validation coverage and remaining device checks.
-
