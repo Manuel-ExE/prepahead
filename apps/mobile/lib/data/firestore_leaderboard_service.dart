@@ -12,6 +12,8 @@ import 'study_repository.dart';
 /// Public document IDs are random installation-local UUIDs, not Firebase UIDs.
 /// A separate owner mapping is readable only by its anonymous account. Writes
 /// are serialized so a pending publish cannot overtake an opt-out deletion.
+/// Client-published scores remain self-reported; rules bound them but cannot
+/// verify how XP was earned.
 final class FirestoreLeaderboardService {
   FirestoreLeaderboardService({
     FirebaseFirestore? firestore,
@@ -20,6 +22,9 @@ final class FirestoreLeaderboardService {
        _authOverride = auth;
 
   static const int maxPageSize = 100;
+
+  /// Hard client/rules ceiling to limit the impact of a forged public score.
+  static const int maxPublishableWeeklyXp = 5000;
   static final RegExp _publicIdPattern = RegExp(r'^[0-9a-fA-F-]{36}$');
 
   final FirebaseFirestore? _firestoreOverride;
@@ -123,7 +128,8 @@ final class FirestoreLeaderboardService {
         if (error.code == 'credential-already-in-use') {
           throw StateError(
             'This Google account is already linked to another PrepAhead '
-            'installation. Continue anonymously or opt out there first.',
+            'installation. Your current guest session and leaderboard entry '
+            'are unchanged.',
           );
         }
         rethrow;
@@ -184,10 +190,18 @@ final class FirestoreLeaderboardService {
         final user = linked.user;
         if (user != null) return user;
       } on FirebaseAuthException catch (error) {
-        if (error.code != 'credential-already-in-use' &&
-            error.code != 'provider-already-linked') {
-          rethrow;
+        if (error.code == 'credential-already-in-use') {
+          // Falling through to signInWithCredential would replace the
+          // anonymous UID and strand its owner mapping and public leaderboard
+          // row. Keep the original session active instead.
+          throw StateError(
+            'That email already belongs to another account. Your current guest '
+            'session and leaderboard entry are unchanged; opt out of the '
+            'leaderboard before deliberately switching accounts.',
+          );
         }
+        if (error.code == 'provider-already-linked') return current!;
+        rethrow;
       }
     }
     final result = await _auth.signInWithCredential(credential);
@@ -328,6 +342,13 @@ final class FirestoreLeaderboardService {
         weeklyXp: weeklyXp,
         currentStreak: currentStreak,
       );
+      if (weeklyXp > maxPublishableWeeklyXp) {
+        throw ArgumentError.value(
+          weeklyXp,
+          'weeklyXp',
+          'Must not exceed $maxPublishableWeeklyXp XP per week.',
+        );
+      }
 
       final user = await _ensureAnonymousUser();
       await _owners.doc(user.uid).set(<String, dynamic>{

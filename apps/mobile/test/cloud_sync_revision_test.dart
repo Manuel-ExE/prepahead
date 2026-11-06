@@ -146,4 +146,102 @@ void main() {
       );
     },
   );
+
+  test(
+    'cloud snapshots round-trip and reconcile question review flags',
+    () async {
+      await repository.syncBundledQuestions([_question()]);
+      final session = await repository.startSession(questionLimit: 1);
+      await repository.setFlagged(
+        sessionId: session.id,
+        questionId: 'sync-q1',
+        flagged: true,
+      );
+
+      final exported = await repository.exportCloudData();
+      final remoteSession = Map<String, dynamic>.from(
+        (exported['sessions'] as List).single as Map,
+      );
+      expect(remoteSession['flags'], hasLength(1));
+
+      await repository.setFlagged(
+        sessionId: session.id,
+        questionId: 'sync-q1',
+        flagged: false,
+      );
+      await repository.importCloudData({
+        'schemaVersion': 1,
+        'settings': <String, String>{},
+        'sessions': [remoteSession],
+      }, preferRemoteRecords: true);
+      expect((await repository.loadSession(session.id))!.flaggedQuestions, {
+        'sync-q1',
+      });
+
+      remoteSession['flags'] = <dynamic>[];
+      await repository.importCloudData({
+        'schemaVersion': 1,
+        'settings': <String, String>{},
+        'sessions': [remoteSession],
+      }, preferRemoteRecords: true);
+      expect(
+        (await repository.loadSession(session.id))!.flaggedQuestions,
+        isEmpty,
+      );
+    },
+  );
+
+  test(
+    'authoritative cloud import clears omitted profile and goal settings',
+    () async {
+      await repository.saveStudentProfile(
+        const StudentProfile(name: 'Local learner', school: 'Old school'),
+      );
+      await repository.saveStudentGoals(
+        StudentGoals(
+          examDate: DateTime(2027, 6, 1),
+          targetScore: 300,
+          schoolChoice: 'Old choice',
+        ),
+      );
+
+      await repository.importCloudData({
+        'schemaVersion': 1,
+        'settings': <String, String>{'student_display_name': 'Remote learner'},
+        'sessions': <dynamic>[],
+      });
+
+      final profile = await repository.loadStudentProfile();
+      expect(profile.name, 'Remote learner');
+      expect(profile.school, isNull);
+      final goals = await repository.loadStudentGoals();
+      expect(goals.examDate, isNull);
+      expect(goals.targetScore, isNull);
+      expect(goals.schoolChoice, isNull);
+    },
+  );
+
+  test(
+    'cloud import rejects a stale local generation before applying data',
+    () async {
+      await repository.saveStudentProfile(
+        const StudentProfile(name: 'Before sync', school: 'School'),
+      );
+      final capturedGeneration =
+          await repository.loadCloudDataChangeGeneration();
+      await repository.saveStudentProfile(
+        const StudentProfile(name: 'New local edit', school: 'School'),
+      );
+
+      await expectLater(
+        repository.importCloudData({
+          'schemaVersion': 1,
+          'settings': <String, String>{'student_display_name': 'Stale remote'},
+          'sessions': <dynamic>[],
+        }, expectedChangeGeneration: capturedGeneration),
+        throwsA(isA<StateError>()),
+      );
+      expect((await repository.loadStudentProfile()).name, 'New local edit');
+    },
+  );
 }

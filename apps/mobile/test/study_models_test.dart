@@ -113,6 +113,18 @@ void main() {
       expect(parsed.explanation, 'Adding one and one gives two.');
     });
 
+    test('rejects duplicate option labels ignoring case and whitespace', () {
+      final question = validQuestion('q1');
+      final options = question['options'] as List<Map<String, String>>;
+      options[0]['text'] = 'Filtration';
+      options[1]['text'] = '  FILTRATION\t';
+
+      expect(
+        () => parseQuestionPack(jsonEncode([question])),
+        throwsFormatException,
+      );
+    });
+
     test('rejects an answer key that is not one of the options', () {
       final question = validQuestion('q1')..['correctOptionId'] = 'E';
       expect(

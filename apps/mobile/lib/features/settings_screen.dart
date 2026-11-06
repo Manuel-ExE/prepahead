@@ -136,13 +136,35 @@ class _SettingsScreenState extends State<SettingsScreen> {
       }
       final emailInput = input;
 
-      final backup = await _prepareAccountChange();
-      var newAuthenticationSucceeded = false;
-      try {
-        if (choice == _AuthChoice.google) {
-          await service.signInWithGoogle();
+      final currentUser = service.currentUser;
+      final linkEmailToAnonymous =
+          choice == _AuthChoice.email && currentUser?.isAnonymous == true;
+      if (linkEmailToAnonymous) {
+        // Try Firebase account linking before any local cleanup or sign-out.
+        // In particular, credential-already-in-use must leave the guest UID
+        // active so its owner mapping and public leaderboard row remain usable.
+        if (emailInput!.createAccount) {
+          await service.createEmailPasswordAccount(
+            email: emailInput.email,
+            password: emailInput.password,
+          );
         } else {
-          if (emailInput!.createAccount) {
+          await service.signInWithEmailPassword(
+            email: emailInput.email,
+            password: emailInput.password,
+          );
+        }
+        final result = await CloudSyncService().sync(widget.repository);
+        if (result == CloudSyncResult.skipped) {
+          throw StateError('Authentication did not produce an account.');
+        }
+      } else {
+        final backup = await _prepareAccountChange();
+        var newAuthenticationSucceeded = false;
+        try {
+          if (choice == _AuthChoice.google) {
+            await service.signInWithGoogle();
+          } else if (emailInput!.createAccount) {
             await service.createEmailPasswordAccount(
               email: emailInput.email,
               password: emailInput.password,
@@ -153,17 +175,17 @@ class _SettingsScreenState extends State<SettingsScreen> {
               password: emailInput.password,
             );
           }
+          newAuthenticationSucceeded = true;
+          final result = await CloudSyncService().sync(widget.repository);
+          if (result == CloudSyncResult.skipped) {
+            throw StateError('Authentication did not produce an account.');
+          }
+        } catch (_) {
+          if (!newAuthenticationSucceeded) {
+            await _restoreAccountData(backup);
+          }
+          rethrow;
         }
-        newAuthenticationSucceeded = true;
-        final result = await CloudSyncService().sync(widget.repository);
-        if (result == CloudSyncResult.skipped) {
-          throw StateError('Authentication did not produce an account.');
-        }
-      } catch (_) {
-        if (!newAuthenticationSucceeded) {
-          await _restoreAccountData(backup);
-        }
-        rethrow;
       }
       if (mounted) {
         setState(_reload);
@@ -176,7 +198,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
     } on FirebaseAuthException catch (error) {
       _showError(_friendlyAuthError(error));
     } catch (error) {
-      _showError('Could not change account: $error');
+      final detail = error.toString().replaceFirst(
+        RegExp(r'^(Exception|Bad state): '),
+        '',
+      );
+      _showError('Could not change account: $detail');
     } finally {
       if (mounted) setState(() => _accountBusy = false);
     }
@@ -186,8 +212,24 @@ class _SettingsScreenState extends State<SettingsScreen> {
     final service = widget.service;
     if (service == null) return;
     setState(() => _accountBusy = true);
+    var syncFailed = false;
     try {
-      await _prepareAccountChange();
+      final localBackup = await widget.repository.exportCloudData();
+      CloudSyncResult syncResult;
+      try {
+        syncResult = await CloudSyncService().sync(widget.repository);
+      } catch (_) {
+        syncFailed = true;
+        await _restoreAccountData(localBackup);
+        rethrow;
+      }
+      if (syncResult == CloudSyncResult.skipped) {
+        syncFailed = true;
+        throw StateError('There is no signed-in account to synchronize.');
+      }
+      // Do not clear any local study data unless the cloud sync completed.
+      await service.signOut();
+      await widget.repository.clearLocalUserData();
       if (mounted) {
         setState(_reload);
         ScaffoldMessenger.of(
@@ -195,7 +237,15 @@ class _SettingsScreenState extends State<SettingsScreen> {
         ).showSnackBar(const SnackBar(content: Text('You are logged out.')));
       }
     } catch (error) {
-      _showError('Could not log out: $error');
+      final detail = error.toString().replaceFirst(
+        RegExp(r'^(Exception|Bad state): '),
+        '',
+      );
+      _showError(
+        'Could not log out. '
+        '${syncFailed ? 'Your study data was kept on this device. ' : ''}'
+        '$detail',
+      );
     } finally {
       if (mounted) setState(() => _accountBusy = false);
     }
@@ -259,6 +309,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
           (context) => StatefulBuilder(
             builder:
                 (context, setDialogState) => AlertDialog(
+                  scrollable: true,
                   title: Text(createAccount ? 'Create account' : 'Sign in'),
                   content: Column(
                     mainAxisSize: MainAxisSize.min,

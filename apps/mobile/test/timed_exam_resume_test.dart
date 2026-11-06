@@ -518,4 +518,34 @@ void main() {
     expect(repository.savedAnswerCount, 0);
     await tester.pumpWidget(const SizedBox.shrink());
   });
+
+  testWidgets('missing practice session does not keep loading forever', (
+    tester,
+  ) async {
+    final now = DateTime.now();
+    final repository = _FakeStudyRepository(
+      _session(
+        questions: [_question('existing-session-question')],
+        startedAt: now,
+        deadlineAt: now.add(const Duration(minutes: 20)),
+      ),
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: PracticeSessionScreen(
+          repository: repository,
+          sessionId: 'missing-session',
+        ),
+      ),
+    );
+    await tester.pump();
+
+    expect(
+      find.text('This practice session is no longer available.'),
+      findsOneWidget,
+    );
+    expect(find.byType(CircularProgressIndicator), findsNothing);
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
 }

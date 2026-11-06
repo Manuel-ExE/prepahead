@@ -172,22 +172,23 @@ class _PracticeSessionScreenState extends State<PracticeSessionScreen>
   Future<void> _finish(SessionSnapshot session) async {
     final shouldFinish = await showDialog<bool>(
       context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Finish this practice?'),
-        content: const Text(
-          'Your answers are saved on this device. You can review them after finishing.',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: const Text('Keep practicing'),
+      builder:
+          (context) => AlertDialog(
+            title: const Text('Finish this practice?'),
+            content: const Text(
+              'Your answers are saved on this device. You can review them after finishing.',
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(context, false),
+                child: const Text('Keep practicing'),
+              ),
+              FilledButton(
+                onPressed: () => Navigator.pop(context, true),
+                child: const Text('Finish'),
+              ),
+            ],
           ),
-          FilledButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: const Text('Finish'),
-          ),
-        ],
-      ),
     );
     if (shouldFinish != true || !mounted) return;
     setState(() => _busy = true);
@@ -220,13 +221,13 @@ class _PracticeSessionScreenState extends State<PracticeSessionScreen>
     body: FutureBuilder<SessionSnapshot?>(
       future: _future,
       builder: (context, snapshot) {
+        if (snapshot.connectionState == ConnectionState.waiting) {
+          return const Center(child: CircularProgressIndicator());
+        }
         if (snapshot.hasError) {
           return Center(
             child: Text('Could not load this session. ${snapshot.error}'),
           );
-        }
-        if (!snapshot.hasData) {
-          return const Center(child: CircularProgressIndicator());
         }
         final session = snapshot.data;
         if (session == null || session.questions.isEmpty) {
@@ -240,9 +241,8 @@ class _PracticeSessionScreenState extends State<PracticeSessionScreen>
         final correctOption = question.options.firstWhere(
           (option) => option.id == question.correctOptionId,
         );
-        final answered = session.answers.values
-            .where((answer) => answer != null)
-            .length;
+        final answered =
+            session.answers.values.where((answer) => answer != null).length;
         final progress = (index + 1) / session.questions.length;
 
         return Column(
@@ -289,9 +289,11 @@ class _PracticeSessionScreenState extends State<PracticeSessionScreen>
                 completedBlocks: session.pomodoroCyclesCompleted,
                 busy: _changingPomodoroPhase,
                 error: _pomodoroError,
-                onSkipBreak: session.pomodoroPhase == PomodoroPhase.breakTime
-                    ? () => _advancePomodoroPhase(session.id, skipBreak: true)
-                    : null,
+                onSkipBreak:
+                    session.pomodoroPhase == PomodoroPhase.breakTime
+                        ? () =>
+                            _advancePomodoroPhase(session.id, skipBreak: true)
+                        : null,
               ),
             Expanded(
               child: ListView(
@@ -329,14 +331,14 @@ class _PracticeSessionScreenState extends State<PracticeSessionScreen>
                     groupValue: selected,
                     onChanged:
                         _busy ||
-                            _changingPomodoroPhase ||
-                            _isOnPomodoroBreak(session)
-                        ? (_) {}
-                        : (value) {
-                            if (value != null) {
-                              _answer(session, question, value);
-                            }
-                          },
+                                _changingPomodoroPhase ||
+                                _isOnPomodoroBreak(session)
+                            ? (_) {}
+                            : (value) {
+                              if (value != null) {
+                                _answer(session, question, value);
+                              }
+                            },
                     child: Column(
                       children: [
                         for (final option in question.options)
@@ -373,9 +375,10 @@ class _PracticeSessionScreenState extends State<PracticeSessionScreen>
                     Container(
                       padding: const EdgeInsets.all(15),
                       decoration: BoxDecoration(
-                        color: selected == question.correctOptionId
-                            ? AppPalette.oliveTint
-                            : AppPalette.orangeTint,
+                        color:
+                            selected == question.correctOptionId
+                                ? AppPalette.oliveTint
+                                : AppPalette.orangeTint,
                         borderRadius: BorderRadius.circular(16),
                       ),
                       child: Column(
@@ -387,9 +390,10 @@ class _PracticeSessionScreenState extends State<PracticeSessionScreen>
                                 : 'Not quite · let’s learn it',
                             style: TextStyle(
                               fontWeight: FontWeight.w700,
-                              color: selected == question.correctOptionId
-                                  ? AppPalette.oliveInk
-                                  : AppPalette.orangeInk,
+                              color:
+                                  selected == question.correctOptionId
+                                      ? AppPalette.oliveInk
+                                      : AppPalette.orangeInk,
                             ),
                           ),
                           if (selected != question.correctOptionId) ...[
@@ -431,29 +435,30 @@ class _PracticeSessionScreenState extends State<PracticeSessionScreen>
                     final previousButton = OutlinedButton.icon(
                       onPressed:
                           index > 0 &&
-                              !_busy &&
-                              !_changingPomodoroPhase &&
-                              !_isOnPomodoroBreak(session)
-                          ? () => _move(session, index - 1)
-                          : null,
+                                  !_busy &&
+                                  !_changingPomodoroPhase &&
+                                  !_isOnPomodoroBreak(session)
+                              ? () => _move(session, index - 1)
+                              : null,
                       icon: const Icon(Icons.arrow_back_rounded),
                       label: const Text('Previous'),
                     );
-                    final nextButton = index < session.questions.length - 1
-                        ? FilledButton.icon(
-                            onPressed:
-                                _busy ||
-                                    _changingPomodoroPhase ||
-                                    _isOnPomodoroBreak(session)
-                                ? null
-                                : () => _move(session, index + 1),
-                            icon: const Icon(Icons.arrow_forward_rounded),
-                            label: const Text('Next'),
-                          )
-                        : FilledButton(
-                            onPressed: _busy ? null : () => _finish(session),
-                            child: const Text('Finish practice'),
-                          );
+                    final nextButton =
+                        index < session.questions.length - 1
+                            ? FilledButton.icon(
+                              onPressed:
+                                  _busy ||
+                                          _changingPomodoroPhase ||
+                                          _isOnPomodoroBreak(session)
+                                      ? null
+                                      : () => _move(session, index + 1),
+                              icon: const Icon(Icons.arrow_forward_rounded),
+                              label: const Text('Next'),
+                            )
+                            : FilledButton(
+                              onPressed: _busy ? null : () => _finish(session),
+                              child: const Text('Finish practice'),
+                            );
                     final largeText =
                         MediaQuery.textScalerOf(context).scale(14) > 18;
 
@@ -657,8 +662,8 @@ class PracticeResultsScreen extends StatelessWidget {
             ),
           const SizedBox(height: 12),
           FilledButton(
-            onPressed: () =>
-                Navigator.of(context).popUntil((route) => route.isFirst),
+            onPressed:
+                () => Navigator.of(context).popUntil((route) => route.isFirst),
             child: const Text('Back to home'),
           ),
         ],

@@ -14,7 +14,19 @@ permissions:
 jobs:
   format:
     runs-on: ubuntu-latest
+    env:
+      SOURCE_BRANCH: ${{ inputs.source_branch }}
     steps:
+      - name: Validate source branch
+        env:
+          SOURCE_BRANCH: ${{ inputs.source_branch }}
+        run: |
+          set -euo pipefail
+          if [[ -z "$SOURCE_BRANCH" || "$SOURCE_BRANCH" == -* ]]; then
+            echo "source_branch must be a valid Git branch name" >&2
+            exit 1
+          fi
+          git check-ref-format --branch "$SOURCE_BRANCH" >/dev/null
       - uses: actions/checkout@v4
         with:
           ref: ${{ inputs.source_branch }}
@@ -30,10 +42,10 @@ jobs:
         run: dart format lib test
       - name: Push formatted branch
         run: |
+          set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          BRANCH="${{ inputs.source_branch }}"
-          git checkout -B "$BRANCH"
+          git checkout -B "$SOURCE_BRANCH"
           git add apps/mobile/lib apps/mobile/test
           git commit -m "style: apply Dart tall-style formatting repo-wide" || echo "nothing to format"
-          git push origin "$BRANCH"
+          git push origin "HEAD:refs/heads/$SOURCE_BRANCH"

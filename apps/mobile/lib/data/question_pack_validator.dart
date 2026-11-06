@@ -57,6 +57,7 @@ List<StudyQuestion> parseQuestionPack(String source) {
     }
     final options = <QuestionOption>[];
     final optionIds = <String>{};
+    final optionLabels = <String>{};
     for (final item in rawOptions) {
       if (item is! Map<String, dynamic> ||
           item['id'] is! String ||
@@ -67,6 +68,13 @@ List<StudyQuestion> parseQuestionPack(String source) {
       final optionText = (item['text'] as String).trim();
       if (optionId.isEmpty || optionText.isEmpty || !optionIds.add(optionId)) {
         throw FormatException('$label contains an empty or duplicate option.');
+      }
+      final normalizedLabel =
+          optionText.toLowerCase().replaceAll(RegExp(r'\s+'), ' ').trim();
+      if (!optionLabels.add(normalizedLabel)) {
+        throw FormatException(
+          '$label contains duplicate option labels after normalization.',
+        );
       }
       options.add(QuestionOption(id: optionId, text: optionText));
     }

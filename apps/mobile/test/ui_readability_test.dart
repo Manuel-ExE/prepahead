@@ -51,11 +51,13 @@ void main() {
 
     await tester.pumpWidget(
       MaterialApp(
-        builder: (context, child) => MediaQuery(
-          data: MediaQuery.of(context)
-              .copyWith(textScaler: const TextScaler.linear(2)),
-          child: child!,
-        ),
+        builder:
+            (context, child) => MediaQuery(
+              data: MediaQuery.of(
+                context,
+              ).copyWith(textScaler: const TextScaler.linear(2)),
+              child: child!,
+            ),
         home: WelcomeScreen(onContinue: () {}),
       ),
     );
@@ -74,11 +76,13 @@ void main() {
     final semantics = tester.ensureSemantics();
     addTearDown(semantics.dispose);
 
-    await tester.pumpWidget(const MaterialApp(home: WelcomeScreen()));
+    await tester.pumpWidget(
+      const MaterialApp(home: WelcomeScreen(onContinue: null)),
+    );
 
     final loadingNode = tester.getSemantics(
       find.bySemanticsLabel('Starting learning'),
     );
-    expect(loadingNode.hasFlag(SemanticsFlag.isLiveRegion), isTrue);
+    expect(loadingNode.flagsCollection.isLiveRegion, isTrue);
   });
 }
