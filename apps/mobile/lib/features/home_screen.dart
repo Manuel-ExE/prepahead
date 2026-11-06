@@ -1729,7 +1729,7 @@ class _GlassCard extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     decoration: BoxDecoration(
       borderRadius: BorderRadius.circular(20),
-      boxShadow: [
+      boxShadow: const [
         BoxShadow(
           color: AppPalette.ink.withValues(alpha: 0.10),
           blurRadius: 18,
@@ -1745,7 +1745,7 @@ class _GlassCard extends StatelessWidget {
           decoration: BoxDecoration(
             color: (color ?? AppPalette.surface).withValues(alpha: 0.82),
             borderRadius: BorderRadius.circular(20),
-            border: Border.all(
+            border: const Border.all(
               color: Colors.white.withValues(alpha: 0.65),
               width: 1.2,
             ),
