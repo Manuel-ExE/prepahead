@@ -1,5 +1,3 @@
-import 'dart:ui' show SemanticsFlag;
-
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:prepahead_mobile/app_palette.dart';
@@ -53,11 +51,13 @@ void main() {
 
     await tester.pumpWidget(
       MaterialApp(
-        builder: (context, child) => MediaQuery(
-          data: MediaQuery.of(context)
-              .copyWith(textScaler: const TextScaler.linear(2)),
-          child: child!,
-        ),
+        builder:
+            (context, child) => MediaQuery(
+              data: MediaQuery.of(
+                context,
+              ).copyWith(textScaler: const TextScaler.linear(2)),
+              child: child!,
+            ),
         home: WelcomeScreen(onContinue: () {}),
       ),
     );
@@ -76,14 +76,11 @@ void main() {
     final semantics = tester.ensureSemantics();
     addTearDown(semantics.dispose);
 
-    await tester.pumpWidget(const MaterialApp(home: WelcomeScreen(onContinue: null)));
+    await tester.pumpWidget(const MaterialApp(home: WelcomeScreen()));
 
     final loadingNode = tester.getSemantics(
       find.bySemanticsLabel('Starting learning'),
     );
-    expect(
-      loadingNode.flagsCollection.hasFlag(SemanticsFlag.isLiveRegion),
-      isTrue,
-    );
+    expect(loadingNode.hasFlag(SemanticsFlag.isLiveRegion), isTrue);
   });
 }
