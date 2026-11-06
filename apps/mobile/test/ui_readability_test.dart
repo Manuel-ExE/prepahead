@@ -1,5 +1,4 @@
 import 'dart:ui' show SemanticsFlag;
-
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:prepahead_mobile/app_palette.dart';
@@ -83,9 +82,6 @@ void main() {
     final loadingNode = tester.getSemantics(
       find.bySemanticsLabel('Starting learning'),
     );
-    expect(
-      loadingNode.flagsCollection.hasFlag(SemanticsFlag.isLiveRegion),
-      isTrue,
-    );
+    expect(loadingNode.flagsCollection.hasFlag(SemanticsFlag.isLiveRegion), isTrue);
   });
 }
