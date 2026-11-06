@@ -5,7 +5,10 @@ import 'package:flutter/material.dart';
 import '../app_palette.dart';
 import '../data/study_repository.dart';
 import '../models/study_models.dart';
-import 'assessment_analytics_panel.dart';
+import 'practice_pomodoro_banner.dart';
+import 'practice_results_screen.dart';
+
+export 'practice_results_screen.dart';
 
 class PracticeSessionScreen extends StatefulWidget {
   const PracticeSessionScreen({
@@ -283,7 +286,7 @@ class _PracticeSessionScreenState extends State<PracticeSessionScreen>
               ),
             ),
             if (session.hasPomodoro)
-              _PomodoroBanner(
+              PracticePomodoroBanner(
                 phase: session.pomodoroPhase!,
                 remainingSeconds: _pomodoroRemaining,
                 completedBlocks: session.pomodoroCyclesCompleted,
@@ -386,8 +389,8 @@ class _PracticeSessionScreenState extends State<PracticeSessionScreen>
                         children: [
                           Text(
                             selected == question.correctOptionId
-                                ? 'That’s right · why it works'
-                                : 'Not quite · let’s learn it',
+                                ? "That's right · why it works"
+                                : "Not quite · let's learn it",
                             style: TextStyle(
                               fontWeight: FontWeight.w700,
                               color:
@@ -484,239 +487,4 @@ class _PracticeSessionScreenState extends State<PracticeSessionScreen>
       },
     ),
   );
-}
-
-class _PomodoroBanner extends StatelessWidget {
-  const _PomodoroBanner({
-    required this.phase,
-    required this.remainingSeconds,
-    required this.completedBlocks,
-    required this.busy,
-    required this.error,
-    required this.onSkipBreak,
-  });
-
-  final PomodoroPhase phase;
-  final int remainingSeconds;
-  final int completedBlocks;
-  final bool busy;
-  final String? error;
-  final VoidCallback? onSkipBreak;
-
-  @override
-  Widget build(BuildContext context) {
-    final onBreak = phase == PomodoroPhase.breakTime;
-    final color = onBreak ? AppPalette.regentBlue : AppPalette.oliveInk;
-    final background = onBreak ? AppPalette.blueTint : AppPalette.oliveTint;
-    final minutes = remainingSeconds ~/ 60;
-    final seconds = remainingSeconds % 60;
-    return Card(
-      color: background,
-      margin: const EdgeInsets.fromLTRB(20, 0, 20, 12),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-        child: Row(
-          children: [
-            Icon(
-              onBreak
-                  ? Icons.coffee_rounded
-                  : Icons.center_focus_strong_rounded,
-              color: color,
-            ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    onBreak
-                        ? 'Break time · $completedBlocks focus blocks complete'
-                        : 'Focus block ${completedBlocks + 1}',
-                    style: TextStyle(
-                      fontWeight: FontWeight.w800,
-                      color: color,
-                      fontSize: 12,
-                    ),
-                  ),
-                  Text(
-                    onBreak
-                        ? 'Questions pause while you reset. Your answers are saved.'
-                        : 'Stay with your practice; the timer keeps running in the background.',
-                    style: const TextStyle(
-                      color: AppPalette.mutedInk,
-                      fontSize: 10,
-                    ),
-                  ),
-                  if (error != null)
-                    Text(
-                      error!,
-                      style: const TextStyle(
-                        color: AppPalette.orangeInk,
-                        fontSize: 10,
-                      ),
-                    ),
-                  if (onSkipBreak != null)
-                    TextButton(
-                      onPressed: busy ? null : onSkipBreak,
-                      style: TextButton.styleFrom(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 12,
-                          vertical: 12,
-                        ),
-                        minimumSize: const Size(48, 48),
-                        tapTargetSize: MaterialTapTargetSize.padded,
-                      ),
-                      child: const Text('Skip break and focus'),
-                    ),
-                ],
-              ),
-            ),
-            const SizedBox(width: 8),
-            Text(
-              '$minutes:${seconds.toString().padLeft(2, '0')}',
-              style: TextStyle(
-                color: color,
-                fontSize: 21,
-                fontWeight: FontWeight.w900,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class PracticeResultsScreen extends StatelessWidget {
-  const PracticeResultsScreen({super.key, required this.session});
-  final SessionSnapshot session;
-
-  @override
-  Widget build(BuildContext context) {
-    final score = calculateScore(session.questions, session.answers);
-    return Scaffold(
-      appBar: AppBar(title: const Text('Practice review')),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
-        children: [
-          Card(
-            child: Padding(
-              padding: const EdgeInsets.all(22),
-              child: Column(
-                children: [
-                  const Text(
-                    'Session complete',
-                    style: TextStyle(fontWeight: FontWeight.w700, fontSize: 19),
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    '${score.correct} / ${score.total}',
-                    style: const TextStyle(
-                      fontSize: 42,
-                      fontWeight: FontWeight.w800,
-                      color: AppPalette.oliveInk,
-                    ),
-                  ),
-                  Text(
-                    '${score.percentage.toStringAsFixed(0)}% · ${score.incorrect} incorrect · ${score.unanswered} unanswered',
-                    textAlign: TextAlign.center,
-                    style: const TextStyle(color: AppPalette.mutedInk),
-                  ),
-                  if (session.pomodoroFocusSeconds != null) ...[
-                    const SizedBox(height: 6),
-                    Text(
-                      '${session.pomodoroCyclesCompleted} Pomodoro focus blocks completed',
-                      textAlign: TextAlign.center,
-                      style: const TextStyle(
-                        fontSize: 12,
-                        color: AppPalette.mutedInk,
-                      ),
-                    ),
-                  ],
-                  const SizedBox(height: 10),
-                  const Text(
-                    'Practice result only — not an official JAMB score.',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(fontSize: 12, color: AppPalette.mutedInk),
-                  ),
-                ],
-              ),
-            ),
-          ),
-          const SizedBox(height: 18),
-          AssessmentAnalyticsPanel(
-            questions: session.questions,
-            answers: session.answers,
-          ),
-          const SizedBox(height: 18),
-          const Text(
-            'Review answers',
-            style: TextStyle(fontSize: 19, fontWeight: FontWeight.w700),
-          ),
-          const SizedBox(height: 8),
-          for (var i = 0; i < session.questions.length; i++)
-            _ReviewQuestion(
-              index: i + 1,
-              question: session.questions[i],
-              selectedOptionId: session.answers[session.questions[i].id],
-            ),
-          const SizedBox(height: 12),
-          FilledButton(
-            onPressed:
-                () => Navigator.of(context).popUntil((route) => route.isFirst),
-            child: const Text('Back to home'),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _ReviewQuestion extends StatelessWidget {
-  const _ReviewQuestion({
-    required this.index,
-    required this.question,
-    required this.selectedOptionId,
-  });
-  final int index;
-  final StudyQuestion question;
-  final String? selectedOptionId;
-
-  @override
-  Widget build(BuildContext context) {
-    final correct = selectedOptionId == question.correctOptionId;
-    return Card(
-      margin: const EdgeInsets.symmetric(vertical: 5),
-      child: Padding(
-        padding: const EdgeInsets.all(15),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              '$index. ${question.prompt}',
-              style: const TextStyle(fontWeight: FontWeight.w600, height: 1.35),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              selectedOptionId == null
-                  ? 'Not answered'
-                  : correct
-                  ? 'Your answer is correct'
-                  : 'Your answer: $selectedOptionId · Correct answer: ${question.correctOptionId}',
-              style: TextStyle(
-                color: correct ? AppPalette.oliveInk : AppPalette.orangeInk,
-                fontWeight: FontWeight.w600,
-                fontSize: 13,
-              ),
-            ),
-            const SizedBox(height: 6),
-            Text(
-              question.explanation,
-              style: const TextStyle(height: 1.4, color: AppPalette.mutedInk),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
 }

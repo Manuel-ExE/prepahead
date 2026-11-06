@@ -18,6 +18,7 @@ import 'study_session_setup_screen.dart';
 import 'subject_picker_screen.dart';
 import 'settings_screen.dart';
 import '../widgets/playful_ui.dart';
+import 'home_continue_card.dart';
 
 class PrepAheadHome extends StatefulWidget {
   const PrepAheadHome({
@@ -463,7 +464,7 @@ class _PrepAheadHomeState extends State<PrepAheadHome> {
                   ),
                   const SizedBox(height: 20),
                   for (final active in activeSessions) ...[
-                    _ContinueCard(
+                    HomeContinueCard(
                       onTap:
                           _starting
                               ? null
@@ -1243,69 +1244,6 @@ class _TopicChecklistPreviewCard extends StatelessWidget {
               ),
             ),
             const Icon(Icons.chevron_right_rounded),
-          ],
-        ),
-      ),
-    ),
-  );
-}
-
-class _ContinueCard extends StatelessWidget {
-  const _ContinueCard({
-    required this.onTap,
-    required this.title,
-    required this.current,
-    required this.total,
-    required this.busy,
-  });
-
-  final VoidCallback? onTap;
-  final String title;
-  final int current;
-  final int total;
-  final bool busy;
-
-  @override
-  Widget build(BuildContext context) => Card(
-    child: InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(18),
-      child: Padding(
-        padding: const EdgeInsets.all(15),
-        child: Row(
-          children: [
-            const CircleAvatar(
-              backgroundColor: AppPalette.oliveTint,
-              child: Icon(Icons.play_arrow_rounded, color: AppPalette.oliveInk),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    title,
-                    style: const TextStyle(fontWeight: FontWeight.w700),
-                  ),
-                  const SizedBox(height: 3),
-                  Text(
-                    'Question $current of $total · saved on this device',
-                    style: const TextStyle(
-                      color: AppPalette.mutedInk,
-                      fontSize: 12,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            if (busy)
-              const SizedBox(
-                width: 20,
-                height: 20,
-                child: CircularProgressIndicator(strokeWidth: 2),
-              )
-            else
-              const Icon(Icons.chevron_right_rounded),
           ],
         ),
       ),
