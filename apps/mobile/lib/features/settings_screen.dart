@@ -7,8 +7,11 @@ import '../app_palette.dart';
 import '../data/cloud_sync_service.dart';
 import '../data/firestore_leaderboard_service.dart';
 import '../data/study_repository.dart';
+import '../data/jamb_catalog.dart';
+import '../models/student_preferences.dart';
 import '../models/student_progress.dart';
 import '../widgets/playful_ui.dart';
+import 'onboarding_screen.dart';
 
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({
@@ -31,6 +34,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   final _schoolController = TextEditingController();
   bool _saving = false;
   bool _accountBusy = false;
+  late Future<OnboardingPreferences?> _onboarding;
 
   @override
   void initState() {
@@ -48,11 +52,38 @@ class _SettingsScreenState extends State<SettingsScreen> {
   void _reload() {
     _profile = widget.repository.loadStudentProfile();
     _accounts = widget.repository.loadSavedAccounts();
+    _onboarding = widget.repository.loadOnboardingPreferences();
     _profile.then((profile) {
       if (!mounted) return;
       _nameController.text = profile.name ?? '';
       _schoolController.text = profile.school ?? '';
     });
+  }
+
+  Future<void> _editOnboarding() async {
+    final current = await widget.repository.loadOnboardingPreferences();
+    if (!mounted) return;
+    final updated = await Navigator.of(context).push<OnboardingPreferences>(
+      MaterialPageRoute(
+        builder:
+            (_) => OnboardingScreen(
+              initial: current,
+              onDone: (preferences) => Navigator.of(context).pop(preferences),
+            ),
+      ),
+    );
+    if (updated == null) return;
+    try {
+      await widget.repository.saveOnboardingPreferences(updated);
+      if (mounted) {
+        setState(_reload);
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(const SnackBar(content: Text('Course and subjects saved.')));
+      }
+    } catch (error) {
+      _showError('Could not save your choices: $error');
+    }
   }
 
   Future<void> _saveProfile() async {
@@ -381,6 +412,45 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   ),
                 ],
               ),
+            ),
+            const SizedBox(height: 28),
+            const Text(
+              'Course & JAMB subjects',
+              style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
+            ),
+            const SizedBox(height: 12),
+            FutureBuilder<OnboardingPreferences?>(
+              future: _onboarding,
+              builder: (context, snapshot) {
+                final prefs = snapshot.data;
+                final course =
+                    prefs == null ? null : courseById(prefs.courseId);
+                return GlassPanel(
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        course?.name ?? 'Not set yet',
+                        style: const TextStyle(fontWeight: FontWeight.w800),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        prefs == null
+                            ? 'Choose your intended course and JAMB subjects.'
+                            : prefs.subjects.join(', '),
+                        style: const TextStyle(color: AppPalette.mutedInk),
+                      ),
+                      const SizedBox(height: 10),
+                      OutlinedButton.icon(
+                        onPressed: _editOnboarding,
+                        icon: const Icon(Icons.edit_outlined),
+                        label: const Text('Change course & subjects'),
+                      ),
+                    ],
+                  ),
+                );
+              },
             ),
             const SizedBox(height: 28),
             const Text(

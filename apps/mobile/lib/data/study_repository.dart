@@ -4,6 +4,7 @@ import 'package:drift/drift.dart';
 import 'package:uuid/uuid.dart';
 
 import '../models/study_models.dart';
+import '../models/student_preferences.dart';
 import '../models/student_progress.dart';
 import 'database.dart';
 import 'syllabus.dart';
@@ -133,6 +134,33 @@ class StudyRepository {
         .insertOnConflictUpdate(
           AppSettingsCompanion.insert(key: 'welcome_completed', value: 'true'),
         );
+  }
+
+  Future<OnboardingPreferences?> loadOnboardingPreferences() async {
+    final setting =
+        await (database.select(database.appSettings)..where(
+          (table) => table.key.equals('onboarding_preferences'),
+        )).getSingleOrNull();
+    if (setting == null) return null;
+    try {
+      final decoded = jsonDecode(setting.value);
+      if (decoded is! Map<String, dynamic>) return null;
+      return OnboardingPreferences.fromJson(decoded);
+    } on FormatException {
+      return null;
+    }
+  }
+
+  Future<void> saveOnboardingPreferences(OnboardingPreferences preferences) async {
+    await database
+        .into(database.appSettings)
+        .insertOnConflictUpdate(
+          AppSettingsCompanion.insert(
+            key: 'onboarding_preferences',
+            value: jsonEncode(preferences.toJson()),
+          ),
+        );
+    await _markCloudDataChanged();
   }
 
   Future<StudentGoals> loadStudentGoals() async {

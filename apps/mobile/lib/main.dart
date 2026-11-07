@@ -13,8 +13,10 @@ import 'data/firebase_backend_config.dart';
 import 'data/firestore_leaderboard_service.dart';
 import 'data/question_pack_validator.dart';
 import 'data/study_repository.dart';
+import 'models/student_preferences.dart';
 import 'features/auth_screen.dart';
 import 'features/home_screen.dart';
+import 'features/onboarding_screen.dart';
 import 'features/welcome_screen.dart';
 
 void main() {
@@ -197,6 +199,7 @@ class PrepAheadRoot extends StatefulWidget {
 class _PrepAheadRootState extends State<PrepAheadRoot> {
   late Future<void> _questionPackStartup;
   late Future<bool> _welcomeCompleted;
+  late Future<OnboardingPreferences?> _onboarding;
   bool _savingWelcome = false;
   StreamSubscription<User?>? _authSubscription;
 
@@ -205,6 +208,7 @@ class _PrepAheadRootState extends State<PrepAheadRoot> {
     super.initState();
     _questionPackStartup = widget.questionPackStartup ?? Future<void>.value();
     _welcomeCompleted = widget.repository.hasCompletedWelcome();
+    _onboarding = widget.repository.loadOnboardingPreferences();
     _watchAuthentication(widget.leaderboardService);
   }
 
@@ -227,6 +231,23 @@ class _PrepAheadRootState extends State<PrepAheadRoot> {
   void dispose() {
     unawaited(_authSubscription?.cancel());
     super.dispose();
+  }
+
+  Future<void> _completeOnboarding(OnboardingPreferences preferences) async {
+    try {
+      await widget.repository.saveOnboardingPreferences(preferences);
+      if (mounted) {
+        setState(() {
+          _onboarding = Future<OnboardingPreferences?>.value(preferences);
+        });
+      }
+    } catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Could not save your choices: $error')),
+        );
+      }
+    }
   }
 
   Future<void> _continue() async {
@@ -279,9 +300,20 @@ class _PrepAheadRootState extends State<PrepAheadRoot> {
             return const _StartupLoadingScreen();
           }
           if (snapshot.data!) {
-            return PrepAheadHome(
-              repository: widget.repository,
-              leaderboardService: widget.leaderboardService,
+            return FutureBuilder<OnboardingPreferences?>(
+              future: _onboarding,
+              builder: (context, onboardingSnapshot) {
+                if (!onboardingSnapshot.hasData) {
+                  return const _StartupLoadingScreen();
+                }
+                if (onboardingSnapshot.data == null) {
+                  return OnboardingScreen(onDone: _completeOnboarding);
+                }
+                return PrepAheadHome(
+                  repository: widget.repository,
+                  leaderboardService: widget.leaderboardService,
+                );
+              },
             );
           }
           return WelcomeScreen(onContinue: _savingWelcome ? null : _continue);
