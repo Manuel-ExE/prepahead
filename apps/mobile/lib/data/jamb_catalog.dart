@@ -162,7 +162,12 @@ const List<JambCourse> jambCourses = [
     id: 'history',
     departmentId: 'arts',
     name: 'History & International Studies',
-    jambSubjects: ['Use of English', 'History', 'Government', 'Literature in English'],
+    jambSubjects: [
+      'Use of English',
+      'History',
+      'Government',
+      'Literature in English',
+    ],
   ),
   JambCourse(
     id: 'philosophy',
@@ -190,7 +195,12 @@ const List<JambCourse> jambCourses = [
     id: 'french',
     departmentId: 'arts',
     name: 'French',
-    jambSubjects: ['Use of English', 'French', 'Literature in English', 'Government'],
+    jambSubjects: [
+      'Use of English',
+      'French',
+      'Literature in English',
+      'Government',
+    ],
   ),
   JambCourse(
     id: 'economics',
@@ -202,7 +212,12 @@ const List<JambCourse> jambCourses = [
     id: 'sociology',
     departmentId: 'social',
     name: 'Sociology',
-    jambSubjects: ['Use of English', 'Government', 'Economics', 'Literature in English'],
+    jambSubjects: [
+      'Use of English',
+      'Government',
+      'Economics',
+      'Literature in English',
+    ],
   ),
   JambCourse(
     id: 'political_science',
@@ -283,9 +298,9 @@ const List<JambCourse> jambCourses = [
 ];
 
 List<JambCourse> coursesInDepartment(String departmentId) => [
-      for (final course in jambCourses)
-        if (course.departmentId == departmentId) course,
-    ];
+  for (final course in jambCourses)
+    if (course.departmentId == departmentId) course,
+];
 
 JambCourse? courseById(String id) {
   for (final course in jambCourses) {
