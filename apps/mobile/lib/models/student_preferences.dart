@@ -22,7 +22,9 @@ class OnboardingPreferences {
     return OnboardingPreferences(
       departmentId: json['departmentId'] as String? ?? '',
       courseId: json['courseId'] as String? ?? '',
-      subjects: [for (final s in (json['subjects'] as List? ?? const []) '$s'],
+      subjects: [
+        for (final s in (json['subjects'] as List? ?? const [])) '$s',
+      ],
       examYear: json['examYear'] is int
           ? json['examYear'] as int
           : int.tryParse('${json['examYear']}') ?? DateTime.now().year + 1,
