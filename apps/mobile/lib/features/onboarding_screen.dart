@@ -99,7 +99,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'STEP \${_step + 1} OF \$_stepCount',
+                      'STEP ${_step + 1} OF $_stepCount',
                       style: const TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w800,
@@ -217,7 +217,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
               ),
             const SizedBox(height: 10),
             Text(
-              'Illustrative recommendation for \${_course?.name ?? 'this course'}, '
+              'Illustrative recommendation for '
+              '${_course?.name ?? "this course"}, '
               'not a universal subject combination. You can change this later '
               'in Settings.',
               style: const TextStyle(color: AppPalette.mutedInk, fontSize: 12),
@@ -252,7 +253,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                     decoration: const InputDecoration(labelText: 'Exam year'),
                     items: [
                       for (final year in years)
-                        DropdownMenuItem(value: year, child: Text('\$year')),
+                        DropdownMenuItem(value: year, child: Text('$year')),
                     ],
                     onChanged: (value) {
                       if (value != null) setState(() => _examYear = value);
