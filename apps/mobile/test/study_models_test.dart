@@ -45,14 +45,14 @@ void main() {
 
   group('calculateTopicScores', () {
     test('groups scores by topic so weak topics stand out', () {
-      final topics = calculateTopicScores([
-        sample('q1', 'A', topic: 'Algebra'),
-        sample('q2', 'B', topic: 'Algebra'),
-        sample('q3', 'A', topic: 'Indices'),
-      ], {
-        'q1': 'A',
-        'q2': 'D',
-      });
+      final topics = calculateTopicScores(
+        [
+          sample('q1', 'A', topic: 'Algebra'),
+          sample('q2', 'B', topic: 'Algebra'),
+          sample('q3', 'A', topic: 'Indices'),
+        ],
+        {'q1': 'A', 'q2': 'D'},
+      );
       expect(topics.keys, containsAll(['Algebra', 'Indices']));
       expect(topics['Algebra']!.correct, 1);
       expect(topics['Algebra']!.incorrect, 1);

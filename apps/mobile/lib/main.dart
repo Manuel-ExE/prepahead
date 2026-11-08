@@ -352,7 +352,9 @@ class _PrepAheadRootState extends State<PrepAheadRoot> {
 }
 
 class _StartupLoadingScreen extends StatelessWidget {
-  const _StartupLoadingScreen({this.message = 'Getting your study space ready'});
+  const _StartupLoadingScreen({
+    this.message = 'Getting your study space ready',
+  });
 
   final String message;
 
