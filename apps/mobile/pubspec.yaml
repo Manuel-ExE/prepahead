@@ -27,5 +27,6 @@ dev_dependencies:
 flutter:
   uses-material-design: true
   assets:
+    - assets/institutions_dataset.json
     - assets/questions.json
     - assets/syllabus.json

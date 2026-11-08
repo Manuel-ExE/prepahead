@@ -1,0 +1,164 @@
+[
+  {
+    "name": "University of Ibadan",
+    "state": "Oyo",
+    "category": "University",
+    "ownership": "Federal"
+  },
+  {
+    "name": "University of Lagos",
+    "state": "Lagos",
+    "category": "University",
+    "ownership": "Federal"
+  },
+  {
+    "name": "Ahmadu Bello University",
+    "state": "Kaduna",
+    "category": "University",
+    "ownership": "Federal"
+  },
+  {
+    "name": "University of Nigeria, Nsukka",
+    "state": "Enugu",
+    "category": "University",
+    "ownership": "Federal"
+  },
+  {
+    "name": "Obafemi Awolowo University",
+    "state": "Osun",
+    "category": "University",
+    "ownership": "Federal"
+  },
+  {
+    "name": "University of Benin",
+    "state": "Edo",
+    "category": "University",
+    "ownership": "Federal"
+  },
+  {
+    "name": "University of Ilorin",
+    "state": "Kwara",
+    "category": "University",
+    "ownership": "Federal"
+  },
+  {
+    "name": "University of Jos",
+    "state": "Plateau",
+    "category": "University",
+    "ownership": "Federal"
+  },
+  {
+    "name": "Federal University of Technology, Akure",
+    "state": "Ondo",
+    "category": "University",
+    "ownership": "Federal"
+  },
+  {
+    "name": "Federal University of Technology, Minna",
+    "state": "Niger",
+    "category": "University",
+    "ownership": "Federal"
+  },
+  {
+    "name": "Federal University of Technology, Owerri",
+    "state": "Imo",
+    "category": "University",
+    "ownership": "Federal"
+  },
+  {
+    "name": "Lagos State University",
+    "state": "Lagos",
+    "category": "University",
+    "ownership": "State"
+  },
+  {
+    "name": "Rivers State University",
+    "state": "Rivers",
+    "category": "University",
+    "ownership": "State"
+  },
+  {
+    "name": "Olabisi Onabanjo University",
+    "state": "Ogun",
+    "category": "University",
+    "ownership": "State"
+  },
+  {
+    "name": "Delta State University, Abraka",
+    "state": "Delta",
+    "category": "University",
+    "ownership": "State"
+  },
+  {
+    "name": "Covenant University",
+    "state": "Ogun",
+    "category": "University",
+    "ownership": "Private"
+  },
+  {
+    "name": "Afe Babalola University",
+    "state": "Ekiti",
+    "category": "University",
+    "ownership": "Private"
+  },
+  {
+    "name": "Babcock University",
+    "state": "Ogun",
+    "category": "University",
+    "ownership": "Private"
+  },
+  {
+    "name": "Pan-Atlantic University",
+    "state": "Lagos",
+    "category": "University",
+    "ownership": "Private"
+  },
+  {
+    "name": "Bowen University",
+    "state": "Osun",
+    "category": "University",
+    "ownership": "Private"
+  },
+  {
+    "name": "Yaba College of Technology",
+    "state": "Lagos",
+    "category": "Polytechnic",
+    "ownership": "Federal"
+  },
+  {
+    "name": "Federal Polytechnic, Ilaro",
+    "state": "Ogun",
+    "category": "Polytechnic",
+    "ownership": "Federal"
+  },
+  {
+    "name": "Federal Polytechnic, Ede",
+    "state": "Osun",
+    "category": "Polytechnic",
+    "ownership": "Federal"
+  },
+  {
+    "name": "Federal Polytechnic, Ado-Ekiti",
+    "state": "Ekiti",
+    "category": "Polytechnic",
+    "ownership": "Federal"
+  },
+  {
+    "name": "The Polytechnic, Ibadan",
+    "state": "Oyo",
+    "category": "Polytechnic",
+    "ownership": "State"
+  },
+  {
+    "name": "Moshood Abiola Polytechnic",
+    "state": "Ogun",
+    "category": "Polytechnic",
+    "ownership": "State"
+  },
+  {
+    "name": "Lagos State Polytechnic",
+    "state": "Lagos",
+    "category": "Polytechnic",
+    "ownership": "State"
+  }
+]
