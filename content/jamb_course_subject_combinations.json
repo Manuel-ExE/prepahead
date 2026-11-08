@@ -1,0 +1,333 @@
+[
+  {
+    "course": "Medicine & Surgery",
+    "faculty": "Medical Sciences",
+    "compulsory": [
+      "English Language",
+      "Biology",
+      "Chemistry",
+      "Physics"
+    ],
+    "electives": []
+  },
+  {
+    "course": "Dentistry",
+    "faculty": "Medical Sciences",
+    "compulsory": [
+      "English Language",
+      "Biology",
+      "Chemistry",
+      "Physics"
+    ],
+    "electives": []
+  },
+  {
+    "course": "Pharmacy",
+    "faculty": "Medical Sciences",
+    "compulsory": [
+      "English Language",
+      "Biology",
+      "Chemistry",
+      "Physics"
+    ],
+    "electives": []
+  },
+  {
+    "course": "Nursing Science",
+    "faculty": "Medical Sciences",
+    "compulsory": [
+      "English Language",
+      "Biology",
+      "Chemistry",
+      "Physics"
+    ],
+    "electives": []
+  },
+  {
+    "course": "Medical Laboratory Science",
+    "faculty": "Medical Sciences",
+    "compulsory": [
+      "English Language",
+      "Biology",
+      "Chemistry",
+      "Physics"
+    ],
+    "electives": []
+  },
+  {
+    "course": "Physiotherapy",
+    "faculty": "Medical Sciences",
+    "compulsory": [
+      "English Language",
+      "Biology",
+      "Chemistry",
+      "Physics"
+    ],
+    "electives": []
+  },
+  {
+    "course": "Radiography",
+    "faculty": "Medical Sciences",
+    "compulsory": [
+      "English Language",
+      "Biology",
+      "Chemistry",
+      "Physics"
+    ],
+    "electives": []
+  },
+  {
+    "course": "Civil Engineering",
+    "faculty": "Engineering",
+    "compulsory": [
+      "English Language",
+      "Mathematics",
+      "Physics",
+      "Chemistry"
+    ],
+    "electives": []
+  },
+  {
+    "course": "Mechanical Engineering",
+    "faculty": "Engineering",
+    "compulsory": [
+      "English Language",
+      "Mathematics",
+      "Physics",
+      "Chemistry"
+    ],
+    "electives": []
+  },
+  {
+    "course": "Electrical/Electronics Engineering",
+    "faculty": "Engineering",
+    "compulsory": [
+      "English Language",
+      "Mathematics",
+      "Physics",
+      "Chemistry"
+    ],
+    "electives": []
+  },
+  {
+    "course": "Computer Engineering",
+    "faculty": "Engineering",
+    "compulsory": [
+      "English Language",
+      "Mathematics",
+      "Physics",
+      "Chemistry"
+    ],
+    "electives": []
+  },
+  {
+    "course": "Chemical Engineering",
+    "faculty": "Engineering",
+    "compulsory": [
+      "English Language",
+      "Mathematics",
+      "Physics",
+      "Chemistry"
+    ],
+    "electives": []
+  },
+  {
+    "course": "Petroleum Engineering",
+    "faculty": "Engineering",
+    "compulsory": [
+      "English Language",
+      "Mathematics",
+      "Physics",
+      "Chemistry"
+    ],
+    "electives": []
+  },
+  {
+    "course": "Computer Science",
+    "faculty": "Sciences",
+    "compulsory": [
+      "English Language",
+      "Mathematics",
+      "Physics"
+    ],
+    "electives": [
+      "Chemistry",
+      "Biology",
+      "Economics"
+    ]
+  },
+  {
+    "course": "Software Engineering",
+    "faculty": "Sciences",
+    "compulsory": [
+      "English Language",
+      "Mathematics",
+      "Physics"
+    ],
+    "electives": [
+      "Chemistry",
+      "Economics"
+    ]
+  },
+  {
+    "course": "Cybersecurity",
+    "faculty": "Sciences",
+    "compulsory": [
+      "English Language",
+      "Mathematics",
+      "Physics"
+    ],
+    "electives": [
+      "Chemistry",
+      "Biology",
+      "Economics"
+    ]
+  },
+  {
+    "course": "Information Technology",
+    "faculty": "Sciences",
+    "compulsory": [
+      "English Language",
+      "Mathematics",
+      "Physics"
+    ],
+    "electives": [
+      "Chemistry",
+      "Biology",
+      "Economics"
+    ]
+  },
+  {
+    "course": "Biochemistry",
+    "faculty": "Sciences",
+    "compulsory": [
+      "English Language",
+      "Biology",
+      "Chemistry",
+      "Physics"
+    ],
+    "electives": []
+  },
+  {
+    "course": "Microbiology",
+    "faculty": "Sciences",
+    "compulsory": [
+      "English Language",
+      "Biology",
+      "Chemistry",
+      "Physics"
+    ],
+    "electives": []
+  },
+  {
+    "course": "Industrial Chemistry",
+    "faculty": "Sciences",
+    "compulsory": [
+      "English Language",
+      "Chemistry",
+      "Mathematics",
+      "Physics"
+    ],
+    "electives": []
+  },
+  {
+    "course": "Law (Common Law)",
+    "faculty": "Law",
+    "compulsory": [
+      "English Language",
+      "Literature in English"
+    ],
+    "electives": [
+      "Government",
+      "History",
+      "CRS",
+      "IRS",
+      "Economics"
+    ]
+  },
+  {
+    "course": "Accounting",
+    "faculty": "Social/Management",
+    "compulsory": [
+      "English Language",
+      "Mathematics",
+      "Economics"
+    ],
+    "electives": [
+      "Commerce",
+      "Government",
+      "Financial Accounting"
+    ]
+  },
+  {
+    "course": "Banking and Finance",
+    "faculty": "Social/Management",
+    "compulsory": [
+      "English Language",
+      "Mathematics",
+      "Economics"
+    ],
+    "electives": [
+      "Commerce",
+      "Government",
+      "Financial Accounting"
+    ]
+  },
+  {
+    "course": "Business Administration",
+    "faculty": "Social/Management",
+    "compulsory": [
+      "English Language",
+      "Mathematics",
+      "Economics"
+    ],
+    "electives": [
+      "Commerce",
+      "Government"
+    ]
+  },
+  {
+    "course": "Economics",
+    "faculty": "Social/Management",
+    "compulsory": [
+      "English Language",
+      "Mathematics",
+      "Economics"
+    ],
+    "electives": [
+      "Government",
+      "History",
+      "Geography",
+      "Commerce"
+    ]
+  },
+  {
+    "course": "Mass Communication",
+    "faculty": "Arts/Social Sciences",
+    "compulsory": [
+      "English Language",
+      "Literature in English"
+    ],
+    "electives": [
+      "Government",
+      "Economics",
+      "CRS",
+      "IRS"
+    ]
+  },
+  {
+    "course": "Political Science",
+    "faculty": "Social Sciences",
+    "compulsory": [
+      "English Language",
+      "Government"
+    ],
+    "electives": [
+      "Economics",
+      "Literature in English",
+      "History",
+      "CRS",
+      "IRS"
+    ]
+  }
+]
