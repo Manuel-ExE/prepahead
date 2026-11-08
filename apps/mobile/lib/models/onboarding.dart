@@ -1,5 +1,10 @@
 /// First-run onboarding: department, intended course and the JAMB UTME
 /// subject combination recommended for that course.
+///
+/// Subject ids match the syllabus registry (`assets/syllabus.json`) when a
+/// pack is available. Combinations that include subjects outside the current
+/// four-subject demo pack are still valid for planning; practice content for
+/// those subjects ships as packs grow.
 class OnboardingPreferences {
   const OnboardingPreferences({
     required this.department,
@@ -25,9 +30,10 @@ class OnboardingPreferences {
     return OnboardingPreferences(
       department: json['department'] as String? ?? '',
       course: json['course'] as String? ?? '',
-      subjectIds: subjects is List
-          ? [for (final value in subjects.whereType<String>()) value]
-          : const [],
+      subjectIds:
+          subjects is List
+              ? [for (final value in subjects.whereType<String>()) value]
+              : const [],
       examYear: (json['examYear'] as num?)?.toInt() ?? 0,
     );
   }
@@ -54,9 +60,19 @@ class OnboardingDepartment {
   final List<OnboardingCourse> courses;
 }
 
+/// Syllabus id for Use of English — compulsory for every UTME candidate.
+const String compulsoryJambSubjectId = 'use-of-english';
+
+/// Subject ids currently shipped in the bundled demo pack / syllabus registry.
+const Set<String> bundledSubjectIds = {
+  'use-of-english',
+  'mathematics',
+  'physics',
+  'chemistry',
+};
+
 /// Use of English is compulsory for every UTME candidate, so every
-/// combination starts with it. Combinations use the subject ids bundled in
-/// assets/syllabus.json.
+/// combination starts with it. Combinations use syllabus subject ids.
 const List<OnboardingDepartment> onboardingDepartments = [
   OnboardingDepartment(
     id: 'science',
@@ -88,15 +104,30 @@ const List<OnboardingDepartment> onboardingDepartments = [
     courses: [
       OnboardingCourse(
         name: 'Law',
-        subjectIds: ['use-of-english', 'mathematics', 'literature', 'government'],
+        subjectIds: [
+          'use-of-english',
+          'literature',
+          'government',
+          'history',
+        ],
       ),
       OnboardingCourse(
         name: 'Mass Communication',
-        subjectIds: ['use-of-english', 'mathematics', 'literature', 'government'],
+        subjectIds: [
+          'use-of-english',
+          'literature',
+          'government',
+          'history',
+        ],
       ),
       OnboardingCourse(
         name: 'English Language',
-        subjectIds: ['use-of-english', 'literature', 'government', 'history'],
+        subjectIds: [
+          'use-of-english',
+          'literature',
+          'government',
+          'history',
+        ],
       ),
     ],
   ),
@@ -107,15 +138,30 @@ const List<OnboardingDepartment> onboardingDepartments = [
     courses: [
       OnboardingCourse(
         name: 'Economics',
-        subjectIds: ['use-of-english', 'mathematics', 'economics', 'commerce'],
+        subjectIds: [
+          'use-of-english',
+          'mathematics',
+          'economics',
+          'government',
+        ],
       ),
       OnboardingCourse(
         name: 'Accounting',
-        subjectIds: ['use-of-english', 'mathematics', 'economics', 'commerce'],
+        subjectIds: [
+          'use-of-english',
+          'mathematics',
+          'economics',
+          'commerce',
+        ],
       ),
       OnboardingCourse(
         name: 'Political Science',
-        subjectIds: ['use-of-english', 'mathematics', 'government', 'history'],
+        subjectIds: [
+          'use-of-english',
+          'government',
+          'history',
+          'economics',
+        ],
       ),
     ],
   ),
@@ -126,11 +172,21 @@ const List<OnboardingDepartment> onboardingDepartments = [
     courses: [
       OnboardingCourse(
         name: 'Business Administration',
-        subjectIds: ['use-of-english', 'mathematics', 'economics', 'commerce'],
+        subjectIds: [
+          'use-of-english',
+          'mathematics',
+          'economics',
+          'commerce',
+        ],
       ),
       OnboardingCourse(
         name: 'Public Administration',
-        subjectIds: ['use-of-english', 'mathematics', 'government', 'economics'],
+        subjectIds: [
+          'use-of-english',
+          'mathematics',
+          'government',
+          'economics',
+        ],
       ),
     ],
   ),
@@ -141,7 +197,12 @@ const List<OnboardingDepartment> onboardingDepartments = [
     courses: [
       OnboardingCourse(
         name: 'Law (LLB)',
-        subjectIds: ['use-of-english', 'literature', 'government', 'history'],
+        subjectIds: [
+          'use-of-english',
+          'literature',
+          'government',
+          'history',
+        ],
       ),
     ],
   ),
@@ -156,7 +217,12 @@ const List<OnboardingDepartment> onboardingDepartments = [
       ),
       OnboardingCourse(
         name: 'Education (Arts)',
-        subjectIds: ['use-of-english', 'literature', 'government', 'history'],
+        subjectIds: [
+          'use-of-english',
+          'literature',
+          'government',
+          'history',
+        ],
       ),
     ],
   ),
@@ -165,6 +231,14 @@ const List<OnboardingDepartment> onboardingDepartments = [
 OnboardingDepartment? departmentById(String id) {
   for (final department in onboardingDepartments) {
     if (department.id == id) return department;
+  }
+  return null;
+}
+
+OnboardingDepartment? departmentByName(String name) {
+  final needle = name.trim().toLowerCase();
+  for (final department in onboardingDepartments) {
+    if (department.name.toLowerCase() == needle) return department;
   }
   return null;
 }

@@ -7,9 +7,16 @@ import '../models/study_models.dart';
 /// Mandatory first-run flow: pick a department, an intended course, confirm
 /// the recommended JAMB subjects, then save the preferences.
 class OnboardingScreen extends StatefulWidget {
-  const OnboardingScreen({super.key, required this.onComplete});
+  const OnboardingScreen({
+    super.key,
+    required this.onComplete,
+    this.initial,
+  });
 
   final Future<void> Function(OnboardingPreferences preferences) onComplete;
+
+  /// When non-null, the form is prefilled (used from Settings to edit).
+  final OnboardingPreferences? initial;
 
   @override
   State<OnboardingScreen> createState() => _OnboardingScreenState();
@@ -26,6 +33,20 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   bool _saving = false;
 
   List<OnboardingCourse> get _courses => _department?.courses ?? const [];
+
+  @override
+  void initState() {
+    super.initState();
+    final initial = widget.initial;
+    if (initial == null) return;
+    _department = departmentByName(initial.department);
+    _course = initial.course.isEmpty ? null : initial.course;
+    _subjects = {
+      'use-of-english',
+      ...initial.subjectIds,
+    };
+    if (initial.examYear > 0) _examYear = initial.examYear;
+  }
 
   void _selectDepartment(OnboardingDepartment department) {
     setState(() {
@@ -45,9 +66,11 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   }
 
   void _toggleSubject(String subjectId) {
-    if (subjectId == 'use-of-english') return;
+    if (subjectId == compulsoryJambSubjectId) return;
     setState(() {
       if (_subjects.contains(subjectId)) {
+        // Keep at least English + one other subject.
+        if (_subjects.length <= 2) return;
         _subjects.remove(subjectId);
       } else {
         _subjects.add(subjectId);
@@ -62,7 +85,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       case 1:
         return _course != null;
       case 2:
-        return _subjects.length >= 2;
+        return _subjects.length >= 2 &&
+            _subjects.contains(compulsoryJambSubjectId);
       default:
         return true;
     }
@@ -72,11 +96,12 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     if (_department == null || _course == null) return;
     setState(() => _saving = true);
     try {
+      final sorted = _subjects.toList()..sort();
       await widget.onComplete(
         OnboardingPreferences(
           department: _department!.name,
           course: _course!,
-          subjectIds: _subjects.toList()..sort(),
+          subjectIds: sorted,
           examYear: _examYear,
         ),
       );
@@ -121,23 +146,23 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 if (_step > 0)
                   Expanded(
                     child: OutlinedButton(
-                      onPressed: _saving
-                          ? null
-                          : () => setState(() => _step -= 1),
+                      onPressed:
+                          _saving ? null : () => setState(() => _step -= 1),
                       child: const Text('Back'),
                     ),
                   ),
                 if (_step > 0) const SizedBox(width: 12),
                 Expanded(
                   child: FilledButton(
-                    onPressed: !_canContinue || _saving
-                        ? null
-                        : _step == _totalSteps - 1
-                        ? _finish
-                        : () => setState(() => _step += 1),
+                    onPressed:
+                        !_canContinue || _saving
+                            ? null
+                            : _step == _totalSteps - 1
+                            ? _finish
+                            : () => setState(() => _step += 1),
                     child: Text(
                       _saving
-                          ? 'Saving...'
+                          ? 'Saving…'
                           : _step == _totalSteps - 1
                           ? 'Start learning'
                           : 'Continue',
@@ -228,53 +253,64 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     ],
   );
 
-  Widget _buildSubjectStep() => Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      Text(
-        'Your JAMB subjects',
-        style: Theme.of(context).textTheme.headlineMedium,
+  Widget _buildSubjectStep() {
+    final recommended = recommendedSubjectsForCourse(_course ?? '');
+    final ordered = <String>[
+      compulsoryJambSubjectId,
+      ...recommended.where((id) => id != compulsoryJambSubjectId),
+      ..._subjects.where(
+        (id) => id != compulsoryJambSubjectId && !recommended.contains(id),
       ),
-      const SizedBox(height: 8),
-      const Text(
-        'Recommended for your course. You can adjust the optional subjects '
-        'below.',
-        style: TextStyle(color: AppPalette.mutedInk),
-      ),
-      const SizedBox(height: 18),
-      Expanded(
-        child: ListView(
-          children: [
-            for (final subjectId in _subjects.toList()..sort())
-              CheckboxListTile(
-                value: true,
-                onChanged: subjectId == 'use-of-english' ? null : (_) {},
-                controlAffinity: ListTileControlAffinity.leading,
-                title: Text(displaySubjectName(subjectId)),
-                subtitle: const Text('Compulsory for all UTME candidates'),
-              ),
-            for (final subjectId
-                in recommendedSubjectsForCourse(_course ?? '').where(
-                  (id) => id != 'use-of-english' && !_subjects.contains(id),
-                ))
-              CheckboxListTile(
-                value: false,
-                onChanged: (_) => _toggleSubject(subjectId),
-                controlAffinity: ListTileControlAffinity.leading,
-                title: Text(displaySubjectName(subjectId)),
-                subtitle: const Text('Recommended'),
-              ),
-            const SizedBox(height: 12),
-            const Text(
-              'Illustrative recommendation based on your intended course, not '
-              'a universal subject combination.',
-              style: TextStyle(color: AppPalette.mutedInk, fontSize: 12),
-            ),
-          ],
+    ];
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          'Your JAMB subjects',
+          style: Theme.of(context).textTheme.headlineMedium,
         ),
-      ),
-    ],
-  );
+        const SizedBox(height: 8),
+        const Text(
+          'Recommended for your intended course. Use of English is compulsory. '
+          'You can adjust the optional subjects.',
+          style: TextStyle(color: AppPalette.mutedInk),
+        ),
+        const SizedBox(height: 18),
+        Expanded(
+          child: ListView(
+            children: [
+              for (final subjectId in ordered)
+                CheckboxListTile(
+                  value: _subjects.contains(subjectId),
+                  onChanged:
+                      subjectId == compulsoryJambSubjectId
+                          ? null
+                          : (_) => _toggleSubject(subjectId),
+                  controlAffinity: ListTileControlAffinity.leading,
+                  title: Text(displaySubjectName(subjectId)),
+                  subtitle: Text(
+                    subjectId == compulsoryJambSubjectId
+                        ? 'Compulsory for all UTME candidates'
+                        : recommended.contains(subjectId)
+                        ? 'Recommended for ${_course ?? 'this course'}'
+                        : 'Selected',
+                  ),
+                ),
+              const SizedBox(height: 12),
+              const Text(
+                'Illustrative recommendation based on your intended course, not '
+                'a universal subject combination. Practice content is currently '
+                'bundled for Use of English, Mathematics, Physics and Chemistry; '
+                'other subjects unlock as packs are added.',
+                style: TextStyle(color: AppPalette.mutedInk, fontSize: 12),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
 
   Widget _buildSummaryStep() => Column(
     crossAxisAlignment: CrossAxisAlignment.start,
@@ -288,7 +324,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       _SummaryRow(label: 'Intended course', value: _course ?? ''),
       _SummaryRow(
         label: 'JAMB subjects',
-        value: _subjects.map(displaySubjectName).toList()..sort(),
+        value: (_subjects.map(displaySubjectName).toList()..sort()),
       ),
       const SizedBox(height: 14),
       const Text(
