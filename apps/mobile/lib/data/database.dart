@@ -87,7 +87,19 @@ class AppSettings extends Table {
   ],
 )
 class AppDatabase extends _$AppDatabase {
-  AppDatabase() : super(driftDatabase(name: 'prepahead.sqlite'));
+  AppDatabase()
+    : super(
+        driftDatabase(
+          name: 'prepahead.sqlite',
+          native: DriftNativeOptions(
+            setup: (db) {
+              db.execute('PRAGMA journal_mode = WAL');
+              db.execute('PRAGMA synchronous = NORMAL');
+              db.execute('PRAGMA temp_store = MEMORY');
+            },
+          ),
+        ),
+      );
   AppDatabase.forTesting(super.executor);
 
   @override
