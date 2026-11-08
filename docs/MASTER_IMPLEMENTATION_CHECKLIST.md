@@ -83,9 +83,13 @@ This is a living checklist. Work proceeds incrementally on the existing reposito
 
 ## Phase 9 — Answer Review & Explanations
 
-- [ ] Rich review after answering: selected vs correct, explanation, why wrong options fail, related syllabus topic
-- [ ] Flag questions missing explanations
-- [ ] Retry incorrect, bookmark, revision lists
+- [x] Rich review after answering: selected vs correct, **all options**, status indicators, explanation, related syllabus topic (feature branch `feature/phase-3-review-and-explanation-audit`)
+- [x] Flag questions missing / placeholder explanations (read-only audit report + in-UI “Needs review” badge)
+- [ ] Retry incorrect, bookmark, revision lists (retry incorrect already existed; bookmarks / custom revision lists deferred — no stub controls)
+- [x] Explanation completeness audit for the full bundled pack (5,664 questions) — see `docs/EXPLANATION_COMPLETENESS_AUDIT.md`
+- [ ] Replace placeholder explanations with verified educational content (content-team task; do not auto-generate as verified)
+- [ ] Incorrect-answer mastery tracking and automatic revision queue
+- [ ] Custom revision collections
 
 ## Phase 10 — Data Model, Sync & QA
 
@@ -116,5 +120,11 @@ This is a living checklist. Work proceeds incrementally on the existing reposito
 - **Analytics + History** shipped on shared Drift attempt data (no fabricated stats).
   - Entry: Syllabus coverage → Analytics / History / Weak areas.
   - Review past sessions; retry incorrect topics.
+- **Phase 9 (partial) on `feature/phase-3-review-and-explanation-audit`:**
+  - Read-only explanation audit: 145 Verified · 5,519 Needs review · 0 Missing · 0 Conflicting.
+  - Richer SessionReviewScreen and practice post-answer / results review (all options, status colours, Needs review badge).
+  - No Drift schema change; no rewrite of `study_repository.dart`.
+  - Bookmarks, custom revision lists, and mastery counters **not** implemented on this branch.
+  - Flutter analyze / unit tests / Android builds **not executed** in the agent environment (no Flutter SDK / build_runner).
 
-Next priority: Phase 9 detailed answer explanations and revision system (and remaining Phase 3 date filters).
+Next priority after merge review: bookmarks + incorrect-answer mastery (new Drift tables), then content-team explanation enrichment.
