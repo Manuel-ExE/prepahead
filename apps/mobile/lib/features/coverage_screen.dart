@@ -6,6 +6,7 @@ import '../data/study_repository.dart';
 import '../data/syllabus.dart';
 import '../models/student_progress.dart';
 import 'practice_session_screen.dart';
+import 'weak_areas_screen.dart';
 
 /// Shows how much of the JAMB syllabus the local question pack covers
 /// and how much of it the student has practised.
@@ -101,9 +102,32 @@ class _CoverageScreenState extends State<CoverageScreen> {
     }
   }
 
+  Future<void> _openWeakAreas() async {
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder:
+            (_) => WeakAreasScreen(
+              repository: widget.repository,
+              canStartSession: widget.canStartSession,
+            ),
+      ),
+    );
+    if (mounted) {
+      setState(() => _load());
+    }
+  }
+
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('Syllabus coverage')),
+    appBar: AppBar(
+      title: const Text('Syllabus coverage'),
+      actions: [
+        TextButton(
+          onPressed: _openWeakAreas,
+          child: const Text('Weak areas'),
+        ),
+      ],
+    ),
     body: SafeArea(
       child: FutureBuilder<_CoveragePageData>(
         future: _coverage,
@@ -157,6 +181,25 @@ class _CoverageScreenState extends State<CoverageScreen> {
             child: ListView(
               padding: const EdgeInsets.fromLTRB(16, 12, 16, 28),
               children: [
+                Card(
+                  color: AppPalette.blueTint,
+                  child: ListTile(
+                    leading: const Icon(
+                      Icons.trending_down_rounded,
+                      color: AppPalette.orangeInk,
+                    ),
+                    title: const Text(
+                      'Open weak areas',
+                      style: TextStyle(fontWeight: FontWeight.w700),
+                    ),
+                    subtitle: const Text(
+                      'See topics ranked by your real accuracy',
+                    ),
+                    trailing: const Icon(Icons.chevron_right_rounded),
+                    onTap: _openWeakAreas,
+                  ),
+                ),
+                const SizedBox(height: 14),
                 const Text(
                   'Track what feels solid and what still needs a little '
                   'work. Your checklist stays on this device.',
