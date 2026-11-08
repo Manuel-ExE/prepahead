@@ -8,7 +8,7 @@ void main() {
         explanation: 'Answer verified from the question and options.',
         correctOptionId: 'A',
         optionIds: const ['A', 'B', 'C', 'D'],
- coll      );
+      );
       expect(status, ExplanationStatus.needsReview);
     });
 
