@@ -8,7 +8,7 @@ void main() {
         explanation: 'Answer verified from the question and options.',
         correctOptionId: 'A',
         optionIds: const ['A', 'B', 'C', 'D'],
-      );
+ coll      );
       expect(status, ExplanationStatus.needsReview);
     });
 
@@ -30,14 +30,14 @@ void main() {
       expect(status, ExplanationStatus.conflicting);
     });
 
-    test('accepts substantive non-placeholder text as verified', () {
+    test('accepts substantive non-placeholder text as substantive', () {
       final status = classifyExplanation(
         explanation:
             'Bacteria are prokaryotes because their DNA is not enclosed by a nuclear membrane.',
         correctOptionId: 'B',
         optionIds: const ['A', 'B', 'C', 'D'],
       );
-      expect(status, ExplanationStatus.verified);
+      expect(status, ExplanationStatus.substantive);
     });
 
     test('short non-placeholder still needs review', () {
@@ -47,6 +47,18 @@ void main() {
         optionIds: const ['A', 'B', 'C', 'D'],
       );
       expect(status, ExplanationStatus.needsReview);
+    });
+
+    test('label for substantive does not claim verified educational accuracy', () {
+      expect(
+        ExplanationStatus.substantive.label,
+        'Substantive – requires validation',
+      );
+      expect(
+        ExplanationStatus.substantive.detail.toLowerCase().contains('not been checked') ||
+            ExplanationStatus.substantive.detail.toLowerCase().contains('provisional'),
+        isTrue,
+      );
     });
   });
 }

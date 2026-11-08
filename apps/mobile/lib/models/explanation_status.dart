@@ -1,8 +1,13 @@
 /// Read-only classification of a question's explanation quality.
 /// Does not invent or rewrite educational content.
+///
+/// Important: [ExplanationStatus.substantive] only means non-placeholder text
+/// of reasonable length is present. It is **not** a claim of educational
+/// accuracy. Reserve true "verified" status for human / source-checked content.
 enum ExplanationStatus {
   /// Non-placeholder text of reasonable length is present.
-  verified,
+  /// Still requires subject-matter validation before teaching use.
+  substantive,
 
   /// Placeholder, generic, or too short to be educationally useful.
   needsReview,
@@ -16,15 +21,15 @@ enum ExplanationStatus {
 
 extension ExplanationStatusLabels on ExplanationStatus {
   String get label => switch (this) {
-    ExplanationStatus.verified => 'Explanation available',
+    ExplanationStatus.substantive => 'Substantive – requires validation',
     ExplanationStatus.needsReview => 'Needs review',
     ExplanationStatus.missing => 'Missing explanation',
     ExplanationStatus.conflicting => 'Conflicting answer data',
   };
 
   String get detail => switch (this) {
-    ExplanationStatus.verified =>
-      'This explanation came with the question pack.',
+    ExplanationStatus.substantive =>
+      'This explanation has real text from the pack, but it has not been checked against reliable educational sources. Treat it as provisional until reviewed.',
     ExplanationStatus.needsReview =>
       'The pack explanation is a placeholder or too brief. Content team review is needed before treating it as teaching material.',
     ExplanationStatus.missing =>
@@ -58,5 +63,5 @@ ExplanationStatus classifyExplanation({
     if (lower.contains(p)) return ExplanationStatus.needsReview;
   }
   if (exp.length < 40) return ExplanationStatus.needsReview;
-  return ExplanationStatus.verified;
+  return ExplanationStatus.substantive;
 }
