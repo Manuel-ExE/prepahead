@@ -13,8 +13,10 @@ import 'data/firebase_backend_config.dart';
 import 'data/firestore_leaderboard_service.dart';
 import 'data/question_pack_validator.dart';
 import 'data/study_repository.dart';
+import 'models/onboarding.dart';
 import 'features/auth_screen.dart';
 import 'features/home_screen.dart';
+import 'features/onboarding_screen.dart';
 import 'features/welcome_screen.dart';
 
 void main() {
@@ -209,6 +211,7 @@ class PrepAheadRoot extends StatefulWidget {
 class _PrepAheadRootState extends State<PrepAheadRoot> {
   late Future<void> _questionPackStartup;
   late Future<bool> _welcomeCompleted;
+  late Future<bool> _onboardingCompleted;
   bool _savingWelcome = false;
   StreamSubscription<User?>? _authSubscription;
 
@@ -217,6 +220,7 @@ class _PrepAheadRootState extends State<PrepAheadRoot> {
     super.initState();
     _questionPackStartup = widget.questionPackStartup ?? Future<void>.value();
     _welcomeCompleted = widget.repository.hasCompletedWelcome();
+    _onboardingCompleted = widget.repository.hasCompletedOnboarding();
     _watchAuthentication(widget.leaderboardService);
   }
 
@@ -261,6 +265,26 @@ class _PrepAheadRootState extends State<PrepAheadRoot> {
     }
   }
 
+  Future<void> _completeOnboarding(OnboardingPreferences prefs) async {
+    setState(() => _savingWelcome = true);
+    try {
+      await widget.repository.saveOnboardingPreferences(prefs);
+      if (mounted) {
+        setState(() {
+          _onboardingCompleted = Future<bool>.value(true);
+        });
+      }
+    } catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Could not save your choices: $error')),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _savingWelcome = false);
+    }
+  }
+
   @override
   Widget build(BuildContext context) => FutureBuilder<void>(
     future: _questionPackStartup,
@@ -291,9 +315,27 @@ class _PrepAheadRootState extends State<PrepAheadRoot> {
             return const _StartupLoadingScreen();
           }
           if (snapshot.data!) {
-            return PrepAheadHome(
-              repository: widget.repository,
-              leaderboardService: widget.leaderboardService,
+            return FutureBuilder<bool>(
+              future: _onboardingCompleted,
+              builder: (context, onboardingSnapshot) {
+                if (onboardingSnapshot.hasError) {
+                  return StartupErrorApp(
+                    message:
+                        'PrepAhead could not open local settings. '
+                        '${onboardingSnapshot.error}',
+                  );
+                }
+                if (!onboardingSnapshot.hasData) {
+                  return const _StartupLoadingScreen();
+                }
+                if (onboardingSnapshot.data!) {
+                  return PrepAheadHome(
+                    repository: widget.repository,
+                    leaderboardService: widget.leaderboardService,
+                  );
+                }
+                return OnboardingScreen(onComplete: _completeOnboarding);
+              },
             );
           }
           return WelcomeScreen(onContinue: _savingWelcome ? null : _continue);
