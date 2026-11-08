@@ -41,6 +41,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   void initState() {
     super.initState();
     final initial = widget.initial;
+    _scoreController.text = "280";
     if (initial == null) return;
     _department = departmentByName(initial.department);
     _institution = initial.institution;
@@ -194,7 +195,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
       Text(
-        'Which department do you belong to?',
+        'Which department do you belong to',
         style: Theme.of(context).textTheme.headlineMedium,
       ),
       const SizedBox(height: 8),
@@ -230,7 +231,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
       Text(
-        'Which university or polytechnic are you planning on going to?',
+        'Which university or Polytechnic are you planning on going to',
         style: Theme.of(context).textTheme.headlineMedium,
       ),
       const SizedBox(height: 8),
@@ -265,7 +266,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
       Text(
-        'How many marks do you want to score in JAMB?',
+        'How many marks do you want to score in JAMB',
         style: Theme.of(context).textTheme.headlineMedium,
       ),
       const SizedBox(height: 8),
@@ -274,6 +275,49 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         style: TextStyle(color: AppPalette.mutedInk),
       ),
       const SizedBox(height: 18),
+      Container(
+        width: double.infinity,
+        padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 16),
+        decoration: BoxDecoration(
+          color: AppPalette.primaryBlue.withOpacity(0.08),
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: AppPalette.primaryBlue.withOpacity(0.2)),
+        ),
+        child: Column(
+          children: [
+            Text(
+              '${_parsedScore ?? 280}',
+              style: const TextStyle(
+                fontSize: 44,
+                fontWeight: FontWeight.bold,
+                color: AppPalette.primaryBlue,
+              ),
+            ),
+            const Text(
+              'Target UTME score (0–400)',
+              style: TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.w600,
+                color: AppPalette.ink,
+              ),
+            ),
+          ],
+        ),
+      ),
+      const SizedBox(height: 16),
+      Slider(
+        value: ((_parsedScore ?? 280).clamp(100, 400)).toDouble(),
+        min: 100,
+        max: 400,
+        divisions: 60,
+        label: '${_parsedScore ?? 280}',
+        activeColor: AppPalette.primaryBlue,
+        onChanged: (val) {
+          setState(() {
+            _scoreController.text = val.round().toString();
+          });
+        },
+      ),
       TextField(
         controller: _scoreController,
         keyboardType: TextInputType.number,
@@ -283,7 +327,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         ],
         decoration: const InputDecoration(
           prefixIcon: Icon(Icons.bolt_rounded),
-          labelText: 'Target UTME score',
+          labelText: 'Or type custom target score',
           hintText: 'e.g. 280',
           helperText: 'JAMB UTME score range: 0–400',
         ),
@@ -296,7 +340,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
       Text(
-        'What do you want to study?',
+        'What do you want to study',
         style: Theme.of(context).textTheme.headlineMedium,
       ),
       const SizedBox(height: 8),

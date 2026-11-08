@@ -276,6 +276,7 @@ class _PrepAheadRootState extends State<PrepAheadRoot> {
   Future<void> _completeOnboarding(OnboardingPreferences prefs) async {
     setState(() => _saving = true);
     try {
+      await widget.repository.completeWelcome();
       await widget.repository.saveOnboardingPreferences(prefs);
       await widget.repository.saveStudentGoals(
         StudentGoals(
@@ -320,9 +321,7 @@ class _PrepAheadRootState extends State<PrepAheadRoot> {
           return const _StartupLoadingScreen();
         }
         final gates = snapshot.data!;
-        if (!gates.welcome) {
-          return WelcomeScreen(onContinue: _saving ? null : _continueWelcome);
-        }
+        // Show the 4 first-launch questions immediately on fresh install:
         if (!gates.onboarding) {
           return OnboardingScreen(onComplete: _completeOnboarding);
         }
