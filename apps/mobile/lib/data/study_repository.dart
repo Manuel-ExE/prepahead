@@ -1225,6 +1225,8 @@ class StudyRepository {
     SessionMode mode = SessionMode.practice,
     Duration? timeLimit,
     PomodoroPreset? pomodoroPreset,
+    int? pomodoroFocusSeconds,
+    int? pomodoroBreakSeconds,
   }) async {
     if (subjectQuotas != null) {
       if (questionLimit != null ||
@@ -1266,7 +1268,21 @@ class StudyRepository {
         'Practice sessions cannot have a time limit.',
       );
     }
-    if (pomodoroPreset != null && mode != SessionMode.practice) {
+    final hasCustomPomodoro =
+        pomodoroFocusSeconds != null || pomodoroBreakSeconds != null;
+    if (hasCustomPomodoro &&
+        (pomodoroFocusSeconds == null ||
+            pomodoroBreakSeconds == null ||
+            pomodoroFocusSeconds <= 0 ||
+            pomodoroBreakSeconds <= 0)) {
+      throw ArgumentError.value(
+        pomodoroFocusSeconds ?? pomodoroBreakSeconds,
+        'pomodoroFocusSeconds',
+        'Custom Pomodoro needs positive focus and break seconds.',
+      );
+    }
+    if ((pomodoroPreset != null || hasCustomPomodoro) &&
+        mode != SessionMode.practice) {
       throw ArgumentError.value(
         pomodoroPreset,
         'pomodoroPreset',
@@ -1339,12 +1355,14 @@ class StudyRepository {
 
     final id = _uuid.v4();
     final now = DateTime.now().millisecondsSinceEpoch;
+    final effectiveFocusSeconds =
+        pomodoroFocusSeconds ?? pomodoroPreset?.focusSeconds;
     final deadlineAtMs =
         timeLimit != null
             ? now + timeLimit.inMilliseconds
-            : pomodoroPreset == null
+            : effectiveFocusSeconds == null
             ? null
-            : now + pomodoroPreset.focusSeconds * 1000;
+            : now + effectiveFocusSeconds * 1000;
     await database.transaction(() async {
       final activeSession =
           await (database.select(database.studySessions)
@@ -1365,10 +1383,16 @@ class StudyRepository {
               updatedAtMs: now,
               mode: Value(mode.name),
               deadlineAtMs: Value(deadlineAtMs),
-              pomodoroFocusSeconds: Value(pomodoroPreset?.focusSeconds),
-              pomodoroBreakSeconds: Value(pomodoroPreset?.breakSeconds),
+              pomodoroFocusSeconds: Value(
+                pomodoroFocusSeconds ?? pomodoroPreset?.focusSeconds,
+              ),
+              pomodoroBreakSeconds: Value(
+                pomodoroBreakSeconds ?? pomodoroPreset?.breakSeconds,
+              ),
               pomodoroPhase: Value(
-                pomodoroPreset == null ? null : PomodoroPhase.focus.name,
+                effectiveFocusSeconds == null
+                    ? null
+                    : PomodoroPhase.focus.name,
               ),
             ),
           );
