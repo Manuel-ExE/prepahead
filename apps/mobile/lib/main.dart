@@ -16,12 +16,14 @@ import 'data/study_repository.dart';
 import 'models/onboarding.dart';
 import 'models/student_progress.dart';
 import 'features/auth_screen.dart';
-import 'features/home_screen.dart';
+import 'data/notification_service.dart';
+import 'features/main_shell.dart';
 import 'features/onboarding_screen.dart';
 import 'features/welcome_screen.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
+  unawaited(NotificationService.instance.initialize());
   final database = AppDatabase();
   final repository = StudyRepository(database);
   // Pack import must never block first paint; warm launches skip work entirely.
@@ -340,7 +342,7 @@ class _PrepAheadRootState extends State<PrepAheadRoot> {
                 message: 'Preparing your question bank…',
               );
             }
-            return PrepAheadHome(
+            return MainShell(
               repository: widget.repository,
               leaderboardService: widget.leaderboardService,
             );
