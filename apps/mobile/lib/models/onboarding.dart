@@ -104,30 +104,15 @@ const List<OnboardingDepartment> onboardingDepartments = [
     courses: [
       OnboardingCourse(
         name: 'Law',
-        subjectIds: [
-          'use-of-english',
-          'literature',
-          'government',
-          'history',
-        ],
+        subjectIds: ['use-of-english', 'literature', 'government', 'history'],
       ),
       OnboardingCourse(
         name: 'Mass Communication',
-        subjectIds: [
-          'use-of-english',
-          'literature',
-          'government',
-          'history',
-        ],
+        subjectIds: ['use-of-english', 'literature', 'government', 'history'],
       ),
       OnboardingCourse(
         name: 'English Language',
-        subjectIds: [
-          'use-of-english',
-          'literature',
-          'government',
-          'history',
-        ],
+        subjectIds: ['use-of-english', 'literature', 'government', 'history'],
       ),
     ],
   ),
@@ -147,21 +132,11 @@ const List<OnboardingDepartment> onboardingDepartments = [
       ),
       OnboardingCourse(
         name: 'Accounting',
-        subjectIds: [
-          'use-of-english',
-          'mathematics',
-          'economics',
-          'commerce',
-        ],
+        subjectIds: ['use-of-english', 'mathematics', 'economics', 'commerce'],
       ),
       OnboardingCourse(
         name: 'Political Science',
-        subjectIds: [
-          'use-of-english',
-          'government',
-          'history',
-          'economics',
-        ],
+        subjectIds: ['use-of-english', 'government', 'history', 'economics'],
       ),
     ],
   ),
@@ -172,12 +147,7 @@ const List<OnboardingDepartment> onboardingDepartments = [
     courses: [
       OnboardingCourse(
         name: 'Business Administration',
-        subjectIds: [
-          'use-of-english',
-          'mathematics',
-          'economics',
-          'commerce',
-        ],
+        subjectIds: ['use-of-english', 'mathematics', 'economics', 'commerce'],
       ),
       OnboardingCourse(
         name: 'Public Administration',
@@ -197,12 +167,7 @@ const List<OnboardingDepartment> onboardingDepartments = [
     courses: [
       OnboardingCourse(
         name: 'Law (LLB)',
-        subjectIds: [
-          'use-of-english',
-          'literature',
-          'government',
-          'history',
-        ],
+        subjectIds: ['use-of-english', 'literature', 'government', 'history'],
       ),
     ],
   ),
@@ -217,12 +182,7 @@ const List<OnboardingDepartment> onboardingDepartments = [
       ),
       OnboardingCourse(
         name: 'Education (Arts)',
-        subjectIds: [
-          'use-of-english',
-          'literature',
-          'government',
-          'history',
-        ],
+        subjectIds: ['use-of-english', 'literature', 'government', 'history'],
       ),
     ],
   ),
