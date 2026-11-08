@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../app_palette.dart';
 import '../data/study_repository.dart';
+import '../models/explanation_status.dart';
 import '../models/study_models.dart';
 import 'assessment_analytics_panel.dart';
 
@@ -238,9 +239,6 @@ class _PracticeSessionScreenState extends State<PracticeSessionScreen>
         final index = session.currentIndex;
         final question = session.questions[index];
         final selected = session.answers[question.id];
-        final correctOption = question.options.firstWhere(
-          (option) => option.id == question.correctOptionId,
-        );
         final answered =
             session.answers.values.where((answer) => answer != null).length;
         final progress = (index + 1) / session.questions.length;
@@ -372,55 +370,9 @@ class _PracticeSessionScreenState extends State<PracticeSessionScreen>
                   ),
                   if (selected != null) ...[
                     const SizedBox(height: 6),
-                    Container(
-                      padding: const EdgeInsets.all(15),
-                      decoration: BoxDecoration(
-                        color:
-                            selected == question.correctOptionId
-                                ? AppPalette.oliveTint
-                                : AppPalette.orangeTint,
-                        borderRadius: BorderRadius.circular(16),
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            selected == question.correctOptionId
-                                ? 'That’s right · why it works'
-                                : 'Not quite · let’s learn it',
-                            style: TextStyle(
-                              fontWeight: FontWeight.w700,
-                              color:
-                                  selected == question.correctOptionId
-                                      ? AppPalette.oliveInk
-                                      : AppPalette.orangeInk,
-                            ),
-                          ),
-                          if (selected != question.correctOptionId) ...[
-                            const SizedBox(height: 5),
-                            Text(
-                              'Correct answer: ${correctOption.id} · ${correctOption.text}',
-                              style: const TextStyle(
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                          ],
-                          const SizedBox(height: 5),
-                          Text(
-                            question.explanation,
-                            style: const TextStyle(height: 1.4),
-                          ),
-                          const SizedBox(height: 8),
-                          const Text(
-                            'Quick recall: explain the idea in your own words before moving on.',
-                            style: TextStyle(
-                              fontSize: 12,
-                              fontStyle: FontStyle.italic,
-                              color: AppPalette.mutedInk,
-                            ),
-                          ),
-                        ],
-                      ),
+                    _AnswerFeedbackPanel(
+                      question: question,
+                      selectedOptionId: selected,
                     ),
                   ],
                 ],
@@ -533,53 +485,24 @@ class _PomodoroBanner extends StatelessWidget {
                         ? 'Break time · $completedBlocks focus blocks complete'
                         : 'Focus block ${completedBlocks + 1}',
                     style: TextStyle(
-                      fontWeight: FontWeight.w800,
+                      fontWeight: FontWeight.w700,
                       color: color,
-                      fontSize: 12,
                     ),
                   ),
                   Text(
-                    onBreak
-                        ? 'Questions pause while you reset. Your answers are saved.'
-                        : 'Stay with your practice; the timer keeps running in the background.',
-                    style: const TextStyle(
-                      color: AppPalette.mutedInk,
-                      fontSize: 10,
-                    ),
+                    '${minutes.toString().padLeft(2, '0')}:${seconds.toString().padLeft(2, '0')} remaining',
+                    style: TextStyle(color: color, fontSize: 13),
                   ),
                   if (error != null)
-                    Text(
-                      error!,
-                      style: const TextStyle(
-                        color: AppPalette.orangeInk,
-                        fontSize: 10,
-                      ),
-                    ),
-                  if (onSkipBreak != null)
-                    TextButton(
-                      onPressed: busy ? null : onSkipBreak,
-                      style: TextButton.styleFrom(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 12,
-                          vertical: 12,
-                        ),
-                        minimumSize: const Size(48, 48),
-                        tapTargetSize: MaterialTapTargetSize.padded,
-                      ),
-                      child: const Text('Skip break and focus'),
-                    ),
+                    Text(error!, style: const TextStyle(fontSize: 12, color: AppPalette.orangeInk)),
                 ],
               ),
             ),
-            const SizedBox(width: 8),
-            Text(
-              '$minutes:${seconds.toString().padLeft(2, '0')}',
-              style: TextStyle(
-                color: color,
-                fontSize: 21,
-                fontWeight: FontWeight.w900,
+            if (onSkipBreak != null)
+              TextButton(
+                onPressed: busy ? null : onSkipBreak,
+                child: const Text('Skip break'),
               ),
-            ),
           ],
         ),
       ),
@@ -589,69 +512,50 @@ class _PomodoroBanner extends StatelessWidget {
 
 class PracticeResultsScreen extends StatelessWidget {
   const PracticeResultsScreen({super.key, required this.session});
+
   final SessionSnapshot session;
 
   @override
   Widget build(BuildContext context) {
     final score = calculateScore(session.questions, session.answers);
     return Scaffold(
-      appBar: AppBar(title: const Text('Practice review')),
+      appBar: AppBar(title: const Text('Practice results')),
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
+        padding: const EdgeInsets.fromLTRB(16, 12, 16, 28),
         children: [
           Card(
+            color: AppPalette.blueTint,
             child: Padding(
-              padding: const EdgeInsets.all(22),
+              padding: const EdgeInsets.all(16),
               child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text(
-                    'Session complete',
-                    style: TextStyle(fontWeight: FontWeight.w700, fontSize: 19),
-                  ),
-                  const SizedBox(height: 8),
                   Text(
-                    '${score.correct} / ${score.total}',
+                    '${score.percentage.toStringAsFixed(0)}%',
                     style: const TextStyle(
-                      fontSize: 42,
-                      fontWeight: FontWeight.w800,
-                      color: AppPalette.oliveInk,
+                      fontSize: 40,
+                      fontWeight: FontWeight.w900,
+                      letterSpacing: -1,
                     ),
                   ),
                   Text(
-                    '${score.percentage.toStringAsFixed(0)}% · ${score.incorrect} incorrect · ${score.unanswered} unanswered',
-                    textAlign: TextAlign.center,
+                    '${score.correct} correct · ${score.incorrect} incorrect · '
+                    '${score.unanswered} unanswered · ${score.total} total',
                     style: const TextStyle(color: AppPalette.mutedInk),
-                  ),
-                  if (session.pomodoroFocusSeconds != null) ...[
-                    const SizedBox(height: 6),
-                    Text(
-                      '${session.pomodoroCyclesCompleted} Pomodoro focus blocks completed',
-                      textAlign: TextAlign.center,
-                      style: const TextStyle(
-                        fontSize: 12,
-                        color: AppPalette.mutedInk,
-                      ),
-                    ),
-                  ],
-                  const SizedBox(height: 10),
-                  const Text(
-                    'Practice result only — not an official JAMB score.',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(fontSize: 12, color: AppPalette.mutedInk),
                   ),
                 ],
               ),
             ),
           ),
-          const SizedBox(height: 18),
+          const SizedBox(height: 12),
           AssessmentAnalyticsPanel(
             questions: session.questions,
             answers: session.answers,
           ),
           const SizedBox(height: 18),
           const Text(
-            'Review answers',
-            style: TextStyle(fontSize: 19, fontWeight: FontWeight.w700),
+            'Review',
+            style: TextStyle(fontWeight: FontWeight.w800, fontSize: 16),
           ),
           const SizedBox(height: 8),
           for (var i = 0; i < session.questions.length; i++)
@@ -684,7 +588,16 @@ class _ReviewQuestion extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final correct = selectedOptionId == question.correctOptionId;
+    final isCorrect =
+        selectedOptionId != null &&
+        selectedOptionId == question.correctOptionId;
+    final unanswered = selectedOptionId == null;
+    final status = classifyExplanation(
+      explanation: question.explanation,
+      correctOptionId: question.correctOptionId,
+      optionIds: question.options.map((o) => o.id),
+    );
+
     return Card(
       margin: const EdgeInsets.symmetric(vertical: 5),
       child: Padding(
@@ -698,24 +611,213 @@ class _ReviewQuestion extends StatelessWidget {
             ),
             const SizedBox(height: 8),
             Text(
-              selectedOptionId == null
+              unanswered
                   ? 'Not answered'
-                  : correct
-                  ? 'Your answer is correct'
-                  : 'Your answer: $selectedOptionId · Correct answer: ${question.correctOptionId}',
+                  : isCorrect
+                  ? 'Correct'
+                  : 'Incorrect',
               style: TextStyle(
-                color: correct ? AppPalette.oliveInk : AppPalette.orangeInk,
-                fontWeight: FontWeight.w600,
+                color:
+                    unanswered
+                        ? AppPalette.mutedInk
+                        : isCorrect
+                        ? AppPalette.oliveInk
+                        : AppPalette.orangeInk,
+                fontWeight: FontWeight.w700,
                 fontSize: 13,
+              ),
+            ),
+            const SizedBox(height: 8),
+            for (final option in question.options)
+              _ReviewOptionRow(
+                option: option,
+                selectedId: selectedOptionId,
+                correctId: question.correctOptionId,
+              ),
+            const SizedBox(height: 8),
+            Text(
+              question.explanation.trim().isEmpty
+                  ? status.detail
+                  : question.explanation,
+              style: TextStyle(
+                height: 1.4,
+                color:
+                    status == ExplanationStatus.needsReview
+                        ? AppPalette.mutedInk
+                        : AppPalette.ink,
+                fontStyle:
+                    status == ExplanationStatus.needsReview
+                        ? FontStyle.italic
+                        : FontStyle.normal,
               ),
             ),
             const SizedBox(height: 6),
             Text(
-              question.explanation,
-              style: const TextStyle(height: 1.4, color: AppPalette.mutedInk),
+              status.label,
+              style: const TextStyle(
+                fontSize: 11,
+                fontWeight: FontWeight.w700,
+                color: AppPalette.mutedInk,
+              ),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              '${displaySubjectName(question.subjectId)} · ${question.topic}',
+              style: const TextStyle(fontSize: 11, color: AppPalette.mutedInk),
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+class _ReviewOptionRow extends StatelessWidget {
+  const _ReviewOptionRow({
+    required this.option,
+    required this.selectedId,
+    required this.correctId,
+  });
+
+  final QuestionOption option;
+  final String? selectedId;
+  final String correctId;
+
+  @override
+  Widget build(BuildContext context) {
+    final isCorrect = option.id == correctId;
+    final isSelected = option.id == selectedId;
+    Color? bg;
+    if (isCorrect) {
+      bg = AppPalette.oliveTint;
+    } else if (isSelected) {
+      bg = AppPalette.orangeTint;
+    }
+    return Container(
+      margin: const EdgeInsets.only(bottom: 4),
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+      decoration: BoxDecoration(
+        color: bg,
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(
+          color:
+              isCorrect
+                  ? AppPalette.oliveInk
+                  : isSelected
+                  ? AppPalette.orangeInk
+                  : AppPalette.outline,
+        ),
+      ),
+      child: Row(
+        children: [
+          Text(
+            '${option.id}.',
+            style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 12),
+          ),
+          const SizedBox(width: 6),
+          Expanded(
+            child: Text(option.text, style: const TextStyle(fontSize: 13)),
+          ),
+          if (isCorrect)
+            const Icon(Icons.check_circle_rounded, size: 16, color: AppPalette.oliveInk)
+          else if (isSelected)
+            const Icon(Icons.cancel_rounded, size: 16, color: AppPalette.orangeInk),
+        ],
+      ),
+    );
+  }
+}
+
+/// Immediate post-answer panel shown during practice.
+class _AnswerFeedbackPanel extends StatelessWidget {
+  const _AnswerFeedbackPanel({
+    required this.question,
+    required this.selectedOptionId,
+  });
+
+  final StudyQuestion question;
+  final String selectedOptionId;
+
+  @override
+  Widget build(BuildContext context) {
+    final isCorrect = selectedOptionId == question.correctOptionId;
+    final status = classifyExplanation(
+      explanation: question.explanation,
+      correctOptionId: question.correctOptionId,
+      optionIds: question.options.map((o) => o.id),
+    );
+    final correctOption = question.options.firstWhere(
+      (o) => o.id == question.correctOptionId,
+      orElse: () => QuestionOption(id: question.correctOptionId, text: ''),
+    );
+
+    return Container(
+      padding: const EdgeInsets.all(15),
+      decoration: BoxDecoration(
+        color: isCorrect ? AppPalette.oliveTint : AppPalette.orangeTint,
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            isCorrect ? 'That\'s right · why it works' : 'Not quite · let\'s learn it',
+            style: TextStyle(
+              fontWeight: FontWeight.w700,
+              color: isCorrect ? AppPalette.oliveInk : AppPalette.orangeInk,
+            ),
+          ),
+          const SizedBox(height: 8),
+          for (final option in question.options)
+            _ReviewOptionRow(
+              option: option,
+              selectedId: selectedOptionId,
+              correctId: question.correctOptionId,
+            ),
+          if (!isCorrect) ...[
+            const SizedBox(height: 6),
+            Text(
+              'Correct answer: ${correctOption.id} · ${correctOption.text}',
+              style: const TextStyle(fontWeight: FontWeight.w600),
+            ),
+          ],
+          const SizedBox(height: 8),
+          Text(
+            question.explanation.trim().isEmpty
+                ? status.detail
+                : question.explanation,
+            style: TextStyle(
+              height: 1.4,
+              fontStyle:
+                  status == ExplanationStatus.needsReview
+                      ? FontStyle.italic
+                      : FontStyle.normal,
+            ),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            status.label,
+            style: const TextStyle(
+              fontSize: 11,
+              fontWeight: FontWeight.w700,
+              color: AppPalette.mutedInk,
+            ),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            '${displaySubjectName(question.subjectId)} · ${question.topic}',
+            style: const TextStyle(fontSize: 11, color: AppPalette.mutedInk),
+          ),
+          const SizedBox(height: 8),
+          const Text(
+            'Quick recall: explain the idea in your own words before moving on.',
+            style: TextStyle(
+              fontSize: 12,
+              fontStyle: FontStyle.italic,
+              color: AppPalette.mutedInk,
+            ),
+          ),
+        ],
       ),
     );
   }
