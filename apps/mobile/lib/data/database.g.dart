@@ -1971,6 +1971,283 @@ class SessionAnswersCompanion extends UpdateCompanion<SessionAnswer> {
   }
 }
 
+class $SessionFlagsTable extends SessionFlags
+    with TableInfo<$SessionFlagsTable, SessionFlag> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $SessionFlagsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _sessionIdMeta = const VerificationMeta(
+    'sessionId',
+  );
+  @override
+  late final GeneratedColumn<String> sessionId = GeneratedColumn<String>(
+    'session_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _questionIdMeta = const VerificationMeta(
+    'questionId',
+  );
+  @override
+  late final GeneratedColumn<String> questionId = GeneratedColumn<String>(
+    'question_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _updatedAtMsMeta = const VerificationMeta(
+    'updatedAtMs',
+  );
+  @override
+  late final GeneratedColumn<int> updatedAtMs = GeneratedColumn<int>(
+    'updated_at_ms',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [sessionId, questionId, updatedAtMs];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'session_flags';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<SessionFlag> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('session_id')) {
+      context.handle(
+        _sessionIdMeta,
+        sessionId.isAcceptableOrUnknown(data['session_id']!, _sessionIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_sessionIdMeta);
+    }
+    if (data.containsKey('question_id')) {
+      context.handle(
+        _questionIdMeta,
+        questionId.isAcceptableOrUnknown(data['question_id']!, _questionIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_questionIdMeta);
+    }
+    if (data.containsKey('updated_at_ms')) {
+      context.handle(
+        _updatedAtMsMeta,
+        updatedAtMs.isAcceptableOrUnknown(
+          data['updated_at_ms']!,
+          _updatedAtMsMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMsMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {sessionId, questionId};
+  @override
+  SessionFlag map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return SessionFlag(
+      sessionId:
+          attachedDatabase.typeMapping.read(
+            DriftSqlType.string,
+            data['${effectivePrefix}session_id'],
+          )!,
+      questionId:
+          attachedDatabase.typeMapping.read(
+            DriftSqlType.string,
+            data['${effectivePrefix}question_id'],
+          )!,
+      updatedAtMs:
+          attachedDatabase.typeMapping.read(
+            DriftSqlType.int,
+            data['${effectivePrefix}updated_at_ms'],
+          )!,
+    );
+  }
+
+  @override
+  $SessionFlagsTable createAlias(String alias) {
+    return $SessionFlagsTable(attachedDatabase, alias);
+  }
+}
+
+class SessionFlag extends DataClass implements Insertable<SessionFlag> {
+  final String sessionId;
+  final String questionId;
+  final int updatedAtMs;
+  const SessionFlag({
+    required this.sessionId,
+    required this.questionId,
+    required this.updatedAtMs,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['session_id'] = Variable<String>(sessionId);
+    map['question_id'] = Variable<String>(questionId);
+    map['updated_at_ms'] = Variable<int>(updatedAtMs);
+    return map;
+  }
+
+  SessionFlagsCompanion toCompanion(bool nullToAbsent) {
+    return SessionFlagsCompanion(
+      sessionId: Value(sessionId),
+      questionId: Value(questionId),
+      updatedAtMs: Value(updatedAtMs),
+    );
+  }
+
+  factory SessionFlag.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return SessionFlag(
+      sessionId: serializer.fromJson<String>(json['sessionId']),
+      questionId: serializer.fromJson<String>(json['questionId']),
+      updatedAtMs: serializer.fromJson<int>(json['updatedAtMs']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'sessionId': serializer.toJson<String>(sessionId),
+      'questionId': serializer.toJson<String>(questionId),
+      'updatedAtMs': serializer.toJson<int>(updatedAtMs),
+    };
+  }
+
+  SessionFlag copyWith({
+    String? sessionId,
+    String? questionId,
+    int? updatedAtMs,
+  }) => SessionFlag(
+    sessionId: sessionId ?? this.sessionId,
+    questionId: questionId ?? this.questionId,
+    updatedAtMs: updatedAtMs ?? this.updatedAtMs,
+  );
+  SessionFlag copyWithCompanion(SessionFlagsCompanion data) {
+    return SessionFlag(
+      sessionId: data.sessionId.present ? data.sessionId.value : this.sessionId,
+      questionId:
+          data.questionId.present ? data.questionId.value : this.questionId,
+      updatedAtMs:
+          data.updatedAtMs.present ? data.updatedAtMs.value : this.updatedAtMs,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SessionFlag(')
+          ..write('sessionId: $sessionId, ')
+          ..write('questionId: $questionId, ')
+          ..write('updatedAtMs: $updatedAtMs')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(sessionId, questionId, updatedAtMs);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is SessionFlag &&
+          other.sessionId == this.sessionId &&
+          other.questionId == this.questionId &&
+          other.updatedAtMs == this.updatedAtMs);
+}
+
+class SessionFlagsCompanion extends UpdateCompanion<SessionFlag> {
+  final Value<String> sessionId;
+  final Value<String> questionId;
+  final Value<int> updatedAtMs;
+  final Value<int> rowid;
+  const SessionFlagsCompanion({
+    this.sessionId = const Value.absent(),
+    this.questionId = const Value.absent(),
+    this.updatedAtMs = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  SessionFlagsCompanion.insert({
+    required String sessionId,
+    required String questionId,
+    required int updatedAtMs,
+    this.rowid = const Value.absent(),
+  }) : sessionId = Value(sessionId),
+       questionId = Value(questionId),
+       updatedAtMs = Value(updatedAtMs);
+  static Insertable<SessionFlag> custom({
+    Expression<String>? sessionId,
+    Expression<String>? questionId,
+    Expression<int>? updatedAtMs,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (sessionId != null) 'session_id': sessionId,
+      if (questionId != null) 'question_id': questionId,
+      if (updatedAtMs != null) 'updated_at_ms': updatedAtMs,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  SessionFlagsCompanion copyWith({
+    Value<String>? sessionId,
+    Value<String>? questionId,
+    Value<int>? updatedAtMs,
+    Value<int>? rowid,
+  }) {
+    return SessionFlagsCompanion(
+      sessionId: sessionId ?? this.sessionId,
+      questionId: questionId ?? this.questionId,
+      updatedAtMs: updatedAtMs ?? this.updatedAtMs,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (sessionId.present) {
+      map['session_id'] = Variable<String>(sessionId.value);
+    }
+    if (questionId.present) {
+      map['question_id'] = Variable<String>(questionId.value);
+    }
+    if (updatedAtMs.present) {
+      map['updated_at_ms'] = Variable<int>(updatedAtMs.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SessionFlagsCompanion(')
+          ..write('sessionId: $sessionId, ')
+          ..write('questionId: $questionId, ')
+          ..write('updatedAtMs: $updatedAtMs, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 class $AppSettingsTable extends AppSettings
     with TableInfo<$AppSettingsTable, AppSetting> {
   @override
@@ -2190,6 +2467,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     this,
   );
   late final $SessionAnswersTable sessionAnswers = $SessionAnswersTable(this);
+  late final $SessionFlagsTable sessionFlags = $SessionFlagsTable(this);
   late final $AppSettingsTable appSettings = $AppSettingsTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
@@ -2200,6 +2478,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     studySessions,
     sessionQuestions,
     sessionAnswers,
+    sessionFlags,
     appSettings,
   ];
 }
@@ -3235,6 +3514,180 @@ typedef $$SessionAnswersTableProcessedTableManager =
       SessionAnswer,
       PrefetchHooks Function()
     >;
+typedef $$SessionFlagsTableCreateCompanionBuilder =
+    SessionFlagsCompanion Function({
+      required String sessionId,
+      required String questionId,
+      required int updatedAtMs,
+      Value<int> rowid,
+    });
+typedef $$SessionFlagsTableUpdateCompanionBuilder =
+    SessionFlagsCompanion Function({
+      Value<String> sessionId,
+      Value<String> questionId,
+      Value<int> updatedAtMs,
+      Value<int> rowid,
+    });
+
+class $$SessionFlagsTableFilterComposer
+    extends Composer<_$AppDatabase, $SessionFlagsTable> {
+  $$SessionFlagsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get sessionId => $composableBuilder(
+    column: $table.sessionId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get questionId => $composableBuilder(
+    column: $table.questionId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get updatedAtMs => $composableBuilder(
+    column: $table.updatedAtMs,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$SessionFlagsTableOrderingComposer
+    extends Composer<_$AppDatabase, $SessionFlagsTable> {
+  $$SessionFlagsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get sessionId => $composableBuilder(
+    column: $table.sessionId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get questionId => $composableBuilder(
+    column: $table.questionId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get updatedAtMs => $composableBuilder(
+    column: $table.updatedAtMs,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$SessionFlagsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $SessionFlagsTable> {
+  $$SessionFlagsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get sessionId =>
+      $composableBuilder(column: $table.sessionId, builder: (column) => column);
+
+  GeneratedColumn<String> get questionId => $composableBuilder(
+    column: $table.questionId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get updatedAtMs => $composableBuilder(
+    column: $table.updatedAtMs,
+    builder: (column) => column,
+  );
+}
+
+class $$SessionFlagsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $SessionFlagsTable,
+          SessionFlag,
+          $$SessionFlagsTableFilterComposer,
+          $$SessionFlagsTableOrderingComposer,
+          $$SessionFlagsTableAnnotationComposer,
+          $$SessionFlagsTableCreateCompanionBuilder,
+          $$SessionFlagsTableUpdateCompanionBuilder,
+          (
+            SessionFlag,
+            BaseReferences<_$AppDatabase, $SessionFlagsTable, SessionFlag>,
+          ),
+          SessionFlag,
+          PrefetchHooks Function()
+        > {
+  $$SessionFlagsTableTableManager(_$AppDatabase db, $SessionFlagsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer:
+              () => $$SessionFlagsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer:
+              () => $$SessionFlagsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer:
+              () =>
+                  $$SessionFlagsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> sessionId = const Value.absent(),
+                Value<String> questionId = const Value.absent(),
+                Value<int> updatedAtMs = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => SessionFlagsCompanion(
+                sessionId: sessionId,
+                questionId: questionId,
+                updatedAtMs: updatedAtMs,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String sessionId,
+                required String questionId,
+                required int updatedAtMs,
+                Value<int> rowid = const Value.absent(),
+              }) => SessionFlagsCompanion.insert(
+                sessionId: sessionId,
+                questionId: questionId,
+                updatedAtMs: updatedAtMs,
+                rowid: rowid,
+              ),
+          withReferenceMapper:
+              (p0) =>
+                  p0
+                      .map(
+                        (e) => (
+                          e.readTable(table),
+                          BaseReferences(db, table, e),
+                        ),
+                      )
+                      .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$SessionFlagsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $SessionFlagsTable,
+      SessionFlag,
+      $$SessionFlagsTableFilterComposer,
+      $$SessionFlagsTableOrderingComposer,
+      $$SessionFlagsTableAnnotationComposer,
+      $$SessionFlagsTableCreateCompanionBuilder,
+      $$SessionFlagsTableUpdateCompanionBuilder,
+      (
+        SessionFlag,
+        BaseReferences<_$AppDatabase, $SessionFlagsTable, SessionFlag>,
+      ),
+      SessionFlag,
+      PrefetchHooks Function()
+    >;
 typedef $$AppSettingsTableCreateCompanionBuilder =
     AppSettingsCompanion Function({
       required String key,
@@ -3394,6 +3847,8 @@ class $AppDatabaseManager {
       $$SessionQuestionsTableTableManager(_db, _db.sessionQuestions);
   $$SessionAnswersTableTableManager get sessionAnswers =>
       $$SessionAnswersTableTableManager(_db, _db.sessionAnswers);
+  $$SessionFlagsTableTableManager get sessionFlags =>
+      $$SessionFlagsTableTableManager(_db, _db.sessionFlags);
   $$AppSettingsTableTableManager get appSettings =>
       $$AppSettingsTableTableManager(_db, _db.appSettings);
 }
