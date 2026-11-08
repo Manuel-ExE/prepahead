@@ -1,4 +1,5 @@
 import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -68,7 +69,9 @@ class _InstitutionPickerSheetState extends State<InstitutionPickerSheet> {
 
   Future<void> _loadData() async {
     try {
-      final raw = await rootBundle.loadString('assets/institutions_dataset.json');
+      final raw = await rootBundle.loadString(
+        'assets/institutions_dataset.json',
+      );
       final list = (json.decode(raw) as List)
           .map((e) => NigerianInstitution.fromJson(e as Map<String, dynamic>))
           .toList();
@@ -86,7 +89,8 @@ class _InstitutionPickerSheetState extends State<InstitutionPickerSheet> {
     final query = _searchController.text.trim().toLowerCase();
     setState(() {
       _filtered = _all.where((inst) {
-        final matchesQuery = inst.name.toLowerCase().contains(query) ||
+        final matchesQuery =
+            inst.name.toLowerCase().contains(query) ||
             inst.state.toLowerCase().contains(query);
         if (_activeFilter == 'Universities') {
           return matchesQuery && inst.category == 'University';
@@ -139,19 +143,24 @@ class _InstitutionPickerSheetState extends State<InstitutionPickerSheet> {
                     Text(
                       'Select School of Choice',
                       style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                            fontWeight: FontWeight.bold,
-                            color: const Color(0xFF335C4A),
-                          ),
+                        fontWeight: FontWeight.bold,
+                        color: const Color(0xFF335C4A),
+                      ),
                     ),
                     const SizedBox(height: 12),
                     TextField(
                       controller: _searchController,
                       decoration: InputDecoration(
                         hintText: 'Search by institution name or state...',
-                        prefixIcon: const Icon(Icons.search, color: Color(0xFF335C4A)),
+                        prefixIcon: const Icon(
+                          Icons.search,
+                          color: Color(0xFF335C4A),
+                        ),
                         filled: true,
                         fillColor: Colors.white,
-                        contentPadding: const EdgeInsets.symmetric(horizontal: 16),
+                        contentPadding: const EdgeInsets.symmetric(
+                          horizontal: 16,
+                        ),
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(12),
                           borderSide: BorderSide.none,
@@ -160,7 +169,9 @@ class _InstitutionPickerSheetState extends State<InstitutionPickerSheet> {
                     ),
                     const SizedBox(height: 10),
                     Row(
-                      children: ['All', 'Universities', 'Polytechnics'].map((filter) {
+                      children: ['All', 'Universities', 'Polytechnics'].map((
+                        filter,
+                      ) {
                         final isSelected = _activeFilter == filter;
                         return Padding(
                           padding: const EdgeInsets.only(right: 8),
@@ -171,8 +182,12 @@ class _InstitutionPickerSheetState extends State<InstitutionPickerSheet> {
                             selectedColor: const Color(0xFFDEE8E2),
                             checkmarkColor: const Color(0xFF335C4A),
                             labelStyle: TextStyle(
-                              color: isSelected ? const Color(0xFF335C4A) : Colors.black87,
-                              fontWeight: isSelected ? FontWeight.w600 : FontWeight.normal,
+                              color: isSelected
+                                  ? const Color(0xFF335C4A)
+                                  : Colors.black87,
+                              fontWeight: isSelected
+                                  ? FontWeight.w600
+                                  : FontWeight.normal,
                             ),
                           ),
                         );
@@ -186,30 +201,39 @@ class _InstitutionPickerSheetState extends State<InstitutionPickerSheet> {
                 child: _isLoading
                     ? const Center(child: CircularProgressIndicator())
                     : _filtered.isEmpty
-                        ? const Center(child: Text('No institutions found'))
-                        : ListView.separated(
-                            controller: scrollController,
-                            itemCount: _filtered.length,
-                            separatorBuilder: (_, __) => const Divider(height: 1),
-                            itemBuilder: (context, index) {
-                              final inst = _filtered[index];
-                              final isSelected = inst.name == widget.selectedName;
-                              return ListTile(
-                                title: Text(
-                                  inst.name,
-                                  style: TextStyle(
-                                    fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
-                                    color: isSelected ? const Color(0xFF335C4A) : Colors.black87,
-                                  ),
-                                ),
-                                subtitle: Text('${inst.state} State • ${inst.ownership} ${inst.category}'),
-                                trailing: isSelected
-                                    ? const Icon(Icons.check_circle, color: Color(0xFF335C4A))
-                                    : null,
-                                onTap: () => Navigator.of(context).pop(inst),
-                              );
-                            },
-                          ),
+                    ? const Center(child: Text('No institutions found'))
+                    : ListView.separated(
+                        controller: scrollController,
+                        itemCount: _filtered.length,
+                        separatorBuilder: (_, __) => const Divider(height: 1),
+                        itemBuilder: (context, index) {
+                          final inst = _filtered[index];
+                          final isSelected = inst.name == widget.selectedName;
+                          return ListTile(
+                            title: Text(
+                              inst.name,
+                              style: TextStyle(
+                                fontWeight: isSelected
+                                    ? FontWeight.bold
+                                    : FontWeight.w500,
+                                color: isSelected
+                                    ? const Color(0xFF335C4A)
+                                    : Colors.black87,
+                              ),
+                            ),
+                            subtitle: Text(
+                              '${inst.state} State • ${inst.ownership} ${inst.category}',
+                            ),
+                            trailing: isSelected
+                                ? const Icon(
+                                    Icons.check_circle,
+                                    color: Color(0xFF335C4A),
+                                  )
+                                : null,
+                            onTap: () => Navigator.of(context).pop(inst),
+                          );
+                        },
+                      ),
               ),
             ],
           ),

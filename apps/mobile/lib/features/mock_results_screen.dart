@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../app_palette.dart';
 import '../data/study_repository.dart';
 import '../models/study_models.dart';
-import 'assessment_analytics_panel.dart';
+import '../features/assessment_analytics_panel.dart';
 
 class MockResultsScreen extends StatefulWidget {
   const MockResultsScreen({
@@ -56,6 +56,10 @@ class _MockResultsScreenState extends State<MockResultsScreen> {
             return const Center(child: Text('No questions in this exam.'));
           }
           final score = calculateScore(session.questions, session.answers);
+          final subjectScores = calculateSubjectScores(
+            session.questions,
+            session.answers,
+          );
           return ListView(
             padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
             children: [
@@ -116,6 +120,21 @@ class _MockResultsScreenState extends State<MockResultsScreen> {
                   ],
                 ),
               ),
+              if (subjectScores.length > 1) ...[
+                const SizedBox(height: 20),
+                Text(
+                  'Score by subject',
+                  style: Theme.of(
+                    context,
+                  ).textTheme.titleLarge?.copyWith(fontSize: 18),
+                ),
+                const SizedBox(height: 10),
+                for (final entry in subjectScores.entries)
+                  _SubjectScoreRow(
+                    subjectName: displaySubjectName(entry.key),
+                    score: entry.value,
+                  ),
+              ],
               const SizedBox(height: 20),
               AssessmentAnalyticsPanel(
                 questions: session.questions,
@@ -172,6 +191,50 @@ class _ResultChip extends StatelessWidget {
         color: Colors.white,
         fontWeight: FontWeight.w600,
         fontSize: 12,
+      ),
+    ),
+  );
+}
+
+class _SubjectScoreRow extends StatelessWidget {
+  const _SubjectScoreRow({required this.subjectName, required this.score});
+
+  final String subjectName;
+  final StudyScore score;
+
+  @override
+  Widget build(BuildContext context) => Card(
+    margin: const EdgeInsets.symmetric(vertical: 5),
+    child: Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 12),
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(
+              subjectName,
+              style: const TextStyle(fontWeight: FontWeight.w600),
+            ),
+          ),
+          Text(
+            '${score.correct}/${score.total}',
+            style: const TextStyle(fontWeight: FontWeight.w700),
+          ),
+          const SizedBox(width: 10),
+          SizedBox(
+            width: 44,
+            child: Text(
+              '${score.percentage.toStringAsFixed(0)}%',
+              textAlign: TextAlign.end,
+              style: TextStyle(
+                fontWeight: FontWeight.w700,
+                color:
+                    score.percentage >= 50
+                        ? AppPalette.oliveInk
+                        : AppPalette.orangeInk,
+              ),
+            ),
+          ),
+        ],
       ),
     ),
   );

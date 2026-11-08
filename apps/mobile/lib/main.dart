@@ -32,13 +32,15 @@ void main() {
 
 /// Loads the bundled question pack on a background isolate so low-end devices
 /// never jank or block first paint while the asset is parsed. Warm launches
-/// with an unchanged pack skip parsing and the bulk SQLite import entirely.
+/// still avoid the bulk SQLite import when the pack is unchanged, while the
+/// repository verifies that all bundled question IDs are present.
 Future<void> _syncQuestionPack(StudyRepository repository) async {
   final source = await rootBundle.loadString('assets/questions.json');
-  if (await repository.isBundledPackSynced(packSource: source)) return;
   final questions = await Isolate.run(() => parseQuestionPack(source));
-  await repository.syncBundledQuestions(questions);
-  await repository.markBundledPackSynced(packSource: source);
+  await repository.syncBundledQuestionsIfChanged(
+    packSource: source,
+    questions: questions,
+  );
 }
 
 class PrepAheadApp extends StatefulWidget {

@@ -160,9 +160,18 @@ class _SettingsScreenState extends State<SettingsScreen> {
           throw StateError('Authentication did not produce an account.');
         }
       } catch (_) {
-        if (!newAuthenticationSucceeded) {
-          await _restoreAccountData(backup);
+        if (newAuthenticationSucceeded) {
+          // Do not leave the previous account's local state cleared if the
+          // new account authenticates but cloud sync fails. Sign out before
+          // restoring so the old local snapshot cannot be associated with the
+          // newly authenticated account on a later retry.
+          try {
+            await service.signOut();
+          } catch (_) {
+            // Restoring the local snapshot is still safer than losing it.
+          }
         }
+        await _restoreAccountData(backup);
         rethrow;
       }
       if (mounted) {
