@@ -30,16 +30,26 @@ void main() {
   );
 }
 
+const _bundledPackVersion = 'jamb-enriched-5664-v1';
+const _bundledQuestionCount = 5664;
+
 /// Loads the bundled question pack on a background isolate so low-end devices
 /// never jank or block first paint while the asset is parsed. Warm launches
 /// still avoid the bulk SQLite import when the pack is unchanged, while the
 /// repository verifies that all bundled question IDs are present.
 Future<void> _syncQuestionPack(StudyRepository repository) async {
+  if (await repository.isBundledPackVersionSynced(
+    packVersion: _bundledPackVersion,
+    minimumQuestionCount: _bundledQuestionCount,
+  )) {
+    return;
+  }
   final source = await rootBundle.loadString('assets/questions.json');
   final questions = await Isolate.run(() => parseQuestionPack(source));
   await repository.syncBundledQuestionsIfChanged(
     packSource: source,
     questions: questions,
+    packVersion: _bundledPackVersion,
   );
 }
 

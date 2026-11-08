@@ -48,6 +48,7 @@ class StudyRepository {
   Future<void> syncBundledQuestionsIfChanged({
     required String packSource,
     required List<StudyQuestion> questions,
+    String? packVersion,
   }) async {
     const settingKey = 'bundled_questions_fingerprint';
     final fingerprint = _questionPackFingerprint(packSource);
@@ -56,15 +57,99 @@ class StudyRepository {
           ..where((table) => table.key.equals(settingKey))).getSingleOrNull();
     if (setting?.value == fingerprint &&
         await _containsAllQuestionIds(questions)) {
+      await _removeLegacyDemoContent();
+      if (packVersion != null) {
+        await database
+            .into(database.appSettings)
+            .insertOnConflictUpdate(
+              AppSettingsCompanion.insert(
+                key: 'bundled_questions_pack_version',
+                value: packVersion,
+              ),
+            );
+      }
       return;
     }
 
     await syncBundledQuestions(questions);
+    await _removeLegacyDemoContent();
     await database
         .into(database.appSettings)
         .insertOnConflictUpdate(
           AppSettingsCompanion.insert(key: settingKey, value: fingerprint),
         );
+    if (packVersion != null) {
+      await database
+          .into(database.appSettings)
+          .insertOnConflictUpdate(
+            AppSettingsCompanion.insert(
+              key: 'bundled_questions_pack_version',
+              value: packVersion,
+            ),
+          );
+    }
+  }
+
+  /// Avoids reparsing the full bundled JSON on every warm launch. The count
+  /// check still lets an interrupted first import recover on the next launch.
+  Future<bool> isBundledPackVersionSynced({
+    required String packVersion,
+    required int minimumQuestionCount,
+  }) async {
+    final setting =
+        await (database.select(database.appSettings)..where(
+          (table) => table.key.equals('bundled_questions_pack_version'),
+        )).getSingleOrNull();
+    if (setting?.value != packVersion) return false;
+    return await questionCount() >= minimumQuestionCount;
+  }
+
+  Future<void> _removeLegacyDemoContent() async {
+    final legacyRows =
+        await (database.select(database.questions)..where(
+          (table) => table.id.like('demo-%') | table.id.like('pa-%'),
+        )).get();
+    if (legacyRows.isEmpty) {
+      await _removeEmptyInProgressSessions();
+      return;
+    }
+
+    final legacyIds = legacyRows.map((row) => row.id).toSet();
+    final links =
+        await (database.select(database.sessionQuestions)
+          ..where((table) => table.questionId.isIn(legacyIds))).get();
+    final referencedIds = links.map((link) => link.questionId).toSet();
+    final staleSessionIds = links.map((link) => link.sessionId).toSet();
+
+    await database.transaction(() async {
+      if (staleSessionIds.isNotEmpty) {
+        await (database.delete(database.studySessions)
+          ..where((table) => table.id.isIn(staleSessionIds))).go();
+      }
+      final removableIds = legacyIds.difference(referencedIds);
+      if (removableIds.isNotEmpty) {
+        await (database.delete(database.questions)
+          ..where((table) => table.id.isIn(removableIds))).go();
+      }
+    });
+    await _removeEmptyInProgressSessions();
+  }
+
+  Future<void> _removeEmptyInProgressSessions() async {
+    final active =
+        await (database.select(database.studySessions)
+          ..where((table) => table.status.equals('in_progress'))).get();
+    for (final session in active) {
+      final hasQuestion =
+          await (database.select(database.sessionQuestions)
+                ..where((table) => table.sessionId.equals(session.id))
+                ..limit(1))
+              .getSingleOrNull();
+      if (hasQuestion == null) {
+        await (database.delete(database.studySessions)
+          ..where((table) => table.id.equals(session.id))).go();
+      }
+    }
   }
 
   /// True when the bundled pack fingerprint matches the last import, so warm
