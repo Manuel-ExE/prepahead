@@ -1537,23 +1537,30 @@ class StudyRepository {
               updatedAtMs: now,
             ),
           );
-        if (question != null) {
-          // One attempt row per session+question (insertOrReplace), so
-          // analytics, weak-topic detection and XP use real recorded data
-          // and retries never double-count.
-          await database.into(database.questionAttempts).insert(
-            QuestionAttemptsCompanion.insert(
-              id: '$sessionId:$questionId',
-              questionId: questionId,
-              sessionId: Value(sessionId),
-              subjectId: question.subjectId,
-              topic: question.topic,
-              correct: optionId == question.correctOptionId,
-              timeSpentSeconds: const Value(0),
-              answeredAtMs: now,
-            ),
-            mode: InsertMode.insertOrReplace,
-          );
+        if (optionId != null) {
+          final attemptedQuestion =
+              await (database.select(
+                    database.questions,
+                  )..where((table) => table.id.equals(questionId)))
+                  .getSingleOrNull();
+          if (attemptedQuestion != null) {
+            // One attempt row per session+question (insertOrReplace), so
+            // analytics, weak-topic detection and XP use real recorded data
+            // and retries never double-count.
+            await database.into(database.questionAttempts).insert(
+              QuestionAttemptsCompanion.insert(
+                id: '$sessionId:$questionId',
+                questionId: questionId,
+                sessionId: Value(sessionId),
+                subjectId: attemptedQuestion.subjectId,
+                topic: attemptedQuestion.topic,
+                correct: optionId == attemptedQuestion.correctOptionId,
+                timeSpentSeconds: const Value(0),
+                answeredAtMs: now,
+              ),
+              mode: InsertMode.insertOrReplace,
+            );
+          }
         }
       }
       await (database.update(database.studySessions)..where(
