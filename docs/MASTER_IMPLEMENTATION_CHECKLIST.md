@@ -29,11 +29,13 @@ This is a living checklist. Work proceeds incrementally on the existing reposito
 
 ## Phase 2 — Weak-Topic Detection Upgrade
 
-- [ ] Topic-level accuracy tracking from actual attempts
-- [ ] Classification bands: Critical (<40%), Weak (40–59%), Developing (60–74%), Strong (75–89%), Excellent (90–100%)
-- [ ] Minimum attempt thresholds
-- [ ] Dedicated Weak Areas page with attempts, accuracy, recommended revision, progress over time
-- [ ] Auto-recommend practice from weak topics
+- [x] Topic-level accuracy tracking from actual attempts (already existed via `topicPerformance()`)
+- [x] Classification bands: Critical (<40%), Weak (40–59%), Developing (60–74%), Strong (75–89%), Excellent (90–100%)
+- [x] Minimum attempt threshold (5 attempts)
+- [x] Dedicated Weak Areas page with attempts, accuracy, reason for classification
+- [x] One-tap practice for priority / individual weak topics
+- [ ] Progress-over-time charts and historical comparison (next)
+- [ ] Recommended revision materials linked to official JAMB materials list
 
 ## Phase 3 — Analytics & History
 
@@ -114,5 +116,7 @@ The existing app already has solid foundations:
 - Basic XP / streaks / leaderboard
 - Auth + private Firestore sync
 - Coverage and some weak-topic signals
+
+**2026-11-08 progress:** Data-driven Weak Areas screen and official classification bands shipped. Accessible from Syllabus coverage.
 
 The master requirements expand this into a full syllabus-driven learning platform. Full delivery requires multiple focused iterations. This checklist is the single source of truth for progress.
