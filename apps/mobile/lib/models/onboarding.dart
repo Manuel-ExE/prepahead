@@ -1,28 +1,29 @@
-/// First-run onboarding: department, intended course and the JAMB UTME
-/// subject combination recommended for that course.
-///
-/// Subject ids match the syllabus registry (`assets/syllabus.json`) when a
-/// pack is available. Combinations that include subjects outside the current
-/// four-subject demo pack are still valid for planning; practice content for
-/// those subjects ships as packs grow.
+/// First-run onboarding answers and the course catalog used to recommend
+/// JAMB subjects after the student picks what they want to study.
 class OnboardingPreferences {
   const OnboardingPreferences({
     required this.department,
     required this.course,
     required this.subjectIds,
     required this.examYear,
+    this.institution,
+    this.targetScore,
   });
 
   final String department;
   final String course;
   final List<String> subjectIds;
   final int examYear;
+  final String? institution;
+  final int? targetScore;
 
   Map<String, dynamic> toJson() => {
     'department': department,
     'course': course,
     'subjectIds': subjectIds,
     'examYear': examYear,
+    if (institution != null) 'institution': institution,
+    if (targetScore != null) 'targetScore': targetScore,
   };
 
   factory OnboardingPreferences.fromJson(Map<String, dynamic> json) {
@@ -35,6 +36,8 @@ class OnboardingPreferences {
               ? [for (final value in subjects.whereType<String>()) value]
               : const [],
       examYear: (json['examYear'] as num?)?.toInt() ?? 0,
+      institution: json['institution'] as String?,
+      targetScore: (json['targetScore'] as num?)?.toInt(),
     );
   }
 }
@@ -60,10 +63,8 @@ class OnboardingDepartment {
   final List<OnboardingCourse> courses;
 }
 
-/// Syllabus id for Use of English — compulsory for every UTME candidate.
 const String compulsoryJambSubjectId = 'use-of-english';
 
-/// Subject ids currently shipped in the bundled demo pack / syllabus registry.
 const Set<String> bundledSubjectIds = {
   'use-of-english',
   'mathematics',
@@ -71,8 +72,6 @@ const Set<String> bundledSubjectIds = {
   'chemistry',
 };
 
-/// Use of English is compulsory for every UTME candidate, so every
-/// combination starts with it. Combinations use syllabus subject ids.
 const List<OnboardingDepartment> onboardingDepartments = [
   OnboardingDepartment(
     id: 'science',
@@ -188,13 +187,6 @@ const List<OnboardingDepartment> onboardingDepartments = [
   ),
 ];
 
-OnboardingDepartment? departmentById(String id) {
-  for (final department in onboardingDepartments) {
-    if (department.id == id) return department;
-  }
-  return null;
-}
-
 OnboardingDepartment? departmentByName(String name) {
   final needle = name.trim().toLowerCase();
   for (final department in onboardingDepartments) {
@@ -203,8 +195,6 @@ OnboardingDepartment? departmentByName(String name) {
   return null;
 }
 
-/// Recommended UTME combination for a course. Falls back to the four bundled
-/// core subjects when the course is unknown.
 List<String> recommendedSubjectsForCourse(String course) {
   for (final department in onboardingDepartments) {
     for (final entry in department.courses) {

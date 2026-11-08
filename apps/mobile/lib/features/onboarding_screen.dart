@@ -1,17 +1,24 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../app_palette.dart';
 import '../models/onboarding.dart';
 import '../models/study_models.dart';
+import '../widgets/institution_picker_sheet.dart';
 
-/// Mandatory first-run flow: pick a department, an intended course, confirm
-/// the recommended JAMB subjects, then save the preferences.
+/// First-launch questions:
+/// 1. Department
+/// 2. University / Polytechnic
+/// 3. Target JAMB score
+/// 4. What do you want to study (course)
 class OnboardingScreen extends StatefulWidget {
-  const OnboardingScreen({super.key, required this.onComplete, this.initial});
+  const OnboardingScreen({
+    super.key,
+    required this.onComplete,
+    this.initial,
+  });
 
   final Future<void> Function(OnboardingPreferences preferences) onComplete;
-
-  /// When non-null, the form is prefilled (used from Settings to edit).
   final OnboardingPreferences? initial;
 
   @override
@@ -23,9 +30,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
   int _step = 0;
   OnboardingDepartment? _department;
+  String? _institution;
+  final _scoreController = TextEditingController();
   String? _course;
-  Set<String> _subjects = {'use-of-english'};
-  int _examYear = DateTime.now().year + 1;
   bool _saving = false;
 
   List<OnboardingCourse> get _courses => _department?.courses ?? const [];
@@ -36,39 +43,23 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     final initial = widget.initial;
     if (initial == null) return;
     _department = departmentByName(initial.department);
+    _institution = initial.institution;
     _course = initial.course.isEmpty ? null : initial.course;
-    _subjects = {'use-of-english', ...initial.subjectIds};
-    if (initial.examYear > 0) _examYear = initial.examYear;
+    if (initial.targetScore != null) {
+      _scoreController.text = '${initial.targetScore}';
+    }
   }
 
-  void _selectDepartment(OnboardingDepartment department) {
-    setState(() {
-      _department = department;
-      _course = null;
-      _subjects = {'use-of-english'};
-      _step = 1;
-    });
+  @override
+  void dispose() {
+    _scoreController.dispose();
+    super.dispose();
   }
 
-  void _selectCourse(OnboardingCourse course) {
-    setState(() {
-      _course = course.name;
-      _subjects = {...course.subjectIds};
-      _step = 2;
-    });
-  }
-
-  void _toggleSubject(String subjectId) {
-    if (subjectId == compulsoryJambSubjectId) return;
-    setState(() {
-      if (_subjects.contains(subjectId)) {
-        // Keep at least English + one other subject.
-        if (_subjects.length <= 2) return;
-        _subjects.remove(subjectId);
-      } else {
-        _subjects.add(subjectId);
-      }
-    });
+  int? get _parsedScore {
+    final raw = _scoreController.text.trim();
+    if (raw.isEmpty) return null;
+    return int.tryParse(raw);
   }
 
   bool get _canContinue {
@@ -76,26 +67,42 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       case 0:
         return _department != null;
       case 1:
-        return _course != null;
+        return _institution != null && _institution!.trim().isNotEmpty;
       case 2:
-        return _subjects.length >= 2 &&
-            _subjects.contains(compulsoryJambSubjectId);
+        final score = _parsedScore;
+        return score != null && score >= 0 && score <= 400;
+      case 3:
+        return _course != null;
       default:
-        return true;
+        return false;
+    }
+  }
+
+  Future<void> _pickInstitution() async {
+    final picked = await InstitutionPickerSheet.show(
+      context,
+      selectedName: _institution,
+    );
+    if (picked != null) {
+      setState(() => _institution = picked.name);
     }
   }
 
   Future<void> _finish() async {
     if (_department == null || _course == null) return;
+    final score = _parsedScore;
+    if (score == null) return;
     setState(() => _saving = true);
     try {
-      final sorted = _subjects.toList()..sort();
+      final subjects = recommendedSubjectsForCourse(_course!);
       await widget.onComplete(
         OnboardingPreferences(
           department: _department!.name,
           course: _course!,
-          subjectIds: sorted,
-          examYear: _examYear,
+          subjectIds: subjects,
+          examYear: DateTime.now().year + 1,
+          institution: _institution,
+          targetScore: score,
         ),
       );
     } catch (error) {
@@ -173,27 +180,26 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   Widget _buildStep(BuildContext context) {
     switch (_step) {
       case 0:
-        return _buildDepartmentStep();
+        return _departmentStep();
       case 1:
-        return _buildCourseStep();
+        return _institutionStep();
       case 2:
-        return _buildSubjectStep();
+        return _scoreStep();
       default:
-        return _buildSummaryStep();
+        return _courseStep();
     }
   }
 
-  Widget _buildDepartmentStep() => Column(
+  Widget _departmentStep() => Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
       Text(
-        "Welcome! Let's personalise your learning.",
+        'Which department do you belong to?',
         style: Theme.of(context).textTheme.headlineMedium,
       ),
       const SizedBox(height: 8),
       const Text(
-        'First, select the department that matches your intended course of '
-        'study.',
+        'Pick the department that matches your intended course of study.',
         style: TextStyle(color: AppPalette.mutedInk),
       ),
       const SizedBox(height: 18),
@@ -208,7 +214,11 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
               title: department.name,
               subtitle: department.description,
               selected: selected,
-              onTap: () => _selectDepartment(department),
+              onTap:
+                  () => setState(() {
+                    _department = department;
+                    _course = null;
+                  }),
             );
           },
         ),
@@ -216,16 +226,84 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     ],
   );
 
-  Widget _buildCourseStep() => Column(
+  Widget _institutionStep() => Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
       Text(
-        'Choose your intended course',
+        'Which university or polytechnic are you planning on going to?',
+        style: Theme.of(context).textTheme.headlineMedium,
+      ),
+      const SizedBox(height: 8),
+      const Text(
+        'Search Nigerian universities and polytechnics. You can change this later.',
+        style: TextStyle(color: AppPalette.mutedInk),
+      ),
+      const SizedBox(height: 18),
+      ListTile(
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(18),
+          side: const BorderSide(color: AppPalette.controlBorder),
+        ),
+        tileColor: AppPalette.surface,
+        leading: const Icon(Icons.school_rounded, color: AppPalette.spruce),
+        title: Text(
+          _institution ?? 'Select school of choice',
+          style: TextStyle(
+            fontWeight: FontWeight.w700,
+            color:
+                _institution == null ? AppPalette.mutedInk : AppPalette.ink,
+          ),
+        ),
+        subtitle: const Text('Tap to search universities and polytechnics'),
+        trailing: const Icon(Icons.search_rounded),
+        onTap: _pickInstitution,
+      ),
+    ],
+  );
+
+  Widget _scoreStep() => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Text(
+        'How many marks do you want to score in JAMB?',
+        style: Theme.of(context).textTheme.headlineMedium,
+      ),
+      const SizedBox(height: 8),
+      const Text(
+        'Set a personal target between 0 and 400. This is a planning goal, not a prediction.',
+        style: TextStyle(color: AppPalette.mutedInk),
+      ),
+      const SizedBox(height: 18),
+      TextField(
+        controller: _scoreController,
+        keyboardType: TextInputType.number,
+        inputFormatters: [
+          FilteringTextInputFormatter.digitsOnly,
+          LengthLimitingTextInputFormatter(3),
+        ],
+        decoration: const InputDecoration(
+          prefixIcon: Icon(Icons.bolt_rounded),
+          labelText: 'Target UTME score',
+          hintText: 'e.g. 280',
+          helperText: 'JAMB UTME score range: 0–400',
+        ),
+        onChanged: (_) => setState(() {}),
+      ),
+    ],
+  );
+
+  Widget _courseStep() => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Text(
+        'What do you want to study?',
         style: Theme.of(context).textTheme.headlineMedium,
       ),
       const SizedBox(height: 8),
       Text(
-        _department?.name ?? '',
+        _department == null
+            ? 'Choose a department first.'
+            : 'Courses in ${_department!.name}. We will recommend JAMB subjects from this choice.',
         style: const TextStyle(color: AppPalette.mutedInk),
       ),
       const SizedBox(height: 18),
@@ -237,104 +315,13 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             final course = _courses[index];
             return _OptionTile(
               title: course.name,
+              subtitle:
+                  'Subjects: ${course.subjectIds.map(displaySubjectName).join(', ')}',
               selected: _course == course.name,
-              onTap: () => _selectCourse(course),
+              onTap: () => setState(() => _course = course.name),
             );
           },
         ),
-      ),
-    ],
-  );
-
-  Widget _buildSubjectStep() {
-    final recommended = recommendedSubjectsForCourse(_course ?? '');
-    final ordered = <String>[
-      compulsoryJambSubjectId,
-      ...recommended.where((id) => id != compulsoryJambSubjectId),
-      ..._subjects.where(
-        (id) => id != compulsoryJambSubjectId && !recommended.contains(id),
-      ),
-    ];
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          'Your JAMB subjects',
-          style: Theme.of(context).textTheme.headlineMedium,
-        ),
-        const SizedBox(height: 8),
-        const Text(
-          'Recommended for your intended course. Use of English is compulsory. '
-          'You can adjust the optional subjects.',
-          style: TextStyle(color: AppPalette.mutedInk),
-        ),
-        const SizedBox(height: 18),
-        Expanded(
-          child: ListView(
-            children: [
-              for (final subjectId in ordered)
-                CheckboxListTile(
-                  value: _subjects.contains(subjectId),
-                  onChanged:
-                      subjectId == compulsoryJambSubjectId
-                          ? null
-                          : (_) => _toggleSubject(subjectId),
-                  controlAffinity: ListTileControlAffinity.leading,
-                  title: Text(displaySubjectName(subjectId)),
-                  subtitle: Text(
-                    subjectId == compulsoryJambSubjectId
-                        ? 'Compulsory for all UTME candidates'
-                        : recommended.contains(subjectId)
-                        ? 'Recommended for ${_course ?? 'this course'}'
-                        : 'Selected',
-                  ),
-                ),
-              const SizedBox(height: 12),
-              const Text(
-                'Illustrative recommendation based on your intended course, not '
-                'a universal subject combination. Practice content is currently '
-                'bundled for Use of English, Mathematics, Physics and Chemistry; '
-                'other subjects unlock as packs are added.',
-                style: TextStyle(color: AppPalette.mutedInk, fontSize: 12),
-              ),
-            ],
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildSummaryStep() => Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      Text(
-        'Review your setup',
-        style: Theme.of(context).textTheme.headlineMedium,
-      ),
-      const SizedBox(height: 18),
-      _SummaryRow(label: 'Department', value: _department?.name ?? ''),
-      _SummaryRow(label: 'Intended course', value: _course ?? ''),
-      _SummaryRow(
-        label: 'JAMB subjects',
-        value: (_subjects.map(displaySubjectName).toList()..sort()),
-      ),
-      const SizedBox(height: 14),
-      const Text(
-        'Exam year',
-        style: TextStyle(color: AppPalette.mutedInk, fontSize: 13),
-      ),
-      const SizedBox(height: 6),
-      Wrap(
-        spacing: 10,
-        children: [
-          for (final year in [DateTime.now().year + 1, DateTime.now().year + 2])
-            ChoiceChip(
-              label: Text('$year'),
-              selected: _examYear == year,
-              onSelected: (_) => setState(() => _examYear = year),
-            ),
-        ],
       ),
     ],
   );
@@ -399,35 +386,6 @@ class _OptionTile extends StatelessWidget {
           ),
         ],
       ),
-    ),
-  );
-}
-
-class _SummaryRow extends StatelessWidget {
-  const _SummaryRow({required this.label, required this.value});
-
-  final String label;
-  final dynamic value;
-
-  @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(bottom: 12),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          label,
-          style: const TextStyle(color: AppPalette.mutedInk, fontSize: 13),
-        ),
-        const SizedBox(height: 3),
-        Text(
-          value is List ? (value as List).join(', ') : '$value',
-          style: const TextStyle(
-            fontWeight: FontWeight.w700,
-            color: AppPalette.ink,
-          ),
-        ),
-      ],
     ),
   );
 }
