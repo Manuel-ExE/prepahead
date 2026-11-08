@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../app_palette.dart';
 import '../data/study_repository.dart';
+import '../models/explanation_status.dart';
 import '../models/study_models.dart';
 import 'assessment_analytics_panel.dart';
 import 'practice_session_screen.dart';
@@ -32,7 +33,7 @@ class _SessionReviewScreenState extends State<SessionReviewScreen> {
   }
 
   Future<void> _retryIncorrect(SessionSnapshot session) async {
-    final incorrectIds =
+    final incorrectTopics =
         session.questions
             .where(
               (q) =>
@@ -41,7 +42,7 @@ class _SessionReviewScreenState extends State<SessionReviewScreen> {
             )
             .map((q) => q.topic)
             .toSet();
-    if (incorrectIds.isEmpty) {
+    if (incorrectTopics.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('No incorrect answers to retry.')),
       );
@@ -157,7 +158,7 @@ class _SessionReviewScreenState extends State<SessionReviewScreen> {
               ),
               const SizedBox(height: 8),
               for (var i = 0; i < session.questions.length; i++)
-                _AnswerCard(
+                _RichAnswerCard(
                   index: i + 1,
                   question: session.questions[i],
                   selected: session.answers[session.questions[i].id],
@@ -170,8 +171,9 @@ class _SessionReviewScreenState extends State<SessionReviewScreen> {
   );
 }
 
-class _AnswerCard extends StatelessWidget {
-  const _AnswerCard({
+/// Full answer review card: all options, status, explanation quality badge.
+class _RichAnswerCard extends StatelessWidget {
+  const _RichAnswerCard({
     required this.index,
     required this.question,
     required this.selected,
@@ -183,24 +185,16 @@ class _AnswerCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isCorrect = selected == question.correctOptionId;
-    final selectedText =
-        selected == null
-            ? null
-            : question.options
-                .where((o) => o.id == selected)
-                .map((o) => o.text)
-                .cast<String?>()
-                .firstWhere((_) => true, orElse: () => selected);
-    final correctText =
-        question.options
-            .where((o) => o.id == question.correctOptionId)
-            .map((o) => o.text)
-            .cast<String?>()
-            .firstWhere((_) => true, orElse: () => question.correctOptionId);
+    final isCorrect = selected != null && selected == question.correctOptionId;
+    final unanswered = selected == null;
+    final status = classifyExplanation(
+      explanation: question.explanation,
+      correctOptionId: question.correctOptionId,
+      optionIds: question.options.map((o) => o.id),
+    );
 
     return Card(
-      margin: const EdgeInsets.only(bottom: 8),
+      margin: const EdgeInsets.only(bottom: 12),
       child: Padding(
         padding: const EdgeInsets.all(14),
         child: Column(
@@ -210,52 +204,171 @@ class _AnswerCard extends StatelessWidget {
               '$index. ${question.prompt}',
               style: const TextStyle(fontWeight: FontWeight.w600, height: 1.35),
             ),
-            const SizedBox(height: 6),
-            Text(
-              selected == null
-                  ? 'Not answered'
-                  : isCorrect
-                  ? 'Your answer is correct'
-                  : 'Your answer: ${selectedText ?? selected}',
-              style: TextStyle(
-                fontWeight: FontWeight.w700,
-                fontSize: 13,
+            const SizedBox(height: 8),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+              decoration: BoxDecoration(
                 color:
-                    selected == null
-                        ? AppPalette.mutedInk
+                    unanswered
+                        ? AppPalette.softSlate
                         : isCorrect
-                        ? AppPalette.oliveInk
-                        : AppPalette.orangeInk,
+                        ? AppPalette.oliveTint
+                        : AppPalette.orangeTint,
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: Text(
+                unanswered
+                    ? 'Not answered'
+                    : isCorrect
+                    ? 'Correct'
+                    : 'Incorrect',
+                style: TextStyle(
+                  fontWeight: FontWeight.w800,
+                  fontSize: 13,
+                  color:
+                      unanswered
+                          ? AppPalette.mutedInk
+                          : isCorrect
+                          ? AppPalette.oliveInk
+                          : AppPalette.orangeInk,
+                ),
               ),
             ),
-            if (!isCorrect || selected == null) ...[
-              const SizedBox(height: 4),
-              Text(
-                'Correct: ${correctText ?? question.correctOptionId}',
-                style: const TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w600,
-                  color: AppPalette.oliveInk,
-                ),
+            const SizedBox(height: 10),
+            for (final option in question.options)
+              _OptionRow(
+                option: option,
+                selectedId: selected,
+                correctId: question.correctOptionId,
               ),
-            ],
-            if (question.explanation.isNotEmpty) ...[
-              const SizedBox(height: 8),
+            const SizedBox(height: 10),
+            if (status == ExplanationStatus.verified ||
+                status == ExplanationStatus.needsReview) ...[
               Text(
-                question.explanation,
-                style: const TextStyle(
+                question.explanation.trim().isEmpty
+                    ? status.detail
+                    : question.explanation,
+                style: TextStyle(
                   height: 1.4,
-                  color: AppPalette.mutedInk,
+                  color:
+                      status == ExplanationStatus.needsReview
+                          ? AppPalette.mutedInk
+                          : AppPalette.ink,
                   fontSize: 13,
+                  fontStyle:
+                      status == ExplanationStatus.needsReview
+                          ? FontStyle.italic
+                          : FontStyle.normal,
                 ),
               ),
+              const SizedBox(height: 6),
             ],
-            const SizedBox(height: 4),
+            _ExplanationBadge(status: status),
+            const SizedBox(height: 8),
             Text(
               '${displaySubjectName(question.subjectId)} · ${question.topic}',
               style: const TextStyle(fontSize: 11, color: AppPalette.mutedInk),
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+class _OptionRow extends StatelessWidget {
+  const _OptionRow({
+    required this.option,
+    required this.selectedId,
+    required this.correctId,
+  });
+
+  final QuestionOption option;
+  final String? selectedId;
+  final String correctId;
+
+  @override
+  Widget build(BuildContext context) {
+    final isCorrect = option.id == correctId;
+    final isSelected = option.id == selectedId;
+    Color? bg;
+    Color border = AppPalette.outline;
+    IconData? icon;
+    Color iconColor = AppPalette.mutedInk;
+
+    if (isCorrect) {
+      bg = AppPalette.oliveTint;
+      border = AppPalette.oliveInk;
+      icon = Icons.check_circle_rounded;
+      iconColor = AppPalette.oliveInk;
+    } else if (isSelected) {
+      bg = AppPalette.orangeTint;
+      border = AppPalette.orangeInk;
+      icon = Icons.cancel_rounded;
+      iconColor = AppPalette.orangeInk;
+    }
+
+    return Container(
+      margin: const EdgeInsets.only(bottom: 6),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+      decoration: BoxDecoration(
+        color: bg,
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: border),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            '${option.id}.',
+            style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 13),
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              option.text,
+              style: const TextStyle(fontSize: 13, height: 1.3),
+            ),
+          ),
+          if (icon != null) Icon(icon, size: 18, color: iconColor),
+        ],
+      ),
+    );
+  }
+}
+
+class _ExplanationBadge extends StatelessWidget {
+  const _ExplanationBadge({required this.status});
+
+  final ExplanationStatus status;
+
+  @override
+  Widget build(BuildContext context) {
+    final Color bg;
+    final Color fg;
+    switch (status) {
+      case ExplanationStatus.verified:
+        bg = AppPalette.oliveTint;
+        fg = AppPalette.oliveInk;
+      case ExplanationStatus.needsReview:
+        bg = AppPalette.pinkTint;
+        fg = AppPalette.pinkInk;
+      case ExplanationStatus.missing:
+      case ExplanationStatus.conflicting:
+        bg = AppPalette.orangeTint;
+        fg = AppPalette.orangeInk;
+    }
+    return Tooltip(
+      message: status.detail,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+        decoration: BoxDecoration(
+          color: bg,
+          borderRadius: BorderRadius.circular(6),
+        ),
+        child: Text(
+          status.label,
+          style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: fg),
         ),
       ),
     );
