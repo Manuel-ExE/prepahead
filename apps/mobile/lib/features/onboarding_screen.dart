@@ -7,11 +7,7 @@ import '../models/study_models.dart';
 /// Mandatory first-run flow: pick a department, an intended course, confirm
 /// the recommended JAMB subjects, then save the preferences.
 class OnboardingScreen extends StatefulWidget {
-  const OnboardingScreen({
-    super.key,
-    required this.onComplete,
-    this.initial,
-  });
+  const OnboardingScreen({super.key, required this.onComplete, this.initial});
 
   final Future<void> Function(OnboardingPreferences preferences) onComplete;
 
@@ -41,10 +37,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     if (initial == null) return;
     _department = departmentByName(initial.department);
     _course = initial.course.isEmpty ? null : initial.course;
-    _subjects = {
-      'use-of-english',
-      ...initial.subjectIds,
-    };
+    _subjects = {'use-of-english', ...initial.subjectIds};
     if (initial.examYear > 0) _examYear = initial.examYear;
   }
 
