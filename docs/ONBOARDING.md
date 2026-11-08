@@ -4,10 +4,10 @@ Mandatory first-run questions so every student starts with a personal learning p
 
 ## Questions (in order)
 
-1. **Which department do you belong to?**  
-2. **Which university or polytechnic are you planning on going to?**  
-3. **How many marks do you want to score in JAMB?** (0–400)  
-4. **What do you want to study?** (course list filtered by department)
+1. **Which department do you belong to**  
+2. **Which university or Polytechnic are you planning on going to**  
+3. **How many marks do you want to score in JAMB** (interactive 0–400 slider + score badge)  
+4. **What do you want to study** (course list filtered by department with automatic UTME subject mapping)
 
 After step 4, PrepAhead derives the recommended UTME subject combination from the course (Use of English always included).
 
