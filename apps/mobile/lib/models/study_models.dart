@@ -163,6 +163,41 @@ class StudyScore {
   double get percentage => total == 0 ? 0 : correct * 100 / total;
 }
 
+/// Official classification bands for topic performance.
+/// Minimum attempt threshold avoids noisy conclusions from tiny samples.
+enum TopicStrength {
+  critical, // < 40%
+  weak, // 40–59%
+  developing, // 60–74%
+  strong, // 75–89%
+  excellent, // 90–100%
+  insufficientData, // below minimum attempts
+}
+
+extension TopicStrengthLabels on TopicStrength {
+  String get label => switch (this) {
+    TopicStrength.critical => 'Critical',
+    TopicStrength.weak => 'Weak',
+    TopicStrength.developing => 'Developing',
+    TopicStrength.strong => 'Strong',
+    TopicStrength.excellent => 'Excellent',
+    TopicStrength.insufficientData => 'Not enough data',
+  };
+
+  String get reason => switch (this) {
+    TopicStrength.critical => 'Accuracy below 40%. Prioritise revision.',
+    TopicStrength.weak => 'Accuracy 40–59%. Needs focused practice.',
+    TopicStrength.developing => 'Accuracy 60–74%. Improving but not solid yet.',
+    TopicStrength.strong => 'Accuracy 75–89%. Solid understanding.',
+    TopicStrength.excellent => 'Accuracy 90%+. Keep it sharp with light review.',
+    TopicStrength.insufficientData =>
+      'Fewer than the minimum attempts. Practise more before judging.',
+  };
+
+  bool get isPriority =>
+      this == TopicStrength.critical || this == TopicStrength.weak;
+}
+
 class TopicStat {
   const TopicStat({
     required this.topic,
@@ -176,8 +211,26 @@ class TopicStat {
   final int attempted;
   final int correct;
 
+  static const int minimumAttemptsForClassification = 5;
+
   double get accuracy => attempted == 0 ? 0 : correct * 100 / attempted;
-  bool get isWeak => attempted >= 2 && accuracy < 70;
+
+  TopicStrength get strength {
+    if (attempted < minimumAttemptsForClassification) {
+      return TopicStrength.insufficientData;
+    }
+    final a = accuracy;
+    if (a < 40) return TopicStrength.critical;
+    if (a < 60) return TopicStrength.weak;
+    if (a < 75) return TopicStrength.developing;
+    if (a < 90) return TopicStrength.strong;
+    return TopicStrength.excellent;
+  }
+
+  /// Legacy helper used by existing home cards. Prefer [strength].
+  bool get isWeak => strength.isPriority;
+
+  int get incorrect => attempted - correct;
 }
 
 class SubjectInfo {
