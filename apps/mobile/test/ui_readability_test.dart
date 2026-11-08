@@ -1,3 +1,5 @@
+import 'dart:ui' as ui;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:prepahead_mobile/app_palette.dart';
@@ -76,11 +78,13 @@ void main() {
     final semantics = tester.ensureSemantics();
     addTearDown(semantics.dispose);
 
-    await tester.pumpWidget(const MaterialApp(home: WelcomeScreen()));
+    await tester.pumpWidget(
+      const MaterialApp(home: WelcomeScreen(onContinue: null)),
+    );
 
     final loadingNode = tester.getSemantics(
       find.bySemanticsLabel('Starting learning'),
     );
-    expect(loadingNode.hasFlag(SemanticsFlag.isLiveRegion), isTrue);
+    expect(loadingNode.hasFlag(ui.SemanticsFlag.isLiveRegion), isTrue);
   });
 }
