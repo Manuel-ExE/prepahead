@@ -10,7 +10,7 @@ import 'practice_session_screen.dart';
 /// Reopens a completed practice / Pomodoro session for full answer review.
 class SessionReviewScreen extends StatefulWidget {
   const SessionReviewScreen({
-    super.key,
+n    super.key,
     required this.repository,
     required this.sessionId,
   });
@@ -242,7 +242,7 @@ class _RichAnswerCard extends StatelessWidget {
                 correctId: question.correctOptionId,
               ),
             const SizedBox(height: 10),
-            if (status == ExplanationStatus.verified ||
+            if (status == ExplanationStatus.substantive ||
                 status == ExplanationStatus.needsReview) ...[
               Text(
                 question.explanation.trim().isEmpty
@@ -347,7 +347,7 @@ class _ExplanationBadge extends StatelessWidget {
     final Color bg;
     final Color fg;
     switch (status) {
-      case ExplanationStatus.verified:
+      case ExplanationStatus.substantive:
         bg = AppPalette.oliveTint;
         fg = AppPalette.oliveInk;
       case ExplanationStatus.needsReview:
