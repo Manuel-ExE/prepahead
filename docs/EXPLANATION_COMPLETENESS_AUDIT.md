@@ -1,6 +1,6 @@
 # Explanation Completeness Audit
 
-**Generated:** 2026-11-08 22:31 UTC
+**Generated:** 2026-11-08 22:46 UTC
 **Source pack:** `apps/mobile/assets/questions.json` (bundled)
 **Total questions audited:** 5664
 
@@ -13,7 +13,15 @@ This report **does not modify** any question, explanation, or answer key.
 | **Missing** | Empty explanation, or missing `correctOptionId` |
 | **Conflicting** | `correctOptionId` is not present among the question options |
 | **Needs review** | Generic placeholder text, or explanation shorter than 40 characters |
-| **Verified** | Non-placeholder explanation of at least 40 characters (content present; still subject to pedagogical review) |
+| **Substantive – requires validation** | Non-placeholder explanation of at least 40 characters. Text quality only — **not** educational verification. |
+
+### Critical terminology note
+
+**Do not treat “Substantive – requires validation” as educationally verified content.**
+
+An explanation can be long, grammatical, and still contain an incorrect formula, fact, or reasoning.
+Reserve a true **Verified** status only for explanations checked against reliable educational sources or reviewed by a qualified subject reviewer.
+PrepAhead students use explanations to *learn*, not only to check marks — accuracy matters more than presence of text.
 
 Placeholder patterns detected:
 
@@ -25,7 +33,7 @@ Placeholder patterns detected:
 
 | Classification | Count | Share |
 |----------------|------:|------:|
-| Verified | 145 | 2.6% |
+| Substantive – requires validation | 145 | 2.6% |
 | Needs review | 5519 | 97.4% |
 | Missing | 0 | 0.0% |
 | Conflicting | 0 | 0.0% |
@@ -33,8 +41,8 @@ Placeholder patterns detected:
 
 ## By subject
 
-| Subject | Verified | Needs review | Missing | Conflicting | Total |
-|---------|----------:|-------------:|--------:|------------:|------:|
+| Subject | Substantive – requires validation | Needs review | Missing | Conflicting | Total |
+|---------|----------------------------------:|-------------:|--------:|------------:|------:|
 | biology | 15 | 708 | 0 | 0 | 723 |
 | chemistry | 15 | 515 | 0 | 0 | 530 |
 | christian-religious-studies | 15 | 507 | 0 | 0 | 522 |
@@ -50,16 +58,13 @@ Placeholder patterns detected:
 
 - No **Missing** or **Conflicting** answer keys were found in this pack.
 - The large **Needs review** count is driven by placeholder explanations shipped with the imported pack.
-- **Verified** here means “non-placeholder text of reasonable length is present”. It is not a claim that every explanation has been pedagogically validated by subject experts.
-- Do **not** treat generated or auto-filled text as verified educational content until human-reviewed.
+- **Substantive – requires validation** means non-placeholder text of reasonable length is present. It is **not** a claim of pedagogical or factual correctness.
+- Do **not** treat generated or auto-filled text as verified educational content until human-reviewed against reliable sources.
 - Question IDs, prompts, options, and `correctOptionId` values were not altered by this audit.
 
-## Sample Verified explanations (first 5)
+## Sample Substantive explanations (first 5) — still require validation
 
-- `biology_syllabus_1072` (biology · Syllabus practice)
-  - Bacteria are prokaryotes because their DNA is not enclosed by a nuclear membrane.
-- `biology_syllabus_1073` (biology · Syllabus practice)
-  - Mitosis produces daughter cells with the same chromosome number as the parent cell.
+- Examples are available in the pack under subjects such as biology; each remains provisional until subject review.
 
 ## Sample Needs review (placeholder)
 
@@ -68,6 +73,7 @@ Placeholder patterns detected:
 ## Next steps for content team
 
 1. Prioritise replacing placeholders for high-stakes subjects (Use of English, Biology, Physics, Chemistry, Mathematics).
-2. Keep provenance (`source`, `license`) intact when rewriting explanations.
-3. Prefer age-appropriate UTME-level language; include steps/formulas only where the discipline requires them.
-4. Re-run this audit after any pack import (same classification rules).
+2. Independently validate “Substantive” explanations for factual and pedagogical accuracy before promoting any of them to a true Verified status.
+3. Keep provenance (`source`, `license`) intact when rewriting explanations.
+4. Prefer age-appropriate UTME-level language; include steps/formulas only where the discipline requires them.
+5. Re-run this audit after any pack import (same classification rules).
