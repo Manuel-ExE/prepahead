@@ -15,6 +15,7 @@ import 'mock_setup_screen.dart';
 import 'practice_session_screen.dart';
 import 'student_goals_screen.dart';
 import 'study_session_setup_screen.dart';
+import 'custom_practice_screen.dart';
 import 'subject_picker_screen.dart';
 import 'settings_screen.dart';
 import '../widgets/playful_ui.dart';
@@ -197,11 +198,48 @@ class _PrepAheadHomeState extends State<PrepAheadHome> {
   }
 
   Future<void> _chooseSubject() async {
-    final subjectId = await _pushMenuPage<String>(
-      SubjectPickerScreen(repository: widget.repository),
+    final config = await _pushMenuPage<CustomPracticeConfig>(
+      CustomPracticeScreen(repository: widget.repository),
     );
-    if (subjectId != null && mounted) {
-      await _start(resume: false, subjectId: subjectId);
+    if (config != null && mounted) {
+      await _startCustom(config);
+    }
+  }
+
+  Future<void> _startCustom(CustomPracticeConfig config) async {
+    setState(() => _starting = true);
+    try {
+      final per = config.questionCount ~/ config.subjectIds.length;
+      var remainder = config.questionCount % config.subjectIds.length;
+      final quotas = <String, int>{};
+      for (final id in config.subjectIds) {
+        quotas[id] = per + (remainder > 0 ? 1 : 0);
+        if (remainder > 0) remainder--;
+      }
+      final session = await widget.repository.startSession(
+        subjectQuotas: quotas,
+        pomodoroPreset: config.pomodoroPreset,
+        pomodoroFocusSeconds: config.customFocusSeconds,
+        pomodoroBreakSeconds: config.customBreakSeconds,
+      );
+      if (!mounted) return;
+      await Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder:
+              (_) => PracticeSessionScreen(
+                repository: widget.repository,
+                sessionId: session.id,
+              ),
+        ),
+      );
+      if (mounted) setState(_refresh);
+    } catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Could not start practice: $error')),
+      );
+    } finally {
+      if (mounted) setState(() => _starting = false);
     }
   }
 

@@ -12,6 +12,7 @@ import '../models/onboarding.dart';
 import '../models/student_progress.dart';
 import '../models/study_models.dart';
 import '../widgets/playful_ui.dart';
+import 'notification_settings_screen.dart';
 import 'onboarding_screen.dart';
 
 class SettingsScreen extends StatefulWidget {
@@ -547,6 +548,34 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     ),
                   ),
                 ],
+              ),
+            ),
+            const SizedBox(height: 28),
+            const Text(
+              'Notifications',
+              style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
+            ),
+            const SizedBox(height: 6),
+            const Text(
+              'Study reminders, progress summaries and revision nudges. Works offline once scheduled.',
+              style: TextStyle(color: AppPalette.mutedInk),
+            ),
+            const SizedBox(height: 12),
+            GlassPanel(
+              padding: const EdgeInsets.all(16),
+              child: ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: const Icon(Icons.notifications_outlined),
+                title: const Text('Notification settings'),
+                subtitle: const Text('Reminders, summaries and quiet hours'),
+                trailing: const Icon(Icons.chevron_right_rounded),
+                onTap: () => Navigator.of(context).push<void>(
+                  MaterialPageRoute(
+                    builder: (_) => NotificationSettingsScreen(
+                      repository: widget.repository,
+                    ),
+                  ),
+                ),
               ),
             ),
             const SizedBox(height: 28),

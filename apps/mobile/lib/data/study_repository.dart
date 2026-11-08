@@ -1225,6 +1225,8 @@ class StudyRepository {
     SessionMode mode = SessionMode.practice,
     Duration? timeLimit,
     PomodoroPreset? pomodoroPreset,
+    int? pomodoroFocusSeconds,
+    int? pomodoroBreakSeconds,
   }) async {
     if (subjectQuotas != null) {
       if (questionLimit != null ||
@@ -1266,7 +1268,21 @@ class StudyRepository {
         'Practice sessions cannot have a time limit.',
       );
     }
-    if (pomodoroPreset != null && mode != SessionMode.practice) {
+    final hasCustomPomodoro =
+        pomodoroFocusSeconds != null || pomodoroBreakSeconds != null;
+    if (hasCustomPomodoro &&
+        (pomodoroFocusSeconds == null ||
+            pomodoroBreakSeconds == null ||
+            pomodoroFocusSeconds <= 0 ||
+            pomodoroBreakSeconds <= 0)) {
+      throw ArgumentError.value(
+        pomodoroFocusSeconds ?? pomodoroBreakSeconds,
+        'pomodoroFocusSeconds',
+        'Custom Pomodoro needs positive focus and break seconds.',
+      );
+    }
+    if ((pomodoroPreset != null || hasCustomPomodoro) &&
+        mode != SessionMode.practice) {
       throw ArgumentError.value(
         pomodoroPreset,
         'pomodoroPreset',
@@ -1339,12 +1355,14 @@ class StudyRepository {
 
     final id = _uuid.v4();
     final now = DateTime.now().millisecondsSinceEpoch;
+    final effectiveFocusSeconds =
+        pomodoroFocusSeconds ?? pomodoroPreset?.focusSeconds;
     final deadlineAtMs =
         timeLimit != null
             ? now + timeLimit.inMilliseconds
-            : pomodoroPreset == null
+            : effectiveFocusSeconds == null
             ? null
-            : now + pomodoroPreset.focusSeconds * 1000;
+            : now + effectiveFocusSeconds * 1000;
     await database.transaction(() async {
       final activeSession =
           await (database.select(database.studySessions)
@@ -1365,10 +1383,16 @@ class StudyRepository {
               updatedAtMs: now,
               mode: Value(mode.name),
               deadlineAtMs: Value(deadlineAtMs),
-              pomodoroFocusSeconds: Value(pomodoroPreset?.focusSeconds),
-              pomodoroBreakSeconds: Value(pomodoroPreset?.breakSeconds),
+              pomodoroFocusSeconds: Value(
+                pomodoroFocusSeconds ?? pomodoroPreset?.focusSeconds,
+              ),
+              pomodoroBreakSeconds: Value(
+                pomodoroBreakSeconds ?? pomodoroPreset?.breakSeconds,
+              ),
               pomodoroPhase: Value(
-                pomodoroPreset == null ? null : PomodoroPhase.focus.name,
+                effectiveFocusSeconds == null
+                    ? null
+                    : PomodoroPhase.focus.name,
               ),
             ),
           );
@@ -1537,6 +1561,32 @@ class StudyRepository {
               updatedAtMs: now,
             ),
           );
+        if (optionId != null) {
+          final attemptedQuestion =
+              await (database.select(
+                    database.questions,
+                  )..where((table) => table.id.equals(questionId)))
+                  .getSingleOrNull();
+          if (attemptedQuestion != null) {
+            // One attempt row per session+question (insertOrReplace), so
+            // analytics, weak-topic detection and XP use real recorded data
+            // and retries never double-count.
+            await database.into(database.questionAttempts).insert(
+              QuestionAttemptsCompanion.insert(
+                id: '$sessionId:$questionId',
+                questionId: questionId,
+                sessionId: Value(sessionId),
+                subjectId: attemptedQuestion.subjectId,
+                topic: attemptedQuestion.topic,
+                correct: optionId == attemptedQuestion.correctOptionId,
+                timeSpentSeconds: const Value(0),
+                answeredAtMs: now,
+              ),
+              mode: InsertMode.insertOrReplace,
+            );
+          }
+        }
+      }
       await (database.update(database.studySessions)..where(
         (table) => table.id.equals(sessionId),
       )).write(StudySessionsCompanion(updatedAtMs: Value(now)));

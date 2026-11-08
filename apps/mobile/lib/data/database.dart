@@ -76,6 +76,73 @@ class AppSettings extends Table {
   Set<Column<Object>> get primaryKey => {key};
 }
 
+/// One row per answered question, across every session. This is the source of
+/// truth for analytics, weak-topic detection, history and XP. Never deleted
+/// when a session is removed.
+class QuestionAttempts extends Table {
+  TextColumn get id => text()();
+  TextColumn get questionId => text().references(Questions, #id)();
+  TextColumn get sessionId =>
+      text()
+          .nullable()
+          .references(StudySessions, #id, onDelete: KeyAction.setNull)();
+  TextColumn get subjectId => text()();
+  TextColumn get topic => text()();
+  BoolColumn get correct => boolean()();
+  IntColumn get timeSpentSeconds => integer().withDefault(const Constant(0))();
+  IntColumn get answeredAtMs => integer()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+/// Completed pomodoro study sessions (focus/break config, subjects, topics).
+class PomodoroSessions extends Table {
+  TextColumn get id => text()();
+  IntColumn get startedAtMs => integer()();
+  IntColumn get completedAtMs => integer().nullable()();
+  IntColumn get focusSeconds => integer()();
+  IntColumn get breakSeconds => integer()();
+  IntColumn get cyclesCompleted => integer().withDefault(const Constant(0))();
+  TextColumn get subjectIdsJson => text()();
+  TextColumn get topicIdsJson => text().withDefault(const Constant('[]'))();
+  TextColumn get status => text().withDefault(const Constant('completed'))();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+/// Append-only XP ledger. Achievements and level are derived from this plus
+/// attempt/pomodoro counts, so replayed syncs cannot double-award XP.
+class XpLedger extends Table {
+  TextColumn get id => text()();
+  IntColumn get amount => integer()();
+  TextColumn get reason => text()();
+  TextColumn get sourceId => text()();
+  IntColumn get createdAtMs => integer()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+class Achievements extends Table {
+  TextColumn get code => text()();
+  IntColumn get unlockedAtMs => integer()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {code};
+}
+
+/// Student's saved institutions (ordered) and chosen course per institution.
+class InstitutionPreferences extends Table {
+  TextColumn get institutionName => text()();
+  TextColumn get course => text().withDefault(const Constant(''))();
+  IntColumn get position => integer()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {institutionName};
+}
+
 @DriftDatabase(
   tables: [
     Questions,
@@ -84,6 +151,11 @@ class AppSettings extends Table {
     SessionAnswers,
     SessionFlags,
     AppSettings,
+    QuestionAttempts,
+    PomodoroSessions,
+    XpLedger,
+    Achievements,
+    InstitutionPreferences,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -103,7 +175,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting(super.executor);
 
   @override
-  int get schemaVersion => 5;
+  int get schemaVersion => 6;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -124,6 +196,13 @@ class AppDatabase extends _$AppDatabase {
       }
       if (from < 5) {
         await m.createTable(sessionFlags);
+      }
+      if (from < 6) {
+        await m.createTable(questionAttempts);
+        await m.createTable(pomodoroSessions);
+        await m.createTable(xpLedger);
+        await m.createTable(achievements);
+        await m.createTable(institutionPreferences);
       }
     },
   );
