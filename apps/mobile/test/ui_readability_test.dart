@@ -74,15 +74,17 @@ void main() {
     tester,
   ) async {
     final semantics = tester.ensureSemantics();
-    addTearDown(semantics.dispose);
+    try {
+      await tester.pumpWidget(
+        const MaterialApp(home: WelcomeScreen(onContinue: null)),
+      );
 
-    await tester.pumpWidget(
-      const MaterialApp(home: WelcomeScreen(onContinue: null)),
-    );
-
-    final loadingNode = tester.getSemantics(
-      find.bySemanticsLabel('Starting learning'),
-    );
-    expect(loadingNode.flagsCollection.isLiveRegion, isTrue);
+      final loadingNode = tester.getSemantics(
+        find.bySemanticsLabel('Starting learning'),
+      );
+      expect(loadingNode.flagsCollection.isLiveRegion, isTrue);
+    } finally {
+      semantics.dispose();
+    }
   });
 }
