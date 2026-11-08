@@ -34,15 +34,18 @@ This is a living checklist. Work proceeds incrementally on the existing reposito
 - [x] Minimum attempt threshold (5 attempts)
 - [x] Dedicated Weak Areas page with attempts, accuracy, reason for classification
 - [x] One-tap practice for priority / individual weak topics
-- [ ] Progress-over-time charts and historical comparison (next)
+- [ ] Progress-over-time charts and historical comparison (partial via Analytics daily bars)
 - [ ] Recommended revision materials linked to official JAMB materials list
 
 ## Phase 3 — Analytics & History
 
-- [ ] Dedicated Analytics page (total attempts, accuracy, study hours, streaks, subject/topic performance, trends)
-- [ ] Date-range and subject filters
-- [ ] Dedicated History page for practice, mock, Pomodoro, and revision sessions
-- [ ] Ability to reopen previous attempts and review every question
+- [x] Dedicated Analytics page (total attempts, accuracy, study hours, streaks, subject/topic performance, trends)
+- [x] Shared data layer (`AnalyticsRepository`) over `session_answers` / `study_sessions`
+- [x] Daily attempt bars + weekly/monthly accuracy
+- [x] Dedicated History page for practice, mock, Pomodoro sessions
+- [x] Ability to reopen previous attempts and review every question
+- [x] Retry incorrect from session review
+- [ ] Fine-grained date-range filter UI (data layer supports from/to)
 
 ## Phase 4 — Practice & Pomodoro Configuration
 
@@ -107,18 +110,11 @@ This is a living checklist. Work proceeds incrementally on the existing reposito
 
 ## Current Reality Check
 
-The existing app already has solid foundations:
-
-- Offline-first Drift database
-- 5,000+ questions with subject/topic
-- Practice + timed mock + Pomodoro
-- Syllabus coverage screen
-- Basic XP / streaks / leaderboard
-- Auth + private Firestore sync
-- Coverage and weak-topic signals
-
 **2026-11-08 progress:**
-- Data-driven Weak Areas screen and official classification bands shipped.
-- Syllabus expanded from 4 core subjects to all 25 standard JAMB UTME subjects (231 topics). Core IDs preserved. New subjects marked `cross-checked-secondary` pending full IBASS PDF verification.
+- Weak Areas + classification bands shipped.
+- Syllabus expanded to 25 UTME subjects.
+- **Analytics + History** shipped on shared Drift attempt data (no fabricated stats).
+  - Entry: Syllabus coverage → Analytics / History / Weak areas.
+  - Review past sessions; retry incorrect topics.
 
-Next priority: Analytics and History pages.
+Next priority: Phase 9 detailed answer explanations and revision system (and remaining Phase 3 date filters).
