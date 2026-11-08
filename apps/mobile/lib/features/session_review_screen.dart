@@ -10,7 +10,7 @@ import 'practice_session_screen.dart';
 /// Reopens a completed practice / Pomodoro session for full answer review.
 class SessionReviewScreen extends StatefulWidget {
   const SessionReviewScreen({
-n    super.key,
+    super.key,
     required this.repository,
     required this.sessionId,
   });
