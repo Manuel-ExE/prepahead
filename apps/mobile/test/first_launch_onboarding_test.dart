@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:prepahead/features/onboarding_screen.dart';
-import 'package:prepahead/models/onboarding.dart';
+import 'package:prepahead_mobile/features/onboarding_screen.dart';
+import 'package:prepahead_mobile/models/onboarding.dart';
 
 void main() {
-  testWidgets('OnboardingScreen displays 4 first-launch questions in order',
-      (WidgetTester tester) async {
+  testWidgets('OnboardingScreen displays 4 first-launch questions in order', (
+    WidgetTester tester,
+  ) async {
     OnboardingPreferences? completedPreferences;
 
     await tester.pumpWidget(
@@ -24,8 +25,8 @@ void main() {
     // Step 1: Department
     expect(find.text('Which department do you belong to'), findsOneWidget);
     expect(find.text('Science'), findsOneWidget);
-    expect(find.text('Commercial'), findsOneWidget);
-    expect(find.text('Arts'), findsOneWidget);
+    expect(find.text('Management & Commercial'), findsOneWidget);
+    expect(find.text('Arts & Humanities'), findsOneWidget);
 
     // Tap Science and proceed
     await tester.tap(find.text('Science'));
@@ -38,10 +39,10 @@ void main() {
       find.text('Which university or Polytechnic are you planning on going to'),
       findsOneWidget,
     );
-    expect(find.text('Select your institution of choice'), findsOneWidget);
+    expect(find.text('Select school of choice'), findsOneWidget);
 
     // Tap to open picker and select an institution
-    await tester.tap(find.text('Select your institution of choice'));
+    await tester.tap(find.text('Select school of choice'));
     await tester.pumpAndSettle();
     final firstTile = find.byType(ListTile).first;
     await tester.tap(firstTile);

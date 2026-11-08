@@ -332,6 +332,7 @@ void main() {
         home: MockExamScreen(
           repository: repository,
           sessionId: 'timed-session',
+          durationSeconds: 1200,
         ),
       ),
     );
@@ -376,6 +377,7 @@ void main() {
                               (_) => MockExamScreen(
                                 repository: repository,
                                 sessionId: 'timed-session',
+                                durationSeconds: 1200,
                               ),
                         ),
                       ),

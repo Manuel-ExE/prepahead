@@ -12,11 +12,7 @@ import '../widgets/institution_picker_sheet.dart';
 /// 3. Target JAMB score
 /// 4. What do you want to study (course)
 class OnboardingScreen extends StatefulWidget {
-  const OnboardingScreen({
-    super.key,
-    required this.onComplete,
-    this.initial,
-  });
+  const OnboardingScreen({super.key, required this.onComplete, this.initial});
 
   final Future<void> Function(OnboardingPreferences preferences) onComplete;
   final OnboardingPreferences? initial;
@@ -251,8 +247,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           _institution ?? 'Select school of choice',
           style: TextStyle(
             fontWeight: FontWeight.w700,
-            color:
-                _institution == null ? AppPalette.mutedInk : AppPalette.ink,
+            color: _institution == null ? AppPalette.mutedInk : AppPalette.ink,
           ),
         ),
         subtitle: const Text('Tap to search universities and polytechnics'),
@@ -279,9 +274,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         width: double.infinity,
         padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 16),
         decoration: BoxDecoration(
-          color: AppPalette.primaryBlue.withOpacity(0.08),
+          color: AppPalette.spruce.withOpacity(0.08),
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: AppPalette.primaryBlue.withOpacity(0.2)),
+          border: Border.all(color: AppPalette.spruce.withOpacity(0.2)),
         ),
         child: Column(
           children: [
@@ -290,7 +285,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
               style: const TextStyle(
                 fontSize: 44,
                 fontWeight: FontWeight.bold,
-                color: AppPalette.primaryBlue,
+                color: AppPalette.spruce,
               ),
             ),
             const Text(
@@ -311,7 +306,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         max: 400,
         divisions: 60,
         label: '${_parsedScore ?? 280}',
-        activeColor: AppPalette.primaryBlue,
+        activeColor: AppPalette.spruce,
         onChanged: (val) {
           setState(() {
             _scoreController.text = val.round().toString();

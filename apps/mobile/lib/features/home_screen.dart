@@ -7,6 +7,10 @@ import '../data/cloud_sync_service.dart';
 import '../data/firestore_leaderboard_service.dart';
 import '../data/study_repository.dart';
 import '../models/study_models.dart';
+import '../models/student_progress.dart';
+import 'coverage_screen.dart';
+import 'leaderboard_screen.dart';
+import 'mock_exam_screen.dart';
 import 'mock_setup_screen.dart';
 import 'practice_session_screen.dart';
 import 'student_goals_screen.dart';
@@ -163,6 +167,13 @@ class _PrepAheadHomeState extends State<PrepAheadHome> {
                       ? MockExamScreen(
                         repository: widget.repository,
                         sessionId: session.id,
+                        durationSeconds:
+                            session.deadlineAt == null
+                                ? 1200
+                                : session.deadlineAt!
+                                    .difference(DateTime.now())
+                                    .inSeconds
+                                    .clamp(1, 86400),
                       )
                       : PracticeSessionScreen(
                         repository: widget.repository,
@@ -194,107 +205,134 @@ class _PrepAheadHomeState extends State<PrepAheadHome> {
     }
   }
 
-  Future<void> _openMockSetup() async {
-    await Navigator.of(context).push(MaterialPageRoute<void>(
-      builder: (_) => MockSetupScreen(repository: widget.repository),
-    ));
-    if (mounted) setState(_refresh);
+  Future<void> _chooseStudyRhythm() async {
+    final preset = await Navigator.of(context).push<PomodoroPreset>(
+      MaterialPageRoute(builder: (_) => const StudySessionSetupScreen()),
+    );
+    if (preset != null && mounted) {
+      await _start(resume: false, pomodoroPreset: preset);
+    }
   }
 
-  @override
-  Widget build(BuildContext context) => Scaffold(
-        body: SafeArea(
-          child: FutureBuilder<_HomeState>(
-            future: _state,
-            builder: (context, snapshot) {
-              if (snapshot.hasError) {
-                return Center(
-                    child: Text(
-                        'Could not open your study data. ${snapshot.error}'));
-              }
-              if (!snapshot.hasData) {
-                return const Center(child: CircularProgressIndicator());
-              }
-              final home = snapshot.data!;
-              final active = home.activeSession;
-              return RefreshIndicator(
-                onRefresh: () async => setState(_refresh),
-                child: ListView(
-                  padding: const EdgeInsets.fromLTRB(20, 16, 20, 28),
-                  children: [
-                    Row(
-                      children: [
-                        Container(
-                          width: 40,
-                          height: 40,
-                          decoration: BoxDecoration(
-                              color: const Color(0xFFE2F4EF),
-                              borderRadius: BorderRadius.circular(13)),
-                          child: const Icon(Icons.menu_book_rounded,
-                              color: Color(0xFF0A8F72)),
-                        ),
-                        const SizedBox(width: 11),
-                        const Text('PrepAhead',
-                            style: TextStyle(
-                                fontWeight: FontWeight.w800,
-                                fontSize: 20,
-                                letterSpacing: -0.5)),
-                        const Spacer(),
-                        const _OfflineBadge(),
-                      ],
-                    ),
-                    const SizedBox(height: 24),
-                    Text('Ready for a short study session?',
-                        style: Theme.of(context)
-                            .textTheme
-                            .headlineMedium
-                            ?.copyWith(fontSize: 27, height: 1.12)),
-                    const SizedBox(height: 8),
-                    const Text('Choose what you want to practise today.',
-                        style:
-                            TextStyle(fontSize: 15, color: Color(0xFF62717B))),
-                    const SizedBox(height: 20),
-                    if (active != null) ...[
-                      _ContinueCard(
-                        onTap: _starting ? null : () => _start(resume: true),
-                        current: active.currentIndex + 1,
-                        total: active.questions.length,
-                        busy: _starting,
-                      ),
-                      const SizedBox(height: 12),
-                    ],
-                    _MixedPracticeCard(
-                      onTap: _starting ? null : () => _start(resume: false),
-                      busy: _starting,
-                    ),
-                    const SizedBox(height: 11),
-                    _MockExamCard(
-                      onTap: _starting ? null : _openMockSetup,
-                      busy: _starting,
-                    ),
-                    const SizedBox(height: 11),
-                    _SubjectBrowseCard(
-                      onTap: _starting ? null : _chooseSubject,
-                      busy: _starting,
-                    ),
-                    const SizedBox(height: 22),
-                    Text('Available offline',
-                        style: Theme.of(context)
-                            .textTheme
-                            .titleLarge
-                            ?.copyWith(fontSize: 18)),
-                    const SizedBox(height: 10),
-                    _QuestionPackSummary(
-                      questionCount: home.questionCount,
-                      subjectCount: home.subjectCount,
-                    ),
-                    const SizedBox(height: 16),
-                    const _DemoNotice(),
-                  ],
-                ),
-              );
-            },
-          ),
+  Future<void> _openMockSetup() async {
+    await _pushMenuPage<void>(MockSetupScreen(repository: widget.repository));
+    if (mounted) {
+      setState(() {
+        _refresh();
+      });
+    }
+  }
+
+  Future<void> _openGoals() async {
+    await _pushMenuPage<bool>(
+      StudentGoalsScreen(repository: widget.repository),
+    );
+    if (mounted) {
+      setState(() {
+        _refresh();
+      });
+    }
+  }
+
+  Future<void> _openLeaderboard() async {
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder:
+            (_) => LeaderboardScreen(
+              repository: widget.repository,
+              service: widget.leaderboardService,
+            ),
+      ),
+    );
+    if (mounted) {
+      setState(() {
+        _refresh();
+      });
+    }
+  }
+
+  Future<void> _openSettings() async {
+    await _pushMenuPage<void>(
+      SettingsScreen(
+        repository: widget.repository,
+        service: widget.leaderboardService,
+      ),
+    );
+    if (mounted) {
+      setState(_refresh);
+    }
+  }
+
+  Future<void> _openCoverage({required bool canStartSession}) async {
+    await _pushMenuPage<void>(
+      CoverageScreen(
+        repository: widget.repository,
+        canStartSession: canStartSession,
+      ),
+    );
+    if (mounted) {
+      setState(() {
+        _refresh();
+      });
+    }
+  }
+
+  Future<T?> _pushMenuPage<T>(Widget page) => Navigator.of(context).push<T>(
+    PageRouteBuilder<T>(
+      transitionDuration: const Duration(milliseconds: 300),
+      reverseTransitionDuration: const Duration(milliseconds: 240),
+      pageBuilder: (context, animation, secondaryAnimation) => page,
+      transitionsBuilder: (context, animation, secondaryAnimation, child) {
+        final opacity = animation.drive(CurveTween(curve: Curves.easeOutCubic));
+        final slide = animation.drive(
+          Tween<Offset>(
+            begin: const Offset(0.035, 0),
+            end: Offset.zero,
+          ).chain(CurveTween(curve: Curves.easeOutCubic)),
+        );
+        return FadeTransition(
+          opacity: opacity,
+          child: SlideTransition(position: slide, child: child),
+        );
+      },
+    ),
+  );
+
+  Future<void> _openCoverageFromMenu() async {
+    final activeSessions = await widget.repository.findActiveSessions();
+    if (!mounted) return;
+    await _openCoverage(canStartSession: activeSessions.isEmpty);
+  }
+
+  Future<void> _returnToHomeTop() async {
+    if (!_homeScrollController.hasClients) return;
+    await _homeScrollController.animateTo(
+      0,
+      duration: const Duration(milliseconds: 320),
+      curve: Curves.easeOutCubic,
+    );
+  }
+
+  Future<void> _practiseWeakTopics(List<TopicStat> topics) async {
+    setState(() => _starting = true);
+    try {
+      final topicsBySubject = <String, Set<String>>{};
+      for (final stat in topics) {
+        topicsBySubject
+            .putIfAbsent(stat.subjectId, () => <String>{})
+            .add(stat.topic);
+      }
+      final session = await widget.repository.startSession(
+        topicsBySubject: topicsBySubject,
+      );
+      if (!mounted) return;
+      await Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder:
+              (_) => PracticeSessionScreen(
+                repository: widget.repository,
+                sessionId: session.id,
+              ),
         ),
       );
       if (mounted) {
@@ -1455,50 +1493,6 @@ class _WeakTopicsCard extends StatelessWidget {
       ),
     ),
   );
-}
-
-class _MockExamCard extends StatelessWidget {
-  const _MockExamCard({required this.onTap, required this.busy});
-  final VoidCallback? onTap;
-  final bool busy;
-
-  @override
-  Widget build(BuildContext context) => Card(
-        color: const Color(0xFF172A3A),
-        child: InkWell(
-          onTap: onTap,
-          borderRadius: BorderRadius.circular(18),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 17),
-            child: Row(children: [
-              const Expanded(
-                  child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                    Text('Timed mock exam',
-                        style: TextStyle(
-                            color: Colors.white,
-                            fontSize: 19,
-                            fontWeight: FontWeight.w700)),
-                    SizedBox(height: 5),
-                    Text(
-                        'Exam conditions: countdown, navigator, scored result',
-                        style:
-                            TextStyle(color: Color(0xFFB9C6CF), fontSize: 13))
-                  ])),
-              const SizedBox(width: 12),
-              if (busy)
-                const SizedBox(
-                    width: 22,
-                    height: 22,
-                    child: CircularProgressIndicator(
-                        color: Colors.white, strokeWidth: 2))
-              else
-                const Icon(Icons.timer_outlined, color: Colors.white),
-            ]),
-          ),
-        ),
-      );
 }
 
 class _SubjectBrowseCard extends StatelessWidget {
