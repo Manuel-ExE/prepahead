@@ -4,17 +4,17 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 class NigerianInstitution {
-  final String name;
-  final String state;
-  final String category;
-  final String ownership;
-
   const NigerianInstitution({
     required this.name,
     required this.state,
     required this.category,
     required this.ownership,
   });
+
+  final String name;
+  final String state;
+  final String category;
+  final String ownership;
 
   factory NigerianInstitution.fromJson(Map<String, dynamic> json) {
     return NigerianInstitution(
@@ -145,7 +145,7 @@ class _InstitutionPickerSheetState extends State<InstitutionPickerSheet> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Select School of Choice',
+                      'Select school of choice',
                       style: Theme.of(context).textTheme.titleLarge?.copyWith(
                         fontWeight: FontWeight.bold,
                         color: const Color(0xFF335C4A),
@@ -155,7 +155,7 @@ class _InstitutionPickerSheetState extends State<InstitutionPickerSheet> {
                     TextField(
                       controller: _searchController,
                       decoration: InputDecoration(
-                        hintText: 'Search by institution name or state...',
+                        hintText: 'Search by institution name or state…',
                         prefixIcon: const Icon(
                           Icons.search,
                           color: Color(0xFF335C4A),
@@ -211,7 +211,7 @@ class _InstitutionPickerSheetState extends State<InstitutionPickerSheet> {
                         : ListView.separated(
                           controller: scrollController,
                           itemCount: _filtered.length,
-                          separatorBuilder: (_, __) => const Divider(height: 1),
+                          separatorBuilder: (_, _) => const Divider(height: 1),
                           itemBuilder: (context, index) {
                             final inst = _filtered[index];
                             final isSelected = inst.name == widget.selectedName;

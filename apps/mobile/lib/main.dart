@@ -13,14 +13,18 @@ import 'data/firebase_backend_config.dart';
 import 'data/firestore_leaderboard_service.dart';
 import 'data/question_pack_validator.dart';
 import 'data/study_repository.dart';
+import 'models/onboarding.dart';
+import 'models/student_progress.dart';
 import 'features/auth_screen.dart';
 import 'features/home_screen.dart';
+import 'features/onboarding_screen.dart';
 import 'features/welcome_screen.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
   final database = AppDatabase();
   final repository = StudyRepository(database);
+  // Pack import must never block first paint; warm launches skip work entirely.
   final questionPackStartup = _syncQuestionPack(repository);
   runApp(
     PrepAheadApp(
@@ -37,6 +41,7 @@ const _bundledQuestionCount = 5664;
 /// never jank or block first paint while the asset is parsed. Warm launches
 /// still avoid the bulk SQLite import when the pack is unchanged, while the
 /// repository verifies that all bundled question IDs are present.
+
 Future<void> _syncQuestionPack(StudyRepository repository) async {
   if (await repository.isBundledPackVersionSynced(
     packVersion: _bundledPackVersion,
@@ -208,16 +213,23 @@ class PrepAheadRoot extends StatefulWidget {
 
 class _PrepAheadRootState extends State<PrepAheadRoot> {
   late Future<void> _questionPackStartup;
-  late Future<bool> _welcomeCompleted;
-  bool _savingWelcome = false;
+  late Future<({bool welcome, bool onboarding})> _gates;
+  bool _saving = false;
   StreamSubscription<User?>? _authSubscription;
 
   @override
   void initState() {
     super.initState();
     _questionPackStartup = widget.questionPackStartup ?? Future<void>.value();
-    _welcomeCompleted = widget.repository.hasCompletedWelcome();
+    _gates = _loadGates();
     _watchAuthentication(widget.leaderboardService);
+  }
+
+  Future<({bool welcome, bool onboarding})> _loadGates() async {
+    final welcome = widget.repository.hasCompletedWelcome();
+    final onboarding = widget.repository.hasCompletedOnboarding();
+    final results = await Future.wait([welcome, onboarding]);
+    return (welcome: results[0], onboarding: results[1]);
   }
 
   @override
@@ -241,13 +253,13 @@ class _PrepAheadRootState extends State<PrepAheadRoot> {
     super.dispose();
   }
 
-  Future<void> _continue() async {
-    setState(() => _savingWelcome = true);
+  Future<void> _continueWelcome() async {
+    setState(() => _saving = true);
     try {
       await widget.repository.completeWelcome();
       if (mounted) {
         setState(() {
-          _welcomeCompleted = Future<bool>.value(true);
+          _gates = _loadGates();
         });
       }
     } catch (error) {
@@ -257,54 +269,93 @@ class _PrepAheadRootState extends State<PrepAheadRoot> {
         );
       }
     } finally {
-      if (mounted) setState(() => _savingWelcome = false);
+      if (mounted) setState(() => _saving = false);
+    }
+  }
+
+  Future<void> _completeOnboarding(OnboardingPreferences prefs) async {
+    setState(() => _saving = true);
+    try {
+      await widget.repository.saveOnboardingPreferences(prefs);
+      await widget.repository.saveStudentGoals(
+        StudentGoals(
+          targetScore: prefs.targetScore,
+          schoolChoice: prefs.institution,
+        ),
+      );
+      if (mounted) {
+        setState(() {
+          _gates = Future.value((welcome: true, onboarding: true));
+        });
+      }
+    } catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Could not save your choices: $error')),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _saving = false);
     }
   }
 
   @override
-  Widget build(BuildContext context) => FutureBuilder<void>(
-    future: _questionPackStartup,
-    builder: (context, startupSnapshot) {
-      if (startupSnapshot.hasError) {
-        return StartupErrorApp(
-          message:
-              'PrepAhead could not load its starter question pack. ${startupSnapshot.error}',
-        );
-      }
-      if (startupSnapshot.connectionState != ConnectionState.done) {
-        return const _StartupLoadingScreen();
-      }
-      final service = widget.leaderboardService;
-      if (service != null && service.currentUser == null) {
-        return AuthScreen(service: service);
-      }
-      return FutureBuilder<bool>(
-        future: _welcomeCompleted,
-        builder: (context, snapshot) {
-          if (snapshot.hasError) {
-            return StartupErrorApp(
-              message:
-                  'PrepAhead could not open local settings. ${snapshot.error}',
-            );
-          }
-          if (!snapshot.hasData) {
-            return const _StartupLoadingScreen();
-          }
-          if (snapshot.data!) {
+  Widget build(BuildContext context) {
+    final service = widget.leaderboardService;
+    if (service != null && service.currentUser == null) {
+      return AuthScreen(service: service);
+    }
+
+    // First paint: welcome / onboarding immediately. Pack sync runs in parallel.
+    return FutureBuilder<({bool welcome, bool onboarding})>(
+      future: _gates,
+      builder: (context, snapshot) {
+        if (snapshot.hasError) {
+          return StartupErrorApp(
+            message:
+                'PrepAhead could not open local settings. ${snapshot.error}',
+          );
+        }
+        if (!snapshot.hasData) {
+          return const _StartupLoadingScreen();
+        }
+        final gates = snapshot.data!;
+        if (!gates.welcome) {
+          return WelcomeScreen(onContinue: _saving ? null : _continueWelcome);
+        }
+        if (!gates.onboarding) {
+          return OnboardingScreen(onComplete: _completeOnboarding);
+        }
+        return FutureBuilder<void>(
+          future: _questionPackStartup,
+          builder: (context, packSnapshot) {
+            if (packSnapshot.hasError) {
+              return StartupErrorApp(
+                message:
+                    'PrepAhead could not load its starter question pack. '
+                    '${packSnapshot.error}',
+              );
+            }
+            if (packSnapshot.connectionState != ConnectionState.done) {
+              return const _StartupLoadingScreen(
+                message: 'Preparing your question bank…',
+              );
+            }
             return PrepAheadHome(
               repository: widget.repository,
               leaderboardService: widget.leaderboardService,
             );
-          }
-          return WelcomeScreen(onContinue: _savingWelcome ? null : _continue);
-        },
-      );
-    },
-  );
+          },
+        );
+      },
+    );
+  }
 }
 
 class _StartupLoadingScreen extends StatelessWidget {
-  const _StartupLoadingScreen();
+  const _StartupLoadingScreen({this.message = 'Getting your study space ready'});
+
+  final String message;
 
   @override
   Widget build(BuildContext context) => Scaffold(
@@ -333,7 +384,7 @@ class _StartupLoadingScreen extends StatelessWidget {
             ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800),
           ),
           const SizedBox(height: 8),
-          const Text('Getting your study space ready'),
+          Text(message),
           const SizedBox(height: 20),
           const SizedBox(
             width: 160,
