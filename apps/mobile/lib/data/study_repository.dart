@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:drift/drift.dart';
 import 'package:uuid/uuid.dart';
 
+import '../models/onboarding.dart';
 import '../models/study_models.dart';
 import '../models/student_progress.dart';
 import 'database.dart';
@@ -1568,6 +1569,51 @@ class StudyRepository {
         updatedAtMs: Value(DateTime.now().millisecondsSinceEpoch),
       ),
     );
+    await _markCloudDataChanged();
+  }
+
+  Future<bool> hasCompletedOnboarding() async {
+    final setting =
+        await (database.select(database.appSettings)..where(
+          (table) => table.key.equals('onboarding_completed'),
+        )).getSingleOrNull();
+    return setting?.value == 'true';
+  }
+
+  Future<OnboardingPreferences?> loadOnboardingPreferences() async {
+    final setting =
+        await (database.select(database.appSettings)..where(
+          (table) => table.key.equals('onboarding_preferences'),
+        )).getSingleOrNull();
+    if (setting == null) return null;
+    try {
+      final decoded = jsonDecode(setting.value);
+      if (decoded is! Map<String, dynamic>) return null;
+      return OnboardingPreferences.fromJson(decoded);
+    } on FormatException {
+      return null;
+    }
+  }
+
+  Future<void> saveOnboardingPreferences(OnboardingPreferences prefs) async {
+    await database.transaction(() async {
+      await database
+          .into(database.appSettings)
+          .insertOnConflictUpdate(
+            AppSettingsCompanion.insert(
+              key: 'onboarding_preferences',
+              value: jsonEncode(prefs.toJson()),
+            ),
+          );
+      await database
+          .into(database.appSettings)
+          .insertOnConflictUpdate(
+            AppSettingsCompanion.insert(
+              key: 'onboarding_completed',
+              value: 'true',
+            ),
+          );
+    });
     await _markCloudDataChanged();
   }
 }
