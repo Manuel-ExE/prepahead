@@ -77,7 +77,10 @@ class _WeakAreasScreenState extends State<WeakAreasScreen> {
                   children: [
                     const Text(
                       'Priority learning areas',
-                      style: TextStyle(fontSize: 18, fontWeight: FontWeight.w900),
+                      style: TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.w900,
+                      ),
                     ),
                     const SizedBox(height: 8),
                     for (final t in weak) _WeakTopicCard(topic: t),

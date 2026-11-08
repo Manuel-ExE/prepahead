@@ -44,7 +44,8 @@ class MotivationalFeedback {
     return _pick(_poor, name, score);
   }
 
-  static String forSessionComplete(String name) => _pick(_sessionDone, name, null);
+  static String forSessionComplete(String name) =>
+      _pick(_sessionDone, name, null);
 
   static String greeting(String name, DateTime now) {
     final hour = now.hour;

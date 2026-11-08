@@ -120,7 +120,10 @@ class GamificationService {
     }
     final overview = await _streakDays(attempts, pomodoros);
     if (overview >= 3) await check('consistency-champion', true);
-    await check('mock-master', sessions.where((s) => s.mode == 'exam').length >= 3);
+    await check(
+      'mock-master',
+      sessions.where((s) => s.mode == 'exam').length >= 3,
+    );
     await check('pomodoro-pro', pomodoros.length >= 5);
     return newlyUnlocked;
   }

@@ -83,7 +83,9 @@ class QuestionAttempts extends Table {
   TextColumn get id => text()();
   TextColumn get questionId => text().references(Questions, #id)();
   TextColumn get sessionId =>
-      text().nullable().references(StudySessions, #id, onDelete: KeyAction.setNull)();
+      text()
+          .nullable()
+          .references(StudySessions, #id, onDelete: KeyAction.setNull)();
   TextColumn get subjectId => text()();
   TextColumn get topic => text()();
   BoolColumn get correct => boolean()();
