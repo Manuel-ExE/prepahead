@@ -5,6 +5,8 @@ import '../app_palette.dart';
 import '../data/study_repository.dart';
 import '../data/syllabus.dart';
 import '../models/student_progress.dart';
+import 'analytics_screen.dart';
+import 'history_screen.dart';
 import 'practice_session_screen.dart';
 import 'weak_areas_screen.dart';
 
@@ -112,9 +114,25 @@ class _CoverageScreenState extends State<CoverageScreen> {
             ),
       ),
     );
-    if (mounted) {
-      setState(() => _load());
-    }
+    if (mounted) setState(() => _load());
+  }
+
+  Future<void> _openAnalytics() async {
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => AnalyticsScreen(repository: widget.repository),
+      ),
+    );
+    if (mounted) setState(() => _load());
+  }
+
+  Future<void> _openHistory() async {
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => HistoryScreen(repository: widget.repository),
+      ),
+    );
+    if (mounted) setState(() => _load());
   }
 
   @override
@@ -122,10 +140,17 @@ class _CoverageScreenState extends State<CoverageScreen> {
     appBar: AppBar(
       title: const Text('Syllabus coverage'),
       actions: [
-        TextButton(
-          onPressed: _openWeakAreas,
-          child: const Text('Weak areas'),
+        IconButton(
+          tooltip: 'Analytics',
+          onPressed: _openAnalytics,
+          icon: const Icon(Icons.insights_outlined),
         ),
+        IconButton(
+          tooltip: 'History',
+          onPressed: _openHistory,
+          icon: const Icon(Icons.history_rounded),
+        ),
+        TextButton(onPressed: _openWeakAreas, child: const Text('Weak areas')),
       ],
     ),
     body: SafeArea(
@@ -174,29 +199,63 @@ class _CoverageScreenState extends State<CoverageScreen> {
               });
               try {
                 await _coverage;
-              } catch (_) {
-                // FutureBuilder renders the refresh error in the page.
-              }
+              } catch (_) {}
             },
             child: ListView(
               padding: const EdgeInsets.fromLTRB(16, 12, 16, 28),
               children: [
                 Card(
                   color: AppPalette.blueTint,
-                  child: ListTile(
-                    leading: const Icon(
-                      Icons.trending_down_rounded,
-                      color: AppPalette.orangeInk,
-                    ),
-                    title: const Text(
-                      'Open weak areas',
-                      style: TextStyle(fontWeight: FontWeight.w700),
-                    ),
-                    subtitle: const Text(
-                      'See topics ranked by your real accuracy',
-                    ),
-                    trailing: const Icon(Icons.chevron_right_rounded),
-                    onTap: _openWeakAreas,
+                  child: Column(
+                    children: [
+                      ListTile(
+                        leading: const Icon(
+                          Icons.insights_outlined,
+                          color: AppPalette.oliveInk,
+                        ),
+                        title: const Text(
+                          'Analytics',
+                          style: TextStyle(fontWeight: FontWeight.w700),
+                        ),
+                        subtitle: const Text(
+                          'Accuracy, streaks and subject performance',
+                        ),
+                        trailing: const Icon(Icons.chevron_right_rounded),
+                        onTap: _openAnalytics,
+                      ),
+                      const Divider(height: 1),
+                      ListTile(
+                        leading: const Icon(
+                          Icons.history_rounded,
+                          color: AppPalette.oliveInk,
+                        ),
+                        title: const Text(
+                          'History',
+                          style: TextStyle(fontWeight: FontWeight.w700),
+                        ),
+                        subtitle: const Text(
+                          'Past practice, mocks and Pomodoro sessions',
+                        ),
+                        trailing: const Icon(Icons.chevron_right_rounded),
+                        onTap: _openHistory,
+                      ),
+                      const Divider(height: 1),
+                      ListTile(
+                        leading: const Icon(
+                          Icons.trending_down_rounded,
+                          color: AppPalette.orangeInk,
+                        ),
+                        title: const Text(
+                          'Weak areas',
+                          style: TextStyle(fontWeight: FontWeight.w700),
+                        ),
+                        subtitle: const Text(
+                          'Topics ranked by your real accuracy',
+                        ),
+                        trailing: const Icon(Icons.chevron_right_rounded),
+                        onTap: _openWeakAreas,
+                      ),
+                    ],
                   ),
                 ),
                 const SizedBox(height: 14),
