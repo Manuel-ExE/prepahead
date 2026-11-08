@@ -2,14 +2,14 @@
 
 **Prepare today. Be ready tomorrow.**
 
-PrepAhead is an offline-first examination-preparation platform for Nigerian students. This repository contains a native Flutter Android app with searchable local subjects, original demonstration questions, resumable practice, student-defined JAMB goals, and a warm, progress-focused dashboard. It is an Android development starter—not a complete product or an official JAMB question bank.
+PrepAhead is an offline-first examination-preparation platform for Nigerian students. This repository contains a native Flutter Android app with searchable local subjects, an enriched user-provided JAMB practice bank, resumable practice, student-defined JAMB goals, and a warm, progress-focused dashboard. It is not an official JAMB question bank.
 
 ## Implemented now
 
 - Flutter Android app under `apps/mobile/`.
 - One-time welcome screen with the official motto; completion is saved locally.
 - Local SQLite persistence via Drift for bundled questions, practice sessions, and answers.
-- Original demonstration questions in Use of English, Mathematics, Physics, and Chemistry.
+- 5,664 imported, answerable four-option questions across 10 JAMB subjects.
 - Pack schema validation before startup synchronization; new stable question IDs are inserted without rewriting existing question rows.
 - Offline practice with answer persistence, previous/next navigation, resume after app restart, explanations, and session review.
 - Student-defined JAMB exam date countdown, preferred target score (0–400), and school of choice, saved locally.
@@ -37,17 +37,17 @@ The board is a casual, self-reported ranking rather than an anti-cheat verified 
 
 ```text
 apps/mobile/                 Flutter Android student app
-  assets/questions.json      Bundled copy of the original demo pack
+  assets/questions.json      Bundled copy of the validated imported JAMB pack
   lib/data/                  Drift database, repository, pack validation
   lib/features/              Welcome, home, goals, syllabus, practice, results
   lib/models/                 Question/session/score/student-progress models
   test/                       Unit tests
-content/sample-questions/    Canonical original demo question data
+content/sample-questions/    Canonical validated imported JAMB question data
 docs/                         Architecture and testing notes
 .github/workflows/            Flutter checks and APK artifact build
 ```
 
-The question asset under `apps/mobile/assets/` is a bundled copy of the canonical JSON pack under `content/sample-questions/` so Flutter can package it from inside the app package.
+The question asset under `apps/mobile/assets/` is a bundled copy of the canonical JSON pack under `content/sample-questions/` so Flutter can package it from inside the app package. The conversion is reproducible with `python3 tools/import_jamb_questions.py <enriched-pack-directory> content/sample-questions/questions.json`.
 
 ## Prerequisites
 
@@ -86,9 +86,8 @@ After a branch push, the **Flutter checks and APK** GitHub Actions workflow runs
 
 ## Question content and rights
 
-The bundled pack is original demonstration content created for PrepAhead and is explicitly labeled as such in the app. It is not copied from official JAMB materials and must not be represented as official past questions. Every question has a source and license label. Future imports should preserve provenance and validate the pack schema before installation.
+The bundled pack is imported from a user-provided enriched dataset and is explicitly labeled with that provenance in the app. It must not be represented as independently verified official JAMB content. The importer excludes unanswered questions, questions with fewer than four options, and questions flagged as dependent on unavailable diagrams. Every imported question has a source and license label, and future imports should preserve provenance and validate the pack schema before installation.
 
 ## Current limitations and roadmap
 
 Practice answers, goals, checklist state, streak records, profile fields, and weekly XP are stored locally first. After recoverable authentication, the private study snapshot synchronizes to the user's UID-scoped Firestore document; the public leaderboard receives only a pseudonymous display name and current-week XP/current streak after explicit participation. Review the [Firebase privacy/security notes](docs/FIREBASE_LEADERBOARD.md) before production deployment. See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for data boundaries and [docs/TESTING.md](docs/TESTING.md) for validation coverage and remaining device checks.
-

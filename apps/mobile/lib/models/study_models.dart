@@ -194,6 +194,9 @@ class SubjectInfo {
 
 String displaySubjectName(String subjectId) {
   if (subjectId == 'use-of-english') return 'Use of English';
+  if (subjectId == 'christian-religious-studies') {
+    return 'Christian Religious Studies';
+  }
   return subjectId
       .split('-')
       .map(
