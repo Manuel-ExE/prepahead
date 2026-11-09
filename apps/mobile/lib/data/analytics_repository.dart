@@ -113,7 +113,22 @@ class AnalyticsRepository {
     DateTime? to,
   }) async {
     final progress = await studyRepository.loadStudyProgress();
-    final topicStats = await studyRepository.topicPerformance();
+
+    // Optional date-range filter applied to every answer-based query.
+    final dateClause = StringBuffer();
+    final dateVars = <Variable>[];
+    if (from != null) {
+      dateClause.write(' AND a.updated_at_ms >= ?');
+      dateVars.add(Variable.withInt(from.millisecondsSinceEpoch));
+    }
+    if (to != null) {
+      dateClause.write(' AND a.updated_at_ms <= ?');
+      dateVars.add(Variable.withInt(to.millisecondsSinceEpoch));
+    }
+
+    final topicStats = from != null || to != null
+        ? await _topicPerformanceBetween(from, to)
+        : await studyRepository.topicPerformance();
 
     // Overall answered counts from the same source Weak Areas uses.
     final overall =
@@ -124,7 +139,8 @@ class AnalyticsRepository {
               'THEN 1 ELSE 0 END) AS correct '
               'FROM session_answers AS a '
               'INNER JOIN questions AS q ON q.id = a.question_id '
-              'WHERE a.selected_option_id IS NOT NULL',
+              'WHERE a.selected_option_id IS NOT NULL${dateClause}',
+              variables: dateVars,
             )
             .getSingle();
     final totalAttempted = overall.read<int>('attempted');
@@ -139,8 +155,9 @@ class AnalyticsRepository {
               'THEN 1 ELSE 0 END) AS correct '
               'FROM session_answers AS a '
               'INNER JOIN questions AS q ON q.id = a.question_id '
-              'WHERE a.selected_option_id IS NOT NULL '
+              'WHERE a.selected_option_id IS NOT NULL${dateClause} '
               'GROUP BY q.subject_id',
+              variables: dateVars,
             )
             .get();
     final subjectStats =
@@ -154,17 +171,24 @@ class AnalyticsRepository {
         ]..sort((a, b) => a.accuracy.compareTo(b.accuracy));
 
     // Study time from completed sessions only.
-    final sessionRows =
-        await (database.select(database.studySessions)
-              ..where((t) => t.status.equals('completed')))
-            .get();
+    var sessionQuery = database.select(database.studySessions)
+      ..where((t) => t.status.equals('completed'));
+    if (from != null) {
+      sessionQuery = sessionQuery
+        ..where((t) => t.updatedAtMs.isBiggerOrEqualValue(from.millisecondsSinceEpoch));
+    }
+    if (to != null) {
+      sessionQuery = sessionQuery
+        ..where((t) => t.updatedAtMs.isSmallerOrEqualValue(to.millisecondsSinceEpoch));
+    }
+    final sessionRows = await sessionQuery.get();
     var totalStudySeconds = 0;
     for (final s in sessionRows) {
       final secs = ((s.updatedAtMs - s.startedAtMs) / 1000).round();
       if (secs > 0 && secs < 86400 * 7) totalStudySeconds += secs;
     }
 
-    // Daily attempted (last 30 days of activity).
+    // Daily attempted within the selected range.
     final now = DateTime.now();
     final tzOffsetMs = now.timeZoneOffset.inMilliseconds;
     final dayRows =
@@ -172,9 +196,9 @@ class AnalyticsRepository {
             .customSelect(
               'SELECT (a.updated_at_ms + ?) / 86400000 AS day, COUNT(*) AS n '
               'FROM session_answers AS a '
-              'WHERE a.selected_option_id IS NOT NULL '
+              'WHERE a.selected_option_id IS NOT NULL${dateClause} '
               'GROUP BY day',
-              variables: [Variable.withInt(tzOffsetMs)],
+              variables: [Variable.withInt(tzOffsetMs), ...dateVars],
             )
             .get();
     final daily = <String, int>{};
@@ -194,6 +218,7 @@ class AnalyticsRepository {
     final monthAgo = now.subtract(const Duration(days: 30));
     final weeklyAccuracy = await _accuracySince(weekAgo);
     final monthlyAccuracy = await _accuracySince(monthAgo);
+    final weeklyTrend = await _weeklyTrend(weeks: 8);
 
     return AnalyticsSummary(
       totalAttempted: totalAttempted,
@@ -208,7 +233,89 @@ class AnalyticsRepository {
       dailyAttempted: daily,
       weeklyAccuracy: weeklyAccuracy,
       monthlyAccuracy: monthlyAccuracy,
+      weeklyTrend: weeklyTrend,
     );
+  }
+
+  /// Topic stats restricted to answers inside [from]/[to] (either nullable).
+  Future<List<TopicStat>> _topicPerformanceBetween(
+    DateTime? from,
+    DateTime? to,
+  ) async {
+    final dateClause = StringBuffer();
+    final dateVars = <Variable>[];
+    if (from != null) {
+      dateClause.write(' AND a.updated_at_ms >= ?');
+      dateVars.add(Variable.withInt(from.millisecondsSinceEpoch));
+    }
+    if (to != null) {
+      dateClause.write(' AND a.updated_at_ms <= ?');
+      dateVars.add(Variable.withInt(to.millisecondsSinceEpoch));
+    }
+    final rows =
+        await database
+            .customSelect(
+              'SELECT q.subject_id AS subjectId, q.topic AS topic, '
+              'COUNT(*) AS attempted, '
+              'SUM(CASE WHEN a.selected_option_id = q.correct_option_id '
+              'THEN 1 ELSE 0 END) AS correct '
+              'FROM session_answers AS a '
+              'INNER JOIN questions AS q ON q.id = a.question_id '
+              'WHERE a.selected_option_id IS NOT NULL${dateClause} '
+              'GROUP BY q.subject_id, q.topic',
+              variables: dateVars,
+            )
+            .get();
+    return [
+      for (final row in rows)
+        TopicStat(
+          topic: row.read<String>('topic'),
+          subjectId: row.read<String>('subjectId'),
+          attempted: row.read<int>('attempted'),
+          correct: row.read<int>('correct') ?? 0,
+        ),
+    ];
+  }
+
+  /// Accuracy per ISO week for the last [weeks] weeks, oldest first.
+  Future<List<WeeklyAccuracy>> _weeklyTrend({required int weeks}) async {
+    final now = DateTime.now();
+    final tzOffsetMs = now.timeZoneOffset.inMilliseconds;
+    // Week starts on Monday.
+    final today = DateTime(now.year, now.month, now.day);
+    final currentWeekStart = today.subtract(Duration(days: today.weekday - 1));
+    final rows =
+        await database
+            .customSelect(
+              'SELECT ((a.updated_at_ms + ?) / 604800000) AS week, '
+              'COUNT(*) AS attempted, '
+              'SUM(CASE WHEN a.selected_option_id = q.correct_option_id '
+              'THEN 1 ELSE 0 END) AS correct '
+              'FROM session_answers AS a '
+              'INNER JOIN questions AS q ON q.id = a.question_id '
+              'WHERE a.selected_option_id IS NOT NULL '
+              'GROUP BY week ORDER BY week',
+              variables: [Variable.withInt(tzOffsetMs)],
+            )
+            .get();
+    final trend = <WeeklyAccuracy>[];
+    for (var i = weeks - 1; i >= 0; i--) {
+      final weekStart = currentWeekStart.subtract(Duration(days: 7 * i));
+      final weekStartMs = weekStart.millisecondsSinceEpoch + tzOffsetMs;
+      final weekIndex = weekStartMs ~/ 604800000;
+      final match = rows.where((r) => r.read<int>('week') == weekIndex).toList();
+      final attempted = match.isEmpty ? 0 : match.first.read<int>('attempted');
+      if (attempted == 0) continue;
+      final correct = match.first.read<int>('correct') ?? 0;
+      trend.add(
+        WeeklyAccuracy(
+          weekStart: weekStart,
+          attempted: attempted,
+          accuracy: correct * 100 / attempted,
+        ),
+      );
+    }
+    return trend;
   }
 
   Future<double> _accuracySince(DateTime since) async {
