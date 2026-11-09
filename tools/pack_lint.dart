@@ -32,7 +32,8 @@ void main(List<String> arguments) {
     stderr.writeln('Syllabus file not found: $syllabusPath');
     exit(2);
   }
-  final syllabus = jsonDecode(syllabusFile.readAsStringSync()) as Map<String, dynamic>;
+  final syllabus =
+      jsonDecode(syllabusFile.readAsStringSync()) as Map<String, dynamic>;
   final subjectsByTopicId = <String, Set<String>>{};
   final subjectNames = <String>{};
   for (final rawSubject in syllabus['subjects'] as List<dynamic>) {
@@ -95,7 +96,8 @@ void main(List<String> arguments) {
     }
 
     final id = requiredText('id');
-    if (id.isNotEmpty && !seenIds.add(id)) errors.add('Duplicate question id: $id.');
+    if (id.isNotEmpty && !seenIds.add(id))
+      errors.add('Duplicate question id: $id.');
     final subjectId = requiredText('subjectId').toLowerCase();
     if (subjectId.isEmpty) {
       missingSubjects++;
@@ -107,15 +109,19 @@ void main(List<String> arguments) {
     if (schemaVersion != 1 && schemaVersion != 2) {
       errors.add('$label ($id) has an unsupported schema version.');
     }
-    if (raw['exam'] != 'JAMB_UTME') errors.add('$label ($id) has an unsupported exam.');
+    if (raw['exam'] != 'JAMB_UTME')
+      errors.add('$label ($id) has an unsupported exam.');
     if (raw['questionType'] != 'single_choice') {
       errors.add('$label ($id) has an unsupported question type.');
     }
     if (raw['examYear'] is int) withExamYear++;
 
     final topicId = raw['topicId'];
-    final status = (raw['mappingStatus'] as String?) ??
-        (topicId is String && topicId.trim().isNotEmpty ? 'suggested' : 'unmapped');
+    final status =
+        (raw['mappingStatus'] as String?) ??
+        (topicId is String && topicId.trim().isNotEmpty
+            ? 'suggested'
+            : 'unmapped');
     if (!mappingCounts.containsKey(status)) {
       errors.add('$label ($id) has unsupported mappingStatus "$status".');
     } else {
@@ -124,7 +130,9 @@ void main(List<String> arguments) {
     if (topicId is String && topicId.trim().isNotEmpty) {
       if (subjectsByTopicId[subjectId]?.contains(topicId.trim()) != true) {
         invalidTopicIds++;
-        errors.add('$label ($id) topicId "$topicId" is not in the syllabus registry for $subjectId.');
+        errors.add(
+          '$label ($id) topicId "$topicId" is not in the syllabus registry for $subjectId.',
+        );
       }
     }
     if (schemaVersion == 1 && raw['topic'] is String) {
@@ -132,7 +140,9 @@ void main(List<String> arguments) {
       if (legacyTopic.startsWith('jamb ') ||
           legacyTopic == 'unspecified year' ||
           legacyTopic == 'syllabus practice') {
-        warnings.add('$label ($id) uses an examination-year/legacy value as topic; it is unmapped.');
+        warnings.add(
+          '$label ($id) uses an examination-year/legacy value as topic; it is unmapped.',
+        );
       }
     }
 
@@ -143,7 +153,8 @@ void main(List<String> arguments) {
       provenanceUnverified++;
     }
     if (raw['sourceEvidence'] == null ||
-        (raw['sourceEvidence'] is String && (raw['sourceEvidence'] as String).trim().isEmpty)) {
+        (raw['sourceEvidence'] is String &&
+            (raw['sourceEvidence'] as String).trim().isEmpty)) {
       missingSourceEvidence++;
     }
 
@@ -157,13 +168,17 @@ void main(List<String> arguments) {
     } else {
       final optionIds = <String>{};
       for (final item in rawOptions) {
-        if (item is! Map<String, dynamic> || item['id'] is! String || item['text'] is! String) {
+        if (item is! Map<String, dynamic> ||
+            item['id'] is! String ||
+            item['text'] is! String) {
           errors.add('$label ($id) contains an invalid option.');
           continue;
         }
         final optionId = (item['id'] as String).trim();
         final optionText = (item['text'] as String).trim();
-        if (optionId.isEmpty || optionText.isEmpty || !optionIds.add(optionId)) {
+        if (optionId.isEmpty ||
+            optionText.isEmpty ||
+            !optionIds.add(optionId)) {
           errors.add('$label ($id) contains an empty or duplicate option.');
         }
       }
@@ -175,11 +190,17 @@ void main(List<String> arguments) {
 
     final prompt = requiredText('questionText');
     if (prompt.isNotEmpty) {
-      final normalized = prompt.toLowerCase().replaceAll(RegExp(r'\s+'), ' ').trim();
-      if (seenPrompts.containsKey(normalized)) {
-        errors.add('$label ($id) duplicates the prompt of question ${seenPrompts[normalized]}.');
+      final normalized = prompt
+          .toLowerCase()
+          .replaceAll(RegExp(r'\s+'), ' ')
+          .trim();
+      final promptKey = '$subjectId|$normalized';
+      if (seenPrompts.containsKey(promptKey)) {
+        errors.add(
+          '$label ($id) duplicates the prompt of question ${seenPrompts[promptKey]}.',
+        );
       } else {
-        seenPrompts[normalized] = id.isEmpty ? label : id;
+        seenPrompts[promptKey] = id.isEmpty ? label : id;
       }
     }
   }
@@ -187,7 +208,9 @@ void main(List<String> arguments) {
   stdout.writeln('Pack: $packPath');
   stdout.writeln('Questions: ${decoded.length}');
   stdout.writeln('Questions with examination years: $withExamYear');
-  stdout.writeln('Valid canonical topic mappings: ${mappingCounts['verified']! + mappingCounts['suggested']!}');
+  stdout.writeln(
+    'Valid canonical topic mappings: ${mappingCounts['verified']! + mappingCounts['suggested']!}',
+  );
   stdout.writeln('Verified mappings: ${mappingCounts['verified']}');
   stdout.writeln('Suggested mappings: ${mappingCounts['suggested']}');
   stdout.writeln('Ambiguous mappings: ${mappingCounts['ambiguous']}');
@@ -200,15 +223,24 @@ void main(List<String> arguments) {
   stdout.writeln('Missing source evidence: $missingSourceEvidence');
 
   if (warnings.isNotEmpty) {
-    stderr.writeln('Warnings: ${warnings.length} legacy/year-only classification(s) detected.');
+    stderr.writeln(
+      'Warnings: ${warnings.length} legacy/year-only classification(s) detected.',
+    );
   }
   if (errors.isNotEmpty || mappingCounts['verified'] != decoded.length) {
-    stderr.writeln('Pack lint failed: structural validity and content verification are separate.');
+    stderr.writeln(
+      'Pack lint failed: structural validity and content verification are separate.',
+    );
     if (mappingCounts['verified'] != decoded.length) {
-      stderr.writeln('Release packs require every question to have a verified canonical topic mapping.');
+      stderr.writeln(
+        'Release packs require every question to have a verified canonical topic mapping.',
+      );
     }
-    if (errors.isNotEmpty) stderr.writeln('Structural errors: ${errors.length}');
+    if (errors.isNotEmpty)
+      stderr.writeln('Structural errors: ${errors.length}');
     exit(1);
   }
-  stdout.writeln('Pack lint passed with verified mappings and provenance fields.');
+  stdout.writeln(
+    'Pack lint passed with verified mappings and provenance fields.',
+  );
 }
