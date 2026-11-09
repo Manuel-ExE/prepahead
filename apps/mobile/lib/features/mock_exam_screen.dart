@@ -97,6 +97,22 @@ class _MockExamScreenState extends State<MockExamScreen> {
     }
   }
 
+  Future<void> _toggleFlag(SessionSnapshot session, StudyQuestion question) async {
+    if (_busy) return;
+    final flagged = !session.flaggedQuestions.contains(question.id);
+    setState(() => _busy = true);
+    try {
+      await widget.repository.setFlagged(
+        sessionId: session.id,
+        questionId: question.id,
+        flagged: flagged,
+      );
+      if (mounted) setState(_reload);
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
   Future<void> _submit({required bool auto}) async {
     if (_submitting) return;
     setState(() => _submitting = true);
@@ -231,13 +247,32 @@ class _MockExamScreenState extends State<MockExamScreen> {
               child: ListView(
                 padding: const EdgeInsets.fromLTRB(20, 12, 20, 8),
                 children: [
-                  Text(
-                    'Question ${index + 1} of ${session.questions.length}',
-                    style: const TextStyle(
-                      fontWeight: FontWeight.w700,
-                      fontSize: 13,
-                      color: Color(0xFF62717B),
-                    ),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          'Question ${index + 1} of ${session.questions.length}',
+                          style: const TextStyle(
+                            fontWeight: FontWeight.w700,
+                            fontSize: 13,
+                            color: Color(0xFF62717B),
+                          ),
+                        ),
+                      ),
+                      IconButton(
+                        tooltip: session.flaggedQuestions.contains(question.id)
+                            ? 'Unflag question'
+                            : 'Flag for review',
+                        onPressed: _busy
+                            ? null
+                            : () => _toggleFlag(session, question),
+                        icon: Icon(
+                          session.flaggedQuestions.contains(question.id)
+                              ? Icons.flag
+                              : Icons.outlined_flag,
+                        ),
+                      ),
+                    ],
                   ),
                   const SizedBox(height: 4),
                   Text(
@@ -291,7 +326,7 @@ class _MockExamScreenState extends State<MockExamScreen> {
                         const Spacer(),
                         FilledButton(
                           onPressed:
-                              _submitting
+                              _submitting || _busy
                                   ? null
                                   : () => _confirmSubmit(session),
                           child: Text(_submitting ? 'Submitting…' : 'Submit'),

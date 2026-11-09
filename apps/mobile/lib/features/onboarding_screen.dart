@@ -162,7 +162,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                           ? 'Saving…'
                           : _step == _totalSteps - 1
                           ? 'Start learning'
-                          : 'Continue',
+                          : 'Next',
                     ),
                   ),
                 ),

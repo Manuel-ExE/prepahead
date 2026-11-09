@@ -18,6 +18,7 @@ import 'models/student_progress.dart';
 import 'features/auth_screen.dart';
 import 'features/home_screen.dart';
 import 'features/onboarding_screen.dart';
+import 'features/welcome_screen.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -251,6 +252,15 @@ class _PrepAheadRootState extends State<PrepAheadRoot> {
     super.dispose();
   }
 
+  Future<void> _continueWelcome() async {
+    await widget.repository.completeWelcome();
+    if (mounted) {
+      setState(() {
+        _gates = _loadGates();
+      });
+    }
+  }
+
   Future<void> _completeOnboarding(OnboardingPreferences prefs) async {
     try {
       await widget.repository.completeWelcome();
@@ -296,7 +306,10 @@ class _PrepAheadRootState extends State<PrepAheadRoot> {
           return const _StartupLoadingScreen();
         }
         final gates = snapshot.data!;
-        // Show the 4 first-launch questions immediately on fresh install:
+        if (!gates.welcome) {
+          return WelcomeScreen(onContinue: _continueWelcome);
+        }
+        // Show the 4 first-launch questions after the welcome screen:
         if (!gates.onboarding) {
           return OnboardingScreen(onComplete: _completeOnboarding);
         }
