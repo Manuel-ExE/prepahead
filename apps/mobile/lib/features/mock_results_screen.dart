@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../data/study_repository.dart';
 import '../models/study_models.dart';
+import 'assessment_analytics_panel.dart';
 
 class MockResultsScreen extends StatefulWidget {
   const MockResultsScreen({
@@ -117,6 +118,11 @@ class _MockResultsScreenState extends State<MockResultsScreen> {
                     ),
                   ],
                 ),
+              ),
+              const SizedBox(height: 16),
+              AssessmentAnalyticsPanel(
+                questions: session.questions,
+                answers: session.answers,
               ),
               if (topics.isNotEmpty) ...[
                 const SizedBox(height: 22),
