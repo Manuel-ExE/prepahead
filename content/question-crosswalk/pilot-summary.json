@@ -1,0 +1,42 @@
+{
+  "questions": 3756,
+  "mapping": {
+    "unmapped": 2683,
+    "suggested": 917,
+    "ambiguous": 156
+  },
+  "bySubject": {
+    "biology": {
+      "unmapped": 449,
+      "suggested": 241,
+      "ambiguous": 33
+    },
+    "chemistry": {
+      "unmapped": 230,
+      "suggested": 257,
+      "ambiguous": 43
+    },
+    "mathematics": {
+      "unmapped": 286,
+      "suggested": 139,
+      "ambiguous": 9
+    },
+    "physics": {
+      "suggested": 232,
+      "unmapped": 143,
+      "ambiguous": 70
+    },
+    "use-of-english": {
+      "unmapped": 1575,
+      "suggested": 48,
+      "ambiguous": 1
+    }
+  },
+  "subjects": [
+    "biology",
+    "chemistry",
+    "mathematics",
+    "physics",
+    "use-of-english"
+  ]
+}

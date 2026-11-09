@@ -30,7 +30,12 @@ SOURCE = "User-provided enriched JAMB practice dataset"
 LICENSE = "User-provided content; provenance not independently verified"
 
 
-def topic_for(question: dict) -> str:
+def legacy_topic_for(question: dict) -> str:
+    """Keep the old display value for backward compatibility only.
+
+    This value is never a successful syllabus mapping. New content should use
+    ``topicId`` and keep the examination year in ``examYear``.
+    """
     year = question.get("year")
     if year == "syllabus":
         return "Syllabus practice"
@@ -67,11 +72,21 @@ def convert(question: dict) -> dict | None:
     if not isinstance(explanation, str) or not explanation.strip():
         explanation = "Review the question and the selected correct option carefully."
 
+    year = question.get("year")
+    exam_year = year if isinstance(year, int) else None
     return {
         "id": str(question["id"]),
         "exam": "JAMB_UTME",
         "subjectId": subject_id,
-        "topic": topic_for(question),
+        "topic": legacy_topic_for(question),
+        "topicId": None,
+        "secondaryTopicIds": [],
+        "examYear": exam_year,
+        "mappingStatus": "unmapped",
+        "mappingConfidence": 0.0,
+        "mappingReason": "Imported without an independently reviewed syllabus mapping.",
+        "mappingReviewedAt": None,
+        "mappingReviewedBy": None,
         "questionType": "single_choice",
         "questionText": prompt.strip(),
         "options": option_records,
@@ -80,8 +95,10 @@ def convert(question: dict) -> dict | None:
         "difficulty": "medium",
         "source": SOURCE,
         "license": LICENSE,
+        "sourceStatus": "unverified",
+        "sourceEvidence": None,
         "status": "published_user_import",
-        "schemaVersion": 1,
+        "schemaVersion": 2,
     }
 
 

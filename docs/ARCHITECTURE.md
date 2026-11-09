@@ -26,7 +26,7 @@ The Flutter Android app provides an offline-first student practice flow with res
 
 ## Local schema
 
-- `Questions`: stable question ID, subject/topic, text, options JSON, answer key, explanation, and provenance label.
+- `Questions`: stable question ID, subject/topic, text, options JSON, answer key, explanation, and provenance label. Schema-v2 question JSON additionally keeps `examYear` separate from nullable `topicId`, with `mappingStatus`, confidence/reason/reviewer metadata, and independent `sourceStatus`/evidence. Legacy rows remain readable; year-only classifications are not canonical mappings.
 - `StudySessions`: start/update timestamps, current index, status, mode, and optional timed-exam deadline.
 - `SessionQuestions`: stable ordered snapshot of question IDs used by a session.
 - `SessionAnswers`: one upsertable answer per session/question.

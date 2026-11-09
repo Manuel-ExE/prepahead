@@ -39,7 +39,7 @@ List<StudyQuestion> parseQuestionPack(String source) {
     if (raw['questionType'] != 'single_choice') {
       throw FormatException('$label has an unsupported question type.');
     }
-    if (raw['schemaVersion'] != 1) {
+    if (raw['schemaVersion'] != 1 && raw['schemaVersion'] != 2) {
       throw FormatException('$label has an unsupported schema version.');
     }
     final subjectId = requiredText('subjectId');
@@ -86,6 +86,10 @@ List<StudyQuestion> parseQuestionPack(String source) {
         correctOptionId: correctOptionId,
         explanation: explanation,
         sourceLabel: '$sourceLabel ($licenseLabel)',
+        topicId: (raw['topicId'] as String?)?.trim(),
+        mappingStatus: (raw['mappingStatus'] as String?) ?? 'legacy',
+        mappingConfidence: (raw['mappingConfidence'] as num?)?.toDouble() ?? 0,
+        sourceStatus: (raw['sourceStatus'] as String?) ?? 'unverified',
       ),
     );
   }

@@ -23,8 +23,9 @@ This is a living checklist. Work proceeds incrementally on the existing reposito
 - [x] Expand `content/syllabus.json` to cover **all** available UTME subjects (25 subjects, 231 topics)
 - [ ] Add hierarchical structure: Subject → Topic → Subtopic → Learning Objective (topics present; subtopics/objectives deferred pending full IBASS PDF extraction)
 - [x] Store curriculum version, source URL, verification status, last-verified date
-- [ ] Map existing questions to official topics/subtopics where possible (core subjects already mapped; other subjects need question pack enrichment)
-- [ ] Flag questions that cannot be confidently mapped for manual review
+- [x] Generate a reviewable pilot crosswalk for English, Mathematics, Biology, Chemistry, and Physics (`content/question-crosswalk/pilot-crosswalk.jsonl`)
+- [x] Flag questions that cannot be confidently mapped for manual review
+- [ ] Human-verify suggested mappings and add evidence for provenance/rights
 - [x] Do not invent topics or objectives; use official JAMB IBASS as primary source (new subjects marked `cross-checked-secondary` until IBASS PDF verified)
 
 ## Phase 2 — Weak-Topic Detection Upgrade

@@ -12,6 +12,10 @@ class StudyQuestion {
     required this.correctOptionId,
     required this.explanation,
     required this.sourceLabel,
+    this.topicId,
+    this.mappingStatus = 'legacy',
+    this.mappingConfidence = 0,
+    this.sourceStatus = 'unverified',
   });
 
   final String id;
@@ -22,12 +26,24 @@ class StudyQuestion {
   final String correctOptionId;
   final String explanation;
   final String sourceLabel;
+  final String? topicId;
+  final String mappingStatus;
+  final double mappingConfidence;
+  final String sourceStatus;
+
+  bool get isCanonicalTopicMapped =>
+      topicId != null &&
+      topicId!.trim().isNotEmpty &&
+      (mappingStatus == 'suggested' || mappingStatus == 'verified');
 
   factory StudyQuestion.fromJson(Map<String, dynamic> json) {
+    final canonicalTopicId = (json['topicId'] as String?)?.trim();
     return StudyQuestion(
       id: json['id'] as String,
       subjectId: json['subjectId'] as String,
-      topic: json['topic'] as String,
+      topic: canonicalTopicId?.isNotEmpty == true
+          ? canonicalTopicId!
+          : json['topic'] as String,
       prompt: json['questionText'] as String,
       options: (json['options'] as List<dynamic>)
           .map((item) => QuestionOption.fromJson(item as Map<String, dynamic>))
@@ -35,6 +51,10 @@ class StudyQuestion {
       correctOptionId: json['correctOptionId'] as String,
       explanation: json['explanation'] as String,
       sourceLabel: '${json['source']} (${json['license']})',
+      topicId: (json['topicId'] as String?)?.trim(),
+      mappingStatus: (json['mappingStatus'] as String?) ?? 'legacy',
+      mappingConfidence: (json['mappingConfidence'] as num?)?.toDouble() ?? 0,
+      sourceStatus: (json['sourceStatus'] as String?) ?? 'unverified',
     );
   }
 
