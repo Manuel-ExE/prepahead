@@ -8,6 +8,14 @@ class Questions extends Table {
   TextColumn get exam => text().withDefault(const Constant('JAMB_UTME'))();
   TextColumn get subjectId => text()();
   TextColumn get topic => text()();
+  /// Legacy display topic retained for saved-attempt and pack compatibility.
+  TextColumn get topicId => text().nullable()();
+  TextColumn get mappingStatus =>
+      text().withDefault(const Constant('legacy'))();
+  RealColumn get mappingConfidence =>
+      real().withDefault(const Constant(0.0))();
+  TextColumn get sourceStatus =>
+      text().withDefault(const Constant('unverified'))();
   TextColumn get prompt => text()();
   TextColumn get optionsJson => text()();
   TextColumn get correctOptionId => text()();
@@ -103,7 +111,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting(super.executor);
 
   @override
-  int get schemaVersion => 5;
+  int get schemaVersion => 6;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -124,6 +132,16 @@ class AppDatabase extends _$AppDatabase {
       }
       if (from < 5) {
         await m.createTable(sessionFlags);
+      }
+      if (from < 6) {
+        await m.addColumn(questions, questions.topicId);
+        await m.addColumn(questions, questions.mappingStatus);
+        await m.addColumn(questions, questions.mappingConfidence);
+        await m.addColumn(questions, questions.sourceStatus);
+        await m.database.customStatement(
+          "INSERT OR REPLACE INTO app_settings (key, value) "
+          "VALUES ('canonical_question_metadata_version', 'pending')",
+        );
       }
     },
   );

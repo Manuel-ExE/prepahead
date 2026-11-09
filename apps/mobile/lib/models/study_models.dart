@@ -36,14 +36,19 @@ class StudyQuestion {
       topicId!.trim().isNotEmpty &&
       (mappingStatus == 'suggested' || mappingStatus == 'verified');
 
+  bool get isVerifiedTopicMapped =>
+      topicId != null &&
+      topicId!.trim().isNotEmpty &&
+      mappingStatus == 'verified';
+
   factory StudyQuestion.fromJson(Map<String, dynamic> json) {
     final canonicalTopicId = (json['topicId'] as String?)?.trim();
     return StudyQuestion(
       id: json['id'] as String,
       subjectId: json['subjectId'] as String,
-      topic: canonicalTopicId?.isNotEmpty == true
-          ? canonicalTopicId!
-          : json['topic'] as String,
+      // Keep the imported legacy label intact; canonical IDs are persisted
+      // separately so old filters and saved attempts remain compatible.
+      topic: json['topic'] as String,
       prompt: json['questionText'] as String,
       options: (json['options'] as List<dynamic>)
           .map((item) => QuestionOption.fromJson(item as Map<String, dynamic>))
@@ -71,6 +76,10 @@ class StudyQuestion {
       correctOptionId: row.correctOptionId,
       explanation: row.explanation,
       sourceLabel: row.sourceLabel,
+      topicId: row.topicId,
+      mappingStatus: row.mappingStatus,
+      mappingConfidence: row.mappingConfidence,
+      sourceStatus: row.sourceStatus,
     );
   }
 }

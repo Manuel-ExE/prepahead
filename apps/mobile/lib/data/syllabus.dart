@@ -43,12 +43,20 @@ class TopicCoverage {
     required this.available,
     required this.attempted,
     required this.correct,
+    this.topicId,
+    this.suggested = 0,
+    this.ambiguous = 0,
+    this.unmapped = 0,
   });
 
   final String subjectId;
   final String subjectName;
   final String topic;
+  final String? topicId;
   final int available;
+  final int suggested;
+  final int ambiguous;
+  final int unmapped;
   final int attempted;
   final int correct;
 
