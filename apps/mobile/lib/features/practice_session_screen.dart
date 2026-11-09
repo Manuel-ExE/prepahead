@@ -25,6 +25,7 @@ class _PracticeSessionScreenState extends State<PracticeSessionScreen>
   late Future<SessionSnapshot?> _future;
   Timer? _pomodoroTicker;
   SessionSnapshot? _loadedSession;
+  bool _bookmarked = false;
   int _pomodoroRemaining = 0;
   bool _busy = false;
   bool _changingPomodoroPhase = false;
@@ -58,9 +59,15 @@ class _PracticeSessionScreenState extends State<PracticeSessionScreen>
     _future = future;
     unawaited(
       future
-          .then((session) {
+          .then((session) async {
             if (!mounted || session == null) return;
             _loadedSession = session;
+            final question = session.questions[session.currentIndex];
+            final bookmarked = await widget.repository.isQuestionBookmarked(
+              question.id,
+            );
+            if (!mounted) return;
+            _bookmarked = bookmarked;
             _refreshPomodoroCountdown();
           })
           .catchError((Object _) {}),
@@ -206,14 +213,49 @@ class _PracticeSessionScreenState extends State<PracticeSessionScreen>
     }
   }
 
+  Future<void> _toggleBookmark(StudyQuestion question) async {
+    try {
+      if (_bookmarked) {
+        await widget.repository.unbookmarkQuestion(question.id);
+      } else {
+        await widget.repository.bookmarkQuestion(question.id);
+      }
+      if (mounted) {
+        setState(() {
+          _bookmarked = !_bookmarked;
+        });
+      }
+    } catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Bookmark was not updated: $error')),
+        );
+      }
+    }
+  }
+
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(
       title: const Text('Practice'),
       actions: [
+        IconButton(
+          tooltip: _bookmarked ? 'Remove bookmark' : 'Bookmark question',
+          onPressed:
+              _loadedSession == null
+                  ? null
+                  : () => _toggleBookmark(
+                    _loadedSession!.questions[_loadedSession!.currentIndex],
+                  ),
+          icon: Icon(
+            _bookmarked
+                ? Icons.bookmark_rounded
+                : Icons.bookmark_border_rounded,
+          ),
+        ),
         TextButton.icon(
           onPressed: () => Navigator.of(context).pop(),
-          icon: const Icon(Icons.bookmark_border_rounded, size: 18),
+          icon: const Icon(Icons.exit_to_app_rounded, size: 18),
           label: const Text('Save & exit'),
         ),
       ],

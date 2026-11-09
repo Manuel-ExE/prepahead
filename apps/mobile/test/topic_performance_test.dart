@@ -11,6 +11,7 @@ StudyQuestion question(
   String topic,
   String correct, {
   String subjectId = 'mathematics',
+  String mappingStatus = 'verified',
 }) => StudyQuestion(
   id: id,
   subjectId: subjectId,
@@ -25,6 +26,9 @@ StudyQuestion question(
   correctOptionId: correct,
   explanation: 'Because.',
   sourceLabel: 'Original PrepAhead demonstration content',
+  topicId: '$subjectId.${topic.toLowerCase()}',
+  mappingStatus: mappingStatus,
+  mappingConfidence: mappingStatus == 'verified' ? 1 : .65,
 );
 
 void main() {
@@ -39,41 +43,33 @@ void main() {
       final repository = StudyRepository(database);
 
       await repository.syncBundledQuestions([
-        for (var i = 0; i < 4; i++) question('a$i', 'Algebra', 'B'),
-        for (var i = 0; i < 4; i++) question('i$i', 'Indices', 'A'),
+        for (var i = 0; i < 5; i++) question('a$i', 'Algebra', 'B'),
+        for (var i = 0; i < 5; i++) question('i$i', 'Indices', 'A'),
       ]);
 
       // Before any practice there is nothing to report.
       expect(await repository.topicPerformance(), isEmpty);
 
-      final session = await repository.startSession(questionLimit: 8);
-      await repository.saveAnswer(
-        sessionId: session.id,
-        questionId: 'a0',
-        optionId: 'C',
-      ); // wrong
-      await repository.saveAnswer(
-        sessionId: session.id,
-        questionId: 'a1',
-        optionId: 'C',
-      ); // wrong
-      await repository.saveAnswer(
-        sessionId: session.id,
-        questionId: 'i0',
-        optionId: 'A',
-      ); // correct
-      await repository.saveAnswer(
-        sessionId: session.id,
-        questionId: 'i1',
-        optionId: 'A',
-      ); // correct
+      final session = await repository.startSession(questionLimit: 10);
+      for (var i = 0; i < 5; i++) {
+        await repository.saveAnswer(
+          sessionId: session.id,
+          questionId: 'a$i',
+          optionId: 'C',
+        ); // wrong
+        await repository.saveAnswer(
+          sessionId: session.id,
+          questionId: 'i$i',
+          optionId: 'A',
+        ); // correct
+      }
       await repository.completeSession(session.id);
 
       final performance = await repository.topicPerformance();
       expect(performance, hasLength(2));
-      expect(performance.first.topic, 'Algebra');
+      expect(performance.first.topic, 'mathematics.algebra');
       expect(performance.first.isWeak, isTrue);
-      expect(performance.last.topic, 'Indices');
+      expect(performance.last.topic, 'mathematics.indices');
       expect(performance.last.isWeak, isFalse);
 
       // A session filtered to weak topics only draws from those topics.
@@ -137,6 +133,37 @@ void main() {
         );
         expect(targeted.questions, hasLength(1));
         expect(targeted.questions.single.subjectId, 'mathematics');
+      } finally {
+        await database.close();
+      }
+    },
+  );
+
+  test(
+    'legacy and suggested mappings do not count as verified mastery',
+    () async {
+      final database = AppDatabase.forTesting(NativeDatabase.memory());
+      try {
+        final repository = StudyRepository(database);
+        await repository.syncBundledQuestions([
+          question('verified', 'Algebra', 'A'),
+          question('suggested', 'Algebra', 'A', mappingStatus: 'suggested'),
+          question('legacy', 'Legacy topic', 'A', mappingStatus: 'legacy'),
+        ]);
+        final session = await repository.startSession(questionLimit: 3);
+        for (final id in ['verified', 'suggested', 'legacy']) {
+          await repository.saveAnswer(
+            sessionId: session.id,
+            questionId: id,
+            optionId: 'A',
+          );
+        }
+        await repository.completeSession(session.id);
+
+        final stats = await repository.topicPerformance();
+        expect(stats, hasLength(1));
+        expect(stats.single.topic, 'mathematics.algebra');
+        expect(stats.single.attempted, 1);
       } finally {
         await database.close();
       }

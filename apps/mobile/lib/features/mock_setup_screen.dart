@@ -89,7 +89,7 @@ class _MockSetupScreenState extends State<MockSetupScreen> {
               const _SectionLabel('Subject'),
               const SizedBox(height: 8),
               DropdownButtonFormField<String?>(
-                value: _subjectId,
+                initialValue: _subjectId,
                 decoration: _fieldDecoration,
                 items: [
                   const DropdownMenuItem<String?>(

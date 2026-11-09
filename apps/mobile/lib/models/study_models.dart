@@ -12,6 +12,13 @@ class StudyQuestion {
     required this.correctOptionId,
     required this.explanation,
     required this.sourceLabel,
+    this.topicId,
+    this.mappingStatus = 'legacy',
+    this.mappingConfidence = 0,
+    this.sourceStatus = 'unverified',
+    this.mappingReviewStatus = 'pending',
+    this.mappingReviewedBy,
+    this.mappingReviewedAt,
   });
 
   final String id;
@@ -22,11 +29,30 @@ class StudyQuestion {
   final String correctOptionId;
   final String explanation;
   final String sourceLabel;
+  final String? topicId;
+  final String mappingStatus;
+  final double mappingConfidence;
+  final String sourceStatus;
+  final String mappingReviewStatus;
+  final String? mappingReviewedBy;
+  final String? mappingReviewedAt;
+
+  bool get isCanonicalTopicMapped =>
+      topicId != null &&
+      topicId!.trim().isNotEmpty &&
+      (mappingStatus == 'suggested' || mappingStatus == 'verified');
+
+  bool get isVerifiedTopicMapped =>
+      topicId != null &&
+      topicId!.trim().isNotEmpty &&
+      mappingStatus == 'verified';
 
   factory StudyQuestion.fromJson(Map<String, dynamic> json) {
     return StudyQuestion(
       id: json['id'] as String,
       subjectId: json['subjectId'] as String,
+      // Keep the imported legacy label intact; canonical IDs are persisted
+      // separately so old filters and saved attempts remain compatible.
       topic: json['topic'] as String,
       prompt: json['questionText'] as String,
       options: (json['options'] as List<dynamic>)
@@ -35,6 +61,17 @@ class StudyQuestion {
       correctOptionId: json['correctOptionId'] as String,
       explanation: json['explanation'] as String,
       sourceLabel: '${json['source']} (${json['license']})',
+      topicId: (json['topicId'] as String?)?.trim(),
+      mappingStatus: (json['mappingStatus'] as String?) ?? 'legacy',
+      mappingConfidence: (json['mappingConfidence'] as num?)?.toDouble() ?? 0,
+      sourceStatus: (json['sourceStatus'] as String?) ?? 'unverified',
+      mappingReviewStatus:
+          (json['mappingReviewStatus'] as String?) ??
+          ((json['mappingStatus'] as String?) == 'verified'
+              ? 'approved'
+              : 'pending'),
+      mappingReviewedBy: (json['mappingReviewedBy'] as String?)?.trim(),
+      mappingReviewedAt: (json['mappingReviewedAt'] as String?)?.trim(),
     );
   }
 
@@ -51,6 +88,10 @@ class StudyQuestion {
       correctOptionId: row.correctOptionId,
       explanation: row.explanation,
       sourceLabel: row.sourceLabel,
+      topicId: row.topicId,
+      mappingStatus: row.mappingStatus,
+      mappingConfidence: row.mappingConfidence,
+      sourceStatus: row.sourceStatus,
     );
   }
 }
@@ -189,7 +230,8 @@ extension TopicStrengthLabels on TopicStrength {
     TopicStrength.weak => 'Accuracy 40–59%. Needs focused practice.',
     TopicStrength.developing => 'Accuracy 60–74%. Improving but not solid yet.',
     TopicStrength.strong => 'Accuracy 75–89%. Solid understanding.',
-    TopicStrength.excellent => 'Accuracy 90%+. Keep it sharp with light review.',
+    TopicStrength.excellent =>
+      'Accuracy 90%+. Keep it sharp with light review.',
     TopicStrength.insufficientData =>
       'Fewer than the minimum attempts. Practise more before judging.',
   };

@@ -48,6 +48,54 @@ class $QuestionsTable extends Questions
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _topicIdMeta = const VerificationMeta(
+    'topicId',
+  );
+  @override
+  late final GeneratedColumn<String> topicId = GeneratedColumn<String>(
+    'topic_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _mappingStatusMeta = const VerificationMeta(
+    'mappingStatus',
+  );
+  @override
+  late final GeneratedColumn<String> mappingStatus = GeneratedColumn<String>(
+    'mapping_status',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('legacy'),
+  );
+  static const VerificationMeta _mappingConfidenceMeta = const VerificationMeta(
+    'mappingConfidence',
+  );
+  @override
+  late final GeneratedColumn<double> mappingConfidence =
+      GeneratedColumn<double>(
+        'mapping_confidence',
+        aliasedName,
+        false,
+        type: DriftSqlType.double,
+        requiredDuringInsert: false,
+        defaultValue: const Constant(0.0),
+      );
+  static const VerificationMeta _sourceStatusMeta = const VerificationMeta(
+    'sourceStatus',
+  );
+  @override
+  late final GeneratedColumn<String> sourceStatus = GeneratedColumn<String>(
+    'source_status',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('unverified'),
+  );
   static const VerificationMeta _promptMeta = const VerificationMeta('prompt');
   @override
   late final GeneratedColumn<String> prompt = GeneratedColumn<String>(
@@ -119,6 +167,10 @@ class $QuestionsTable extends Questions
     exam,
     subjectId,
     topic,
+    topicId,
+    mappingStatus,
+    mappingConfidence,
+    sourceStatus,
     prompt,
     optionsJson,
     correctOptionId,
@@ -164,6 +216,39 @@ class $QuestionsTable extends Questions
       );
     } else if (isInserting) {
       context.missing(_topicMeta);
+    }
+    if (data.containsKey('topic_id')) {
+      context.handle(
+        _topicIdMeta,
+        topicId.isAcceptableOrUnknown(data['topic_id']!, _topicIdMeta),
+      );
+    }
+    if (data.containsKey('mapping_status')) {
+      context.handle(
+        _mappingStatusMeta,
+        mappingStatus.isAcceptableOrUnknown(
+          data['mapping_status']!,
+          _mappingStatusMeta,
+        ),
+      );
+    }
+    if (data.containsKey('mapping_confidence')) {
+      context.handle(
+        _mappingConfidenceMeta,
+        mappingConfidence.isAcceptableOrUnknown(
+          data['mapping_confidence']!,
+          _mappingConfidenceMeta,
+        ),
+      );
+    }
+    if (data.containsKey('source_status')) {
+      context.handle(
+        _sourceStatusMeta,
+        sourceStatus.isAcceptableOrUnknown(
+          data['source_status']!,
+          _sourceStatusMeta,
+        ),
+      );
     }
     if (data.containsKey('prompt')) {
       context.handle(
@@ -255,6 +340,25 @@ class $QuestionsTable extends Questions
             DriftSqlType.string,
             data['${effectivePrefix}topic'],
           )!,
+      topicId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}topic_id'],
+      ),
+      mappingStatus:
+          attachedDatabase.typeMapping.read(
+            DriftSqlType.string,
+            data['${effectivePrefix}mapping_status'],
+          )!,
+      mappingConfidence:
+          attachedDatabase.typeMapping.read(
+            DriftSqlType.double,
+            data['${effectivePrefix}mapping_confidence'],
+          )!,
+      sourceStatus:
+          attachedDatabase.typeMapping.read(
+            DriftSqlType.string,
+            data['${effectivePrefix}source_status'],
+          )!,
       prompt:
           attachedDatabase.typeMapping.read(
             DriftSqlType.string,
@@ -299,6 +403,12 @@ class Question extends DataClass implements Insertable<Question> {
   final String exam;
   final String subjectId;
   final String topic;
+
+  /// Legacy display topic retained for saved-attempt and pack compatibility.
+  final String? topicId;
+  final String mappingStatus;
+  final double mappingConfidence;
+  final String sourceStatus;
   final String prompt;
   final String optionsJson;
   final String correctOptionId;
@@ -310,6 +420,10 @@ class Question extends DataClass implements Insertable<Question> {
     required this.exam,
     required this.subjectId,
     required this.topic,
+    this.topicId,
+    required this.mappingStatus,
+    required this.mappingConfidence,
+    required this.sourceStatus,
     required this.prompt,
     required this.optionsJson,
     required this.correctOptionId,
@@ -324,6 +438,12 @@ class Question extends DataClass implements Insertable<Question> {
     map['exam'] = Variable<String>(exam);
     map['subject_id'] = Variable<String>(subjectId);
     map['topic'] = Variable<String>(topic);
+    if (!nullToAbsent || topicId != null) {
+      map['topic_id'] = Variable<String>(topicId);
+    }
+    map['mapping_status'] = Variable<String>(mappingStatus);
+    map['mapping_confidence'] = Variable<double>(mappingConfidence);
+    map['source_status'] = Variable<String>(sourceStatus);
     map['prompt'] = Variable<String>(prompt);
     map['options_json'] = Variable<String>(optionsJson);
     map['correct_option_id'] = Variable<String>(correctOptionId);
@@ -339,6 +459,13 @@ class Question extends DataClass implements Insertable<Question> {
       exam: Value(exam),
       subjectId: Value(subjectId),
       topic: Value(topic),
+      topicId:
+          topicId == null && nullToAbsent
+              ? const Value.absent()
+              : Value(topicId),
+      mappingStatus: Value(mappingStatus),
+      mappingConfidence: Value(mappingConfidence),
+      sourceStatus: Value(sourceStatus),
       prompt: Value(prompt),
       optionsJson: Value(optionsJson),
       correctOptionId: Value(correctOptionId),
@@ -358,6 +485,10 @@ class Question extends DataClass implements Insertable<Question> {
       exam: serializer.fromJson<String>(json['exam']),
       subjectId: serializer.fromJson<String>(json['subjectId']),
       topic: serializer.fromJson<String>(json['topic']),
+      topicId: serializer.fromJson<String?>(json['topicId']),
+      mappingStatus: serializer.fromJson<String>(json['mappingStatus']),
+      mappingConfidence: serializer.fromJson<double>(json['mappingConfidence']),
+      sourceStatus: serializer.fromJson<String>(json['sourceStatus']),
       prompt: serializer.fromJson<String>(json['prompt']),
       optionsJson: serializer.fromJson<String>(json['optionsJson']),
       correctOptionId: serializer.fromJson<String>(json['correctOptionId']),
@@ -374,6 +505,10 @@ class Question extends DataClass implements Insertable<Question> {
       'exam': serializer.toJson<String>(exam),
       'subjectId': serializer.toJson<String>(subjectId),
       'topic': serializer.toJson<String>(topic),
+      'topicId': serializer.toJson<String?>(topicId),
+      'mappingStatus': serializer.toJson<String>(mappingStatus),
+      'mappingConfidence': serializer.toJson<double>(mappingConfidence),
+      'sourceStatus': serializer.toJson<String>(sourceStatus),
       'prompt': serializer.toJson<String>(prompt),
       'optionsJson': serializer.toJson<String>(optionsJson),
       'correctOptionId': serializer.toJson<String>(correctOptionId),
@@ -388,6 +523,10 @@ class Question extends DataClass implements Insertable<Question> {
     String? exam,
     String? subjectId,
     String? topic,
+    Value<String?> topicId = const Value.absent(),
+    String? mappingStatus,
+    double? mappingConfidence,
+    String? sourceStatus,
     String? prompt,
     String? optionsJson,
     String? correctOptionId,
@@ -399,6 +538,10 @@ class Question extends DataClass implements Insertable<Question> {
     exam: exam ?? this.exam,
     subjectId: subjectId ?? this.subjectId,
     topic: topic ?? this.topic,
+    topicId: topicId.present ? topicId.value : this.topicId,
+    mappingStatus: mappingStatus ?? this.mappingStatus,
+    mappingConfidence: mappingConfidence ?? this.mappingConfidence,
+    sourceStatus: sourceStatus ?? this.sourceStatus,
     prompt: prompt ?? this.prompt,
     optionsJson: optionsJson ?? this.optionsJson,
     correctOptionId: correctOptionId ?? this.correctOptionId,
@@ -412,6 +555,19 @@ class Question extends DataClass implements Insertable<Question> {
       exam: data.exam.present ? data.exam.value : this.exam,
       subjectId: data.subjectId.present ? data.subjectId.value : this.subjectId,
       topic: data.topic.present ? data.topic.value : this.topic,
+      topicId: data.topicId.present ? data.topicId.value : this.topicId,
+      mappingStatus:
+          data.mappingStatus.present
+              ? data.mappingStatus.value
+              : this.mappingStatus,
+      mappingConfidence:
+          data.mappingConfidence.present
+              ? data.mappingConfidence.value
+              : this.mappingConfidence,
+      sourceStatus:
+          data.sourceStatus.present
+              ? data.sourceStatus.value
+              : this.sourceStatus,
       prompt: data.prompt.present ? data.prompt.value : this.prompt,
       optionsJson:
           data.optionsJson.present ? data.optionsJson.value : this.optionsJson,
@@ -437,6 +593,10 @@ class Question extends DataClass implements Insertable<Question> {
           ..write('exam: $exam, ')
           ..write('subjectId: $subjectId, ')
           ..write('topic: $topic, ')
+          ..write('topicId: $topicId, ')
+          ..write('mappingStatus: $mappingStatus, ')
+          ..write('mappingConfidence: $mappingConfidence, ')
+          ..write('sourceStatus: $sourceStatus, ')
           ..write('prompt: $prompt, ')
           ..write('optionsJson: $optionsJson, ')
           ..write('correctOptionId: $correctOptionId, ')
@@ -453,6 +613,10 @@ class Question extends DataClass implements Insertable<Question> {
     exam,
     subjectId,
     topic,
+    topicId,
+    mappingStatus,
+    mappingConfidence,
+    sourceStatus,
     prompt,
     optionsJson,
     correctOptionId,
@@ -468,6 +632,10 @@ class Question extends DataClass implements Insertable<Question> {
           other.exam == this.exam &&
           other.subjectId == this.subjectId &&
           other.topic == this.topic &&
+          other.topicId == this.topicId &&
+          other.mappingStatus == this.mappingStatus &&
+          other.mappingConfidence == this.mappingConfidence &&
+          other.sourceStatus == this.sourceStatus &&
           other.prompt == this.prompt &&
           other.optionsJson == this.optionsJson &&
           other.correctOptionId == this.correctOptionId &&
@@ -481,6 +649,10 @@ class QuestionsCompanion extends UpdateCompanion<Question> {
   final Value<String> exam;
   final Value<String> subjectId;
   final Value<String> topic;
+  final Value<String?> topicId;
+  final Value<String> mappingStatus;
+  final Value<double> mappingConfidence;
+  final Value<String> sourceStatus;
   final Value<String> prompt;
   final Value<String> optionsJson;
   final Value<String> correctOptionId;
@@ -493,6 +665,10 @@ class QuestionsCompanion extends UpdateCompanion<Question> {
     this.exam = const Value.absent(),
     this.subjectId = const Value.absent(),
     this.topic = const Value.absent(),
+    this.topicId = const Value.absent(),
+    this.mappingStatus = const Value.absent(),
+    this.mappingConfidence = const Value.absent(),
+    this.sourceStatus = const Value.absent(),
     this.prompt = const Value.absent(),
     this.optionsJson = const Value.absent(),
     this.correctOptionId = const Value.absent(),
@@ -506,6 +682,10 @@ class QuestionsCompanion extends UpdateCompanion<Question> {
     this.exam = const Value.absent(),
     required String subjectId,
     required String topic,
+    this.topicId = const Value.absent(),
+    this.mappingStatus = const Value.absent(),
+    this.mappingConfidence = const Value.absent(),
+    this.sourceStatus = const Value.absent(),
     required String prompt,
     required String optionsJson,
     required String correctOptionId,
@@ -526,6 +706,10 @@ class QuestionsCompanion extends UpdateCompanion<Question> {
     Expression<String>? exam,
     Expression<String>? subjectId,
     Expression<String>? topic,
+    Expression<String>? topicId,
+    Expression<String>? mappingStatus,
+    Expression<double>? mappingConfidence,
+    Expression<String>? sourceStatus,
     Expression<String>? prompt,
     Expression<String>? optionsJson,
     Expression<String>? correctOptionId,
@@ -539,6 +723,10 @@ class QuestionsCompanion extends UpdateCompanion<Question> {
       if (exam != null) 'exam': exam,
       if (subjectId != null) 'subject_id': subjectId,
       if (topic != null) 'topic': topic,
+      if (topicId != null) 'topic_id': topicId,
+      if (mappingStatus != null) 'mapping_status': mappingStatus,
+      if (mappingConfidence != null) 'mapping_confidence': mappingConfidence,
+      if (sourceStatus != null) 'source_status': sourceStatus,
       if (prompt != null) 'prompt': prompt,
       if (optionsJson != null) 'options_json': optionsJson,
       if (correctOptionId != null) 'correct_option_id': correctOptionId,
@@ -554,6 +742,10 @@ class QuestionsCompanion extends UpdateCompanion<Question> {
     Value<String>? exam,
     Value<String>? subjectId,
     Value<String>? topic,
+    Value<String?>? topicId,
+    Value<String>? mappingStatus,
+    Value<double>? mappingConfidence,
+    Value<String>? sourceStatus,
     Value<String>? prompt,
     Value<String>? optionsJson,
     Value<String>? correctOptionId,
@@ -567,6 +759,10 @@ class QuestionsCompanion extends UpdateCompanion<Question> {
       exam: exam ?? this.exam,
       subjectId: subjectId ?? this.subjectId,
       topic: topic ?? this.topic,
+      topicId: topicId ?? this.topicId,
+      mappingStatus: mappingStatus ?? this.mappingStatus,
+      mappingConfidence: mappingConfidence ?? this.mappingConfidence,
+      sourceStatus: sourceStatus ?? this.sourceStatus,
       prompt: prompt ?? this.prompt,
       optionsJson: optionsJson ?? this.optionsJson,
       correctOptionId: correctOptionId ?? this.correctOptionId,
@@ -591,6 +787,18 @@ class QuestionsCompanion extends UpdateCompanion<Question> {
     }
     if (topic.present) {
       map['topic'] = Variable<String>(topic.value);
+    }
+    if (topicId.present) {
+      map['topic_id'] = Variable<String>(topicId.value);
+    }
+    if (mappingStatus.present) {
+      map['mapping_status'] = Variable<String>(mappingStatus.value);
+    }
+    if (mappingConfidence.present) {
+      map['mapping_confidence'] = Variable<double>(mappingConfidence.value);
+    }
+    if (sourceStatus.present) {
+      map['source_status'] = Variable<String>(sourceStatus.value);
     }
     if (prompt.present) {
       map['prompt'] = Variable<String>(prompt.value);
@@ -623,6 +831,10 @@ class QuestionsCompanion extends UpdateCompanion<Question> {
           ..write('exam: $exam, ')
           ..write('subjectId: $subjectId, ')
           ..write('topic: $topic, ')
+          ..write('topicId: $topicId, ')
+          ..write('mappingStatus: $mappingStatus, ')
+          ..write('mappingConfidence: $mappingConfidence, ')
+          ..write('sourceStatus: $sourceStatus, ')
           ..write('prompt: $prompt, ')
           ..write('optionsJson: $optionsJson, ')
           ..write('correctOptionId: $correctOptionId, ')
@@ -2248,6 +2460,290 @@ class SessionFlagsCompanion extends UpdateCompanion<SessionFlag> {
   }
 }
 
+class $QuestionBookmarksTable extends QuestionBookmarks
+    with TableInfo<$QuestionBookmarksTable, QuestionBookmark> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $QuestionBookmarksTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _questionIdMeta = const VerificationMeta(
+    'questionId',
+  );
+  @override
+  late final GeneratedColumn<String> questionId = GeneratedColumn<String>(
+    'question_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _createdAtMsMeta = const VerificationMeta(
+    'createdAtMs',
+  );
+  @override
+  late final GeneratedColumn<int> createdAtMs = GeneratedColumn<int>(
+    'created_at_ms',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _updatedAtMsMeta = const VerificationMeta(
+    'updatedAtMs',
+  );
+  @override
+  late final GeneratedColumn<int> updatedAtMs = GeneratedColumn<int>(
+    'updated_at_ms',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [questionId, createdAtMs, updatedAtMs];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'question_bookmarks';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<QuestionBookmark> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('question_id')) {
+      context.handle(
+        _questionIdMeta,
+        questionId.isAcceptableOrUnknown(data['question_id']!, _questionIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_questionIdMeta);
+    }
+    if (data.containsKey('created_at_ms')) {
+      context.handle(
+        _createdAtMsMeta,
+        createdAtMs.isAcceptableOrUnknown(
+          data['created_at_ms']!,
+          _createdAtMsMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMsMeta);
+    }
+    if (data.containsKey('updated_at_ms')) {
+      context.handle(
+        _updatedAtMsMeta,
+        updatedAtMs.isAcceptableOrUnknown(
+          data['updated_at_ms']!,
+          _updatedAtMsMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMsMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {questionId};
+  @override
+  QuestionBookmark map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return QuestionBookmark(
+      questionId:
+          attachedDatabase.typeMapping.read(
+            DriftSqlType.string,
+            data['${effectivePrefix}question_id'],
+          )!,
+      createdAtMs:
+          attachedDatabase.typeMapping.read(
+            DriftSqlType.int,
+            data['${effectivePrefix}created_at_ms'],
+          )!,
+      updatedAtMs:
+          attachedDatabase.typeMapping.read(
+            DriftSqlType.int,
+            data['${effectivePrefix}updated_at_ms'],
+          )!,
+    );
+  }
+
+  @override
+  $QuestionBookmarksTable createAlias(String alias) {
+    return $QuestionBookmarksTable(attachedDatabase, alias);
+  }
+}
+
+class QuestionBookmark extends DataClass
+    implements Insertable<QuestionBookmark> {
+  /// Logical question reference without a foreign key so pack refreshes can
+  /// retain bookmarks for questions that are temporarily absent.
+  final String questionId;
+  final int createdAtMs;
+  final int updatedAtMs;
+  const QuestionBookmark({
+    required this.questionId,
+    required this.createdAtMs,
+    required this.updatedAtMs,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['question_id'] = Variable<String>(questionId);
+    map['created_at_ms'] = Variable<int>(createdAtMs);
+    map['updated_at_ms'] = Variable<int>(updatedAtMs);
+    return map;
+  }
+
+  QuestionBookmarksCompanion toCompanion(bool nullToAbsent) {
+    return QuestionBookmarksCompanion(
+      questionId: Value(questionId),
+      createdAtMs: Value(createdAtMs),
+      updatedAtMs: Value(updatedAtMs),
+    );
+  }
+
+  factory QuestionBookmark.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return QuestionBookmark(
+      questionId: serializer.fromJson<String>(json['questionId']),
+      createdAtMs: serializer.fromJson<int>(json['createdAtMs']),
+      updatedAtMs: serializer.fromJson<int>(json['updatedAtMs']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'questionId': serializer.toJson<String>(questionId),
+      'createdAtMs': serializer.toJson<int>(createdAtMs),
+      'updatedAtMs': serializer.toJson<int>(updatedAtMs),
+    };
+  }
+
+  QuestionBookmark copyWith({
+    String? questionId,
+    int? createdAtMs,
+    int? updatedAtMs,
+  }) => QuestionBookmark(
+    questionId: questionId ?? this.questionId,
+    createdAtMs: createdAtMs ?? this.createdAtMs,
+    updatedAtMs: updatedAtMs ?? this.updatedAtMs,
+  );
+  QuestionBookmark copyWithCompanion(QuestionBookmarksCompanion data) {
+    return QuestionBookmark(
+      questionId:
+          data.questionId.present ? data.questionId.value : this.questionId,
+      createdAtMs:
+          data.createdAtMs.present ? data.createdAtMs.value : this.createdAtMs,
+      updatedAtMs:
+          data.updatedAtMs.present ? data.updatedAtMs.value : this.updatedAtMs,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('QuestionBookmark(')
+          ..write('questionId: $questionId, ')
+          ..write('createdAtMs: $createdAtMs, ')
+          ..write('updatedAtMs: $updatedAtMs')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(questionId, createdAtMs, updatedAtMs);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is QuestionBookmark &&
+          other.questionId == this.questionId &&
+          other.createdAtMs == this.createdAtMs &&
+          other.updatedAtMs == this.updatedAtMs);
+}
+
+class QuestionBookmarksCompanion extends UpdateCompanion<QuestionBookmark> {
+  final Value<String> questionId;
+  final Value<int> createdAtMs;
+  final Value<int> updatedAtMs;
+  final Value<int> rowid;
+  const QuestionBookmarksCompanion({
+    this.questionId = const Value.absent(),
+    this.createdAtMs = const Value.absent(),
+    this.updatedAtMs = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  QuestionBookmarksCompanion.insert({
+    required String questionId,
+    required int createdAtMs,
+    required int updatedAtMs,
+    this.rowid = const Value.absent(),
+  }) : questionId = Value(questionId),
+       createdAtMs = Value(createdAtMs),
+       updatedAtMs = Value(updatedAtMs);
+  static Insertable<QuestionBookmark> custom({
+    Expression<String>? questionId,
+    Expression<int>? createdAtMs,
+    Expression<int>? updatedAtMs,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (questionId != null) 'question_id': questionId,
+      if (createdAtMs != null) 'created_at_ms': createdAtMs,
+      if (updatedAtMs != null) 'updated_at_ms': updatedAtMs,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  QuestionBookmarksCompanion copyWith({
+    Value<String>? questionId,
+    Value<int>? createdAtMs,
+    Value<int>? updatedAtMs,
+    Value<int>? rowid,
+  }) {
+    return QuestionBookmarksCompanion(
+      questionId: questionId ?? this.questionId,
+      createdAtMs: createdAtMs ?? this.createdAtMs,
+      updatedAtMs: updatedAtMs ?? this.updatedAtMs,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (questionId.present) {
+      map['question_id'] = Variable<String>(questionId.value);
+    }
+    if (createdAtMs.present) {
+      map['created_at_ms'] = Variable<int>(createdAtMs.value);
+    }
+    if (updatedAtMs.present) {
+      map['updated_at_ms'] = Variable<int>(updatedAtMs.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('QuestionBookmarksCompanion(')
+          ..write('questionId: $questionId, ')
+          ..write('createdAtMs: $createdAtMs, ')
+          ..write('updatedAtMs: $updatedAtMs, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 class $AppSettingsTable extends AppSettings
     with TableInfo<$AppSettingsTable, AppSetting> {
   @override
@@ -2468,6 +2964,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   );
   late final $SessionAnswersTable sessionAnswers = $SessionAnswersTable(this);
   late final $SessionFlagsTable sessionFlags = $SessionFlagsTable(this);
+  late final $QuestionBookmarksTable questionBookmarks =
+      $QuestionBookmarksTable(this);
   late final $AppSettingsTable appSettings = $AppSettingsTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
@@ -2479,6 +2977,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     sessionQuestions,
     sessionAnswers,
     sessionFlags,
+    questionBookmarks,
     appSettings,
   ];
 }
@@ -2489,6 +2988,10 @@ typedef $$QuestionsTableCreateCompanionBuilder =
       Value<String> exam,
       required String subjectId,
       required String topic,
+      Value<String?> topicId,
+      Value<String> mappingStatus,
+      Value<double> mappingConfidence,
+      Value<String> sourceStatus,
       required String prompt,
       required String optionsJson,
       required String correctOptionId,
@@ -2503,6 +3006,10 @@ typedef $$QuestionsTableUpdateCompanionBuilder =
       Value<String> exam,
       Value<String> subjectId,
       Value<String> topic,
+      Value<String?> topicId,
+      Value<String> mappingStatus,
+      Value<double> mappingConfidence,
+      Value<String> sourceStatus,
       Value<String> prompt,
       Value<String> optionsJson,
       Value<String> correctOptionId,
@@ -2538,6 +3045,26 @@ class $$QuestionsTableFilterComposer
 
   ColumnFilters<String> get topic => $composableBuilder(
     column: $table.topic,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get topicId => $composableBuilder(
+    column: $table.topicId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get mappingStatus => $composableBuilder(
+    column: $table.mappingStatus,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get mappingConfidence => $composableBuilder(
+    column: $table.mappingConfidence,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get sourceStatus => $composableBuilder(
+    column: $table.sourceStatus,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -2601,6 +3128,26 @@ class $$QuestionsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get topicId => $composableBuilder(
+    column: $table.topicId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get mappingStatus => $composableBuilder(
+    column: $table.mappingStatus,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get mappingConfidence => $composableBuilder(
+    column: $table.mappingConfidence,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get sourceStatus => $composableBuilder(
+    column: $table.sourceStatus,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get prompt => $composableBuilder(
     column: $table.prompt,
     builder: (column) => ColumnOrderings(column),
@@ -2652,6 +3199,24 @@ class $$QuestionsTableAnnotationComposer
 
   GeneratedColumn<String> get topic =>
       $composableBuilder(column: $table.topic, builder: (column) => column);
+
+  GeneratedColumn<String> get topicId =>
+      $composableBuilder(column: $table.topicId, builder: (column) => column);
+
+  GeneratedColumn<String> get mappingStatus => $composableBuilder(
+    column: $table.mappingStatus,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<double> get mappingConfidence => $composableBuilder(
+    column: $table.mappingConfidence,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get sourceStatus => $composableBuilder(
+    column: $table.sourceStatus,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<String> get prompt =>
       $composableBuilder(column: $table.prompt, builder: (column) => column);
@@ -2714,6 +3279,10 @@ class $$QuestionsTableTableManager
                 Value<String> exam = const Value.absent(),
                 Value<String> subjectId = const Value.absent(),
                 Value<String> topic = const Value.absent(),
+                Value<String?> topicId = const Value.absent(),
+                Value<String> mappingStatus = const Value.absent(),
+                Value<double> mappingConfidence = const Value.absent(),
+                Value<String> sourceStatus = const Value.absent(),
                 Value<String> prompt = const Value.absent(),
                 Value<String> optionsJson = const Value.absent(),
                 Value<String> correctOptionId = const Value.absent(),
@@ -2726,6 +3295,10 @@ class $$QuestionsTableTableManager
                 exam: exam,
                 subjectId: subjectId,
                 topic: topic,
+                topicId: topicId,
+                mappingStatus: mappingStatus,
+                mappingConfidence: mappingConfidence,
+                sourceStatus: sourceStatus,
                 prompt: prompt,
                 optionsJson: optionsJson,
                 correctOptionId: correctOptionId,
@@ -2740,6 +3313,10 @@ class $$QuestionsTableTableManager
                 Value<String> exam = const Value.absent(),
                 required String subjectId,
                 required String topic,
+                Value<String?> topicId = const Value.absent(),
+                Value<String> mappingStatus = const Value.absent(),
+                Value<double> mappingConfidence = const Value.absent(),
+                Value<String> sourceStatus = const Value.absent(),
                 required String prompt,
                 required String optionsJson,
                 required String correctOptionId,
@@ -2752,6 +3329,10 @@ class $$QuestionsTableTableManager
                 exam: exam,
                 subjectId: subjectId,
                 topic: topic,
+                topicId: topicId,
+                mappingStatus: mappingStatus,
+                mappingConfidence: mappingConfidence,
+                sourceStatus: sourceStatus,
                 prompt: prompt,
                 optionsJson: optionsJson,
                 correctOptionId: correctOptionId,
@@ -3688,6 +4269,200 @@ typedef $$SessionFlagsTableProcessedTableManager =
       SessionFlag,
       PrefetchHooks Function()
     >;
+typedef $$QuestionBookmarksTableCreateCompanionBuilder =
+    QuestionBookmarksCompanion Function({
+      required String questionId,
+      required int createdAtMs,
+      required int updatedAtMs,
+      Value<int> rowid,
+    });
+typedef $$QuestionBookmarksTableUpdateCompanionBuilder =
+    QuestionBookmarksCompanion Function({
+      Value<String> questionId,
+      Value<int> createdAtMs,
+      Value<int> updatedAtMs,
+      Value<int> rowid,
+    });
+
+class $$QuestionBookmarksTableFilterComposer
+    extends Composer<_$AppDatabase, $QuestionBookmarksTable> {
+  $$QuestionBookmarksTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get questionId => $composableBuilder(
+    column: $table.questionId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get createdAtMs => $composableBuilder(
+    column: $table.createdAtMs,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get updatedAtMs => $composableBuilder(
+    column: $table.updatedAtMs,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$QuestionBookmarksTableOrderingComposer
+    extends Composer<_$AppDatabase, $QuestionBookmarksTable> {
+  $$QuestionBookmarksTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get questionId => $composableBuilder(
+    column: $table.questionId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get createdAtMs => $composableBuilder(
+    column: $table.createdAtMs,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get updatedAtMs => $composableBuilder(
+    column: $table.updatedAtMs,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$QuestionBookmarksTableAnnotationComposer
+    extends Composer<_$AppDatabase, $QuestionBookmarksTable> {
+  $$QuestionBookmarksTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get questionId => $composableBuilder(
+    column: $table.questionId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get createdAtMs => $composableBuilder(
+    column: $table.createdAtMs,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get updatedAtMs => $composableBuilder(
+    column: $table.updatedAtMs,
+    builder: (column) => column,
+  );
+}
+
+class $$QuestionBookmarksTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $QuestionBookmarksTable,
+          QuestionBookmark,
+          $$QuestionBookmarksTableFilterComposer,
+          $$QuestionBookmarksTableOrderingComposer,
+          $$QuestionBookmarksTableAnnotationComposer,
+          $$QuestionBookmarksTableCreateCompanionBuilder,
+          $$QuestionBookmarksTableUpdateCompanionBuilder,
+          (
+            QuestionBookmark,
+            BaseReferences<
+              _$AppDatabase,
+              $QuestionBookmarksTable,
+              QuestionBookmark
+            >,
+          ),
+          QuestionBookmark,
+          PrefetchHooks Function()
+        > {
+  $$QuestionBookmarksTableTableManager(
+    _$AppDatabase db,
+    $QuestionBookmarksTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer:
+              () => $$QuestionBookmarksTableFilterComposer(
+                $db: db,
+                $table: table,
+              ),
+          createOrderingComposer:
+              () => $$QuestionBookmarksTableOrderingComposer(
+                $db: db,
+                $table: table,
+              ),
+          createComputedFieldComposer:
+              () => $$QuestionBookmarksTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<String> questionId = const Value.absent(),
+                Value<int> createdAtMs = const Value.absent(),
+                Value<int> updatedAtMs = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => QuestionBookmarksCompanion(
+                questionId: questionId,
+                createdAtMs: createdAtMs,
+                updatedAtMs: updatedAtMs,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String questionId,
+                required int createdAtMs,
+                required int updatedAtMs,
+                Value<int> rowid = const Value.absent(),
+              }) => QuestionBookmarksCompanion.insert(
+                questionId: questionId,
+                createdAtMs: createdAtMs,
+                updatedAtMs: updatedAtMs,
+                rowid: rowid,
+              ),
+          withReferenceMapper:
+              (p0) =>
+                  p0
+                      .map(
+                        (e) => (
+                          e.readTable(table),
+                          BaseReferences(db, table, e),
+                        ),
+                      )
+                      .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$QuestionBookmarksTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $QuestionBookmarksTable,
+      QuestionBookmark,
+      $$QuestionBookmarksTableFilterComposer,
+      $$QuestionBookmarksTableOrderingComposer,
+      $$QuestionBookmarksTableAnnotationComposer,
+      $$QuestionBookmarksTableCreateCompanionBuilder,
+      $$QuestionBookmarksTableUpdateCompanionBuilder,
+      (
+        QuestionBookmark,
+        BaseReferences<
+          _$AppDatabase,
+          $QuestionBookmarksTable,
+          QuestionBookmark
+        >,
+      ),
+      QuestionBookmark,
+      PrefetchHooks Function()
+    >;
 typedef $$AppSettingsTableCreateCompanionBuilder =
     AppSettingsCompanion Function({
       required String key,
@@ -3849,6 +4624,8 @@ class $AppDatabaseManager {
       $$SessionAnswersTableTableManager(_db, _db.sessionAnswers);
   $$SessionFlagsTableTableManager get sessionFlags =>
       $$SessionFlagsTableTableManager(_db, _db.sessionFlags);
+  $$QuestionBookmarksTableTableManager get questionBookmarks =>
+      $$QuestionBookmarksTableTableManager(_db, _db.questionBookmarks);
   $$AppSettingsTableTableManager get appSettings =>
       $$AppSettingsTableTableManager(_db, _db.appSettings);
 }

@@ -17,6 +17,7 @@ import 'student_goals_screen.dart';
 import 'study_session_setup_screen.dart';
 import 'subject_picker_screen.dart';
 import 'settings_screen.dart';
+import 'saved_questions_screen.dart';
 import '../widgets/playful_ui.dart';
 
 class PrepAheadHome extends StatefulWidget {
@@ -167,13 +168,10 @@ class _PrepAheadHomeState extends State<PrepAheadHome> {
                       ? MockExamScreen(
                         repository: widget.repository,
                         sessionId: session.id,
-                        durationSeconds:
-                            session.deadlineAt == null
-                                ? 1200
-                                : session.deadlineAt!
-                                    .difference(DateTime.now())
-                                    .inSeconds
-                                    .clamp(1, 86400),
+                        durationSeconds: 1200,
+                        submitImmediately:
+                            session.deadlineAt != null &&
+                            !session.deadlineAt!.isAfter(DateTime.now()),
                       )
                       : PracticeSessionScreen(
                         repository: widget.repository,
@@ -261,6 +259,13 @@ class _PrepAheadHomeState extends State<PrepAheadHome> {
     if (mounted) {
       setState(_refresh);
     }
+  }
+
+  Future<void> _openSaved() async {
+    await _pushMenuPage<void>(
+      SavedQuestionsScreen(repository: widget.repository),
+    );
+    if (mounted) setState(_refresh);
   }
 
   Future<void> _openCoverage({required bool canStartSession}) async {
@@ -359,6 +364,7 @@ class _PrepAheadHomeState extends State<PrepAheadHome> {
       onCoverage: _openCoverageFromMenu,
       onGoals: _openGoals,
       onSettings: _openSettings,
+      onSaved: _openSaved,
     ),
     body: PlayfulBackground(
       child: SafeArea(
@@ -619,6 +625,7 @@ class _HomeBottomMenu extends StatefulWidget {
     required this.onCoverage,
     required this.onGoals,
     required this.onSettings,
+    required this.onSaved,
   });
 
   final Future<void> Function() onHome;
@@ -627,6 +634,7 @@ class _HomeBottomMenu extends StatefulWidget {
   final Future<void> Function() onCoverage;
   final Future<void> Function() onGoals;
   final Future<void> Function() onSettings;
+  final Future<void> Function() onSaved;
 
   @override
   State<_HomeBottomMenu> createState() => _HomeBottomMenuState();
@@ -699,6 +707,12 @@ class _HomeBottomMenuState extends State<_HomeBottomMenu> {
               icon: Icons.settings_outlined,
               selected: _selectedIndex == 5,
               onPressed: () => unawaited(_activate(5, widget.onSettings)),
+            ),
+            _MenuIconButton(
+              tooltip: 'Saved questions',
+              icon: Icons.bookmark_border_rounded,
+              selected: _selectedIndex == 6,
+              onPressed: () => unawaited(_activate(6, widget.onSaved)),
             ),
           ];
           if (constraints.maxWidth < menuButtons.length * 48) {

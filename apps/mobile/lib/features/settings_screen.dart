@@ -541,9 +541,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                             )
                             : const Icon(Icons.cloud_download_outlined),
                     label: Text(
-                      _checkingPacks
-                          ? 'Checking…'
-                          : 'Check for new questions',
+                      _checkingPacks ? 'Checking…' : 'Check for new questions',
                     ),
                   ),
                 ],

@@ -15,33 +15,119 @@ class StudyRepository {
   final AppDatabase database;
   final Uuid _uuid = const Uuid();
 
-  /// Adds newly bundled IDs without rewriting question rows used by attempts.
-  /// Content corrections should receive a new stable ID.
+  /// Adds newly bundled IDs without rewriting question content used by attempts.
+  /// Verified mappings are human decisions and remain authoritative across
+  /// pack refreshes. Changed verified content is marked for review instead of
+  /// silently downgrading the decision.
   Future<void> syncBundledQuestions(List<StudyQuestion> samples) async {
     await database.transaction(() async {
-      await database.batch((batch) {
-        batch.insertAll(
-          database.questions,
-          samples.map(
-            (question) => QuestionsCompanion.insert(
-              id: question.id,
-              exam: const Value('JAMB_UTME'),
-              subjectId: question.subjectId,
-              topic: question.topic,
-              prompt: question.prompt,
-              optionsJson: jsonEncode(
-                question.options.map((option) => option.toJson()).toList(),
-              ),
-              correctOptionId: question.correctOptionId,
-              explanation: question.explanation,
-              sourceLabel: question.sourceLabel,
-              schemaVersion: const Value(1),
-            ),
+      for (final question in samples) {
+        final existing =
+            await (database.select(database.questions)
+              ..where((row) => row.id.equals(question.id))).getSingleOrNull();
+        if (existing == null) {
+          await database
+              .into(database.questions)
+              .insert(
+                QuestionsCompanion.insert(
+                  id: question.id,
+                  exam: const Value('JAMB_UTME'),
+                  subjectId: question.subjectId,
+                  topic: question.topic,
+                  topicId: Value(question.topicId),
+                  mappingStatus: Value(question.mappingStatus),
+                  mappingConfidence: Value(question.mappingConfidence),
+                  sourceStatus: Value(question.sourceStatus),
+                  prompt: question.prompt,
+                  optionsJson: jsonEncode(
+                    question.options.map((option) => option.toJson()).toList(),
+                  ),
+                  correctOptionId: question.correctOptionId,
+                  explanation: question.explanation,
+                  sourceLabel: question.sourceLabel,
+                  schemaVersion: const Value(1),
+                ),
+              );
+          await _saveMappingReviewMetadata(question);
+          continue;
+        }
+        if (existing.mappingStatus == 'verified') {
+          if (_questionContentChanged(existing, question)) {
+            await (database.update(database.questions)
+              ..where((row) => row.id.equals(question.id))).write(
+              const QuestionsCompanion(mappingStatus: Value('needs_review')),
+            );
+            await _saveMappingReviewMetadata(
+              question,
+              status: 'needs_review',
+              reviewedBy: await _storedReviewer(question.id, 'reviewedBy'),
+              reviewedAt: await _storedReviewer(question.id, 'reviewedAt'),
+            );
+          }
+          continue;
+        }
+        await (database.update(database.questions)
+          ..where((row) => row.id.equals(question.id))).write(
+          QuestionsCompanion(
+            topicId: Value(question.topicId),
+            mappingStatus: Value(question.mappingStatus),
+            mappingConfidence: Value(question.mappingConfidence),
+            sourceStatus: Value(question.sourceStatus),
           ),
-          mode: InsertMode.insertOrIgnore,
         );
-      });
+        await _saveMappingReviewMetadata(question);
+      }
     });
+  }
+
+  bool _questionContentChanged(Question existing, StudyQuestion incoming) {
+    final options = jsonEncode(
+      incoming.options.map((option) => option.toJson()).toList(),
+    );
+    return existing.subjectId != incoming.subjectId ||
+        existing.topic != incoming.topic ||
+        existing.prompt != incoming.prompt ||
+        existing.optionsJson != options ||
+        existing.correctOptionId != incoming.correctOptionId ||
+        existing.explanation != incoming.explanation ||
+        existing.sourceLabel != incoming.sourceLabel;
+  }
+
+  String _mappingReviewKey(String questionId) =>
+      'question_mapping_review:$questionId';
+
+  Future<String?> _storedReviewer(String questionId, String field) async {
+    final row =
+        await (database.select(database.appSettings)..where(
+          (setting) => setting.key.equals(_mappingReviewKey(questionId)),
+        )).getSingleOrNull();
+    if (row == null) return null;
+    try {
+      final decoded = jsonDecode(row.value);
+      return decoded is Map<String, dynamic> ? decoded[field] as String? : null;
+    } on FormatException {
+      return null;
+    }
+  }
+
+  Future<void> _saveMappingReviewMetadata(
+    StudyQuestion question, {
+    String? status,
+    String? reviewedBy,
+    String? reviewedAt,
+  }) async {
+    await database
+        .into(database.appSettings)
+        .insertOnConflictUpdate(
+          AppSettingsCompanion.insert(
+            key: _mappingReviewKey(question.id),
+            value: jsonEncode({
+              'status': status ?? question.mappingReviewStatus,
+              'reviewedBy': reviewedBy ?? question.mappingReviewedBy,
+              'reviewedAt': reviewedAt ?? question.mappingReviewedAt,
+            }),
+          ),
+        );
   }
 
   /// Imports bundled questions only when the asset pack changes or local rows
@@ -56,7 +142,12 @@ class StudyRepository {
     final setting =
         await (database.select(database.appSettings)
           ..where((table) => table.key.equals(settingKey))).getSingleOrNull();
+    final metadataSetting =
+        await (database.select(database.appSettings)..where(
+          (table) => table.key.equals('canonical_question_metadata_version'),
+        )).getSingleOrNull();
     if (setting?.value == fingerprint &&
+        metadataSetting?.value == '1' &&
         await _containsAllQuestionIds(questions)) {
       await _removeLegacyDemoContent();
       if (packVersion != null) {
@@ -78,6 +169,14 @@ class StudyRepository {
         .into(database.appSettings)
         .insertOnConflictUpdate(
           AppSettingsCompanion.insert(key: settingKey, value: fingerprint),
+        );
+    await database
+        .into(database.appSettings)
+        .insertOnConflictUpdate(
+          AppSettingsCompanion.insert(
+            key: 'canonical_question_metadata_version',
+            value: '1',
+          ),
         );
     if (packVersion != null) {
       await database
@@ -112,19 +211,22 @@ class StudyRepository {
     required int lastCheckedMs,
   }) async {
     await database.transaction(() async {
-      await database.into(database.appSettings).insertOnConflictUpdate(
-            AppSettingsCompanion.insert(
-              key: 'remote_pack_id',
-              value: packId,
-            ),
+      await database
+          .into(database.appSettings)
+          .insertOnConflictUpdate(
+            AppSettingsCompanion.insert(key: 'remote_pack_id', value: packId),
           );
-      await database.into(database.appSettings).insertOnConflictUpdate(
+      await database
+          .into(database.appSettings)
+          .insertOnConflictUpdate(
             AppSettingsCompanion.insert(
               key: 'bundled_questions_pack_version',
               value: packVersion,
             ),
           );
-      await database.into(database.appSettings).insertOnConflictUpdate(
+      await database
+          .into(database.appSettings)
+          .insertOnConflictUpdate(
             AppSettingsCompanion.insert(
               key: 'remote_pack_last_checked_ms',
               value: lastCheckedMs.toString(),
@@ -231,6 +333,71 @@ class StudyRepository {
         await (database.selectOnly(database.questions)
           ..addColumns([countExp])).getSingle();
     return row.read(countExp) ?? 0;
+  }
+
+  Future<bool> isQuestionBookmarked(String questionId) async {
+    final row =
+        await (database.select(database.questionBookmarks)..where(
+          (bookmark) => bookmark.questionId.equals(questionId),
+        )).getSingleOrNull();
+    return row != null;
+  }
+
+  Future<List<StudyQuestion>> loadBookmarkedQuestions() async {
+    final bookmarks =
+        await (database.select(database.questionBookmarks)..orderBy([
+          (bookmark) => OrderingTerm.desc(bookmark.updatedAtMs),
+        ])).get();
+    if (bookmarks.isEmpty) return const <StudyQuestion>[];
+    final questions =
+        await (database.select(database.questions)..where(
+          (question) => question.id.isIn(
+            bookmarks.map((bookmark) => bookmark.questionId),
+          ),
+        )).get();
+    final byId = {for (final question in questions) question.id: question};
+    return [
+      for (final bookmark in bookmarks)
+        if (byId[bookmark.questionId] case final question?)
+          StudyQuestion.fromRow(question),
+    ];
+  }
+
+  Future<void> bookmarkQuestion(String questionId, {int? nowMs}) async {
+    final question =
+        await (database.select(database.questions)
+          ..where((row) => row.id.equals(questionId))).getSingleOrNull();
+    if (question == null) throw StateError('Question was not found.');
+    final now = nowMs ?? DateTime.now().millisecondsSinceEpoch;
+    final existing =
+        await (database.select(database.questionBookmarks)..where(
+          (bookmark) => bookmark.questionId.equals(questionId),
+        )).getSingleOrNull();
+    await database
+        .into(database.questionBookmarks)
+        .insertOnConflictUpdate(
+          QuestionBookmarksCompanion.insert(
+            questionId: questionId,
+            createdAtMs: existing?.createdAtMs ?? now,
+            updatedAtMs: now,
+          ),
+        );
+    await _markCloudDataChanged();
+  }
+
+  Future<List<String>> loadBookmarkedQuestionIds() async {
+    final rows =
+        await (database.select(database.questionBookmarks)..orderBy([
+          (bookmark) => OrderingTerm.desc(bookmark.updatedAtMs),
+        ])).get();
+    return [for (final row in rows) row.questionId];
+  }
+
+  Future<void> unbookmarkQuestion(String questionId) async {
+    final deleted =
+        await (database.delete(database.questionBookmarks)
+          ..where((bookmark) => bookmark.questionId.equals(questionId))).go();
+    if (deleted > 0) await _markCloudDataChanged();
   }
 
   Future<bool> hasCompletedWelcome() async {
@@ -393,6 +560,7 @@ class StudyRepository {
       await database.delete(database.sessionAnswers).go();
       await database.delete(database.sessionQuestions).go();
       await database.delete(database.studySessions).go();
+      await database.delete(database.questionBookmarks).go();
       final settings = await database.select(database.appSettings).get();
       for (final setting in settings) {
         if (_isLocalOnlyCloudSetting(setting.key)) continue;
@@ -751,6 +919,7 @@ class StudyRepository {
 
   Future<Map<String, dynamic>> exportCloudData() async {
     final settings = await database.select(database.appSettings).get();
+    final bookmarks = await database.select(database.questionBookmarks).get();
     final sessions = await database.select(database.studySessions).get();
     final sessionData = <Map<String, dynamic>>[];
     for (final session in sessions) {
@@ -795,6 +964,14 @@ class StudyRepository {
           if (!_isLocalOnlyCloudSetting(setting.key))
             setting.key: setting.value,
       },
+      'bookmarks': [
+        for (final bookmark in bookmarks)
+          {
+            'questionId': bookmark.questionId,
+            'createdAtMs': bookmark.createdAtMs,
+            'updatedAtMs': bookmark.updatedAtMs,
+          },
+      ],
       'sessions': sessionData,
     };
   }
@@ -846,6 +1023,27 @@ class StudyRepository {
                 value: entry.value as String,
               ),
             );
+      }
+      final bookmarks = data['bookmarks'];
+      // Pre-v7 snapshots omit this field. Missing data is not a delete signal.
+      final shouldApplyBookmarks =
+          bookmarks is List && (preferRemoteRecords || !preferLocalRecords);
+      if (shouldApplyBookmarks) {
+        await database.delete(database.questionBookmarks).go();
+        for (final rawBookmark in bookmarks) {
+          if (rawBookmark is! Map || rawBookmark['questionId'] is! String) {
+            continue;
+          }
+          await database
+              .into(database.questionBookmarks)
+              .insert(
+                QuestionBookmarksCompanion.insert(
+                  questionId: rawBookmark['questionId'] as String,
+                  createdAtMs: _cloudInt(rawBookmark['createdAtMs']),
+                  updatedAtMs: _cloudInt(rawBookmark['updatedAtMs']),
+                ),
+              );
+        }
       }
       for (final rawSession in sessions) {
         if (rawSession is! Map) continue;
@@ -1133,14 +1331,16 @@ class StudyRepository {
     final rows =
         await database
             .customSelect(
-              'SELECT q.subject_id AS subjectId, q.topic AS topic, '
+              'SELECT q.subject_id AS subjectId, q.topic_id AS topic, '
               'COUNT(*) AS attempted, '
               'SUM(CASE WHEN a.selected_option_id = q.correct_option_id '
               'THEN 1 ELSE 0 END) AS correct '
               'FROM session_answers AS a '
               'INNER JOIN questions AS q ON q.id = a.question_id '
               'WHERE a.selected_option_id IS NOT NULL '
-              'GROUP BY q.subject_id, q.topic',
+              "AND q.mapping_status = 'verified' "
+              "AND q.topic_id IS NOT NULL AND TRIM(q.topic_id) <> '' "
+              'GROUP BY q.subject_id, q.topic_id',
             )
             .get();
     final stats = [
@@ -1155,37 +1355,48 @@ class StudyRepository {
     return stats;
   }
 
-  /// Coverage of every topic in the syllabus registry: how many
-  /// questions exist in the local pack and how much was attempted.
+  /// Coverage of every canonical syllabus topic. Availability is split by
+  /// mapping status; only verified availability and mastery feed canonical
+  /// topic analytics.
   Future<List<TopicCoverage>> syllabusCoverage(
     List<SyllabusSubject> syllabus,
   ) async {
-    final subjectExp = database.questions.subjectId;
-    final topicExp = database.questions.topic;
-    final countExp = database.questions.id.count();
-    final availableRows =
-        await (database.selectOnly(database.questions)
-              ..addColumns([subjectExp, topicExp, countExp])
-              ..groupBy([subjectExp, topicExp]))
+    final availabilityRows =
+        await database
+            .customSelect(
+              'SELECT subject_id AS subjectId, topic_id AS topicId, '
+              'mapping_status AS mappingStatus, COUNT(*) AS count '
+              'FROM questions WHERE topic_id IS NOT NULL AND TRIM(topic_id) <> \'\' '
+              'GROUP BY subject_id, topic_id, mapping_status',
+            )
             .get();
-    final availableByTopic = <String, int>{
-      for (final row in availableRows)
-        '${row.read(subjectExp)!.toLowerCase()}|${row.read(topicExp)!.toLowerCase()}':
-            row.read(countExp) ?? 0,
-    };
+    final availabilityByTopic = <String, Map<String, int>>{};
+    for (final row in availabilityRows) {
+      final key =
+          '${row.read<String>('subjectId').toLowerCase()}|'
+          '${row.read<String>('topicId').toLowerCase()}';
+      final status = row.read<String>('mappingStatus');
+      availabilityByTopic.putIfAbsent(key, () => <String, int>{})[status] = row
+          .read<int>('count');
+    }
     final performance = await topicPerformance();
     final performanceByTopic = <String, TopicStat>{
       for (final stat in performance)
         '${stat.subjectId.toLowerCase()}|${stat.topic.toLowerCase()}': stat,
     };
     TopicCoverage entryFor(SyllabusSubject subject, SyllabusTopic topic) {
-      final key = '${subject.id.toLowerCase()}|${topic.name.toLowerCase()}';
+      final key = '${subject.id.toLowerCase()}|${topic.id.toLowerCase()}';
       final stat = performanceByTopic[key];
+      final available = availabilityByTopic[key] ?? const <String, int>{};
       return TopicCoverage(
         subjectId: subject.id,
         subjectName: subject.name,
         topic: topic.name,
-        available: availableByTopic[key] ?? 0,
+        topicId: topic.id,
+        available: available['verified'] ?? 0,
+        suggested: available['suggested'] ?? 0,
+        ambiguous: available['ambiguous'] ?? 0,
+        unmapped: available['unmapped'] ?? 0,
         attempted: stat?.attempted ?? 0,
         correct: stat?.correct ?? 0,
       );
@@ -1308,7 +1519,9 @@ class StudyRepository {
           for (final entry in topicsBySubject.entries)
             if (entry.value.isNotEmpty)
               database.questions.subjectId.equals(entry.key) &
-                  database.questions.topic.isIn(entry.value),
+                  (database.questions.topic.isIn(entry.value) |
+                      (database.questions.topicId.isIn(entry.value) &
+                          database.questions.mappingStatus.equals('verified'))),
         ];
         if (topicFilters.isEmpty) {
           throw ArgumentError.value(

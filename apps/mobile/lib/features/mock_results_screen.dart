@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../data/study_repository.dart';
 import '../models/study_models.dart';
+import 'assessment_analytics_panel.dart';
 
 class MockResultsScreen extends StatefulWidget {
   const MockResultsScreen({
@@ -118,6 +119,11 @@ class _MockResultsScreenState extends State<MockResultsScreen> {
                   ],
                 ),
               ),
+              const SizedBox(height: 16),
+              AssessmentAnalyticsPanel(
+                questions: session.questions,
+                answers: session.answers,
+              ),
               if (topics.isNotEmpty) ...[
                 const SizedBox(height: 22),
                 Text(
@@ -180,13 +186,13 @@ class _ResultChip extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
     decoration: BoxDecoration(
-      color: Colors.white.withOpacity(0.12),
+      color: Colors.white.withValues(alpha: 0.12),
       borderRadius: BorderRadius.circular(30),
       border: Border.all(color: color),
     ),
     child: Text(
       label,
-      style: TextStyle(
+      style: const TextStyle(
         color: Colors.white,
         fontWeight: FontWeight.w600,
         fontSize: 12,

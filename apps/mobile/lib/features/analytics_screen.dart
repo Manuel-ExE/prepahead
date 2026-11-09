@@ -83,7 +83,11 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                 padding: const EdgeInsets.all(24),
                 children: const [
                   SizedBox(height: 80),
-                  Icon(Icons.insights_outlined, size: 48, color: AppPalette.mutedInk),
+                  Icon(
+                    Icons.insights_outlined,
+                    size: 48,
+                    color: AppPalette.mutedInk,
+                  ),
                   SizedBox(height: 16),
                   Text(
                     'No attempts yet',
@@ -146,7 +150,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                   ),
                 ],
                 const SizedBox(height: 16),
-                _SectionTitle('Recent trends'),
+                const _SectionTitle('Recent trends'),
                 const SizedBox(height: 6),
                 Text(
                   'This week accuracy: ${data.weeklyAccuracy.round()}% · '
@@ -180,8 +184,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                   ],
                 ),
                 const SizedBox(height: 6),
-                for (final s in data.subjectStats)
-                  _SubjectRow(stat: s),
+                for (final s in data.subjectStats) _SubjectRow(stat: s),
                 const SizedBox(height: 18),
                 const _SectionTitle('Topic performance'),
                 const SizedBox(height: 4),
@@ -193,8 +196,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                 for (final t
                     in data.topicStats
                       ..sort((a, b) => a.accuracy.compareTo(b.accuracy)))
-                  if (t.attempted > 0)
-                    _TopicRow(stat: t),
+                  if (t.attempted > 0) _TopicRow(stat: t),
               ],
             ),
           );
@@ -304,8 +306,13 @@ class _DailyBars extends StatelessWidget {
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      entry.key.length >= 10 ? entry.key.substring(8) : entry.key,
-                      style: const TextStyle(fontSize: 9, color: AppPalette.mutedInk),
+                      entry.key.length >= 10
+                          ? entry.key.substring(8)
+                          : entry.key,
+                      style: const TextStyle(
+                        fontSize: 9,
+                        color: AppPalette.mutedInk,
+                      ),
                     ),
                   ],
                 ),
@@ -381,11 +388,17 @@ class _TopicRow extends StatelessWidget {
             children: [
               Text(
                 stat.topic,
-                style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13),
+                style: const TextStyle(
+                  fontWeight: FontWeight.w600,
+                  fontSize: 13,
+                ),
               ),
               Text(
                 displaySubjectName(stat.subjectId),
-                style: const TextStyle(fontSize: 11, color: AppPalette.mutedInk),
+                style: const TextStyle(
+                  fontSize: 11,
+                  color: AppPalette.mutedInk,
+                ),
               ),
             ],
           ),

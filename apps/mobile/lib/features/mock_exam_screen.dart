@@ -12,11 +12,13 @@ class MockExamScreen extends StatefulWidget {
     required this.repository,
     required this.sessionId,
     this.durationSeconds = 1200,
+    this.submitImmediately = false,
   });
 
   final StudyRepository repository;
   final String sessionId;
   final int durationSeconds;
+  final bool submitImmediately;
 
   @override
   State<MockExamScreen> createState() => _MockExamScreenState();
@@ -34,6 +36,12 @@ class _MockExamScreenState extends State<MockExamScreen> {
     super.initState();
     _remaining = widget.durationSeconds;
     _reload();
+    if (widget.submitImmediately) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _submit(auto: true);
+      });
+      return;
+    }
     _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
       if (!mounted) return;
       if (_remaining > 0) {
@@ -92,6 +100,22 @@ class _MockExamScreenState extends State<MockExamScreen> {
           SnackBar(content: Text('Could not move to that question: $error')),
         );
       }
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _toggleFlag(SessionSnapshot session, StudyQuestion question) async {
+    if (_busy) return;
+    final flagged = !session.flaggedQuestions.contains(question.id);
+    setState(() => _busy = true);
+    try {
+      await widget.repository.setFlagged(
+        sessionId: session.id,
+        questionId: question.id,
+        flagged: flagged,
+      );
+      if (mounted) setState(_reload);
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -231,13 +255,32 @@ class _MockExamScreenState extends State<MockExamScreen> {
               child: ListView(
                 padding: const EdgeInsets.fromLTRB(20, 12, 20, 8),
                 children: [
-                  Text(
-                    'Question ${index + 1} of ${session.questions.length}',
-                    style: const TextStyle(
-                      fontWeight: FontWeight.w700,
-                      fontSize: 13,
-                      color: Color(0xFF62717B),
-                    ),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          'Question ${index + 1} of ${session.questions.length}',
+                          style: const TextStyle(
+                            fontWeight: FontWeight.w700,
+                            fontSize: 13,
+                            color: Color(0xFF62717B),
+                          ),
+                        ),
+                      ),
+                      IconButton(
+                        tooltip: session.flaggedQuestions.contains(question.id)
+                            ? 'Unflag question'
+                            : 'Flag for review',
+                        onPressed: _busy
+                            ? null
+                            : () => _toggleFlag(session, question),
+                        icon: Icon(
+                          session.flaggedQuestions.contains(question.id)
+                              ? Icons.flag
+                              : Icons.outlined_flag,
+                        ),
+                      ),
+                    ],
                   ),
                   const SizedBox(height: 4),
                   Text(
@@ -291,7 +334,7 @@ class _MockExamScreenState extends State<MockExamScreen> {
                         const Spacer(),
                         FilledButton(
                           onPressed:
-                              _submitting
+                              _submitting || _busy
                                   ? null
                                   : () => _confirmSubmit(session),
                           child: Text(_submitting ? 'Submitting…' : 'Submit'),

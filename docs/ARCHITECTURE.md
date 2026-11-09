@@ -7,7 +7,7 @@ The Flutter Android app provides an offline-first student practice flow with res
 ## Data flow
 
 1. The bundled `assets/questions.json` is parsed and validated before startup synchronization.
-2. `StudyRepository.syncBundledQuestions` inserts question IDs that are not already stored. Existing rows are left unchanged so saved attempts retain their original question and answer key; content corrections must use a new stable ID.
+2. `StudyRepository.syncBundledQuestions` inserts question IDs that are not already stored. Existing question content and IDs are left unchanged so saved attempts retain their original question and answer key; canonical mapping metadata may be refreshed in place. Content corrections must use a new stable ID.
 3. The versioned `AppSettings` table records welcome completion, JAMB goals, topic confidence, leaderboard opt-in and alias, pending opt-out deletion, and the student's best streak. No database schema migration is required for these additional key/value records.
 4. `availableSubjects` derives names and question counts from locally stored questions; the subject picker searches this actual catalogue.
 5. `StudyRepository.startSession` creates either a mixed session or one filtered to the chosen subject/topic. Session creation is transactionally rejected while any in-progress session exists.
@@ -26,13 +26,13 @@ The Flutter Android app provides an offline-first student practice flow with res
 
 ## Local schema
 
-- `Questions`: stable question ID, subject/topic, text, options JSON, answer key, explanation, and provenance label.
+- `Questions`: stable question ID, subject/topic, text, options JSON, answer key, explanation, provenance label, nullable canonical `topicId`, `mappingStatus`, `mappingConfidence`, and `sourceStatus`. Schema-v2 question JSON additionally keeps `examYear` separate from nullable `topicId`, with mapping confidence/reason/reviewer metadata and independent provenance status/evidence. Legacy `topic` values remain readable and are never treated as canonical mappings by analytics.
 - `StudySessions`: start/update timestamps, current index, status, mode, and optional timed-exam deadline.
 - `SessionQuestions`: stable ordered snapshot of question IDs used by a session.
 - `SessionAnswers`: one upsertable answer per session/question.
 - `AppSettings`: local key/value state for welcome completion, student goals, topic confidence, streak best, and leaderboard consent/preferences.
 
-Schema version 4 adds Pomodoro fields to timed-session records. Version 3 added timed-session mode and deadline fields; version 2 added `AppSettings`. Migrations from earlier versions preserve question rows and attempt history while adding the required tables/columns. The new preferences use existing `AppSettings` and need no schema bump.
+Schema version 6 adds canonical question mapping columns. Version 5 adds session flags; version 4 adds Pomodoro fields to timed-session records; version 3 adds timed-session mode and deadline fields; version 2 adds `AppSettings`. Migrations from earlier versions preserve question rows and attempt history while adding the required tables/columns. Canonical mastery aggregates only verified mappings; suggested, ambiguous, unmapped, and legacy rows remain available for review or ordinary practice but do not enter verified-topic mastery.
 
 Remote question-pack downloads are not implemented. Bundled pack additions are inserted on startup, while existing IDs are never overwritten or deleted. A correction or materially revised question must receive a new stable ID so prior attempts continue to refer to the content they originally used. Private cloud sync uses a UID-owned snapshot, server revisions, and transaction conflict checks; local Drift remains the source of truth while offline.
 
