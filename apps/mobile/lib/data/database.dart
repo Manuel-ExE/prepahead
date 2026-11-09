@@ -117,8 +117,22 @@ class AppDatabase extends _$AppDatabase {
   MigrationStrategy get migration => MigrationStrategy(
     onCreate: (m) => m.createAll(),
     onUpgrade: (m, from, to) async {
+      Future<bool> tableExists(String name) async {
+        final rows =
+            await m.database
+                .customSelect(
+                  "SELECT name FROM sqlite_master "
+                  "WHERE type = 'table' AND name = ?",
+                  variables: [Variable.withString(name)],
+                )
+                .get();
+        return rows.isNotEmpty;
+      }
+
       if (from < 2) {
-        await m.createTable(appSettings);
+        if (!await tableExists('app_settings')) {
+          await m.createTable(appSettings);
+        }
       }
       if (from < 3) {
         await m.addColumn(studySessions, studySessions.mode);
@@ -134,10 +148,15 @@ class AppDatabase extends _$AppDatabase {
         await m.createTable(sessionFlags);
       }
       if (from < 6) {
-        await m.addColumn(questions, questions.topicId);
-        await m.addColumn(questions, questions.mappingStatus);
-        await m.addColumn(questions, questions.mappingConfidence);
-        await m.addColumn(questions, questions.sourceStatus);
+        if (await tableExists('questions')) {
+          await m.addColumn(questions, questions.topicId);
+          await m.addColumn(questions, questions.mappingStatus);
+          await m.addColumn(questions, questions.mappingConfidence);
+          await m.addColumn(questions, questions.sourceStatus);
+        }
+        if (!await tableExists('app_settings')) {
+          await m.createTable(appSettings);
+        }
         await m.database.customStatement(
           "INSERT OR REPLACE INTO app_settings (key, value) "
           "VALUES ('canonical_question_metadata_version', 'pending')",

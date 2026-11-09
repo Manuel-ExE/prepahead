@@ -53,20 +53,22 @@ class _HistoryScreenState extends State<HistoryScreen> {
     if (summary.mode == SessionMode.timedMock) {
       await Navigator.of(context).push(
         MaterialPageRoute<void>(
-          builder: (_) => MockResultsScreen(
-            repository: widget.repository,
-            sessionId: summary.id,
-            timeUsedSeconds: duration,
-          ),
+          builder:
+              (_) => MockResultsScreen(
+                repository: widget.repository,
+                sessionId: summary.id,
+                timeUsedSeconds: duration,
+              ),
         ),
       );
     } else {
       await Navigator.of(context).push(
         MaterialPageRoute<void>(
-          builder: (_) => SessionReviewScreen(
-            repository: widget.repository,
-            sessionId: summary.id,
-          ),
+          builder:
+              (_) => SessionReviewScreen(
+                repository: widget.repository,
+                sessionId: summary.id,
+              ),
         ),
       );
     }

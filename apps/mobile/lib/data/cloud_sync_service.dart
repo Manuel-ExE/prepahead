@@ -36,11 +36,12 @@ final class CloudSyncService {
     final user = _auth.currentUser;
     if (user == null) return CloudSyncResult.skipped;
     final providers = user.providerData.map((info) => info.providerId).toList();
-    final providerId = providers.contains('google.com')
-        ? 'google.com'
-        : providers.contains('password')
-        ? 'password'
-        : 'anonymous';
+    final providerId =
+        providers.contains('google.com')
+            ? 'google.com'
+            : providers.contains('password')
+            ? 'password'
+            : 'anonymous';
     final provider = switch (providerId) {
       'google.com' => 'Google',
       'password' => 'Email and password',

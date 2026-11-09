@@ -42,7 +42,6 @@ class StudyQuestion {
       mappingStatus == 'verified';
 
   factory StudyQuestion.fromJson(Map<String, dynamic> json) {
-    final canonicalTopicId = (json['topicId'] as String?)?.trim();
     return StudyQuestion(
       id: json['id'] as String,
       subjectId: json['subjectId'] as String,
@@ -283,9 +282,10 @@ String displaySubjectName(String subjectId) {
   return subjectId
       .split('-')
       .map(
-        (word) => word.isEmpty
-            ? word
-            : '${word[0].toUpperCase()}${word.substring(1)}',
+        (word) =>
+            word.isEmpty
+                ? word
+                : '${word[0].toUpperCase()}${word.substring(1)}',
       )
       .join(' ');
 }

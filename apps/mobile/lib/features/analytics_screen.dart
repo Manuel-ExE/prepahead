@@ -44,11 +44,12 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
       title: const Text('Analytics'),
       actions: [
         TextButton(
-          onPressed: () => Navigator.of(context).push(
-            MaterialPageRoute<void>(
-              builder: (_) => HistoryScreen(repository: widget.repository),
-            ),
-          ),
+          onPressed:
+              () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => HistoryScreen(repository: widget.repository),
+                ),
+              ),
           child: const Text('History'),
         ),
       ],
@@ -107,8 +108,9 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
           }
 
           final avgSec = data.averageSecondsPerAnswer;
-          final recentDays = data.dailyAttempted.entries.toList()
-            ..sort((a, b) => b.key.compareTo(a.key));
+          final recentDays =
+              data.dailyAttempted.entries.toList()
+                ..sort((a, b) => b.key.compareTo(a.key));
           final last14 = recentDays.take(14).toList().reversed.toList();
 
           return RefreshIndicator(
@@ -148,7 +150,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                   ),
                 ],
                 const SizedBox(height: 16),
-                _SectionTitle('Recent trends'),
+                const _SectionTitle('Recent trends'),
                 const SizedBox(height: 6),
                 Text(
                   'This week accuracy: ${data.weeklyAccuracy.round()}% · '
@@ -168,12 +170,15 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                   children: [
                     const Expanded(child: _SectionTitle('By subject')),
                     TextButton(
-                      onPressed: () => Navigator.of(context).push(
-                        MaterialPageRoute<void>(
-                          builder: (_) =>
-                              WeakAreasScreen(repository: widget.repository),
-                        ),
-                      ),
+                      onPressed:
+                          () => Navigator.of(context).push(
+                            MaterialPageRoute<void>(
+                              builder:
+                                  (_) => WeakAreasScreen(
+                                    repository: widget.repository,
+                                  ),
+                            ),
+                          ),
                       child: const Text('Weak areas'),
                     ),
                   ],

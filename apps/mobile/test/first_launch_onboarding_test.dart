@@ -7,14 +7,12 @@ void main() {
   testWidgets('OnboardingScreen displays 4 first-launch questions in order', (
     WidgetTester tester,
   ) async {
-    OnboardingPreferences? completedPreferences;
-
     await tester.pumpWidget(
       MaterialApp(
         home: Scaffold(
           body: OnboardingScreen(
             onComplete: (prefs) async {
-              completedPreferences = prefs;
+              expect(prefs, isA<OnboardingPreferences>());
             },
           ),
         ),

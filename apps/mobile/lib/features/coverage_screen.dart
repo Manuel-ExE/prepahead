@@ -82,10 +82,11 @@ class _CoverageScreenState extends State<CoverageScreen> {
       if (!mounted) return;
       await Navigator.of(context).push(
         MaterialPageRoute<void>(
-          builder: (_) => PracticeSessionScreen(
-            repository: widget.repository,
-            sessionId: session.id,
-          ),
+          builder:
+              (_) => PracticeSessionScreen(
+                repository: widget.repository,
+                sessionId: session.id,
+              ),
         ),
       );
       if (mounted) {
@@ -106,10 +107,11 @@ class _CoverageScreenState extends State<CoverageScreen> {
   Future<void> _openWeakAreas() async {
     await Navigator.of(context).push(
       MaterialPageRoute<void>(
-        builder: (_) => WeakAreasScreen(
-          repository: widget.repository,
-          canStartSession: widget.canStartSession,
-        ),
+        builder:
+            (_) => WeakAreasScreen(
+              repository: widget.repository,
+              canStartSession: widget.canStartSession,
+            ),
       ),
     );
     if (mounted) setState(() => _load());
@@ -311,9 +313,10 @@ class _CoverageScreenState extends State<CoverageScreen> {
                   _UntouchedCard(
                     topics: untouched,
                     busy: _starting,
-                    onTap: _starting || !widget.canStartSession
-                        ? null
-                        : () => _practiseUntouched(untouched),
+                    onTap:
+                        _starting || !widget.canStartSession
+                            ? null
+                            : () => _practiseUntouched(untouched),
                   ),
                   const SizedBox(height: 12),
                 ],
@@ -507,8 +510,8 @@ class _SubjectCard extends StatelessWidget {
               _TopicRow(
                 topic: topic,
                 confidence: confidence[topicKey(topic)],
-                onConfidenceChanged: (value) =>
-                    onConfidenceChanged(topic, value),
+                onConfidenceChanged:
+                    (value) => onConfidenceChanged(topic, value),
               ),
               if (topic != topics.last) const SizedBox(height: 11),
             ],
@@ -532,19 +535,21 @@ class _TopicRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final barColor = !topic.hasQuestions
-        ? AppPalette.blueTint
-        : topic.isAttempted
-        ? AppPalette.oliveInk
-        : AppPalette.asparagus;
-    final status = !topic.hasQuestions
-        ? 'No questions yet'
-        : topic.isAttempted
-        ? '${topic.attempted}/${topic.available} practised · '
-              '${topic.correct}/${topic.attempted} correct '
-              '(${topic.accuracy.round()}%)'
-        : '${topic.available} question${topic.available == 1 ? '' : 's'} '
-              'available';
+    final barColor =
+        !topic.hasQuestions
+            ? AppPalette.blueTint
+            : topic.isAttempted
+            ? AppPalette.oliveInk
+            : AppPalette.asparagus;
+    final status =
+        !topic.hasQuestions
+            ? 'No questions yet'
+            : topic.isAttempted
+            ? '${topic.attempted}/${topic.available} practised · '
+                '${topic.correct}/${topic.attempted} correct '
+                '(${topic.accuracy.round()}%)'
+            : '${topic.available} question${topic.available == 1 ? '' : 's'} '
+                'available';
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -554,24 +559,29 @@ class _TopicRow extends StatelessWidget {
               tooltip: 'Update your topic checklist',
               padding: EdgeInsets.zero,
               constraints: const BoxConstraints(minWidth: 190),
-              onSelected: (value) => onConfidenceChanged(
-                value == 'confident'
-                    ? TopicConfidence.confident
-                    : value == 'needsWork'
-                    ? TopicConfidence.needsWork
-                    : null,
-              ),
-              itemBuilder: (context) => const [
-                PopupMenuItem(
-                  value: 'confident',
-                  child: Text('I understand this'),
-                ),
-                PopupMenuItem(
-                  value: 'needsWork',
-                  child: Text('Needs more practice'),
-                ),
-                PopupMenuItem(value: 'clear', child: Text('Clear my status')),
-              ],
+              onSelected:
+                  (value) => onConfidenceChanged(
+                    value == 'confident'
+                        ? TopicConfidence.confident
+                        : value == 'needsWork'
+                        ? TopicConfidence.needsWork
+                        : null,
+                  ),
+              itemBuilder:
+                  (context) => const [
+                    PopupMenuItem(
+                      value: 'confident',
+                      child: Text('I understand this'),
+                    ),
+                    PopupMenuItem(
+                      value: 'needsWork',
+                      child: Text('Needs more practice'),
+                    ),
+                    PopupMenuItem(
+                      value: 'clear',
+                      child: Text('Clear my status'),
+                    ),
+                  ],
               child: SizedBox(
                 width: 48,
                 height: 48,
@@ -582,11 +592,12 @@ class _TopicRow extends StatelessWidget {
                         : confidence == TopicConfidence.needsWork
                         ? Icons.refresh_rounded
                         : Icons.radio_button_unchecked_rounded,
-                    color: confidence == TopicConfidence.confident
-                        ? AppPalette.oliveInk
-                        : confidence == TopicConfidence.needsWork
-                        ? AppPalette.orangeInk
-                        : AppPalette.mutedInk,
+                    color:
+                        confidence == TopicConfidence.confident
+                            ? AppPalette.oliveInk
+                            : confidence == TopicConfidence.needsWork
+                            ? AppPalette.orangeInk
+                            : AppPalette.mutedInk,
                     size: 20,
                   ),
                 ),
@@ -614,9 +625,8 @@ class _TopicRow extends StatelessWidget {
         ClipRRect(
           borderRadius: BorderRadius.circular(6),
           child: LinearProgressIndicator(
-            value: topic.hasQuestions
-                ? topic.practisedRatio.clamp(0.0, 1.0)
-                : 0,
+            value:
+                topic.hasQuestions ? topic.practisedRatio.clamp(0.0, 1.0) : 0,
             minHeight: 6,
             backgroundColor: AppPalette.outline,
             valueColor: AlwaysStoppedAnimation<Color>(barColor),

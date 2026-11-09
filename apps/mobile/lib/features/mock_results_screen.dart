@@ -122,8 +122,9 @@ class _MockResultsScreenState extends State<MockResultsScreen> {
                 const SizedBox(height: 22),
                 Text(
                   'By topic',
-                  style: Theme.of(context).textTheme.titleLarge
-                      ?.copyWith(fontSize: 18),
+                  style: Theme.of(
+                    context,
+                  ).textTheme.titleLarge?.copyWith(fontSize: 18),
                 ),
                 const SizedBox(height: 4),
                 const Text(
@@ -141,8 +142,9 @@ class _MockResultsScreenState extends State<MockResultsScreen> {
               const SizedBox(height: 22),
               Text(
                 'Review your answers',
-                style: Theme.of(context).textTheme.titleLarge
-                    ?.copyWith(fontSize: 18),
+                style: Theme.of(
+                  context,
+                ).textTheme.titleLarge?.copyWith(fontSize: 18),
               ),
               const SizedBox(height: 10),
               for (var i = 0; i < session.questions.length; i++)
@@ -153,8 +155,10 @@ class _MockResultsScreenState extends State<MockResultsScreen> {
                 ),
               const SizedBox(height: 12),
               FilledButton.icon(
-                onPressed: () =>
-                    Navigator.of(context).popUntil((route) => route.isFirst),
+                onPressed:
+                    () => Navigator.of(
+                      context,
+                    ).popUntil((route) => route.isFirst),
                 icon: const Icon(Icons.home_rounded),
                 label: const Text('Back to home'),
               ),
@@ -176,13 +180,13 @@ class _ResultChip extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
     decoration: BoxDecoration(
-      color: Colors.white.withOpacity(0.12),
+      color: Colors.white.withValues(alpha: 0.12),
       borderRadius: BorderRadius.circular(30),
       border: Border.all(color: color),
     ),
     child: Text(
       label,
-      style: TextStyle(
+      style: const TextStyle(
         color: Colors.white,
         fontWeight: FontWeight.w600,
         fontSize: 12,
@@ -283,9 +287,8 @@ class _ReviewCard extends StatelessWidget {
                   ? 'Your answer is correct'
                   : 'Your answer: $selectedOptionId · Correct answer: ${question.correctOptionId}',
               style: TextStyle(
-                color: correct
-                    ? const Color(0xFF08745D)
-                    : const Color(0xFFA65A1A),
+                color:
+                    correct ? const Color(0xFF08745D) : const Color(0xFFA65A1A),
                 fontWeight: FontWeight.w600,
                 fontSize: 13,
               ),

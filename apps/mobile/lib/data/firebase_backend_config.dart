@@ -57,14 +57,16 @@ abstract final class FirebaseBackendConfig {
     final configuredOptions = options;
     if (configuredOptions == null) return null;
 
-    final app = Firebase.apps.isNotEmpty
-        ? Firebase.app()
-        : await Firebase.initializeApp(options: configuredOptions);
+    final app =
+        Firebase.apps.isNotEmpty
+            ? Firebase.app()
+            : await Firebase.initializeApp(options: configuredOptions);
     if (!_appCheckActivated) {
       await FirebaseAppCheck.instance.activate(
-        providerAndroid: kDebugMode
-            ? const AndroidDebugProvider()
-            : const AndroidPlayIntegrityProvider(),
+        providerAndroid:
+            kDebugMode
+                ? const AndroidDebugProvider()
+                : const AndroidPlayIntegrityProvider(),
       );
       _appCheckActivated = true;
     }

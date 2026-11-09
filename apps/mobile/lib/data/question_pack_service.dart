@@ -55,9 +55,8 @@ class QuestionPackService {
 
     final packVersion = (pack['version'] as String?)?.trim();
     final packUrl = (pack['url'] as String?)?.trim();
-    final questionCount = pack['questionCount'] is int
-        ? pack['questionCount'] as int
-        : 0;
+    final questionCount =
+        pack['questionCount'] is int ? pack['questionCount'] as int : 0;
 
     if (packVersion == null ||
         packVersion.isEmpty ||

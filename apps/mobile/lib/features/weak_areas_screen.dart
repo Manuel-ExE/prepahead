@@ -51,10 +51,11 @@ class _WeakAreasScreenState extends State<WeakAreasScreen> {
       if (!mounted) return;
       await Navigator.of(context).push(
         MaterialPageRoute<void>(
-          builder: (_) => PracticeSessionScreen(
-            repository: widget.repository,
-            sessionId: session.id,
-          ),
+          builder:
+              (_) => PracticeSessionScreen(
+                repository: widget.repository,
+                sessionId: session.id,
+              ),
         ),
       );
       if (mounted) {
@@ -93,21 +94,24 @@ class _WeakAreasScreenState extends State<WeakAreasScreen> {
           }
 
           final all = snapshot.data!;
-          final priority = all.where((s) => s.strength.isPriority).toList()
-            ..sort((a, b) => a.accuracy.compareTo(b.accuracy));
+          final priority =
+              all.where((s) => s.strength.isPriority).toList()
+                ..sort((a, b) => a.accuracy.compareTo(b.accuracy));
           final developing =
               all.where((s) => s.strength == TopicStrength.developing).toList()
                 ..sort((a, b) => a.accuracy.compareTo(b.accuracy));
-          final strong = all
-              .where(
-                (s) =>
-                    s.strength == TopicStrength.strong ||
-                    s.strength == TopicStrength.excellent,
-              )
-              .toList();
-          final insufficient = all
-              .where((s) => s.strength == TopicStrength.insufficientData)
-              .toList();
+          final strong =
+              all
+                  .where(
+                    (s) =>
+                        s.strength == TopicStrength.strong ||
+                        s.strength == TopicStrength.excellent,
+                  )
+                  .toList();
+          final insufficient =
+              all
+                  .where((s) => s.strength == TopicStrength.insufficientData)
+                  .toList();
 
           if (all.isEmpty) {
             return const Center(
@@ -152,19 +156,19 @@ class _WeakAreasScreenState extends State<WeakAreasScreen> {
                     Padding(
                       padding: const EdgeInsets.only(bottom: 10),
                       child: FilledButton.icon(
-                        onPressed: _starting
-                            ? null
-                            : () => _practiseTopics(priority),
-                        icon: _starting
-                            ? const SizedBox(
-                                width: 18,
-                                height: 18,
-                                child: CircularProgressIndicator(
-                                  strokeWidth: 2,
-                                  color: Colors.white,
-                                ),
-                              )
-                            : const Icon(Icons.play_arrow_rounded),
+                        onPressed:
+                            _starting ? null : () => _practiseTopics(priority),
+                        icon:
+                            _starting
+                                ? const SizedBox(
+                                  width: 18,
+                                  height: 18,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                    color: Colors.white,
+                                  ),
+                                )
+                                : const Icon(Icons.play_arrow_rounded),
                         label: Text(
                           _starting
                               ? 'Starting…'
@@ -175,14 +179,15 @@ class _WeakAreasScreenState extends State<WeakAreasScreen> {
                   for (final stat in priority)
                     _TopicCard(
                       stat: stat,
-                      onPractise: widget.canStartSession && !_starting
-                          ? () => _practiseTopics([stat])
-                          : null,
+                      onPractise:
+                          widget.canStartSession && !_starting
+                              ? () => _practiseTopics([stat])
+                              : null,
                     ),
                   const SizedBox(height: 18),
                 ],
                 if (developing.isNotEmpty) ...[
-                  _SectionHeader(
+                  const _SectionHeader(
                     title: 'Developing',
                     subtitle: '60–74% · keep building consistency',
                     color: AppPalette.asparagus,
@@ -191,14 +196,15 @@ class _WeakAreasScreenState extends State<WeakAreasScreen> {
                   for (final stat in developing)
                     _TopicCard(
                       stat: stat,
-                      onPractise: widget.canStartSession && !_starting
-                          ? () => _practiseTopics([stat])
-                          : null,
+                      onPractise:
+                          widget.canStartSession && !_starting
+                              ? () => _practiseTopics([stat])
+                              : null,
                     ),
                   const SizedBox(height: 18),
                 ],
                 if (strong.isNotEmpty) ...[
-                  _SectionHeader(
+                  const _SectionHeader(
                     title: 'Strong & excellent',
                     subtitle: '75% and above',
                     color: AppPalette.oliveInk,
@@ -209,7 +215,7 @@ class _WeakAreasScreenState extends State<WeakAreasScreen> {
                   const SizedBox(height: 18),
                 ],
                 if (insufficient.isNotEmpty) ...[
-                  _SectionHeader(
+                  const _SectionHeader(
                     title: 'Not enough data yet',
                     subtitle:
                         'Fewer than ${TopicStat.minimumAttemptsForClassification} attempts',
@@ -219,9 +225,10 @@ class _WeakAreasScreenState extends State<WeakAreasScreen> {
                   for (final stat in insufficient)
                     _TopicCard(
                       stat: stat,
-                      onPractise: widget.canStartSession && !_starting
-                          ? () => _practiseTopics([stat])
-                          : null,
+                      onPractise:
+                          widget.canStartSession && !_starting
+                              ? () => _practiseTopics([stat])
+                              : null,
                     ),
                 ],
               ],
