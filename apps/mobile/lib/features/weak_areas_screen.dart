@@ -144,6 +144,38 @@ class _WeakAreasScreenState extends State<WeakAreasScreen> {
                   'a topic is ranked.',
                   style: TextStyle(color: AppPalette.mutedInk, fontSize: 13),
                 ),
+                const SizedBox(height: 10),
+                Card(
+                  color: AppPalette.blueTint,
+                  child: const Padding(
+                    padding: EdgeInsets.all(14),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Revision materials',
+                          style: TextStyle(
+                            fontWeight: FontWeight.w800,
+                            fontSize: 14,
+                          ),
+                        ),
+                        SizedBox(height: 6),
+                        Text(
+                          'For each weak topic, review the official JAMB IBASS '
+                          'e-syllabus objectives and the JAMB recommended '
+                          'materials list (ibass.jamb.gov.ng/materials) before '
+                          're-practising. Only materials verified against the '
+                          'official JAMB list are recommended.',
+                          style: TextStyle(
+                            fontSize: 12,
+                            height: 1.4,
+                            color: AppPalette.mutedInk,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
                 const SizedBox(height: 16),
                 if (priority.isNotEmpty) ...[
                   _SectionHeader(
