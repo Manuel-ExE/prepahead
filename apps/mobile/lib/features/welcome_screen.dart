@@ -77,24 +77,23 @@ class WelcomeScreen extends StatelessWidget {
                 style: FilledButton.styleFrom(
                   padding: const EdgeInsets.symmetric(vertical: 17),
                 ),
-                child:
-                    onContinue == null
-                        ? Semantics(
-                          container: true,
-                          liveRegion: true,
-                          label: 'Starting learning',
-                          child: const ExcludeSemantics(
-                            child: SizedBox(
-                              width: 20,
-                              height: 20,
-                              child: CircularProgressIndicator(
-                                strokeWidth: 2,
-                                color: Colors.white,
-                              ),
+                child: onContinue == null
+                    ? Semantics(
+                        container: true,
+                        liveRegion: true,
+                        label: 'Starting learning',
+                        child: const ExcludeSemantics(
+                          child: SizedBox(
+                            width: 20,
+                            height: 20,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                              color: Colors.white,
                             ),
                           ),
-                        )
-                        : const Text('Start learning'),
+                        ),
+                      )
+                    : const Text('Start learning'),
               ),
             ),
             const SizedBox(height: 12),

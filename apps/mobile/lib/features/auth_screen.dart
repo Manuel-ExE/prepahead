@@ -60,64 +60,57 @@ class _AuthScreenState extends State<AuthScreen> {
     var createAccount = true;
     return showDialog<_EmailAuthInput>(
       context: context,
-      builder:
-          (context) => StatefulBuilder(
-            builder:
-                (context, setDialogState) => AlertDialog(
-                  title: Text(
-                    createAccount ? 'Create your account' : 'Sign in',
-                  ),
-                  content: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      TextField(
-                        controller: email,
-                        keyboardType: TextInputType.emailAddress,
-                        decoration: const InputDecoration(
-                          labelText: 'Email address',
-                          prefixIcon: Icon(Icons.email_outlined),
-                        ),
-                      ),
-                      const SizedBox(height: 12),
-                      TextField(
-                        controller: password,
-                        obscureText: true,
-                        decoration: const InputDecoration(
-                          labelText: 'Password',
-                          prefixIcon: Icon(Icons.lock_outline_rounded),
-                        ),
-                      ),
-                      CheckboxListTile(
-                        contentPadding: EdgeInsets.zero,
-                        value: createAccount,
-                        onChanged:
-                            (value) => setDialogState(
-                              () => createAccount = value ?? false,
-                            ),
-                        title: const Text('Create a new account'),
-                      ),
-                    ],
-                  ),
-                  actions: [
-                    TextButton(
-                      onPressed: () => Navigator.pop(context),
-                      child: const Text('Cancel'),
-                    ),
-                    FilledButton(
-                      onPressed:
-                          () => Navigator.pop(
-                            context,
-                            _EmailAuthInput(
-                              email: email.text.trim(),
-                              password: password.text,
-                              createAccount: createAccount,
-                            ),
-                          ),
-                      child: Text(createAccount ? 'Create account' : 'Sign in'),
-                    ),
-                  ],
+      builder: (context) => StatefulBuilder(
+        builder: (context, setDialogState) => AlertDialog(
+          title: Text(createAccount ? 'Create your account' : 'Sign in'),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              TextField(
+                controller: email,
+                keyboardType: TextInputType.emailAddress,
+                decoration: const InputDecoration(
+                  labelText: 'Email address',
+                  prefixIcon: Icon(Icons.email_outlined),
                 ),
+              ),
+              const SizedBox(height: 12),
+              TextField(
+                controller: password,
+                obscureText: true,
+                decoration: const InputDecoration(
+                  labelText: 'Password',
+                  prefixIcon: Icon(Icons.lock_outline_rounded),
+                ),
+              ),
+              CheckboxListTile(
+                contentPadding: EdgeInsets.zero,
+                value: createAccount,
+                onChanged: (value) =>
+                    setDialogState(() => createAccount = value ?? false),
+                title: const Text('Create a new account'),
+              ),
+            ],
           ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: const Text('Cancel'),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(
+                context,
+                _EmailAuthInput(
+                  email: email.text.trim(),
+                  password: password.text,
+                  createAccount: createAccount,
+                ),
+              ),
+              child: Text(createAccount ? 'Create account' : 'Sign in'),
+            ),
+          ],
+        ),
+      ),
     ).whenComplete(() {
       email.dispose();
       password.dispose();
@@ -204,10 +197,9 @@ class _AuthScreenState extends State<AuthScreen> {
                     AnimatedEntrance(
                       delay: const Duration(milliseconds: 250),
                       child: FilledButton.icon(
-                        onPressed:
-                            _busy
-                                ? null
-                                : () => _run(widget.service.signInWithGoogle),
+                        onPressed: _busy
+                            ? null
+                            : () => _run(widget.service.signInWithGoogle),
                         icon: const Icon(Icons.g_mobiledata_rounded, size: 28),
                         label: const Text('Continue with Google'),
                       ),
@@ -225,10 +217,9 @@ class _AuthScreenState extends State<AuthScreen> {
                     AnimatedEntrance(
                       delay: const Duration(milliseconds: 330),
                       child: TextButton.icon(
-                        onPressed:
-                            _busy
-                                ? null
-                                : () => _run(widget.service.signInAnonymously),
+                        onPressed: _busy
+                            ? null
+                            : () => _run(widget.service.signInAnonymously),
                         icon: const Icon(Icons.person_outline_rounded),
                         label: const Text('Try a guest account'),
                       ),

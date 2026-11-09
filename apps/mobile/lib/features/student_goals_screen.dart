@@ -49,10 +49,9 @@ class _StudentGoalsScreenState extends State<StudentGoalsScreen> {
     final now = DateTime(today.year, today.month, today.day);
     final picked = await showDatePicker(
       context: context,
-      initialDate:
-          _examDate != null && !_examDate!.isBefore(now)
-              ? _examDate!
-              : now.add(const Duration(days: 90)),
+      initialDate: _examDate != null && !_examDate!.isBefore(now)
+          ? _examDate!
+          : now.add(const Duration(days: 90)),
       firstDate: now,
       lastDate: DateTime(now.year + 3, now.month, now.day),
       helpText: 'Choose your JAMB exam date',
@@ -69,10 +68,9 @@ class _StudentGoalsScreenState extends State<StudentGoalsScreen> {
         StudentGoals(
           examDate: _examDate,
           targetScore: score,
-          schoolChoice:
-              _schoolController.text.trim().isEmpty
-                  ? null
-                  : _schoolController.text.trim(),
+          schoolChoice: _schoolController.text.trim().isEmpty
+              ? null
+              : _schoolController.text.trim(),
         ),
       );
       if (mounted) Navigator.of(context).pop(true);
@@ -254,14 +252,13 @@ class _StudentGoalsScreenState extends State<StudentGoalsScreen> {
                 const SizedBox(height: 12),
                 FilledButton.icon(
                   onPressed: _saving ? null : _save,
-                  icon:
-                      _saving
-                          ? const SizedBox(
-                            width: 18,
-                            height: 18,
-                            child: CircularProgressIndicator(strokeWidth: 2),
-                          )
-                          : const Icon(Icons.check_rounded),
+                  icon: _saving
+                      ? const SizedBox(
+                          width: 18,
+                          height: 18,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      : const Icon(Icons.check_rounded),
                   label: Text(_saving ? 'Saving…' : 'Save my goals'),
                   style: FilledButton.styleFrom(
                     backgroundColor: AppPalette.orangeInk,

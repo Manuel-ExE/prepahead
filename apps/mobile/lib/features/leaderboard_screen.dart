@@ -69,8 +69,8 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
     });
     try {
       await CloudSyncService().sync(widget.repository);
-      final localPreferences =
-          await widget.repository.loadLeaderboardPreferences();
+      final localPreferences = await widget.repository
+          .loadLeaderboardPreferences();
       await widget.repository.saveLeaderboardPreferences(
         optedIn: true,
         displayName: alias,
@@ -202,8 +202,8 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
     });
     final alias = _aliasController.text.trim();
     try {
-      final localPreferences =
-          await widget.repository.loadLeaderboardPreferences();
+      final localPreferences = await widget.repository
+          .loadLeaderboardPreferences();
       await widget.repository.saveLeaderboardPreferences(
         optedIn: false,
         displayName: alias,
@@ -218,10 +218,9 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
               publicEntryId: localPreferences.publicEntryId,
             ),
           );
-          _message =
-              _isConfigured
-                  ? 'You are opted out on this device. Online removal is retrying in the background.'
-                  : 'You are opted out. Firebase still needs setup before online entries can be managed.';
+          _message = _isConfigured
+              ? 'You are opted out on this device. Online removal is retrying in the background.'
+              : 'You are opted out. Firebase still needs setup before online entries can be managed.';
           _messageIsError = false;
           _busy = false;
         });
@@ -435,10 +434,10 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
                               FilledButton.icon(
                                 onPressed:
                                     _busy ||
-                                            !_isConfigured ||
-                                            preferences.optOutPending
-                                        ? null
-                                        : _joinOrUpdate,
+                                        !_isConfigured ||
+                                        preferences.optOutPending
+                                    ? null
+                                    : _joinOrUpdate,
                                 icon: const Icon(Icons.visibility_off_outlined),
                                 label: const Text('Join anonymously'),
                               ),
@@ -446,10 +445,10 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
                               OutlinedButton.icon(
                                 onPressed:
                                     _busy ||
-                                            !_isConfigured ||
-                                            preferences.optOutPending
-                                        ? null
-                                        : _joinWithGoogle,
+                                        !_isConfigured ||
+                                        preferences.optOutPending
+                                    ? null
+                                    : _joinWithGoogle,
                                 icon: const Icon(Icons.login_rounded),
                                 label: const Text('Join with Google'),
                               ),
@@ -457,10 +456,10 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
                               TextButton.icon(
                                 onPressed:
                                     _busy ||
-                                            !_isConfigured ||
-                                            preferences.optOutPending
-                                        ? null
-                                        : _joinWithEmailPassword,
+                                        !_isConfigured ||
+                                        preferences.optOutPending
+                                    ? null
+                                    : _joinWithEmailPassword,
                                 icon: const Icon(Icons.email_outlined),
                                 label: const Text('Join with email'),
                               ),
@@ -468,8 +467,9 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
                           )
                         else ...[
                           FilledButton.tonal(
-                            onPressed:
-                                _busy || !_isConfigured ? null : _joinOrUpdate,
+                            onPressed: _busy || !_isConfigured
+                                ? null
+                                : _joinOrUpdate,
                             child: const Text('Save nickname and update score'),
                           ),
                           const SizedBox(height: 8),
@@ -489,10 +489,9 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
                             _message!,
                             style: TextStyle(
                               fontSize: 12,
-                              color:
-                                  _messageIsError
-                                      ? AppPalette.orangeInk
-                                      : AppPalette.oliveInk,
+                              color: _messageIsError
+                                  ? AppPalette.orangeInk
+                                  : AppPalette.oliveInk,
                             ),
                           ),
                         ],
@@ -549,21 +548,20 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
     return 'Monday ${start.day} – Sunday ${end.day} ${_monthName(end.month)}';
   }
 
-  String _monthName(int month) =>
-      const [
-        'January',
-        'February',
-        'March',
-        'April',
-        'May',
-        'June',
-        'July',
-        'August',
-        'September',
-        'October',
-        'November',
-        'December',
-      ][month - 1];
+  String _monthName(int month) => const [
+    'January',
+    'February',
+    'March',
+    'April',
+    'May',
+    'June',
+    'July',
+    'August',
+    'September',
+    'October',
+    'November',
+    'December',
+  ][month - 1];
 }
 
 class _EmailAuthInput {
@@ -650,8 +648,8 @@ class _EmailAuthDialogState extends State<_EmailAuthDialog> {
               prefixIcon: const Icon(Icons.lock_outline),
               suffixIcon: IconButton(
                 tooltip: _obscurePassword ? 'Show password' : 'Hide password',
-                onPressed:
-                    () => setState(() => _obscurePassword = !_obscurePassword),
+                onPressed: () =>
+                    setState(() => _obscurePassword = !_obscurePassword),
                 icon: Icon(
                   _obscurePassword
                       ? Icons.visibility_outlined
@@ -663,8 +661,8 @@ class _EmailAuthDialogState extends State<_EmailAuthDialog> {
           CheckboxListTile(
             contentPadding: EdgeInsets.zero,
             value: _createAccount,
-            onChanged:
-                (value) => setState(() => _createAccount = value ?? true),
+            onChanged: (value) =>
+                setState(() => _createAccount = value ?? true),
             title: const Text('Create a new account'),
             subtitle: const Text(
               'Turn this off to sign in to an existing account.',
@@ -764,8 +762,8 @@ class _PrivacyNotice extends StatelessWidget {
             child: Text(
               configured
                   ? optedIn
-                      ? 'You opted in. The shared entry contains only your nickname, this week’s XP and your current streak. You can remove it below.'
-                      : 'Joining is optional. You can browse anonymously, or join with Google or email. Your email is private and your scores are not shared unless you join.'
+                        ? 'You opted in. The shared entry contains only your nickname, this week’s XP and your current streak. You can remove it below.'
+                        : 'Joining is optional. You can browse anonymously, or join with Google or email. Your email is private and your scores are not shared unless you join.'
                   : 'Online participation is not active in this build. Your study progress remains on this device.',
               style: const TextStyle(fontSize: 12, height: 1.35),
             ),
@@ -896,8 +894,9 @@ class _LeaderboardRow extends StatelessWidget {
         children: [
           CircleAvatar(
             radius: 18,
-            backgroundColor:
-                rank == 1 ? AppPalette.orangeTint : AppPalette.surface,
+            backgroundColor: rank == 1
+                ? AppPalette.orangeTint
+                : AppPalette.surface,
             child: Text(
               '$rank',
               style: const TextStyle(fontWeight: FontWeight.w800),

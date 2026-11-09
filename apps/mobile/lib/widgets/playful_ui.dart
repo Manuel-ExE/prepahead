@@ -189,9 +189,8 @@ class BouncyIcon extends StatelessWidget {
       tween: Tween(begin: 0.9, end: 1),
       duration: const Duration(milliseconds: 650),
       curve: Curves.elasticOut,
-      builder:
-          (context, scale, child) =>
-              Transform.scale(scale: scale, child: child),
+      builder: (context, scale, child) =>
+          Transform.scale(scale: scale, child: child),
       child: _icon(),
     );
   }

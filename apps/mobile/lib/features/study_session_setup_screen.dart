@@ -14,9 +14,8 @@ class StudySessionSetupScreen extends StatelessWidget {
       children: [
         Text(
           'Small steps count.',
-          style: Theme.of(
-            context,
-          ).textTheme.headlineMedium?.copyWith(fontSize: 26),
+          style: Theme.of(context).textTheme.headlineMedium
+              ?.copyWith(fontSize: 26),
         ),
         const SizedBox(height: 7),
         const Text(

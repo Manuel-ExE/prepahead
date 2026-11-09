@@ -36,12 +36,11 @@ class _MockSetupScreenState extends State<MockSetupScreen> {
       if (!mounted) return;
       await Navigator.of(context).push(
         MaterialPageRoute<void>(
-          builder:
-              (_) => MockExamScreen(
-                repository: widget.repository,
-                sessionId: session.id,
-                durationSeconds: _durationMinutes * 60,
-              ),
+          builder: (_) => MockExamScreen(
+            repository: widget.repository,
+            sessionId: session.id,
+            durationSeconds: _durationMinutes * 60,
+          ),
         ),
       );
       if (mounted) Navigator.of(context).pop();
@@ -76,9 +75,8 @@ class _MockSetupScreenState extends State<MockSetupScreen> {
             children: [
               Text(
                 'Practise under exam conditions.',
-                style: Theme.of(
-                  context,
-                ).textTheme.headlineMedium?.copyWith(fontSize: 24),
+                style: Theme.of(context).textTheme.headlineMedium
+                    ?.copyWith(fontSize: 24),
               ),
               const SizedBox(height: 6),
               const Text(
@@ -113,9 +111,8 @@ class _MockSetupScreenState extends State<MockSetupScreen> {
                     ButtonSegment(value: count, label: Text('$count')),
                 ],
                 selected: {_questionCount},
-                onSelectionChanged:
-                    (selection) =>
-                        setState(() => _questionCount = selection.first),
+                onSelectionChanged: (selection) =>
+                    setState(() => _questionCount = selection.first),
               ),
               const SizedBox(height: 18),
               const _SectionLabel('Time limit'),
@@ -126,9 +123,8 @@ class _MockSetupScreenState extends State<MockSetupScreen> {
                     ButtonSegment(value: minutes, label: Text('$minutes min')),
                 ],
                 selected: {_durationMinutes},
-                onSelectionChanged:
-                    (selection) =>
-                        setState(() => _durationMinutes = selection.first),
+                onSelectionChanged: (selection) =>
+                    setState(() => _durationMinutes = selection.first),
               ),
               const SizedBox(height: 28),
               FilledButton.icon(

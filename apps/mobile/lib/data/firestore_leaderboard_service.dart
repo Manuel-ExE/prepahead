@@ -52,12 +52,11 @@ final class FirestoreLeaderboardService {
             .map((info) => info.providerId)
             .toList() ??
         const <String>[];
-    final provider =
-        providers.contains('google.com')
-            ? 'google.com'
-            : providers.contains('password')
-            ? 'password'
-            : null;
+    final provider = providers.contains('google.com')
+        ? 'google.com'
+        : providers.contains('password')
+        ? 'password'
+        : null;
     return switch (provider) {
       'google.com' => 'Google',
       'password' => 'Email and password',
@@ -241,12 +240,11 @@ final class FirestoreLeaderboardService {
 
     await _ensureAnonymousUser();
     try {
-      final snapshot =
-          await _entries
-              .where('weekStart', isEqualTo: weekStart)
-              .orderBy('weeklyXp', descending: true)
-              .limit(limit)
-              .get();
+      final snapshot = await _entries
+          .where('weekStart', isEqualTo: weekStart)
+          .orderBy('weeklyXp', descending: true)
+          .limit(limit)
+          .get();
       final entries = List<LeaderboardEntry>.unmodifiable(
         snapshot.docs.map((document) => document.data()),
       );
@@ -266,10 +264,9 @@ final class FirestoreLeaderboardService {
       }
       return entries;
     } catch (error) {
-      final cached =
-          repository == null
-              ? null
-              : await repository.loadCachedLeaderboardEntries(weekStart);
+      final cached = repository == null
+          ? null
+          : await repository.loadCachedLeaderboardEntries(weekStart);
       if (cached == null) rethrow;
       final entries = <LeaderboardEntry>[];
       for (final raw in cached) {

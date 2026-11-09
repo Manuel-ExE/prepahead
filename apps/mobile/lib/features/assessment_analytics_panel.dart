@@ -54,8 +54,7 @@ class AssessmentAnalyticsPanel extends StatelessWidget {
               else
                 const _NoSignal(
                   title: 'Strength signal',
-                  message:
-                      'No topic reached 75% accuracy yet. Keep practising to build a stronger signal.',
+                  message: 'No topic reached 75% accuracy yet. Keep practising to build a stronger signal.',
                 ),
               const SizedBox(height: 8),
               if (focus != null)
@@ -122,8 +121,9 @@ class _HeadlineSignal extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final subjectPrefix =
-        stat.subjectName == null ? '' : '${stat.subjectName} · ';
+    final subjectPrefix = stat.subjectName == null
+        ? ''
+        : '${stat.subjectName} · ';
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(11),

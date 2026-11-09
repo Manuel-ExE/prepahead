@@ -143,20 +143,20 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 if (_step > 0)
                   Expanded(
                     child: OutlinedButton(
-                      onPressed:
-                          _saving ? null : () => setState(() => _step -= 1),
+                      onPressed: _saving
+                          ? null
+                          : () => setState(() => _step -= 1),
                       child: const Text('Back'),
                     ),
                   ),
                 if (_step > 0) const SizedBox(width: 12),
                 Expanded(
                   child: FilledButton(
-                    onPressed:
-                        !_canContinue || _saving
-                            ? null
-                            : _step == _totalSteps - 1
-                            ? _finish
-                            : () => setState(() => _step += 1),
+                    onPressed: !_canContinue || _saving
+                        ? null
+                        : _step == _totalSteps - 1
+                        ? _finish
+                        : () => setState(() => _step += 1),
                     child: Text(
                       _saving
                           ? 'Saving…'
@@ -211,11 +211,10 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
               title: department.name,
               subtitle: department.description,
               selected: selected,
-              onTap:
-                  () => setState(() {
-                    _department = department;
-                    _course = null;
-                  }),
+              onTap: () => setState(() {
+                _department = department;
+                _course = null;
+              }),
             );
           },
         ),

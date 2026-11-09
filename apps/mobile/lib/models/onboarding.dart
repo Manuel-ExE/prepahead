@@ -31,10 +31,9 @@ class OnboardingPreferences {
     return OnboardingPreferences(
       department: json['department'] as String? ?? '',
       course: json['course'] as String? ?? '',
-      subjectIds:
-          subjects is List
-              ? [for (final value in subjects.whereType<String>()) value]
-              : const [],
+      subjectIds: subjects is List
+          ? [for (final value in subjects.whereType<String>()) value]
+          : const [],
       examYear: (json['examYear'] as num?)?.toInt() ?? 0,
       institution: json['institution'] as String?,
       targetScore: (json['targetScore'] as num?)?.toInt(),

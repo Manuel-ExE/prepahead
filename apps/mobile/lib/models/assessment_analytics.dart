@@ -126,21 +126,22 @@ AssessmentAnalytics calculateAssessmentAnalytics(
 
   List<AssessmentSkillStat> buildStats(
     Map<String, _SkillAccumulator> accumulators,
-  ) => [
-    for (final entry in accumulators.entries)
-      AssessmentSkillStat(
-        name: entry.value.name,
-        subjectName: entry.value.subjectName,
-        correct: entry.value.correct,
-        incorrect: entry.value.incorrect,
-        unanswered: entry.value.unanswered,
-      ),
-  ]..sort((a, b) {
-    if (a.attempted == 0 && b.attempted > 0) return 1;
-    if (b.attempted == 0 && a.attempted > 0) return -1;
-    final byAccuracy = a.accuracy.compareTo(b.accuracy);
-    return byAccuracy != 0 ? byAccuracy : a.name.compareTo(b.name);
-  });
+  ) =>
+      [
+        for (final entry in accumulators.entries)
+          AssessmentSkillStat(
+            name: entry.value.name,
+            subjectName: entry.value.subjectName,
+            correct: entry.value.correct,
+            incorrect: entry.value.incorrect,
+            unanswered: entry.value.unanswered,
+          ),
+      ]..sort((a, b) {
+        if (a.attempted == 0 && b.attempted > 0) return 1;
+        if (b.attempted == 0 && a.attempted > 0) return -1;
+        final byAccuracy = a.accuracy.compareTo(b.accuracy);
+        return byAccuracy != 0 ? byAccuracy : a.name.compareTo(b.name);
+      });
 
   return AssessmentAnalytics(
     score: StudyScore(
