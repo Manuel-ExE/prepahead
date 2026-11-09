@@ -218,7 +218,8 @@ extension TopicStrengthLabels on TopicStrength {
     TopicStrength.weak => 'Accuracy 40–59%. Needs focused practice.',
     TopicStrength.developing => 'Accuracy 60–74%. Improving but not solid yet.',
     TopicStrength.strong => 'Accuracy 75–89%. Solid understanding.',
-    TopicStrength.excellent => 'Accuracy 90%+. Keep it sharp with light review.',
+    TopicStrength.excellent =>
+      'Accuracy 90%+. Keep it sharp with light review.',
     TopicStrength.insufficientData =>
       'Fewer than the minimum attempts. Practise more before judging.',
   };
@@ -282,10 +283,9 @@ String displaySubjectName(String subjectId) {
   return subjectId
       .split('-')
       .map(
-        (word) =>
-            word.isEmpty
-                ? word
-                : '${word[0].toUpperCase()}${word.substring(1)}',
+        (word) => word.isEmpty
+            ? word
+            : '${word[0].toUpperCase()}${word.substring(1)}',
       )
       .join(' ');
 }

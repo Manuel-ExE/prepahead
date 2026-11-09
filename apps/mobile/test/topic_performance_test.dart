@@ -23,13 +23,13 @@ StudyQuestion question(
     QuestionOption(id: 'C', text: 'Three'),
     QuestionOption(id: 'D', text: 'Four'),
   ],
-    correctOptionId: correct,
-    explanation: 'Because.',
-    sourceLabel: 'Original PrepAhead demonstration content',
-    topicId: '$subjectId.${topic.toLowerCase()}',
-    mappingStatus: mappingStatus,
-    mappingConfidence: mappingStatus == 'verified' ? 1 : .65,
-  );
+  correctOptionId: correct,
+  explanation: 'Because.',
+  sourceLabel: 'Original PrepAhead demonstration content',
+  topicId: '$subjectId.${topic.toLowerCase()}',
+  mappingStatus: mappingStatus,
+  mappingConfidence: mappingStatus == 'verified' ? 1 : .65,
+);
 
 void main() {
   test(
@@ -147,31 +147,34 @@ void main() {
     },
   );
 
-  test('legacy and suggested mappings do not count as verified mastery', () async {
-    final database = AppDatabase.forTesting(NativeDatabase.memory());
-    try {
-      final repository = StudyRepository(database);
-      await repository.syncBundledQuestions([
-        question('verified', 'Algebra', 'A'),
-        question('suggested', 'Algebra', 'A', mappingStatus: 'suggested'),
-        question('legacy', 'Legacy topic', 'A', mappingStatus: 'legacy'),
-      ]);
-      final session = await repository.startSession(questionLimit: 3);
-      for (final id in ['verified', 'suggested', 'legacy']) {
-        await repository.saveAnswer(
-          sessionId: session.id,
-          questionId: id,
-          optionId: 'A',
-        );
-      }
-      await repository.completeSession(session.id);
+  test(
+    'legacy and suggested mappings do not count as verified mastery',
+    () async {
+      final database = AppDatabase.forTesting(NativeDatabase.memory());
+      try {
+        final repository = StudyRepository(database);
+        await repository.syncBundledQuestions([
+          question('verified', 'Algebra', 'A'),
+          question('suggested', 'Algebra', 'A', mappingStatus: 'suggested'),
+          question('legacy', 'Legacy topic', 'A', mappingStatus: 'legacy'),
+        ]);
+        final session = await repository.startSession(questionLimit: 3);
+        for (final id in ['verified', 'suggested', 'legacy']) {
+          await repository.saveAnswer(
+            sessionId: session.id,
+            questionId: id,
+            optionId: 'A',
+          );
+        }
+        await repository.completeSession(session.id);
 
-      final stats = await repository.topicPerformance();
-      expect(stats, hasLength(1));
-      expect(stats.single.topic, 'mathematics.algebra');
-      expect(stats.single.attempted, 1);
-    } finally {
-      await database.close();
-    }
-  });
+        final stats = await repository.topicPerformance();
+        expect(stats, hasLength(1));
+        expect(stats.single.topic, 'mathematics.algebra');
+        expect(stats.single.attempted, 1);
+      } finally {
+        await database.close();
+      }
+    },
+  );
 }

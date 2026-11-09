@@ -74,10 +74,9 @@ class TopicCoverage {
 
 /// Topics that have questions in the local pack but were never attempted.
 /// These are blind spots the student can close right away.
-List<TopicCoverage> untouchedTopics(List<TopicCoverage> coverage) =>
-    coverage
-        .where((entry) => entry.hasQuestions && !entry.isAttempted)
-        .toList();
+List<TopicCoverage> untouchedTopics(List<TopicCoverage> coverage) => coverage
+    .where((entry) => entry.hasQuestions && !entry.isAttempted)
+    .toList();
 
 Syllabus parseSyllabus(String source) {
   final dynamic decoded;

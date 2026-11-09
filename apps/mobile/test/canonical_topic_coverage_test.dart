@@ -25,46 +25,49 @@ StudyQuestion canonicalQuestion(String id, String status) => StudyQuestion(
 );
 
 void main() {
-  test('coverage separates canonical availability from verified mastery', () async {
-    final database = AppDatabase.forTesting(NativeDatabase.memory());
-    try {
-      final repository = StudyRepository(database);
-      await repository.syncBundledQuestions([
-        canonicalQuestion('verified', 'verified'),
-        canonicalQuestion('suggested', 'suggested'),
-        canonicalQuestion('ambiguous', 'ambiguous'),
-        canonicalQuestion('unmapped', 'unmapped'),
-      ]);
-      final session = await repository.startSession(questionLimit: 4);
-      await repository.saveAnswer(
-        sessionId: session.id,
-        questionId: 'verified',
-        optionId: 'A',
-      );
-      await repository.saveAnswer(
-        sessionId: session.id,
-        questionId: 'suggested',
-        optionId: 'A',
-      );
-      await repository.completeSession(session.id);
+  test(
+    'coverage separates canonical availability from verified mastery',
+    () async {
+      final database = AppDatabase.forTesting(NativeDatabase.memory());
+      try {
+        final repository = StudyRepository(database);
+        await repository.syncBundledQuestions([
+          canonicalQuestion('verified', 'verified'),
+          canonicalQuestion('suggested', 'suggested'),
+          canonicalQuestion('ambiguous', 'ambiguous'),
+          canonicalQuestion('unmapped', 'unmapped'),
+        ]);
+        final session = await repository.startSession(questionLimit: 4);
+        await repository.saveAnswer(
+          sessionId: session.id,
+          questionId: 'verified',
+          optionId: 'A',
+        );
+        await repository.saveAnswer(
+          sessionId: session.id,
+          questionId: 'suggested',
+          optionId: 'A',
+        );
+        await repository.completeSession(session.id);
 
-      final coverage = await repository.syllabusCoverage([
-        const SyllabusSubject(
-          id: 'mathematics',
-          name: 'Mathematics',
-          topics: [SyllabusTopic(id: 'algebra', name: 'Algebra')],
-        ),
-      ]);
-      final entry = coverage.single;
-      expect(entry.topicId, 'algebra');
-      expect(entry.available, 1);
-      expect(entry.suggested, 1);
-      expect(entry.ambiguous, 1);
-      expect(entry.unmapped, 1);
-      expect(entry.attempted, 1);
-      expect(entry.correct, 1);
-    } finally {
-      await database.close();
-    }
-  });
+        final coverage = await repository.syllabusCoverage([
+          const SyllabusSubject(
+            id: 'mathematics',
+            name: 'Mathematics',
+            topics: [SyllabusTopic(id: 'algebra', name: 'Algebra')],
+          ),
+        ]);
+        final entry = coverage.single;
+        expect(entry.topicId, 'algebra');
+        expect(entry.available, 1);
+        expect(entry.suggested, 1);
+        expect(entry.ambiguous, 1);
+        expect(entry.unmapped, 1);
+        expect(entry.attempted, 1);
+        expect(entry.correct, 1);
+      } finally {
+        await database.close();
+      }
+    },
+  );
 }

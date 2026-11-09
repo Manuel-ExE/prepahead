@@ -72,9 +72,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
         ),
       );
       if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(const SnackBar(content: Text('Profile saved.')));
+        ScaffoldMessenger.of(context)
+            .showSnackBar(const SnackBar(content: Text('Profile saved.')));
       }
     } catch (error) {
       _showError('Could not save your profile: $error');
@@ -86,20 +85,19 @@ class _SettingsScreenState extends State<SettingsScreen> {
   Future<void> _editLearningPath(OnboardingPreferences? current) async {
     await Navigator.of(context).push<void>(
       MaterialPageRoute(
-        builder:
-            (_) => OnboardingScreen(
-              initial: current,
-              onComplete: (prefs) async {
-                await widget.repository.saveOnboardingPreferences(prefs);
-                if (mounted) {
-                  setState(_reload);
-                  Navigator.of(context).pop();
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('Learning path updated.')),
-                  );
-                }
-              },
-            ),
+        builder: (_) => OnboardingScreen(
+          initial: current,
+          onComplete: (prefs) async {
+            await widget.repository.saveOnboardingPreferences(prefs);
+            if (mounted) {
+              setState(_reload);
+              Navigator.of(context).pop();
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(content: Text('Learning path updated.')),
+              );
+            }
+          },
+        ),
       ),
     );
   }
@@ -156,29 +154,28 @@ class _SettingsScreenState extends State<SettingsScreen> {
       if (!mounted) return;
       final choice = await showModalBottomSheet<_AuthChoice>(
         context: context,
-        builder:
-            (context) => SafeArea(
-              child: Wrap(
-                children: [
-                  const ListTile(
-                    title: Text('Add or switch account'),
-                    subtitle: Text(
-                      'You can keep up to two accounts on this device.',
-                    ),
-                  ),
-                  ListTile(
-                    leading: const Icon(Icons.g_mobiledata_rounded),
-                    title: const Text('Continue with Google'),
-                    onTap: () => Navigator.pop(context, _AuthChoice.google),
-                  ),
-                  ListTile(
-                    leading: const Icon(Icons.email_outlined),
-                    title: const Text('Continue with email'),
-                    onTap: () => Navigator.pop(context, _AuthChoice.email),
-                  ),
-                ],
+        builder: (context) => SafeArea(
+          child: Wrap(
+            children: [
+              const ListTile(
+                title: Text('Add or switch account'),
+                subtitle: Text(
+                  'You can keep up to two accounts on this device.',
+                ),
               ),
-            ),
+              ListTile(
+                leading: const Icon(Icons.g_mobiledata_rounded),
+                title: const Text('Continue with Google'),
+                onTap: () => Navigator.pop(context, _AuthChoice.google),
+              ),
+              ListTile(
+                leading: const Icon(Icons.email_outlined),
+                title: const Text('Continue with email'),
+                onTap: () => Navigator.pop(context, _AuthChoice.email),
+              ),
+            ],
+          ),
+        ),
       );
       if (choice == null) return;
       _EmailAuthInput? input;
@@ -251,9 +248,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
       await _prepareAccountChange();
       if (mounted) {
         setState(_reload);
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(const SnackBar(content: Text('You are logged out.')));
+        ScaffoldMessenger.of(context)
+            .showSnackBar(const SnackBar(content: Text('You are logged out.')));
       }
     } catch (error) {
       _showError('Could not log out: $error');
@@ -268,24 +264,23 @@ class _SettingsScreenState extends State<SettingsScreen> {
     if (service == null || user == null) return;
     final confirmed = await showDialog<bool>(
       context: context,
-      builder:
-          (context) => AlertDialog(
-            title: const Text('Delete account?'),
-            content: const Text(
-              'This permanently deletes your Firebase account, cloud study data, '
-              'and leaderboard entry. This cannot be undone.',
-            ),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.pop(context, false),
-                child: const Text('Cancel'),
-              ),
-              FilledButton(
-                onPressed: () => Navigator.pop(context, true),
-                child: const Text('Delete permanently'),
-              ),
-            ],
+      builder: (context) => AlertDialog(
+        title: const Text('Delete account?'),
+        content: const Text(
+          'This permanently deletes your Firebase account, cloud study data, '
+          'and leaderboard entry. This cannot be undone.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Cancel'),
           ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Delete permanently'),
+          ),
+        ],
+      ),
     );
     if (confirmed != true) return;
     setState(() => _accountBusy = true);
@@ -293,9 +288,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
       await service.deleteAccount(widget.repository);
       if (mounted) {
         setState(_reload);
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(const SnackBar(content: Text('Account deleted.')));
+        ScaffoldMessenger.of(context)
+            .showSnackBar(const SnackBar(content: Text('Account deleted.')));
       }
     } on FirebaseAuthException catch (error) {
       _showError(
@@ -316,82 +310,74 @@ class _SettingsScreenState extends State<SettingsScreen> {
     var createAccount = false;
     return showDialog<_EmailAuthInput>(
       context: context,
-      builder:
-          (context) => StatefulBuilder(
-            builder:
-                (context, setDialogState) => AlertDialog(
-                  title: Text(createAccount ? 'Create account' : 'Sign in'),
-                  content: SingleChildScrollView(
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        TextField(
-                          controller: email,
-                          keyboardType: TextInputType.emailAddress,
-                          decoration: const InputDecoration(labelText: 'Email'),
-                        ),
-                        const SizedBox(height: 10),
-                        TextField(
-                          controller: password,
-                          obscureText: true,
-                          decoration: const InputDecoration(
-                            labelText: 'Password',
-                          ),
-                        ),
-                        CheckboxListTile(
-                          contentPadding: EdgeInsets.zero,
-                          value: createAccount,
-                          onChanged:
-                              (value) => setDialogState(
-                                () => createAccount = value ?? false,
-                              ),
-                          title: const Text('Create a new account'),
-                        ),
-                      ],
-                    ),
-                  ),
-                  actions: [
-                    TextButton(
-                      onPressed: () => Navigator.pop(context),
-                      child: const Text('Cancel'),
-                    ),
-                    FilledButton(
-                      onPressed:
-                          () => Navigator.pop(
-                            context,
-                            _EmailAuthInput(
-                              email: email.text.trim(),
-                              password: password.text,
-                              createAccount: createAccount,
-                            ),
-                          ),
-                      child: Text(createAccount ? 'Create' : 'Sign in'),
-                    ),
-                  ],
+      builder: (context) => StatefulBuilder(
+        builder: (context, setDialogState) => AlertDialog(
+          title: Text(createAccount ? 'Create account' : 'Sign in'),
+          content: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                TextField(
+                  controller: email,
+                  keyboardType: TextInputType.emailAddress,
+                  decoration: const InputDecoration(labelText: 'Email'),
                 ),
+                const SizedBox(height: 10),
+                TextField(
+                  controller: password,
+                  obscureText: true,
+                  decoration: const InputDecoration(labelText: 'Password'),
+                ),
+                CheckboxListTile(
+                  contentPadding: EdgeInsets.zero,
+                  value: createAccount,
+                  onChanged: (value) =>
+                      setDialogState(() => createAccount = value ?? false),
+                  title: const Text('Create a new account'),
+                ),
+              ],
+            ),
           ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: const Text('Cancel'),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(
+                context,
+                _EmailAuthInput(
+                  email: email.text.trim(),
+                  password: password.text,
+                  createAccount: createAccount,
+                ),
+              ),
+              child: Text(createAccount ? 'Create' : 'Sign in'),
+            ),
+          ],
+        ),
+      ),
     ).whenComplete(() {
       email.dispose();
       password.dispose();
     });
   }
 
-  String _friendlyAuthError(FirebaseAuthException error) => switch (error
-      .code) {
-    'invalid-email' => 'Enter a valid email address.',
-    'invalid-credential' ||
-    'wrong-password' ||
-    'user-not-found' => 'The email or password is incorrect.',
-    'email-already-in-use' => 'That email already has an account.',
-    'weak-password' => 'Use a stronger password.',
-    _ => error.message ?? 'Authentication failed.',
-  };
+  String _friendlyAuthError(FirebaseAuthException error) =>
+      switch (error.code) {
+        'invalid-email' => 'Enter a valid email address.',
+        'invalid-credential' ||
+        'wrong-password' ||
+        'user-not-found' => 'The email or password is incorrect.',
+        'email-already-in-use' => 'That email already has an account.',
+        'weak-password' => 'Use a stronger password.',
+        _ => error.message ?? 'Authentication failed.',
+      };
 
   void _showError(String message) {
     if (!mounted) return;
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(SnackBar(content: Text(message)));
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(message)));
   }
 
   @override
@@ -532,18 +518,15 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 children: [
                   OutlinedButton.icon(
                     onPressed: _checkingPacks ? null : _checkForNewQuestions,
-                    icon:
-                        _checkingPacks
-                            ? const SizedBox(
-                              width: 18,
-                              height: 18,
-                              child: CircularProgressIndicator(strokeWidth: 2),
-                            )
-                            : const Icon(Icons.cloud_download_outlined),
+                    icon: _checkingPacks
+                        ? const SizedBox(
+                            width: 18,
+                            height: 18,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          )
+                        : const Icon(Icons.cloud_download_outlined),
                     label: Text(
-                      _checkingPacks
-                          ? 'Checking…'
-                          : 'Check for new questions',
+                      _checkingPacks ? 'Checking…' : 'Check for new questions',
                     ),
                   ),
                 ],
@@ -582,14 +565,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
                               'Account',
                         ),
                         subtitle: Text(account['provider'] ?? 'Account'),
-                        trailing:
-                            user?.uid == account['uid']
-                                ? const Chip(label: Text('Current'))
-                                : TextButton(
-                                  onPressed:
-                                      _accountBusy ? null : _addOrSwitchAccount,
-                                  child: const Text('Switch'),
-                                ),
+                        trailing: user?.uid == account['uid']
+                            ? const Chip(label: Text('Current'))
+                            : TextButton(
+                                onPressed: _accountBusy
+                                    ? null
+                                    : _addOrSwitchAccount,
+                                child: const Text('Switch'),
+                              ),
                       ),
                     if (accounts.length < 2)
                       OutlinedButton.icon(

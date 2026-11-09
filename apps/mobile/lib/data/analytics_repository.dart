@@ -37,26 +37,23 @@ class AnalyticsRepository {
       if (from != null && updated.isBefore(from)) continue;
       if (to != null && updated.isAfter(to)) continue;
 
-      final links =
-          await (database.select(database.sessionQuestions)
-                ..where((t) => t.sessionId.equals(session.id)))
-              .get();
+      final links = await (database.select(
+        database.sessionQuestions,
+      )..where((t) => t.sessionId.equals(session.id))).get();
       if (links.isEmpty) continue;
 
       final questionIds = links.map((l) => l.questionId).toList();
-      final questions =
-          await (database.select(database.questions)
-                ..where((t) => t.id.isIn(questionIds)))
-              .get();
+      final questions = await (database.select(
+        database.questions,
+      )..where((t) => t.id.isIn(questionIds))).get();
       if (subjectId != null &&
           !questions.any((q) => q.subjectId == subjectId)) {
         continue;
       }
 
-      final answers =
-          await (database.select(database.sessionAnswers)
-                ..where((t) => t.sessionId.equals(session.id)))
-              .get();
+      final answers = await (database.select(
+        database.sessionAnswers,
+      )..where((t) => t.sessionId.equals(session.id))).get();
       final answerMap = {
         for (final a in answers) a.questionId: a.selectedOptionId,
       };
@@ -80,9 +77,10 @@ class AnalyticsRepository {
       }
 
       final durationSeconds =
-          ((session.updatedAtMs - session.startedAtMs) / 1000)
-              .round()
-              .clamp(0, 86400 * 7);
+          ((session.updatedAtMs - session.startedAtMs) / 1000).round().clamp(
+            0,
+            86400 * 7,
+          );
 
       summaries.add(
         HistorySessionSummary(
@@ -116,48 +114,44 @@ class AnalyticsRepository {
     final topicStats = await studyRepository.topicPerformance();
 
     // Overall answered counts from the same source Weak Areas uses.
-    final overall =
-        await database
-            .customSelect(
-              'SELECT COUNT(*) AS attempted, '
-              'SUM(CASE WHEN a.selected_option_id = q.correct_option_id '
-              'THEN 1 ELSE 0 END) AS correct '
-              'FROM session_answers AS a '
-              'INNER JOIN questions AS q ON q.id = a.question_id '
-              'WHERE a.selected_option_id IS NOT NULL',
-            )
-            .getSingle();
+    final overall = await database
+        .customSelect(
+          'SELECT COUNT(*) AS attempted, '
+          'SUM(CASE WHEN a.selected_option_id = q.correct_option_id '
+          'THEN 1 ELSE 0 END) AS correct '
+          'FROM session_answers AS a '
+          'INNER JOIN questions AS q ON q.id = a.question_id '
+          'WHERE a.selected_option_id IS NOT NULL',
+        )
+        .getSingle();
     final totalAttempted = overall.read<int>('attempted');
     final correct = overall.read<int>('correct') ?? 0;
     final incorrect = totalAttempted - correct;
 
-    final subjectRows =
-        await database
-            .customSelect(
-              'SELECT q.subject_id AS subjectId, COUNT(*) AS attempted, '
-              'SUM(CASE WHEN a.selected_option_id = q.correct_option_id '
-              'THEN 1 ELSE 0 END) AS correct '
-              'FROM session_answers AS a '
-              'INNER JOIN questions AS q ON q.id = a.question_id '
-              'WHERE a.selected_option_id IS NOT NULL '
-              'GROUP BY q.subject_id',
-            )
-            .get();
-    final subjectStats =
-        [
-          for (final row in subjectRows)
-            SubjectPerformance(
-              subjectId: row.read<String>('subjectId'),
-              attempted: row.read<int>('attempted'),
-              correct: row.read<int>('correct') ?? 0,
-            ),
-        ]..sort((a, b) => a.accuracy.compareTo(b.accuracy));
+    final subjectRows = await database
+        .customSelect(
+          'SELECT q.subject_id AS subjectId, COUNT(*) AS attempted, '
+          'SUM(CASE WHEN a.selected_option_id = q.correct_option_id '
+          'THEN 1 ELSE 0 END) AS correct '
+          'FROM session_answers AS a '
+          'INNER JOIN questions AS q ON q.id = a.question_id '
+          'WHERE a.selected_option_id IS NOT NULL '
+          'GROUP BY q.subject_id',
+        )
+        .get();
+    final subjectStats = [
+      for (final row in subjectRows)
+        SubjectPerformance(
+          subjectId: row.read<String>('subjectId'),
+          attempted: row.read<int>('attempted'),
+          correct: row.read<int>('correct') ?? 0,
+        ),
+    ]..sort((a, b) => a.accuracy.compareTo(b.accuracy));
 
     // Study time from completed sessions only.
-    final sessionRows =
-        await (database.select(database.studySessions)
-              ..where((t) => t.status.equals('completed')))
-            .get();
+    final sessionRows = await (database.select(
+      database.studySessions,
+    )..where((t) => t.status.equals('completed'))).get();
     var totalStudySeconds = 0;
     for (final s in sessionRows) {
       final secs = ((s.updatedAtMs - s.startedAtMs) / 1000).round();
@@ -167,16 +161,15 @@ class AnalyticsRepository {
     // Daily attempted (last 30 days of activity).
     final now = DateTime.now();
     final tzOffsetMs = now.timeZoneOffset.inMilliseconds;
-    final dayRows =
-        await database
-            .customSelect(
-              'SELECT (a.updated_at_ms + ?) / 86400000 AS day, COUNT(*) AS n '
-              'FROM session_answers AS a '
-              'WHERE a.selected_option_id IS NOT NULL '
-              'GROUP BY day',
-              variables: [Variable.withInt(tzOffsetMs)],
-            )
-            .get();
+    final dayRows = await database
+        .customSelect(
+          'SELECT (a.updated_at_ms + ?) / 86400000 AS day, COUNT(*) AS n '
+          'FROM session_answers AS a '
+          'WHERE a.selected_option_id IS NOT NULL '
+          'GROUP BY day',
+          variables: [Variable.withInt(tzOffsetMs)],
+        )
+        .get();
     final daily = <String, int>{};
     for (final row in dayRows) {
       final dayIndex = row.read<int>('day');
@@ -212,19 +205,18 @@ class AnalyticsRepository {
   }
 
   Future<double> _accuracySince(DateTime since) async {
-    final row =
-        await database
-            .customSelect(
-              'SELECT COUNT(*) AS attempted, '
-              'SUM(CASE WHEN a.selected_option_id = q.correct_option_id '
-              'THEN 1 ELSE 0 END) AS correct '
-              'FROM session_answers AS a '
-              'INNER JOIN questions AS q ON q.id = a.question_id '
-              'WHERE a.selected_option_id IS NOT NULL '
-              'AND a.updated_at_ms >= ?',
-              variables: [Variable.withInt(since.millisecondsSinceEpoch)],
-            )
-            .getSingle();
+    final row = await database
+        .customSelect(
+          'SELECT COUNT(*) AS attempted, '
+          'SUM(CASE WHEN a.selected_option_id = q.correct_option_id '
+          'THEN 1 ELSE 0 END) AS correct '
+          'FROM session_answers AS a '
+          'INNER JOIN questions AS q ON q.id = a.question_id '
+          'WHERE a.selected_option_id IS NOT NULL '
+          'AND a.updated_at_ms >= ?',
+          variables: [Variable.withInt(since.millisecondsSinceEpoch)],
+        )
+        .getSingle();
     final attempted = row.read<int>('attempted');
     if (attempted == 0) return 0;
     final correct = row.read<int>('correct') ?? 0;

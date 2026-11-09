@@ -98,12 +98,11 @@ void main() {
     });
 
     test('trims validated text fields before storing them', () {
-      final question =
-          validQuestion('q1')
-            ..['subjectId'] = '  mathematics  '
-            ..['topic'] = '  Algebra  '
-            ..['questionText'] = '  What is 1 + 1?  '
-            ..['explanation'] = '  Adding one and one gives two.  ';
+      final question = validQuestion('q1')
+        ..['subjectId'] = '  mathematics  '
+        ..['topic'] = '  Algebra  '
+        ..['questionText'] = '  What is 1 + 1?  '
+        ..['explanation'] = '  Adding one and one gives two.  ';
 
       final parsed = parseQuestionPack(jsonEncode([question])).single;
 
@@ -113,24 +112,27 @@ void main() {
       expect(parsed.explanation, 'Adding one and one gives two.');
     });
 
-    test('parses schema-v2 canonical mapping metadata independently of year', () {
-      final question = validQuestion('q2')
-        ..['schemaVersion'] = 2
-        ..['topic'] = 'JAMB 1987'
-        ..['topicId'] = 'algebra'
-        ..['examYear'] = 1987
-        ..['mappingStatus'] = 'suggested'
-        ..['mappingConfidence'] = 0.65
-        ..['sourceStatus'] = 'unverified';
+    test(
+      'parses schema-v2 canonical mapping metadata independently of year',
+      () {
+        final question = validQuestion('q2')
+          ..['schemaVersion'] = 2
+          ..['topic'] = 'JAMB 1987'
+          ..['topicId'] = 'algebra'
+          ..['examYear'] = 1987
+          ..['mappingStatus'] = 'suggested'
+          ..['mappingConfidence'] = 0.65
+          ..['sourceStatus'] = 'unverified';
 
-      final parsed = parseQuestionPack(jsonEncode([question])).single;
+        final parsed = parseQuestionPack(jsonEncode([question])).single;
 
-      expect(parsed.topic, 'algebra');
-      expect(parsed.topicId, 'algebra');
-      expect(parsed.mappingStatus, 'suggested');
-      expect(parsed.isCanonicalTopicMapped, isTrue);
-      expect(parsed.sourceStatus, 'unverified');
-    });
+        expect(parsed.topic, 'algebra');
+        expect(parsed.topicId, 'algebra');
+        expect(parsed.mappingStatus, 'suggested');
+        expect(parsed.isCanonicalTopicMapped, isTrue);
+        expect(parsed.sourceStatus, 'unverified');
+      },
+    );
 
     test('rejects an answer key that is not one of the options', () {
       final question = validQuestion('q1')..['correctOptionId'] = 'E';

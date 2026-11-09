@@ -63,9 +63,7 @@ class QuestionPackService {
         packVersion.isEmpty ||
         packUrl == null ||
         packUrl.isEmpty) {
-      throw const FormatException(
-        'Pack entry is missing version or url.',
-      );
+      throw const FormatException('Pack entry is missing version or url.');
     }
 
     final alreadyHave = await repository.isBundledPackVersionSynced(

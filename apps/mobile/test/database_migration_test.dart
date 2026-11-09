@@ -36,8 +36,9 @@ void main() {
     expect(await repository.hasCompletedWelcome(), isFalse);
     await repository.completeWelcome();
     expect(await repository.hasCompletedWelcome(), isTrue);
-    final legacySession =
-        await database.select(database.studySessions).getSingle();
+    final legacySession = await database
+        .select(database.studySessions)
+        .getSingle();
     expect(legacySession.id, 'legacy-session');
     expect(legacySession.currentIndex, 2);
     expect(legacySession.mode, 'practice');

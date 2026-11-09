@@ -8,12 +8,12 @@ class Questions extends Table {
   TextColumn get exam => text().withDefault(const Constant('JAMB_UTME'))();
   TextColumn get subjectId => text()();
   TextColumn get topic => text()();
+
   /// Legacy display topic retained for saved-attempt and pack compatibility.
   TextColumn get topicId => text().nullable()();
   TextColumn get mappingStatus =>
       text().withDefault(const Constant('legacy'))();
-  RealColumn get mappingConfidence =>
-      real().withDefault(const Constant(0.0))();
+  RealColumn get mappingConfidence => real().withDefault(const Constant(0.0))();
   TextColumn get sourceStatus =>
       text().withDefault(const Constant('unverified'))();
   TextColumn get prompt => text()();

@@ -32,15 +32,14 @@ class _SessionReviewScreenState extends State<SessionReviewScreen> {
   }
 
   Future<void> _retryIncorrect(SessionSnapshot session) async {
-    final incorrectIds =
-        session.questions
-            .where(
-              (q) =>
-                  session.answers[q.id] != null &&
-                  session.answers[q.id] != q.correctOptionId,
-            )
-            .map((q) => q.topic)
-            .toSet();
+    final incorrectIds = session.questions
+        .where(
+          (q) =>
+              session.answers[q.id] != null &&
+              session.answers[q.id] != q.correctOptionId,
+        )
+        .map((q) => q.topic)
+        .toSet();
     if (incorrectIds.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('No incorrect answers to retry.')),
@@ -62,18 +61,17 @@ class _SessionReviewScreenState extends State<SessionReviewScreen> {
       if (!mounted) return;
       await Navigator.of(context).push(
         MaterialPageRoute<void>(
-          builder:
-              (_) => PracticeSessionScreen(
-                repository: widget.repository,
-                sessionId: newSession.id,
-              ),
+          builder: (_) => PracticeSessionScreen(
+            repository: widget.repository,
+            sessionId: newSession.id,
+          ),
         ),
       );
     } catch (error) {
       if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text('Could not start retry: $error')));
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Could not start retry: $error')),
+        );
       }
     } finally {
       if (mounted) setState(() => _retrying = false);
@@ -88,7 +86,9 @@ class _SessionReviewScreenState extends State<SessionReviewScreen> {
         future: _future,
         builder: (context, snapshot) {
           if (snapshot.hasError) {
-            return Center(child: Text('Could not load session. ${snapshot.error}'));
+            return Center(
+              child: Text('Could not load session. ${snapshot.error}'),
+            );
           }
           if (!snapshot.hasData) {
             return const Center(child: CircularProgressIndicator());
@@ -135,18 +135,15 @@ class _SessionReviewScreenState extends State<SessionReviewScreen> {
                 const SizedBox(height: 12),
                 FilledButton.icon(
                   onPressed: _retrying ? null : () => _retryIncorrect(session),
-                  icon:
-                      _retrying
-                          ? const SizedBox(
-                            width: 18,
-                            height: 18,
-                            child: CircularProgressIndicator(strokeWidth: 2),
-                          )
-                          : const Icon(Icons.refresh_rounded),
+                  icon: _retrying
+                      ? const SizedBox(
+                          width: 18,
+                          height: 18,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      : const Icon(Icons.refresh_rounded),
                   label: Text(
-                    _retrying
-                        ? 'Starting…'
-                        : 'Retry $incorrectCount incorrect',
+                    _retrying ? 'Starting…' : 'Retry $incorrectCount incorrect',
                   ),
                 ),
               ],
@@ -184,20 +181,18 @@ class _AnswerCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isCorrect = selected == question.correctOptionId;
-    final selectedText =
-        selected == null
-            ? null
-            : question.options
-                .where((o) => o.id == selected)
-                .map((o) => o.text)
-                .cast<String?>()
-                .firstWhere((_) => true, orElse: () => selected);
-    final correctText =
-        question.options
-            .where((o) => o.id == question.correctOptionId)
-            .map((o) => o.text)
-            .cast<String?>()
-            .firstWhere((_) => true, orElse: () => question.correctOptionId);
+    final selectedText = selected == null
+        ? null
+        : question.options
+              .where((o) => o.id == selected)
+              .map((o) => o.text)
+              .cast<String?>()
+              .firstWhere((_) => true, orElse: () => selected);
+    final correctText = question.options
+        .where((o) => o.id == question.correctOptionId)
+        .map((o) => o.text)
+        .cast<String?>()
+        .firstWhere((_) => true, orElse: () => question.correctOptionId);
 
     return Card(
       margin: const EdgeInsets.only(bottom: 8),
@@ -220,12 +215,11 @@ class _AnswerCard extends StatelessWidget {
               style: TextStyle(
                 fontWeight: FontWeight.w700,
                 fontSize: 13,
-                color:
-                    selected == null
-                        ? AppPalette.mutedInk
-                        : isCorrect
-                        ? AppPalette.oliveInk
-                        : AppPalette.orangeInk,
+                color: selected == null
+                    ? AppPalette.mutedInk
+                    : isCorrect
+                    ? AppPalette.oliveInk
+                    : AppPalette.orangeInk,
               ),
             ),
             if (!isCorrect || selected == null) ...[
