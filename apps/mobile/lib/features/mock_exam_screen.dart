@@ -2,145 +2,66 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../app_palette.dart';
 import '../data/study_repository.dart';
+import '../models/history_models.dart';
 import '../models/study_models.dart';
-import 'mock_results_screen.dart';
+import 'session_review_screen.dart';
 
 class MockExamScreen extends StatefulWidget {
   const MockExamScreen({
     super.key,
     required this.repository,
-    required this.sessionId,
-    this.durationSeconds = 1200,
+    required this.config,
   });
 
   final StudyRepository repository;
-  final String sessionId;
-  final int durationSeconds;
+  final MockExamConfig config;
 
   @override
   State<MockExamScreen> createState() => _MockExamScreenState();
 }
 
 class _MockExamScreenState extends State<MockExamScreen> {
-  late Future<SessionSnapshot?> _future;
-  Timer? _timer;
-  int _remaining = 0;
-  bool _busy = false;
-  bool _submitting = false;
+  late Future<MockExamSession> _future;
+  late final Timer _ticker;
+  DateTime? _startedAt;
 
   @override
   void initState() {
     super.initState();
-    _remaining = widget.durationSeconds;
-    _reload();
-    _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
-      if (!mounted) return;
-      if (_remaining > 0) {
-        setState(() => _remaining--);
-      }
-      if (_remaining == 0) {
-        timer.cancel();
-        _submit(auto: true);
-      }
+    _future = widget.repository.startMockExam(widget.config);
+    _ticker = Timer.periodic(const Duration(seconds: 1), (_) {
+      if (mounted) setState(() {});
     });
   }
 
   @override
   void dispose() {
-    _timer?.cancel();
+    _ticker.cancel();
     super.dispose();
   }
 
-  void _reload() => _future = widget.repository.loadSession(widget.sessionId);
-
-  Future<void> _answer(
-    SessionSnapshot session,
-    StudyQuestion question,
-    String optionId,
-  ) async {
-    setState(() => _busy = true);
-    try {
-      await widget.repository.saveAnswer(
-        sessionId: session.id,
-        questionId: question.id,
-        optionId: optionId,
-      );
-      if (mounted) setState(_reload);
-    } catch (error) {
-      if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text('Answer was not saved: $error')));
-      }
-    } finally {
-      if (mounted) setState(() => _busy = false);
-    }
+  Duration get _elapsed {
+    final start = _startedAt;
+    if (start == null) return Duration.zero;
+    final diff = DateTime.now().difference(start);
+    return diff.isNegative ? Duration.zero : diff;
   }
 
-  Future<void> _jump(int index) async {
-    setState(() => _busy = true);
-    try {
-      await widget.repository.updateCurrentIndex(
-        sessionId: widget.sessionId,
-        index: index,
-      );
-      if (mounted) setState(_reload);
-    } catch (error) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Could not move to that question: $error')),
-        );
-      }
-    } finally {
-      if (mounted) setState(() => _busy = false);
-    }
-  }
-
-  Future<void> _submit({required bool auto}) async {
-    if (_submitting) return;
-    setState(() => _submitting = true);
-    _timer?.cancel();
-    final timeUsed = widget.durationSeconds - _remaining;
-    try {
-      await widget.repository.completeSession(widget.sessionId);
-      if (!mounted) return;
-      await Navigator.of(context).pushReplacement(
-        MaterialPageRoute<void>(
-          builder:
-              (_) => MockResultsScreen(
-                repository: widget.repository,
-                sessionId: widget.sessionId,
-                timeUsedSeconds: timeUsed,
-              ),
-        ),
-      );
-    } catch (error) {
-      if (mounted) {
-        setState(() => _submitting = false);
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text('Could not submit: $error')));
-      }
-    }
-  }
-
-  Future<void> _confirmSubmit(SessionSnapshot session) async {
-    final unanswered = session.questions.length - session.answers.length;
+  Future<void> _submit(MockExamSession session) async {
     final confirmed = await showDialog<bool>(
       context: context,
       builder:
-          (context) => AlertDialog(
+          (_) => AlertDialog(
             title: const Text('Submit exam?'),
-            content: Text(
-              unanswered > 0
-                  ? 'You still have $unanswered unanswered question(s). Once you submit, the exam is marked.'
-                  : 'All questions answered. Once you submit, the exam is marked.',
+            content: const Text(
+              'You can review every answer with explanations after submitting.',
             ),
             actions: [
               TextButton(
                 onPressed: () => Navigator.of(context).pop(false),
-                child: const Text('Keep going'),
+                child: const Text('Keep practising'),
               ),
               FilledButton(
                 onPressed: () => Navigator.of(context).pop(true),
@@ -149,225 +70,131 @@ class _MockExamScreenState extends State<MockExamScreen> {
             ],
           ),
     );
-    if (confirmed == true) {
-      await _submit(auto: false);
-    }
-  }
-
-  void _showNavigator(SessionSnapshot session) {
-    showModalBottomSheet<void>(
-      context: context,
-      builder:
-          (sheetContext) => SafeArea(
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'Jump to a question',
-                    style: Theme.of(sheetContext).textTheme.titleLarge,
-                  ),
-                  const SizedBox(height: 6),
-                  const Text(
-                    'Green means answered.',
-                    style: TextStyle(fontSize: 12, color: Color(0xFF62717B)),
-                  ),
-                  const SizedBox(height: 12),
-                  Flexible(
-                    child: SingleChildScrollView(
-                      child: Wrap(
-                        spacing: 8,
-                        runSpacing: 8,
-                        children: [
-                          for (var i = 0; i < session.questions.length; i++)
-                            _NavigatorBox(
-                              number: i + 1,
-                              answered: session.answers.containsKey(
-                                session.questions[i].id,
-                              ),
-                              current: i == session.currentIndex,
-                              onTap: () {
-                                Navigator.of(sheetContext).pop();
-                                _jump(i);
-                              },
-                            ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ],
-              ),
+    if (confirmed != true || !mounted) return;
+    final result = await widget.repository.completeMockExam(session.id);
+    if (!mounted) return;
+    await Navigator.of(context).pushReplacement(
+      MaterialPageRoute<void>(
+        builder:
+            (_) => SessionReviewScreen(
+              repository: widget.repository,
+              result: result,
             ),
-          ),
+      ),
     );
   }
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: _TimerChip(remaining: _remaining), centerTitle: true),
-    body: FutureBuilder<SessionSnapshot?>(
-      future: _future,
-      builder: (context, snapshot) {
-        if (snapshot.hasError) {
-          return Center(
-            child: Text('Could not open the exam. ${snapshot.error}'),
-          );
-        }
-        if (!snapshot.hasData) {
-          return const Center(child: CircularProgressIndicator());
-        }
-        final session = snapshot.data;
-        if (session == null || session.questions.isEmpty) {
-          return const Center(child: Text('This exam has no questions.'));
-        }
-        final index = session.currentIndex;
-        final question = session.questions[index];
-        final selected = session.answers[question.id];
-        return Column(
-          children: [
-            Expanded(
-              child: ListView(
-                padding: const EdgeInsets.fromLTRB(20, 12, 20, 8),
+    appBar: AppBar(title: Text(widget.config.title)),
+    body: SafeArea(
+      child: FutureBuilder<MockExamSession>(
+        future: _future,
+        builder: (context, snapshot) {
+          if (snapshot.hasError) {
+            return Center(child: Text('Could not start exam: ${snapshot.error}'));
+          }
+          if (!snapshot.hasData) {
+            return const Center(child: CircularProgressIndicator());
+          }
+          final session = snapshot.data!;
+          _startedAt ??= session.startedAt;
+          return LayoutBuilder(
+            builder: (context, constraints) {
+              final compact = constraints.maxWidth < 360;
+              return Column(
                 children: [
-                  Text(
-                    'Question ${index + 1} of ${session.questions.length}',
-                    style: const TextStyle(
-                      fontWeight: FontWeight.w700,
-                      fontSize: 13,
-                      color: Color(0xFF62717B),
+                  _TimerBar(
+                    config: widget.config,
+                    elapsed: _elapsed,
+                    answered: session.answers.length,
+                    total: session.questionIds.length,
+                    compact: compact,
+                  ),
+                  Expanded(
+                    child: _QuestionPager(
+                      repository: widget.repository,
+                      session: session,
+                      compact: compact,
                     ),
                   ),
-                  const SizedBox(height: 4),
-                  Text(
-                    question.topic,
-                    style: const TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w600,
-                      color: Color(0xFF0A8F72),
+                  Padding(
+                    padding: EdgeInsets.fromLTRB(
+                      16,
+                      8,
+                      16,
+                      compact ? 8 : 14,
+                    ),
+                    child: SizedBox(
+                      width: double.infinity,
+                      child: FilledButton.icon(
+                        onPressed: () => _submit(session),
+                        icon: const Icon(Icons.done_all_rounded),
+                        label: const Text('Submit exam'),
+                      ),
                     ),
                   ),
-                  const SizedBox(height: 12),
-                  Text(
-                    question.prompt,
-                    style: const TextStyle(
-                      fontSize: 17,
-                      fontWeight: FontWeight.w600,
-                      height: 1.4,
-                    ),
-                  ),
-                  const SizedBox(height: 18),
-                  for (final option in question.options)
-                    _OptionTile(
-                      option: option,
-                      selected: selected == option.id,
-                      busy: _busy,
-                      onTap: () => _answer(session, question, option.id),
-                    ),
                 ],
-              ),
-            ),
-            SafeArea(
-              child: Container(
-                padding: const EdgeInsets.fromLTRB(16, 10, 16, 14),
-                decoration: const BoxDecoration(
-                  color: Colors.white,
-                  border: Border(top: BorderSide(color: Color(0xFFE3E9E7))),
-                ),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Row(
-                      children: [
-                        OutlinedButton.icon(
-                          onPressed:
-                              _busy ? null : () => _showNavigator(session),
-                          icon: const Icon(Icons.grid_view_rounded, size: 18),
-                          label: Text(
-                            '${session.answers.length}/${session.questions.length} answered',
-                          ),
-                        ),
-                        const Spacer(),
-                        FilledButton(
-                          onPressed:
-                              _submitting
-                                  ? null
-                                  : () => _confirmSubmit(session),
-                          child: Text(_submitting ? 'Submitting…' : 'Submit'),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 10),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: OutlinedButton(
-                            onPressed:
-                                index > 0 && !_busy
-                                    ? () => _jump(index - 1)
-                                    : null,
-                            child: const Text('Previous'),
-                          ),
-                        ),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          child: FilledButton.tonal(
-                            onPressed:
-                                index < session.questions.length - 1 && !_busy
-                                    ? () => _jump(index + 1)
-                                    : null,
-                            child: const Text('Next'),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ],
-        );
-      },
+              );
+            },
+          );
+        },
+      ),
     ),
   );
 }
 
-class _TimerChip extends StatelessWidget {
-  const _TimerChip({required this.remaining});
+class _TimerBar extends StatelessWidget {
+  const _TimerBar({
+    required this.config,
+    required this.elapsed,
+    required this.answered,
+    required this.total,
+    required this.compact,
+  });
 
-  final int remaining;
-
-  String get _label {
-    final minutes = remaining ~/ 60;
-    final seconds = remaining % 60;
-    return '$minutes:${seconds.toString().padLeft(2, '0')}';
-  }
+  final MockExamConfig config;
+  final Duration elapsed;
+  final int answered;
+  final int total;
+  final bool compact;
 
   @override
   Widget build(BuildContext context) {
-    final urgent = remaining <= 60;
+    final remaining = config.duration - elapsed;
+    final overtime = remaining.isNegative;
+    final shown = overtime ? Duration.zero : remaining;
+    final mm = shown.inMinutes.remainder(60).toString().padLeft(2, '0');
+    final ss = shown.inSeconds.remainder(60).toString().padLeft(2, '0');
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-      decoration: BoxDecoration(
-        color: urgent ? const Color(0xFFFDECEC) : const Color(0xFFE2F4EF),
-        borderRadius: BorderRadius.circular(30),
+      width: double.infinity,
+      color: overtime ? AppPalette.orangeTint : AppPalette.blueTint,
+      padding: EdgeInsets.symmetric(
+        horizontal: compact ? 10 : 16,
+        vertical: compact ? 6 : 10,
       ),
       child: Row(
-        mainAxisSize: MainAxisSize.min,
         children: [
           Icon(
             Icons.timer_outlined,
-            size: 18,
-            color: urgent ? const Color(0xFFB3261E) : const Color(0xFF08745D),
+            size: compact ? 16 : 20,
+            color: overtime ? AppPalette.orangeInk : AppPalette.oliveInk,
           ),
           const SizedBox(width: 6),
           Text(
-            _label,
+            overtime ? '+$mm:$ss overtime' : '$mm:$ss left',
             style: TextStyle(
-              fontWeight: FontWeight.w800,
-              fontSize: 15,
-              color: urgent ? const Color(0xFFB3261E) : const Color(0xFF08745D),
+              fontWeight: FontWeight.w700,
+              fontSize: compact ? 12 : 14,
+              color: overtime ? AppPalette.orangeInk : AppPalette.oliveInk,
+            ),
+          ),
+          const Spacer(),
+          Text(
+            '$answered/$total answered',
+            style: TextStyle(
+              fontSize: compact ? 11 : 13,
+              color: AppPalette.mutedInk,
             ),
           ),
         ],
@@ -376,106 +203,165 @@ class _TimerChip extends StatelessWidget {
   }
 }
 
+class _QuestionPager extends StatefulWidget {
+  const _QuestionPager({
+    required this.repository,
+    required this.session,
+    required this.compact,
+  });
+
+  final StudyRepository repository;
+  final MockExamSession session;
+  final bool compact;
+
+  @override
+  State<_QuestionPager> createState() => _QuestionPagerState();
+}
+
+class _QuestionPagerState extends State<_QuestionPager> {
+  final PageController _controller = PageController();
+  int _index = 0;
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  Future<void> _answer(String questionId, int optionIndex) async {
+    await widget.repository.answerMockQuestion(
+      sessionId: widget.session.id,
+      questionId: questionId,
+      selectedIndex: optionIndex,
+    );
+    if (!mounted) return;
+    setState(() {});
+    if (_index < widget.session.questionIds.length - 1) {
+      _controller.nextPage(
+        duration: const Duration(milliseconds: 220),
+        curve: Curves.easeOut,
+      );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final ids = widget.session.questionIds;
+    return PageView.builder(
+      controller: _controller,
+      onPageChanged: (i) => setState(() => _index = i),
+      itemCount: ids.length,
+      itemBuilder: (context, index) {
+        final id = ids[index];
+        final question = widget.repository.questionById(id);
+        if (question == null) {
+          return const Center(child: Text('Question missing'));
+        }
+        final selected = widget.session.answers[id];
+        return ListView(
+          padding: EdgeInsets.fromLTRB(
+            widget.compact ? 10 : 16,
+            widget.compact ? 8 : 12,
+            widget.compact ? 10 : 16,
+            8,
+          ),
+          children: [
+            Text(
+              'Question ${index + 1} of ${ids.length} · ${displaySubjectName(question.subjectId)}',
+              style: TextStyle(
+                fontSize: widget.compact ? 11 : 12,
+                color: AppPalette.mutedInk,
+              ),
+            ),
+            SizedBox(height: widget.compact ? 6 : 10),
+            Text(
+              question.prompt,
+              style: TextStyle(
+                fontSize: widget.compact ? 15 : 17,
+                fontWeight: FontWeight.w600,
+                height: 1.35,
+              ),
+            ),
+            SizedBox(height: widget.compact ? 10 : 16),
+            for (var i = 0; i < question.options.length; i++)
+              _OptionTile(
+                label: question.options[i],
+                index: i,
+                selected: selected == i,
+                compact: widget.compact,
+                onTap: () => _answer(id, i),
+              ),
+          ],
+        );
+      },
+    );
+  }
+}
+
 class _OptionTile extends StatelessWidget {
   const _OptionTile({
-    required this.option,
+    required this.label,
+    required this.index,
     required this.selected,
-    required this.busy,
+    required this.compact,
     required this.onTap,
   });
 
-  final QuestionOption option;
+  final String label;
+  final int index;
   final bool selected;
-  final bool busy;
+  final bool compact;
   final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(bottom: 10),
-    child: Material(
-      color: selected ? const Color(0xFFE2F4EF) : Colors.white,
-      borderRadius: BorderRadius.circular(14),
+  Widget build(BuildContext context) {
+    final letter = String.fromCharCode(65 + index);
+    return Padding(
+      padding: EdgeInsets.only(bottom: compact ? 6 : 8),
       child: InkWell(
-        onTap: busy ? null : onTap,
-        borderRadius: BorderRadius.circular(14),
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(12),
         child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
+          width: double.infinity,
+          padding: EdgeInsets.symmetric(
+            horizontal: compact ? 10 : 14,
+            vertical: compact ? 9 : 12,
+          ),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(14),
+            color:
+                selected ? AppPalette.blueTint : Colors.white,
             border: Border.all(
-              color:
-                  selected ? const Color(0xFF0A8F72) : const Color(0xFFE3E9E7),
+              color: selected ? AppPalette.oliveInk : const Color(0xFFD8D2C4),
               width: selected ? 2 : 1,
             ),
+            borderRadius: BorderRadius.circular(12),
           ),
           child: Row(
             children: [
               CircleAvatar(
-                radius: 15,
+                radius: compact ? 13 : 15,
                 backgroundColor:
-                    selected
-                        ? const Color(0xFF0A8F72)
-                        : const Color(0xFFF0F3F2),
+                    selected ? AppPalette.oliveInk : AppPalette.sand,
                 child: Text(
-                  option.id,
+                  letter,
                   style: TextStyle(
-                    fontWeight: FontWeight.w800,
-                    fontSize: 13,
-                    color: selected ? Colors.white : const Color(0xFF172A3A),
+                    fontSize: compact ? 11 : 13,
+                    fontWeight: FontWeight.w700,
+                    color: selected ? Colors.white : AppPalette.ink,
                   ),
                 ),
               ),
-              const SizedBox(width: 12),
+              SizedBox(width: compact ? 8 : 12),
               Expanded(
                 child: Text(
-                  option.text,
-                  style: const TextStyle(height: 1.35, fontSize: 15),
+                  label,
+                  style: TextStyle(fontSize: compact ? 13 : 15, height: 1.3),
                 ),
               ),
             ],
           ),
         ),
       ),
-    ),
-  );
-}
-
-class _NavigatorBox extends StatelessWidget {
-  const _NavigatorBox({
-    required this.number,
-    required this.answered,
-    required this.current,
-    required this.onTap,
-  });
-
-  final int number;
-  final bool answered;
-  final bool current;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) => InkWell(
-    onTap: onTap,
-    borderRadius: BorderRadius.circular(10),
-    child: Container(
-      width: 44,
-      height: 44,
-      alignment: Alignment.center,
-      decoration: BoxDecoration(
-        color: answered ? const Color(0xFF0A8F72) : Colors.white,
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(
-          color: current ? const Color(0xFF172A3A) : const Color(0xFFE3E9E7),
-          width: current ? 2 : 1,
-        ),
-      ),
-      child: Text(
-        '$number',
-        style: TextStyle(
-          fontWeight: FontWeight.w700,
-          color: answered ? Colors.white : const Color(0xFF172A3A),
-        ),
-      ),
-    ),
-  );
+    );
+  }
 }
