@@ -21,6 +21,7 @@ class AnalyticsScreen extends StatefulWidget {
 class _AnalyticsScreenState extends State<AnalyticsScreen> {
   late final AnalyticsRepository _analytics;
   late Future<AnalyticsSummary> _future;
+  int? _rangeDays;
 
   @override
   void initState() {
@@ -33,9 +34,18 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
   }
 
   void _reload() {
+    final from = _rangeDays == null
+        ? null
+        : DateTime.now().subtract(Duration(days: _rangeDays!));
     setState(() {
-      _future = _analytics.loadAnalyticsSummary();
+      _future = _analytics.loadAnalyticsSummary(from: from);
     });
+  }
+
+  void _setRange(int? days) {
+    if (_rangeDays == days) return;
+    _rangeDays = days;
+    _reload();
   }
 
   @override
@@ -121,6 +131,22 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                   'All figures are calculated from answers stored on this device.',
                   style: TextStyle(fontSize: 12, color: AppPalette.mutedInk),
                 ),
+                const SizedBox(height: 10),
+                Wrap(
+                  spacing: 8,
+                  children: [
+                    for (final entry in [
+                      (null, 'All time'),
+                      (7, 'Last 7 days'),
+                      (30, 'Last 30 days'),
+                    ])
+                      ChoiceChip(
+                        label: Text(entry.$2),
+                        selected: _rangeDays == entry.$1,
+                        onSelected: (_) => _setRange(entry.$1),
+                      ),
+                  ],
+                ),
                 const SizedBox(height: 12),
                 _StatGrid(
                   items: [
@@ -154,6 +180,10 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                   style: const TextStyle(fontSize: 13),
                 ),
                 const SizedBox(height: 10),
+                if (data.weeklyTrend.isNotEmpty) ...[
+                  _WeeklyTrendChart(weeks: data.weeklyTrend),
+                  const SizedBox(height: 10),
+                ],
                 if (last14.isNotEmpty)
                   _DailyBars(days: last14)
                 else
@@ -202,6 +232,75 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
       ),
     ),
   );
+}
+
+class _WeeklyTrendChart extends StatelessWidget {
+  const _WeeklyTrendChart({required this.weeks});
+  final List<WeeklyAccuracy> weeks;
+
+  @override
+  Widget build(BuildContext context) {
+    final maxA = weeks.fold<double>(
+      100,
+      (m, w) => w.accuracy > m ? w.accuracy : m,
+    );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Text(
+          'Weekly accuracy trend',
+          style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
+        ),
+        const SizedBox(height: 8),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: [
+            for (final w in weeks)
+              Expanded(
+                child: Column(
+                  children: [
+                    Text(
+                      '${w.accuracy.round()}%',
+                      style: const TextStyle(
+                        fontSize: 10,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    FractionallySizedBox(
+                      heightFactor: (w.accuracy / maxA).clamp(0.05, 1.0),
+                      child: Container(
+                        decoration: BoxDecoration(
+                          color:
+                              w.accuracy < 60
+                                  ? AppPalette.orangeInk
+                                  : AppPalette.oliveInk,
+                          borderRadius: BorderRadius.circular(4),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      w.label,
+                      style: const TextStyle(
+                        fontSize: 9,
+                        color: AppPalette.mutedInk,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+          ],
+        ),
+        const SizedBox(height: 4),
+        Text(
+          '${weeks.length} week${weeks.length == 1 ? '' : 's'} with activity · '
+          'weeks without attempts are hidden',
+          style: const TextStyle(fontSize: 11, color: AppPalette.mutedInk),
+        ),
+      ],
+    );
+  }
 }
 
 class _Stat {
