@@ -39,15 +39,13 @@ class AnalyticsRepository {
 
       final links =
           await (database.select(database.sessionQuestions)
-                ..where((t) => t.sessionId.equals(session.id)))
-              .get();
+            ..where((t) => t.sessionId.equals(session.id))).get();
       if (links.isEmpty) continue;
 
       final questionIds = links.map((l) => l.questionId).toList();
       final questions =
           await (database.select(database.questions)
-                ..where((t) => t.id.isIn(questionIds)))
-              .get();
+            ..where((t) => t.id.isIn(questionIds))).get();
       if (subjectId != null &&
           !questions.any((q) => q.subjectId == subjectId)) {
         continue;
@@ -55,8 +53,7 @@ class AnalyticsRepository {
 
       final answers =
           await (database.select(database.sessionAnswers)
-                ..where((t) => t.sessionId.equals(session.id)))
-              .get();
+            ..where((t) => t.sessionId.equals(session.id))).get();
       final answerMap = {
         for (final a in answers) a.questionId: a.selectedOptionId,
       };
@@ -79,10 +76,10 @@ class AnalyticsRepository {
         }
       }
 
-      final durationSeconds =
-          ((session.updatedAtMs - session.startedAtMs) / 1000)
-              .round()
-              .clamp(0, 86400 * 7);
+      final durationSeconds = ((session.updatedAtMs - session.startedAtMs) /
+              1000)
+          .round()
+          .clamp(0, 86400 * 7);
 
       summaries.add(
         HistorySessionSummary(
@@ -126,9 +123,10 @@ class AnalyticsRepository {
       dateVars.add(Variable.withInt(to.millisecondsSinceEpoch));
     }
 
-    final topicStats = from != null || to != null
-        ? await _topicPerformanceBetween(from, to)
-        : await studyRepository.topicPerformance();
+    final topicStats =
+        from != null || to != null
+            ? await _topicPerformanceBetween(from, to)
+            : await studyRepository.topicPerformance();
 
     // Overall answered counts from the same source Weak Areas uses.
     final overall =
@@ -160,26 +158,31 @@ class AnalyticsRepository {
               variables: dateVars,
             )
             .get();
-    final subjectStats =
-        [
-          for (final row in subjectRows)
-            SubjectPerformance(
-              subjectId: row.read<String>('subjectId'),
-              attempted: row.read<int>('attempted'),
-              correct: row.read<int>('correct') ?? 0,
-            ),
-        ]..sort((a, b) => a.accuracy.compareTo(b.accuracy));
+    final subjectStats = [
+      for (final row in subjectRows)
+        SubjectPerformance(
+          subjectId: row.read<String>('subjectId'),
+          attempted: row.read<int>('attempted'),
+          correct: row.read<int>('correct') ?? 0,
+        ),
+    ]..sort((a, b) => a.accuracy.compareTo(b.accuracy));
 
     // Study time from completed sessions only.
     var sessionQuery = database.select(database.studySessions)
       ..where((t) => t.status.equals('completed'));
     if (from != null) {
-      sessionQuery = sessionQuery
-        ..where((t) => t.updatedAtMs.isBiggerOrEqualValue(from.millisecondsSinceEpoch));
+      sessionQuery =
+          sessionQuery..where(
+            (t) =>
+                t.updatedAtMs.isBiggerOrEqualValue(from.millisecondsSinceEpoch),
+          );
     }
     if (to != null) {
-      sessionQuery = sessionQuery
-        ..where((t) => t.updatedAtMs.isSmallerOrEqualValue(to.millisecondsSinceEpoch));
+      sessionQuery =
+          sessionQuery..where(
+            (t) =>
+                t.updatedAtMs.isSmallerOrEqualValue(to.millisecondsSinceEpoch),
+          );
     }
     final sessionRows = await sessionQuery.get();
     var totalStudySeconds = 0;
@@ -303,7 +306,8 @@ class AnalyticsRepository {
       final weekStart = currentWeekStart.subtract(Duration(days: 7 * i));
       final weekStartMs = weekStart.millisecondsSinceEpoch + tzOffsetMs;
       final weekIndex = weekStartMs ~/ 604800000;
-      final match = rows.where((r) => r.read<int>('week') == weekIndex).toList();
+      final match =
+          rows.where((r) => r.read<int>('week') == weekIndex).toList();
       final attempted = match.isEmpty ? 0 : match.first.read<int>('attempted');
       if (attempted == 0) continue;
       final correct = match.first.read<int>('correct') ?? 0;

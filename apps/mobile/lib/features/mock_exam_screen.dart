@@ -92,7 +92,9 @@ class _MockExamScreenState extends State<MockExamScreen> {
         future: _future,
         builder: (context, snapshot) {
           if (snapshot.hasError) {
-            return Center(child: Text('Could not start exam: ${snapshot.error}'));
+            return Center(
+              child: Text('Could not start exam: ${snapshot.error}'),
+            );
           }
           if (!snapshot.hasData) {
             return const Center(child: CircularProgressIndicator());
@@ -119,12 +121,7 @@ class _MockExamScreenState extends State<MockExamScreen> {
                     ),
                   ),
                   Padding(
-                    padding: EdgeInsets.fromLTRB(
-                      16,
-                      8,
-                      16,
-                      compact ? 8 : 14,
-                    ),
+                    padding: EdgeInsets.fromLTRB(16, 8, 16, compact ? 8 : 14),
                     child: SizedBox(
                       width: double.infinity,
                       child: FilledButton.icon(
@@ -328,8 +325,7 @@ class _OptionTile extends StatelessWidget {
             vertical: compact ? 9 : 12,
           ),
           decoration: BoxDecoration(
-            color:
-                selected ? AppPalette.blueTint : Colors.white,
+            color: selected ? AppPalette.blueTint : Colors.white,
             border: Border.all(
               color: selected ? AppPalette.oliveInk : const Color(0xFFD8D2C4),
               width: selected ? 2 : 1,

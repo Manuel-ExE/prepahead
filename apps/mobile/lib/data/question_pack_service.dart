@@ -55,17 +55,14 @@ class QuestionPackService {
 
     final packVersion = (pack['version'] as String?)?.trim();
     final packUrl = (pack['url'] as String?)?.trim();
-    final questionCount = pack['questionCount'] is int
-        ? pack['questionCount'] as int
-        : 0;
+    final questionCount =
+        pack['questionCount'] is int ? pack['questionCount'] as int : 0;
 
     if (packVersion == null ||
         packVersion.isEmpty ||
         packUrl == null ||
         packUrl.isEmpty) {
-      throw const FormatException(
-        'Pack entry is missing version or url.',
-      );
+      throw const FormatException('Pack entry is missing version or url.');
     }
 
     final alreadyHave = await repository.isBundledPackVersionSynced(

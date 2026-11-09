@@ -841,11 +841,15 @@ class _ReviewQuestionState extends State<_ReviewQuestion> {
                       if (mounted) setState(() => _flagged = !_flagged);
                     },
                     icon: Icon(
-                      _flagged ? Icons.flag_rounded : Icons.outlined_flag_rounded,
+                      _flagged
+                          ? Icons.flag_rounded
+                          : Icons.outlined_flag_rounded,
                       size: 18,
                     ),
                     label: Text(
-                      _flagged ? 'Flagged for review' : 'Flag missing explanation',
+                      _flagged
+                          ? 'Flagged for review'
+                          : 'Flag missing explanation',
                     ),
                   ),
                 ),

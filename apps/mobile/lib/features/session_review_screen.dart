@@ -64,9 +64,10 @@ class SessionReviewScreen extends StatelessWidget {
                     ),
                     CircleAvatar(
                       radius: 30,
-                      backgroundColor: pct >= 60
-                          ? AppPalette.oliveInk
-                          : AppPalette.orangeInk,
+                      backgroundColor:
+                          pct >= 60
+                              ? AppPalette.oliveInk
+                              : AppPalette.orangeInk,
                       child: Text(
                         '$pct%',
                         style: const TextStyle(
@@ -116,13 +117,11 @@ class _AnswerCardState extends State<_AnswerCard> {
   void initState() {
     super.initState();
     _bookmarked = widget.repository.isBookmarked(widget.item.questionId);
-    _flagged = widget.repository
-        .explanationFlagged(widget.item.questionId);
+    _flagged = widget.repository.explanationFlagged(widget.item.questionId);
   }
 
   Future<void> _toggleBookmark() async {
-    final now = await widget.repository
-        .toggleBookmark(widget.item.questionId);
+    final now = await widget.repository.toggleBookmark(widget.item.questionId);
     if (mounted) setState(() => _bookmarked = now);
   }
 
@@ -140,14 +139,14 @@ class _AnswerCardState extends State<_AnswerCard> {
   Widget build(BuildContext context) {
     final item = widget.item;
     final question = item.question;
-    final verdictColor = item.correct
-        ? AppPalette.oliveInk
-        : AppPalette.orangeInk;
-    final verdictText = item.skipped
-        ? 'SKIPPED'
-        : item.correct
-        ? 'CORRECT'
-        : 'INCORRECT';
+    final verdictColor =
+        item.correct ? AppPalette.oliveInk : AppPalette.orangeInk;
+    final verdictText =
+        item.skipped
+            ? 'SKIPPED'
+            : item.correct
+            ? 'CORRECT'
+            : 'INCORRECT';
     return Card(
       margin: const EdgeInsets.only(bottom: 12),
       child: Padding(
@@ -204,7 +203,8 @@ class _AnswerCardState extends State<_AnswerCard> {
                 isSelected: item.selectedIndex == i,
               ),
             const SizedBox(height: 10),
-            if (question.explanation != null && question.explanation!.isNotEmpty)
+            if (question.explanation != null &&
+                question.explanation!.isNotEmpty)
               Container(
                 width: double.infinity,
                 padding: const EdgeInsets.all(10),
@@ -241,10 +241,7 @@ class _AnswerCardState extends State<_AnswerCard> {
                 ),
                 child: const Text(
                   'No explanation available for this question yet.',
-                  style: TextStyle(
-                    fontSize: 13,
-                    color: AppPalette.orangeInk,
-                  ),
+                  style: TextStyle(fontSize: 13, color: AppPalette.orangeInk),
                 ),
               ),
             const SizedBox(height: 10),
@@ -322,28 +319,32 @@ class _OptionVerdictRow extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       decoration: BoxDecoration(
         color: bg,
-        border: Border.all(color: border, width: isCorrect || isSelected ? 2 : 1),
+        border: Border.all(
+          color: border,
+          width: isCorrect || isSelected ? 2 : 1,
+        ),
         borderRadius: BorderRadius.circular(10),
       ),
       child: Row(
         children: [
           CircleAvatar(
             radius: 12,
-            backgroundColor:
-                isCorrect || isSelected ? border : AppPalette.sand,
+            backgroundColor: isCorrect || isSelected ? border : AppPalette.sand,
             child: Text(
               letter,
               style: TextStyle(
                 fontSize: 11,
                 fontWeight: FontWeight.w700,
-                color:
-                    isCorrect || isSelected ? Colors.white : AppPalette.ink,
+                color: isCorrect || isSelected ? Colors.white : AppPalette.ink,
               ),
             ),
           ),
           const SizedBox(width: 10),
           Expanded(
-            child: Text(label, style: const TextStyle(fontSize: 14, height: 1.3)),
+            child: Text(
+              label,
+              style: const TextStyle(fontSize: 14, height: 1.3),
+            ),
           ),
           if (icon != null)
             Row(
