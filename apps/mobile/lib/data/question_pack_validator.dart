@@ -42,6 +42,7 @@ List<StudyQuestion> parseQuestionPack(String source) {
     if (raw['schemaVersion'] != 1 && raw['schemaVersion'] != 2) {
       throw FormatException('$label has an unsupported schema version.');
     }
+    final schemaVersion = raw['schemaVersion'] as int;
     final subjectId = requiredText('subjectId');
     final topic = requiredText('topic');
     final prompt = requiredText('questionText');
@@ -87,7 +88,9 @@ List<StudyQuestion> parseQuestionPack(String source) {
         explanation: explanation,
         sourceLabel: '$sourceLabel ($licenseLabel)',
         topicId: (raw['topicId'] as String?)?.trim(),
-        mappingStatus: (raw['mappingStatus'] as String?) ?? 'legacy',
+        mappingStatus:
+            (raw['mappingStatus'] as String?) ??
+            (schemaVersion == 1 ? 'legacy' : 'unmapped'),
         mappingConfidence: (raw['mappingConfidence'] as num?)?.toDouble() ?? 0,
         sourceStatus: (raw['sourceStatus'] as String?) ?? 'unverified',
       ),
