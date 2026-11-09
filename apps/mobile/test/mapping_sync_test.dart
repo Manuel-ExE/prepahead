@@ -109,7 +109,7 @@ void main() {
       ]);
 
       final row = await database.select(database.questions).getSingle();
-      expect(row.mappingStatus, 'verified');
+      expect(row.mappingStatus, 'needs_review');
       expect(row.topicId, 'algebra');
       expect((await reviewMetadata(database, 'changed'))!['status'], 'needs_review');
       expect((await reviewMetadata(database, 'changed'))!['reviewedBy'], 'reviewer-17');

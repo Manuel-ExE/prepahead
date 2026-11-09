@@ -12,11 +12,13 @@ class MockExamScreen extends StatefulWidget {
     required this.repository,
     required this.sessionId,
     this.durationSeconds = 1200,
+    this.submitImmediately = false,
   });
 
   final StudyRepository repository;
   final String sessionId;
   final int durationSeconds;
+  final bool submitImmediately;
 
   @override
   State<MockExamScreen> createState() => _MockExamScreenState();
@@ -34,6 +36,12 @@ class _MockExamScreenState extends State<MockExamScreen> {
     super.initState();
     _remaining = widget.durationSeconds;
     _reload();
+    if (widget.submitImmediately) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _submit(auto: true);
+      });
+      return;
+    }
     _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
       if (!mounted) return;
       if (_remaining > 0) {

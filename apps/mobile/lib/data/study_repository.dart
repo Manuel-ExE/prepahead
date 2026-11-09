@@ -51,6 +51,13 @@ class StudyRepository {
         }
         if (existing.mappingStatus == 'verified') {
           if (_questionContentChanged(existing, question)) {
+            await (database.update(database.questions)
+                  ..where((row) => row.id.equals(question.id)))
+                .write(
+                  const QuestionsCompanion(
+                    mappingStatus: Value('needs_review'),
+                  ),
+                );
             await _saveMappingReviewMetadata(
               question,
               status: 'needs_review',

@@ -161,19 +161,15 @@ class _PrepAheadHomeState extends State<PrepAheadHome> {
       if (session == null || !mounted) return;
       await Navigator.of(context).push(
         MaterialPageRoute<void>(
-          builder:
-              (_) =>
+              builder: (_) =>
                   session.mode == SessionMode.timedMock
                       ? MockExamScreen(
                         repository: widget.repository,
                         sessionId: session.id,
-                        durationSeconds:
-                            session.deadlineAt == null
-                                ? 1200
-                                : session.deadlineAt!
-                                    .difference(DateTime.now())
-                                    .inSeconds
-                                    .clamp(1, 86400),
+                        durationSeconds: 1200,
+                        submitImmediately:
+                            session.deadlineAt != null &&
+                            !session.deadlineAt!.isAfter(DateTime.now()),
                       )
                       : PracticeSessionScreen(
                         repository: widget.repository,
