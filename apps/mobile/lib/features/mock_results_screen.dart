@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../data/study_repository.dart';
 import '../models/study_models.dart';
+import 'assessment_analytics_panel.dart';
 
 class MockResultsScreen extends StatefulWidget {
   const MockResultsScreen({
@@ -54,10 +55,6 @@ class _MockResultsScreenState extends State<MockResultsScreen> {
             return const Center(child: Text('No questions in this exam.'));
           }
           final score = calculateScore(session.questions, session.answers);
-          final topics = calculateTopicScores(
-            session.questions,
-            session.answers,
-          )..removeWhere((topic, topicScore) => topicScore.total == 0);
           return ListView(
             padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
             children: [
@@ -118,27 +115,11 @@ class _MockResultsScreenState extends State<MockResultsScreen> {
                   ],
                 ),
               ),
-              if (topics.isNotEmpty) ...[
-                const SizedBox(height: 22),
-                Text(
-                  'By topic',
-                  style: Theme.of(
-                    context,
-                  ).textTheme.titleLarge?.copyWith(fontSize: 18),
-                ),
-                const SizedBox(height: 4),
-                const Text(
-                  'Your weakest topic is where to focus next.',
-                  style: TextStyle(fontSize: 12, color: Color(0xFF62717B)),
-                ),
-                const SizedBox(height: 10),
-                for (final entry in topics.entries)
-                  _TopicRow(
-                    topic: entry.key,
-                    correct: entry.value.correct,
-                    total: entry.value.total,
-                  ),
-              ],
+              const SizedBox(height: 18),
+              AssessmentAnalyticsPanel(
+                questions: session.questions,
+                answers: session.answers,
+              ),
               const SizedBox(height: 22),
               Text(
                 'Review your answers',
@@ -180,78 +161,19 @@ class _ResultChip extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
     decoration: BoxDecoration(
-      color: Colors.white.withOpacity(0.12),
+      color: Colors.white.withValues(alpha: 0.12),
       borderRadius: BorderRadius.circular(30),
       border: Border.all(color: color),
     ),
     child: Text(
       label,
-      style: TextStyle(
+      style: const TextStyle(
         color: Colors.white,
         fontWeight: FontWeight.w600,
         fontSize: 12,
       ),
     ),
   );
-}
-
-class _TopicRow extends StatelessWidget {
-  const _TopicRow({
-    required this.topic,
-    required this.correct,
-    required this.total,
-  });
-
-  final String topic;
-  final int correct;
-  final int total;
-
-  @override
-  Widget build(BuildContext context) {
-    final ratio = total == 0 ? 0.0 : correct / total;
-    return Card(
-      margin: const EdgeInsets.only(bottom: 8),
-      child: Padding(
-        padding: const EdgeInsets.all(14),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    topic,
-                    style: const TextStyle(
-                      fontWeight: FontWeight.w700,
-                      fontSize: 14,
-                    ),
-                  ),
-                ),
-                Text(
-                  '$correct/$total',
-                  style: const TextStyle(
-                    fontWeight: FontWeight.w700,
-                    fontSize: 13,
-                    color: Color(0xFF0A8F72),
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 9),
-            ClipRRect(
-              borderRadius: BorderRadius.circular(6),
-              child: LinearProgressIndicator(
-                value: ratio,
-                minHeight: 7,
-                backgroundColor: const Color(0xFFEEF2F1),
-                valueColor: const AlwaysStoppedAnimation(Color(0xFF0A8F72)),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
 }
 
 class _ReviewCard extends StatelessWidget {

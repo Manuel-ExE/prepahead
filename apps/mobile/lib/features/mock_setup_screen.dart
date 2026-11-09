@@ -32,6 +32,8 @@ class _MockSetupScreenState extends State<MockSetupScreen> {
       final session = await widget.repository.startSession(
         questionLimit: _questionCount,
         subjectId: _subjectId,
+        mode: SessionMode.timedMock,
+        timeLimit: Duration(minutes: _durationMinutes),
       );
       if (!mounted) return;
       await Navigator.of(context).push(
@@ -89,7 +91,7 @@ class _MockSetupScreenState extends State<MockSetupScreen> {
               const _SectionLabel('Subject'),
               const SizedBox(height: 8),
               DropdownButtonFormField<String?>(
-                value: _subjectId,
+                initialValue: _subjectId,
                 decoration: _fieldDecoration,
                 items: [
                   const DropdownMenuItem<String?>(

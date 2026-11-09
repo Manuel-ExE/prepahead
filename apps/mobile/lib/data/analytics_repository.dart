@@ -2,7 +2,6 @@ import 'package:drift/drift.dart';
 
 import '../models/history_models.dart';
 import '../models/study_models.dart';
-import '../models/student_progress.dart';
 import 'database.dart';
 import 'study_repository.dart';
 
@@ -137,12 +136,12 @@ class AnalyticsRepository {
               'THEN 1 ELSE 0 END) AS correct '
               'FROM session_answers AS a '
               'INNER JOIN questions AS q ON q.id = a.question_id '
-              'WHERE a.selected_option_id IS NOT NULL${dateClause}',
+              'WHERE a.selected_option_id IS NOT NULL$dateClause',
               variables: dateVars,
             )
             .getSingle();
     final totalAttempted = overall.read<int>('attempted');
-    final correct = overall.read<int>('correct') ?? 0;
+    final correct = overall.read<int>('correct');
     final incorrect = totalAttempted - correct;
 
     final subjectRows =
@@ -153,7 +152,7 @@ class AnalyticsRepository {
               'THEN 1 ELSE 0 END) AS correct '
               'FROM session_answers AS a '
               'INNER JOIN questions AS q ON q.id = a.question_id '
-              'WHERE a.selected_option_id IS NOT NULL${dateClause} '
+              'WHERE a.selected_option_id IS NOT NULL$dateClause '
               'GROUP BY q.subject_id',
               variables: dateVars,
             )
@@ -163,7 +162,7 @@ class AnalyticsRepository {
         SubjectPerformance(
           subjectId: row.read<String>('subjectId'),
           attempted: row.read<int>('attempted'),
-          correct: row.read<int>('correct') ?? 0,
+          correct: row.read<int>('correct'),
         ),
     ]..sort((a, b) => a.accuracy.compareTo(b.accuracy));
 
@@ -191,30 +190,47 @@ class AnalyticsRepository {
       if (secs > 0 && secs < 86400 * 7) totalStudySeconds += secs;
     }
 
-    // Daily attempted within the selected range.
+    // Daily chart is a calendar window, not the last 14 dates with activity.
     final now = DateTime.now();
     final tzOffsetMs = now.timeZoneOffset.inMilliseconds;
+    final today = DateTime(now.year, now.month, now.day);
+    final latestWindowStart = today.subtract(const Duration(days: 13));
+    final dailyFrom =
+        from != null && from.isAfter(latestWindowStart)
+            ? from
+            : latestWindowStart;
+    final dailyTo = to ?? now;
     final dayRows =
         await database
             .customSelect(
               'SELECT (a.updated_at_ms + ?) / 86400000 AS day, COUNT(*) AS n '
               'FROM session_answers AS a '
-              'WHERE a.selected_option_id IS NOT NULL${dateClause} '
+              'WHERE a.selected_option_id IS NOT NULL '
+              'AND a.updated_at_ms >= ? AND a.updated_at_ms <= ? '
               'GROUP BY day',
-              variables: [Variable.withInt(tzOffsetMs), ...dateVars],
+              variables: [
+                Variable.withInt(tzOffsetMs),
+                Variable.withInt(dailyFrom.millisecondsSinceEpoch),
+                Variable.withInt(dailyTo.millisecondsSinceEpoch),
+              ],
             )
             .get();
     final daily = <String, int>{};
+    final firstDay = DateTime(dailyFrom.year, dailyFrom.month, dailyFrom.day);
+    final lastDay = DateTime(dailyTo.year, dailyTo.month, dailyTo.day);
+    for (
+      var day = firstDay;
+      !day.isAfter(lastDay);
+      day = DateTime(day.year, day.month, day.day + 1)
+    ) {
+      daily[_dateKey(day)] = 0;
+    }
     for (final row in dayRows) {
       final dayIndex = row.read<int>('day');
       final date = DateTime.fromMillisecondsSinceEpoch(
         dayIndex * 86400000 - tzOffsetMs,
       );
-      final key =
-          '${date.year.toString().padLeft(4, '0')}-'
-          '${date.month.toString().padLeft(2, '0')}-'
-          '${date.day.toString().padLeft(2, '0')}';
-      daily[key] = row.read<int>('n');
+      daily[_dateKey(date)] = row.read<int>('n');
     }
 
     final weekAgo = now.subtract(const Duration(days: 7));
@@ -264,7 +280,7 @@ class AnalyticsRepository {
               'THEN 1 ELSE 0 END) AS correct '
               'FROM session_answers AS a '
               'INNER JOIN questions AS q ON q.id = a.question_id '
-              'WHERE a.selected_option_id IS NOT NULL${dateClause} '
+              'WHERE a.selected_option_id IS NOT NULL$dateClause '
               'GROUP BY q.subject_id, q.topic',
               variables: dateVars,
             )
@@ -275,7 +291,7 @@ class AnalyticsRepository {
           topic: row.read<String>('topic'),
           subjectId: row.read<String>('subjectId'),
           attempted: row.read<int>('attempted'),
-          correct: row.read<int>('correct') ?? 0,
+          correct: row.read<int>('correct'),
         ),
     ];
   }
@@ -290,7 +306,7 @@ class AnalyticsRepository {
     final rows =
         await database
             .customSelect(
-              'SELECT ((a.updated_at_ms + ?) / 604800000) AS week, '
+              'SELECT ((a.updated_at_ms + ? + 259200000) / 604800000) AS week, '
               'COUNT(*) AS attempted, '
               'SUM(CASE WHEN a.selected_option_id = q.correct_option_id '
               'THEN 1 ELSE 0 END) AS correct '
@@ -305,12 +321,13 @@ class AnalyticsRepository {
     for (var i = weeks - 1; i >= 0; i--) {
       final weekStart = currentWeekStart.subtract(Duration(days: 7 * i));
       final weekStartMs = weekStart.millisecondsSinceEpoch + tzOffsetMs;
-      final weekIndex = weekStartMs ~/ 604800000;
+      // Unix time weeks begin on Thursday; shift three days to align on Monday.
+      final weekIndex = (weekStartMs + 259200000) ~/ 604800000;
       final match =
           rows.where((r) => r.read<int>('week') == weekIndex).toList();
       final attempted = match.isEmpty ? 0 : match.first.read<int>('attempted');
       if (attempted == 0) continue;
-      final correct = match.first.read<int>('correct') ?? 0;
+      final correct = match.first.read<int>('correct');
       trend.add(
         WeeklyAccuracy(
           weekStart: weekStart,
@@ -321,6 +338,11 @@ class AnalyticsRepository {
     }
     return trend;
   }
+
+  String _dateKey(DateTime date) =>
+      '${date.year.toString().padLeft(4, '0')}-'
+      '${date.month.toString().padLeft(2, '0')}-'
+      '${date.day.toString().padLeft(2, '0')}';
 
   Future<double> _accuracySince(DateTime since) async {
     final row =
@@ -338,7 +360,7 @@ class AnalyticsRepository {
             .getSingle();
     final attempted = row.read<int>('attempted');
     if (attempted == 0) return 0;
-    final correct = row.read<int>('correct') ?? 0;
+    final correct = row.read<int>('correct');
     return correct * 100 / attempted;
   }
 }

@@ -177,7 +177,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                   ),
                 ],
                 const SizedBox(height: 16),
-                _SectionTitle('Recent trends'),
+                const _SectionTitle('Recent trends'),
                 const SizedBox(height: 6),
                 Text(
                   'This week accuracy: ${data.weeklyAccuracy.round()}% · '

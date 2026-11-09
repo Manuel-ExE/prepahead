@@ -143,9 +143,9 @@ class _WeakAreasScreenState extends State<WeakAreasScreen> {
                   style: TextStyle(color: AppPalette.mutedInk, fontSize: 13),
                 ),
                 const SizedBox(height: 10),
-                Card(
+                const Card(
                   color: AppPalette.blueTint,
-                  child: const Padding(
+                  child: Padding(
                     padding: EdgeInsets.all(14),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -219,7 +219,7 @@ class _WeakAreasScreenState extends State<WeakAreasScreen> {
                   const SizedBox(height: 18),
                 ],
                 if (developing.isNotEmpty) ...[
-                  _SectionHeader(
+                  const _SectionHeader(
                     title: 'Developing',
                     subtitle: '60–74% · keep building consistency',
                     color: AppPalette.asparagus,
@@ -236,7 +236,7 @@ class _WeakAreasScreenState extends State<WeakAreasScreen> {
                   const SizedBox(height: 18),
                 ],
                 if (strong.isNotEmpty) ...[
-                  _SectionHeader(
+                  const _SectionHeader(
                     title: 'Strong & excellent',
                     subtitle: '75% and above',
                     color: AppPalette.oliveInk,
@@ -247,7 +247,7 @@ class _WeakAreasScreenState extends State<WeakAreasScreen> {
                   const SizedBox(height: 18),
                 ],
                 if (insufficient.isNotEmpty) ...[
-                  _SectionHeader(
+                  const _SectionHeader(
                     title: 'Not enough data yet',
                     subtitle:
                         'Fewer than ${TopicStat.minimumAttemptsForClassification} attempts',

@@ -684,7 +684,6 @@ class PracticeResultsScreen extends StatelessWidget {
 
 class _ReviewQuestion extends StatefulWidget {
   const _ReviewQuestion({
-    super.key,
     required this.index,
     required this.repository,
     required this.question,

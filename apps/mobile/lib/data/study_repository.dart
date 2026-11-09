@@ -58,6 +58,7 @@ class StudyRepository {
           ..where((table) => table.key.equals(settingKey))).getSingleOrNull();
     if (setting?.value == fingerprint &&
         await _containsAllQuestionIds(questions)) {
+      await _saveBundledQuestionIds(questions);
       await _removeLegacyDemoContent();
       if (packVersion != null) {
         await database
@@ -73,6 +74,7 @@ class StudyRepository {
     }
 
     await syncBundledQuestions(questions);
+    await _saveBundledQuestionIds(questions);
     await _removeLegacyDemoContent();
     await database
         .into(database.appSettings)
@@ -91,8 +93,8 @@ class StudyRepository {
     }
   }
 
-  /// Avoids reparsing the full bundled JSON on every warm launch. The count
-  /// check still lets an interrupted first import recover on the next launch.
+  /// Avoids reparsing the full bundled JSON on warm launches while verifying
+  /// every expected ID, so unrelated rows cannot mask a partially missing pack.
   Future<bool> isBundledPackVersionSynced({
     required String packVersion,
     required int minimumQuestionCount,
@@ -102,7 +104,25 @@ class StudyRepository {
           (table) => table.key.equals('bundled_questions_pack_version'),
         )).getSingleOrNull();
     if (setting?.value != packVersion) return false;
-    return await questionCount() >= minimumQuestionCount;
+    if (await questionCount() < minimumQuestionCount) return false;
+    final idsSetting =
+        await (database.select(database.appSettings)..where(
+          (table) => table.key.equals('bundled_question_ids'),
+        )).getSingleOrNull();
+    if (idsSetting == null) return false;
+    try {
+      final decoded = jsonDecode(idsSetting.value);
+      if (decoded is! List ||
+          decoded.isEmpty ||
+          decoded.any((id) => id is! String || id.isEmpty)) {
+        return false;
+      }
+      final ids = decoded.cast<String>().toSet();
+      return ids.length >= minimumQuestionCount &&
+          await _containsAllQuestionIdValues(ids);
+    } on FormatException {
+      return false;
+    }
   }
 
   /// Stores metadata about the last successfully imported remote pack.
@@ -215,6 +235,29 @@ class StudyRepository {
               ..where(database.questions.id.isIn(ids)))
             .get();
     return stored.length == ids.length;
+  }
+
+  Future<bool> _containsAllQuestionIdValues(Set<String> ids) async {
+    if (ids.isEmpty) return false;
+    final stored =
+        await (database.selectOnly(database.questions)
+              ..addColumns([database.questions.id])
+              ..where(database.questions.id.isIn(ids)))
+            .get();
+    return stored.length == ids.length;
+  }
+
+  Future<void> _saveBundledQuestionIds(List<StudyQuestion> questions) async {
+    final ids =
+        questions.map((question) => question.id).toSet().toList()..sort();
+    await database
+        .into(database.appSettings)
+        .insertOnConflictUpdate(
+          AppSettingsCompanion.insert(
+            key: 'bundled_question_ids',
+            value: jsonEncode(ids),
+          ),
+        );
   }
 
   String _questionPackFingerprint(String source) {
@@ -754,9 +797,13 @@ class StudyRepository {
 
   Future<Map<String, dynamic>> exportCloudData() async {
     final settings = await database.select(database.appSettings).get();
-    final sessions = await database.select(database.studySessions).get();
+    final sessions =
+        await (database.select(database.studySessions)
+          ..orderBy([(table) => OrderingTerm.desc(table.updatedAtMs)])).get();
     final sessionData = <Map<String, dynamic>>[];
-    for (final session in sessions) {
+    // Firestore rules cap a snapshot at 100 sessions. Keep the latest history
+    // remotely; the complete local history is never deleted by this policy.
+    for (final session in sessions.take(100)) {
       final links =
           await (database.select(database.sessionQuestions)
                 ..where((table) => table.sessionId.equals(session.id))
@@ -764,6 +811,9 @@ class StudyRepository {
               .get();
       final answers =
           await (database.select(database.sessionAnswers)
+            ..where((table) => table.sessionId.equals(session.id))).get();
+      final flags =
+          await (database.select(database.sessionFlags)
             ..where((table) => table.sessionId.equals(session.id))).get();
       sessionData.add({
         'id': session.id,
@@ -789,6 +839,10 @@ class StudyRepository {
               'updatedAtMs': answer.updatedAtMs,
             },
         ],
+        'flags': [
+          for (final flag in flags)
+            {'questionId': flag.questionId, 'updatedAtMs': flag.updatedAtMs},
+        ],
       });
     }
     return {
@@ -804,6 +858,8 @@ class StudyRepository {
 
   static const _localOnlyCloudSettingKeys = {
     'bundled_questions_fingerprint',
+    'bundled_questions_pack_version',
+    'bundled_question_ids',
     'welcome_completed',
     'cloud_data_changed_at_ms',
     'cloud_data_change_generation',
@@ -830,15 +886,10 @@ class StudyRepository {
       throw const FormatException('Invalid cloud data snapshot.');
     }
     await database.transaction(() async {
-      final localSettingRows =
-          preferLocalSettings
-              ? await database.select(database.appSettings).get()
-              : const <AppSetting>[];
-      final localSettingKeys = {for (final row in localSettingRows) row.key};
       for (final entry in settings.entries) {
         if (entry.key is! String || entry.value is! String) continue;
         final key = entry.key as String;
-        if (_isLocalOnlyCloudSetting(key) || localSettingKeys.contains(key)) {
+        if (preferLocalSettings || _isLocalOnlyCloudSetting(key)) {
           continue;
         }
         await database
@@ -884,7 +935,7 @@ class StudyRepository {
                   ),
                   pomodoroPhase: Value(rawSession['pomodoroPhase'] as String?),
                   pomodoroCyclesCompleted: Value(
-                    _cloudInt(rawSession['pomodoroCyclesCompleted']),
+                    _cloudInt(rawSession['pomodoroCyclesCompleted'] ?? 0),
                   ),
                 ),
               );
@@ -931,6 +982,23 @@ class StudyRepository {
                       rawAnswer['selectedOptionId'] as String?,
                     ),
                     updatedAtMs: remoteAnswerAt,
+                  ),
+                );
+          }
+        }
+        final flags = rawSession['flags'];
+        if (shouldApplyRemote && flags is List) {
+          await (database.delete(database.sessionFlags)
+            ..where((table) => table.sessionId.equals(id))).go();
+          for (final rawFlag in flags) {
+            if (rawFlag is! Map || rawFlag['questionId'] is! String) continue;
+            await database
+                .into(database.sessionFlags)
+                .insertOnConflictUpdate(
+                  SessionFlagsCompanion.insert(
+                    sessionId: id,
+                    questionId: rawFlag['questionId'] as String,
+                    updatedAtMs: _cloudInt(rawFlag['updatedAtMs']),
                   ),
                 );
           }

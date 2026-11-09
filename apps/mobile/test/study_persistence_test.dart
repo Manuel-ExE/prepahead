@@ -309,6 +309,7 @@ void main() {
         await repository.syncBundledQuestionsIfChanged(
           packSource: 'starter-pack-v2',
           questions: [question],
+          packVersion: 'v2',
         );
         final latestFingerprint =
             await (database.select(database.appSettings)..where(
@@ -341,6 +342,16 @@ void main() {
               (table) => table.id.equals(question.id),
             )).getSingleOrNull();
         expect(restoredQuestion, isNotNull);
+        await (database.delete(database.questions)
+          ..where((table) => table.id.equals(question.id))).go();
+        expect(await repository.questionCount(), 1);
+        expect(
+          await repository.isBundledPackVersionSynced(
+            packVersion: 'v2',
+            minimumQuestionCount: 1,
+          ),
+          isFalse,
+        );
       } finally {
         await database.close();
       }

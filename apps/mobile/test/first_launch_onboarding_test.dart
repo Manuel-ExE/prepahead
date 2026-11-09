@@ -1,23 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:prepahead_mobile/features/onboarding_screen.dart';
-import 'package:prepahead_mobile/models/onboarding.dart';
 
 void main() {
   testWidgets('OnboardingScreen displays 4 first-launch questions in order', (
     WidgetTester tester,
   ) async {
-    OnboardingPreferences? completedPreferences;
-
     await tester.pumpWidget(
       MaterialApp(
-        home: Scaffold(
-          body: OnboardingScreen(
-            onComplete: (prefs) async {
-              completedPreferences = prefs;
-            },
-          ),
-        ),
+        home: Scaffold(body: OnboardingScreen(onComplete: (_) async {})),
       ),
     );
     await tester.pumpAndSettle();
@@ -31,7 +22,7 @@ void main() {
     // Tap Science and proceed
     await tester.tap(find.text('Science'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Next'));
+    await tester.tap(find.text('Continue'));
     await tester.pumpAndSettle();
 
     // Step 2: Institution
@@ -44,11 +35,12 @@ void main() {
     // Tap to open picker and select an institution
     await tester.tap(find.text('Select school of choice'));
     await tester.pumpAndSettle();
-    final firstTile = find.byType(ListTile).first;
-    await tester.tap(firstTile);
+    await tester.enterText(find.byType(TextField).last, 'University of Lagos');
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('University of Lagos').last);
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Next'));
+    await tester.tap(find.text('Continue'));
     await tester.pumpAndSettle();
 
     // Step 3: Score slider & question
@@ -59,7 +51,7 @@ void main() {
     expect(find.text('Target UTME score (0–400)'), findsOneWidget);
     expect(find.byType(Slider), findsOneWidget);
 
-    await tester.tap(find.text('Next'));
+    await tester.tap(find.text('Continue'));
     await tester.pumpAndSettle();
 
     // Step 4: Course

@@ -171,7 +171,7 @@ class _PrepAheadHomeState extends State<PrepAheadHome> {
                             session.deadlineAt == null
                                 ? 1200
                                 : session.deadlineAt!
-                                    .difference(DateTime.now())
+                                    .difference(session.startedAt)
                                     .inSeconds
                                     .clamp(1, 86400),
                       )
