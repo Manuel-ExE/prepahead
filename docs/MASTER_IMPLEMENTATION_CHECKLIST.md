@@ -34,8 +34,8 @@ This is a living checklist. Work proceeds incrementally on the existing reposito
 - [x] Minimum attempt threshold (5 attempts)
 - [x] Dedicated Weak Areas page with attempts, accuracy, reason for classification
 - [x] One-tap practice for priority / individual weak topics
-- [ ] Progress-over-time charts and historical comparison (partial via Analytics daily bars)
-- [ ] Recommended revision materials linked to official JAMB materials list
+- [x] Progress-over-time charts and historical comparison (weekly accuracy trend + daily bars on Analytics)
+- [x] Recommended revision materials guidance linked to official JAMB IBASS materials list (Weak Areas card)
 
 ## Phase 3 — Analytics & History
 
@@ -45,7 +45,7 @@ This is a living checklist. Work proceeds incrementally on the existing reposito
 - [x] Dedicated History page for practice, mock, Pomodoro sessions
 - [x] Ability to reopen previous attempts and review every question
 - [x] Retry incorrect from session review
-- [ ] Fine-grained date-range filter UI (data layer supports from/to)
+- [x] Date-range filter UI on Analytics (All time / 7 days / 30 days) wired through the data layer
 
 ## Phase 4 — Practice & Pomodoro Configuration
 
@@ -66,11 +66,11 @@ This is a living checklist. Work proceeds incrementally on the existing reposito
 
 - [ ] Closer alignment to JAMB IBASS CBT: navigation, mark-for-review, subject switching, countdown, submission confirmation, post-exam review
 - [ ] Multi-subject mock support
-- [ ] Responsive on small Android screens
+- [x] Responsive on small Android screens (compact layout below 360dp in mock exam)
 
 ## Phase 7 — Institutions & Admission
 
-- [ ] Expand institution directory (federal/state/private universities & polytechnics)
+- [x] Institution directory expanded to 69 entries (universities, polytechnics, colleges of education)
 - [ ] Verified data only (JAMB / NUC / NBTE)
 - [ ] Search, filter by type/ownership/state, preferred institutions & courses
 - [ ] Offline access to downloaded institution data
@@ -83,9 +83,9 @@ This is a living checklist. Work proceeds incrementally on the existing reposito
 
 ## Phase 9 — Answer Review & Explanations
 
-- [ ] Rich review after answering: selected vs correct, explanation, why wrong options fail, related syllabus topic
-- [ ] Flag questions missing explanations
-- [ ] Retry incorrect, bookmark, revision lists
+- [x] Rich review after answering: per-option verdicts (correct / your incorrect choice / other wrong options), explanation, related subject + syllabus topic
+- [x] Flag questions missing explanations (persisted locally, surfaced in review UI)
+- [x] Retry incorrect from session review + bookmark toggle on every reviewed question
 
 ## Phase 10 — Data Model, Sync & QA
 
