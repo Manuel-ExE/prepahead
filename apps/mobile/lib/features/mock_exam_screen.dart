@@ -22,9 +22,11 @@ class MockExamScreen extends StatefulWidget {
   State<MockExamScreen> createState() => _MockExamScreenState();
 }
 
-class _MockExamScreenState extends State<MockExamScreen> {
+class _MockExamScreenState extends State<MockExamScreen>
+    with WidgetsBindingObserver {
   late Future<SessionSnapshot?> _future;
   Timer? _timer;
+  SessionSnapshot? _session;
   int _remaining = 0;
   bool _busy = false;
   bool _submitting = false;
@@ -32,27 +34,61 @@ class _MockExamScreenState extends State<MockExamScreen> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _remaining = widget.durationSeconds;
     _reload();
-    _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
-      if (!mounted) return;
-      if (_remaining > 0) {
-        setState(() => _remaining--);
-      }
-      if (_remaining == 0) {
-        timer.cancel();
-        _submit(auto: true);
-      }
-    });
+    _timer = Timer.periodic(
+      const Duration(seconds: 1),
+      (_) => _syncCountdown(),
+    );
   }
 
   @override
   void dispose() {
     _timer?.cancel();
+    WidgetsBinding.instance.removeObserver(this);
     super.dispose();
   }
 
-  void _reload() => _future = widget.repository.loadSession(widget.sessionId);
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) _syncCountdown();
+  }
+
+  void _reload() {
+    _future = widget.repository.loadSession(widget.sessionId);
+    unawaited(_rememberSession(_future));
+  }
+
+  Future<void> _rememberSession(Future<SessionSnapshot?> future) async {
+    try {
+      final session = await future;
+      if (!mounted || session == null) return;
+      _session = session;
+      _syncCountdown();
+    } catch (_) {
+      // FutureBuilder below presents the load error to the learner.
+    }
+  }
+
+  void _syncCountdown() {
+    if (!mounted || _submitting) return;
+    final session = _session;
+    final deadline = session?.deadlineAt;
+    final remaining =
+        deadline == null
+            ? (_remaining - 1).clamp(0, widget.durationSeconds).toInt()
+            : deadline
+                .difference(DateTime.now())
+                .inSeconds
+                .clamp(0, widget.durationSeconds)
+                .toInt();
+    setState(() => _remaining = remaining);
+    if (remaining == 0) {
+      _timer?.cancel();
+      unawaited(_submit(auto: true));
+    }
+  }
 
   Future<void> _answer(
     SessionSnapshot session,
@@ -72,6 +108,30 @@ class _MockExamScreenState extends State<MockExamScreen> {
         ScaffoldMessenger.of(
           context,
         ).showSnackBar(SnackBar(content: Text('Answer was not saved: $error')));
+      }
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _toggleFlag(
+    SessionSnapshot session,
+    StudyQuestion question,
+  ) async {
+    final flagged = session.flaggedQuestions.contains(question.id);
+    setState(() => _busy = true);
+    try {
+      await widget.repository.setFlagged(
+        sessionId: session.id,
+        questionId: question.id,
+        flagged: !flagged,
+      );
+      if (mounted) setState(_reload);
+    } catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Could not update the review flag: $error')),
+        );
       }
     } finally {
       if (mounted) setState(() => _busy = false);
@@ -101,7 +161,20 @@ class _MockExamScreenState extends State<MockExamScreen> {
     if (_submitting) return;
     setState(() => _submitting = true);
     _timer?.cancel();
-    final timeUsed = widget.durationSeconds - _remaining;
+    final session = _session;
+    final maxDuration =
+        session?.deadlineAt == null
+            ? widget.durationSeconds
+            : session!.deadlineAt!
+                .difference(session.startedAt)
+                .inSeconds
+                .clamp(0, 86400)
+                .toInt();
+    final elapsed =
+        session == null
+            ? widget.durationSeconds - _remaining
+            : DateTime.now().difference(session.startedAt).inSeconds;
+    final timeUsed = elapsed.clamp(0, maxDuration).toInt();
     try {
       await widget.repository.completeSession(widget.sessionId);
       if (!mounted) return;
@@ -225,19 +298,38 @@ class _MockExamScreenState extends State<MockExamScreen> {
         final index = session.currentIndex;
         final question = session.questions[index];
         final selected = session.answers[question.id];
+        final isFlagged = session.flaggedQuestions.contains(question.id);
         return Column(
           children: [
             Expanded(
               child: ListView(
                 padding: const EdgeInsets.fromLTRB(20, 12, 20, 8),
                 children: [
-                  Text(
-                    'Question ${index + 1} of ${session.questions.length}',
-                    style: const TextStyle(
-                      fontWeight: FontWeight.w700,
-                      fontSize: 13,
-                      color: Color(0xFF62717B),
-                    ),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          'Question ${index + 1} of ${session.questions.length}',
+                          style: const TextStyle(
+                            fontWeight: FontWeight.w700,
+                            fontSize: 13,
+                            color: Color(0xFF62717B),
+                          ),
+                        ),
+                      ),
+                      IconButton(
+                        tooltip:
+                            isFlagged
+                                ? 'Remove review flag'
+                                : 'Flag for review',
+                        onPressed:
+                            _busy ? null : () => _toggleFlag(session, question),
+                        color: isFlagged ? const Color(0xFFA65A1A) : null,
+                        icon: Icon(
+                          isFlagged ? Icons.flag_rounded : Icons.outlined_flag,
+                        ),
+                      ),
+                    ],
                   ),
                   const SizedBox(height: 4),
                   Text(
@@ -291,7 +383,7 @@ class _MockExamScreenState extends State<MockExamScreen> {
                         const Spacer(),
                         FilledButton(
                           onPressed:
-                              _submitting
+                              _submitting || _busy
                                   ? null
                                   : () => _confirmSubmit(session),
                           child: Text(_submitting ? 'Submitting…' : 'Submit'),

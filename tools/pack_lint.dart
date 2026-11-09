@@ -8,7 +8,8 @@ import 'dart:io';
 ///
 /// Enforces the same rules as the in-app validator, plus repository-level rules
 /// the app cannot check: syllabus topic registry membership, duplicate prompts,
-/// and a coverage report per subject and topic. Exits non-zero on any error.
+/// and a coverage report per subject and topic. Known legacy exam-year and
+/// unclassified import labels are reported separately, not counted as topics.
 
 void main(List<String> arguments) {
   var packPath = 'content/sample-questions/questions.json';
@@ -36,6 +37,7 @@ void main(List<String> arguments) {
   final subjectsByTopic = <String, Set<String>>{};
   final subjectNames = <String>{};
   final topicCounts = <String, int>{};
+  final legacyClassificationCounts = <String, int>{};
   for (final rawSubject in syllabus['subjects'] as List<dynamic>) {
     final subject = rawSubject as Map<String, dynamic>;
     final subjectId = subject['id'] as String;
@@ -95,15 +97,21 @@ void main(List<String> arguments) {
         errors.add('$label ($id) uses unknown subject: $subjectId.');
       }
       final topic = requiredText('topic');
-      if (topic.isNotEmpty &&
-          subjectsByTopic[subjectId]?.contains(topic.toLowerCase()) != true) {
-        errors.add('$label ($id) topic "$topic" is not in the syllabus '
-            'registry for $subjectId.');
-      } else if (topic.isNotEmpty) {
-        for (final entry in topicCounts.keys.toList()) {
-          if (entry.toLowerCase() == '$subjectId/${topic.toLowerCase()}') {
-            topicCounts[entry] = (topicCounts[entry] ?? 0) + 1;
+      if (topic.isNotEmpty) {
+        if (subjectsByTopic[subjectId]?.contains(topic.toLowerCase()) == true) {
+          for (final entry in topicCounts.keys.toList()) {
+            if (entry.toLowerCase() == '$subjectId/${topic.toLowerCase()}') {
+              topicCounts[entry] = (topicCounts[entry] ?? 0) + 1;
+            }
           }
+        } else if (_isKnownLegacyClassification(topic)) {
+          legacyClassificationCounts[subjectId] =
+              (legacyClassificationCounts[subjectId] ?? 0) + 1;
+        } else {
+          errors.add(
+            '$label ($id) topic "$topic" is not in the syllabus '
+            'registry for $subjectId.',
+          );
         }
       }
     }
@@ -142,21 +150,25 @@ void main(List<String> arguments) {
         }
       }
       final correctOptionId = requiredText('correctOptionId');
-      if (correctOptionId.isNotEmpty &&
-          !optionIds.contains(correctOptionId)) {
+      if (correctOptionId.isNotEmpty && !optionIds.contains(correctOptionId)) {
         errors.add('$label ($id) correctOptionId does not match any option.');
       }
     }
 
     final prompt = requiredText('questionText');
     if (prompt.isNotEmpty) {
-      final normalized =
-          prompt.toLowerCase().replaceAll(RegExp(r'\s+'), ' ').trim();
-      if (seenPrompts.containsKey(normalized)) {
-        errors.add('$label ($id) duplicates the prompt of question '
-            '${seenPrompts[normalized]}.');
+      final normalized = prompt
+          .toLowerCase()
+          .replaceAll(RegExp(r'\s+'), ' ')
+          .trim();
+      final duplicateKey = '$subjectId/$normalized';
+      if (seenPrompts.containsKey(duplicateKey)) {
+        errors.add(
+          '$label ($id) duplicates the prompt of question '
+          '${seenPrompts[duplicateKey]} in $subjectId.',
+        );
       } else {
-        seenPrompts[normalized] = id.isEmpty ? label : id;
+        seenPrompts[duplicateKey] = id.isEmpty ? label : id;
       }
     }
   }
@@ -165,8 +177,9 @@ void main(List<String> arguments) {
   stdout.writeln('Pack: $packPath');
   stdout.writeln('Questions: ${decoded.length}');
   for (final subject in subjectsByTopic.keys) {
-    final total =
-        topicCounts.entries.where((e) => e.key.startsWith('$subject/')).length;
+    final total = topicCounts.entries
+        .where((e) => e.key.startsWith('$subject/'))
+        .length;
     final covered = topicCounts.entries
         .where((e) => e.key.startsWith('$subject/') && e.value > 0)
         .length;
@@ -174,7 +187,22 @@ void main(List<String> arguments) {
         .where((e) => e.key.startsWith('$subject/'))
         .fold<int>(0, (sum, e) => sum + e.value);
     stdout.writeln(
-        '$subject: $questions questions, $covered/$total topics covered');
+      '$subject: $questions questions, $covered/$total topics covered',
+    );
+  }
+  final legacyCount = legacyClassificationCounts.values.fold<int>(
+    0,
+    (sum, count) => sum + count,
+  );
+  if (legacyCount > 0) {
+    stdout.writeln(
+      'Warning: $legacyCount questions use legacy/import classifications '
+      'and are excluded from syllabus topic coverage.',
+    );
+    for (final subject in subjectsByTopic.keys) {
+      final count = legacyClassificationCounts[subject] ?? 0;
+      if (count > 0) stdout.writeln('$subject: $count unclassified questions');
+    }
   }
 
   if (errors.isNotEmpty) {
@@ -186,4 +214,11 @@ void main(List<String> arguments) {
     exit(1);
   }
   stdout.writeln('Pack lint passed.');
+}
+
+bool _isKnownLegacyClassification(String topic) {
+  final normalized = topic.trim().toLowerCase();
+  return normalized == 'syllabus practice' ||
+      normalized == 'unspecified year' ||
+      RegExp(r'^jamb (?:19|20)\d{2}$').hasMatch(normalized);
 }

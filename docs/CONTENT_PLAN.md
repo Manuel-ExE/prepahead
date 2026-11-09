@@ -14,10 +14,12 @@ Two workstreams:
    been practised.
 
 > **Update (Nov 2026):** Milestones 4.1, 4.2, 4.4 and 4.6 are complete and merged.
-> 4.3 shipped as a first batch of 32 authored questions (44 total with the demo
-> pack) rather than 100; scaling to M1 (4.5) needs human authoring capacity.
-> Since this plan was written, additional features landed outside the original
-> scope — see "Scope changes" below.
+> The currently bundled file contains 5,664 user-imported questions, but their
+> provenance is not independently verified and their labels are mostly historical
+> exam years or generic placeholders—not syllabus topics. They do not count toward
+> the reviewed authoring targets or syllabus coverage until they receive human
+> source/licence review and topic mapping. The linter reports them separately from
+> actual topic coverage. See "Scope changes" below for later app features.
 
 ---
 
@@ -63,10 +65,11 @@ validator enforces the fields; the pipeline must enforce the meaning:
 | M2 | 500 | + Biology, Economics, Government, Literature | Post-UTME-friendly breadth |
 | M3 | 1,000+ | Full JAMB subject list | Depth: 20+ per topic |
 
-M1 is the near-term target: with 200+ real questions the mock exam and weak-topic
-engine become genuinely useful. **Current pack: 44 questions (12 demo + 32 authored
-across the four core subjects).** 4.5 is now the main content workstream and is
-bottlenecked on authoring capacity, not tooling.
+M1 is the near-term target: with 200+ reviewed, syllabus-mapped questions the mock
+exam and weak-topic engine become genuinely useful. The 5,664 imported records in
+the current bundle are not yet a substitute: their current labels do not provide
+the topic-level coverage these features require. 4.5 remains the main content
+workstream and is bottlenecked on human review and authoring capacity, not tooling.
 
 ---
 

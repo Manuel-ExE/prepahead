@@ -66,6 +66,7 @@ class AnalyticsSummary {
     required this.dailyAttempted,
     required this.weeklyAccuracy,
     required this.monthlyAccuracy,
+    this.weeklyTrend = const [],
   });
 
   final int totalAttempted;
@@ -84,6 +85,10 @@ class AnalyticsSummary {
   final double weeklyAccuracy;
   final double monthlyAccuracy;
 
+  /// Accuracy per week for the last 8 weeks (oldest first). Empty weeks are
+  /// skipped so the chart reflects real activity only.
+  final List<WeeklyAccuracy> weeklyTrend;
+
   double get overallAccuracy =>
       totalAttempted == 0 ? 0 : correct * 100 / totalAttempted;
 
@@ -94,6 +99,37 @@ class AnalyticsSummary {
   }
 
   int get totalStudyMinutes => totalStudySeconds ~/ 60;
+}
+
+/// Accuracy for one ISO week, computed from real answers only.
+class WeeklyAccuracy {
+  const WeeklyAccuracy({
+    required this.weekStart,
+    required this.attempted,
+    required this.accuracy,
+  });
+
+  final DateTime weekStart;
+  final int attempted;
+  final double accuracy;
+
+  String get label {
+    const months = [
+      'Jan',
+      'Feb',
+      'Mar',
+      'Apr',
+      'May',
+      'Jun',
+      'Jul',
+      'Aug',
+      'Sep',
+      'Oct',
+      'Nov',
+      'Dec',
+    ];
+    return '${weekStart.day} ${months[weekStart.month - 1]}';
+  }
 }
 
 class SubjectPerformance {

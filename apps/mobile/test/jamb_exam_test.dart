@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:prepahead_mobile/data/database.dart';
 import 'package:prepahead_mobile/data/study_repository.dart';
+import 'package:prepahead_mobile/features/mock_setup_screen.dart';
 import 'package:prepahead_mobile/screens/mock_exam_screen.dart';
 import 'package:prepahead_mobile/models/study_models.dart';
 
@@ -31,6 +32,31 @@ Future<StudyRepository> _repositoryWithQuestions() async {
 }
 
 void main() {
+  testWidgets('mock setup persists the selected timed exam mode and duration', (
+    tester,
+  ) async {
+    final repository = await _repositoryWithQuestions();
+    addTearDown(repository.database.close);
+
+    await tester.pumpWidget(
+      MaterialApp(home: MockSetupScreen(repository: repository)),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Start exam'));
+    for (var attempt = 0; attempt < 20; attempt++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+
+    final session = await repository.findActiveSession();
+    expect(session, isNotNull);
+    expect(session!.mode, SessionMode.timedMock);
+    expect(
+      session.deadlineAt!.difference(session.startedAt),
+      const Duration(minutes: 20),
+    );
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
   test('full JAMB quotas draw grouped questions per subject', () async {
     final repository = await _repositoryWithQuestions();
     final session = await repository.startSession(

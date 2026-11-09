@@ -191,7 +191,7 @@ void main() {
   });
 
   testWidgets(
-    'startup renders promptly and onboarding avoids setState errors',
+    'startup renders first-launch onboarding promptly and keeps it interactive',
     (tester) async {
       final now = DateTime.now();
       final repository = _FakeStudyRepository(
@@ -212,13 +212,13 @@ void main() {
       );
 
       expect(find.text('Getting your study space ready'), findsOneWidget);
+      await _pumpUntil(tester, find.text('Which department do you belong to'));
       startup.complete();
-      await _pumpUntil(tester, find.text('Start learning'));
-      await tester.tap(find.text('Start learning'));
-      await _pumpUntil(
-        tester,
-        find.text("Welcome! Let's personalise your learning."),
-      );
+      await tester.pumpAndSettle();
+      expect(find.text('Which department do you belong to'), findsOneWidget);
+      await tester.tap(find.text('Science'));
+      await tester.tap(find.text('Continue'));
+      await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
       await tester.pumpWidget(const SizedBox.shrink());
     },
@@ -444,9 +444,12 @@ void main() {
       mode: SessionMode.practice,
       answers: const {'strong-topic': 'B', 'focus-topic': 'D'},
     );
+    final repository = _FakeStudyRepository(session);
 
     await tester.pumpWidget(
-      MaterialApp(home: PracticeResultsScreen(session: session)),
+      MaterialApp(
+        home: PracticeResultsScreen(repository: repository, session: session),
+      ),
     );
     await _pumpUntil(tester, find.text('Strengths & areas to revisit'));
 

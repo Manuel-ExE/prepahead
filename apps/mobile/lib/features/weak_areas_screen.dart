@@ -98,9 +98,7 @@ class _WeakAreasScreenState extends State<WeakAreasScreen> {
               all.where((s) => s.strength.isPriority).toList()
                 ..sort((a, b) => a.accuracy.compareTo(b.accuracy));
           final developing =
-              all
-                  .where((s) => s.strength == TopicStrength.developing)
-                  .toList()
+              all.where((s) => s.strength == TopicStrength.developing).toList()
                 ..sort((a, b) => a.accuracy.compareTo(b.accuracy));
           final strong =
               all
@@ -143,6 +141,38 @@ class _WeakAreasScreenState extends State<WeakAreasScreen> {
                   'the JAMB syllabus hierarchy. Minimum 5 attempts before '
                   'a topic is ranked.',
                   style: TextStyle(color: AppPalette.mutedInk, fontSize: 13),
+                ),
+                const SizedBox(height: 10),
+                const Card(
+                  color: AppPalette.blueTint,
+                  child: Padding(
+                    padding: EdgeInsets.all(14),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Revision materials',
+                          style: TextStyle(
+                            fontWeight: FontWeight.w800,
+                            fontSize: 14,
+                          ),
+                        ),
+                        SizedBox(height: 6),
+                        Text(
+                          'For each weak topic, review the official JAMB IBASS '
+                          'e-syllabus objectives and the JAMB recommended '
+                          'materials list (ibass.jamb.gov.ng/materials) before '
+                          're-practising. Only materials verified against the '
+                          'official JAMB list are recommended.',
+                          style: TextStyle(
+                            fontSize: 12,
+                            height: 1.4,
+                            color: AppPalette.mutedInk,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
                 ),
                 const SizedBox(height: 16),
                 if (priority.isNotEmpty) ...[
@@ -189,7 +219,7 @@ class _WeakAreasScreenState extends State<WeakAreasScreen> {
                   const SizedBox(height: 18),
                 ],
                 if (developing.isNotEmpty) ...[
-                  _SectionHeader(
+                  const _SectionHeader(
                     title: 'Developing',
                     subtitle: '60–74% · keep building consistency',
                     color: AppPalette.asparagus,
@@ -206,7 +236,7 @@ class _WeakAreasScreenState extends State<WeakAreasScreen> {
                   const SizedBox(height: 18),
                 ],
                 if (strong.isNotEmpty) ...[
-                  _SectionHeader(
+                  const _SectionHeader(
                     title: 'Strong & excellent',
                     subtitle: '75% and above',
                     color: AppPalette.oliveInk,
@@ -217,7 +247,7 @@ class _WeakAreasScreenState extends State<WeakAreasScreen> {
                   const SizedBox(height: 18),
                 ],
                 if (insufficient.isNotEmpty) ...[
-                  _SectionHeader(
+                  const _SectionHeader(
                     title: 'Not enough data yet',
                     subtitle:
                         'Fewer than ${TopicStat.minimumAttemptsForClassification} attempts',
