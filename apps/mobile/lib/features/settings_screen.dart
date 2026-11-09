@@ -273,7 +273,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
             title: const Text('Delete account?'),
             content: const Text(
               'This permanently deletes your Firebase account, cloud study data, '
-              'and leaderboard entry. This cannot be undone.',
+              'leaderboard entry, and local study data on this device. You may '
+              'be asked to confirm your identity. This cannot be undone.',
             ),
             actions: [
               TextButton(
@@ -290,6 +291,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
     if (confirmed != true) return;
     setState(() => _accountBusy = true);
     try {
+      final reauthenticated = await _reauthenticateForAccountDeletion(
+        service,
+        user,
+      );
+      if (!reauthenticated) return;
       await service.deleteAccount(widget.repository);
       if (mounted) {
         setState(_reload);
@@ -308,6 +314,84 @@ class _SettingsScreenState extends State<SettingsScreen> {
     } finally {
       if (mounted) setState(() => _accountBusy = false);
     }
+  }
+
+  Future<bool> _reauthenticateForAccountDeletion(
+    FirestoreLeaderboardService service,
+    User user,
+  ) async {
+    if (user.isAnonymous) return true;
+    final providerIds =
+        user.providerData.map((info) => info.providerId).toSet();
+    if (providerIds.contains('google.com')) {
+      await service.reauthenticateWithGoogle();
+      return true;
+    }
+    if (providerIds.contains('password')) {
+      final input = await _showReauthenticationDialog(user.email);
+      if (input == null) return false;
+      await service.reauthenticateWithEmailPassword(
+        email: input.email,
+        password: input.password,
+      );
+    }
+    return true;
+  }
+
+  Future<_EmailAuthInput?> _showReauthenticationDialog(String? currentEmail) {
+    final email = TextEditingController(text: currentEmail ?? '');
+    final password = TextEditingController();
+    return showDialog<_EmailAuthInput>(
+      context: context,
+      builder:
+          (context) => AlertDialog(
+            title: const Text('Confirm your password'),
+            content: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Text(
+                    'Enter your password to verify this account before '
+                    'deletion.',
+                  ),
+                  const SizedBox(height: 12),
+                  TextField(
+                    controller: email,
+                    keyboardType: TextInputType.emailAddress,
+                    decoration: const InputDecoration(labelText: 'Email'),
+                  ),
+                  const SizedBox(height: 10),
+                  TextField(
+                    controller: password,
+                    obscureText: true,
+                    decoration: const InputDecoration(labelText: 'Password'),
+                  ),
+                ],
+              ),
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(context),
+                child: const Text('Cancel'),
+              ),
+              FilledButton(
+                onPressed:
+                    () => Navigator.pop(
+                      context,
+                      _EmailAuthInput(
+                        email: email.text.trim(),
+                        password: password.text,
+                        createAccount: false,
+                      ),
+                    ),
+                child: const Text('Verify and delete'),
+              ),
+            ],
+          ),
+    ).whenComplete(() {
+      email.dispose();
+      password.dispose();
+    });
   }
 
   Future<_EmailAuthInput?> _showEmailDialog() {

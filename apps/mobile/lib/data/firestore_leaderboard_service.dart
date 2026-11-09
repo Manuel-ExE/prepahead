@@ -74,6 +74,34 @@ final class FirestoreLeaderboardService {
     }
   }
 
+  Future<void> reauthenticateWithEmailPassword({
+    required String email,
+    required String password,
+  }) async {
+    final user = _auth.currentUser;
+    if (user == null) throw StateError('No account is signed in.');
+    final credential = EmailAuthProvider.credential(
+      email: email.trim(),
+      password: password,
+    );
+    await user.reauthenticateWithCredential(credential);
+  }
+
+  Future<void> reauthenticateWithGoogle() async {
+    final user = _auth.currentUser;
+    if (user == null) throw StateError('No account is signed in.');
+    final googleAccount = await _googleSignIn.signIn();
+    if (googleAccount == null) {
+      throw StateError('Google reauthentication was cancelled.');
+    }
+    final googleAuthentication = await googleAccount.authentication;
+    final credential = GoogleAuthProvider.credential(
+      accessToken: googleAuthentication.accessToken,
+      idToken: googleAuthentication.idToken,
+    );
+    await user.reauthenticateWithCredential(credential);
+  }
+
   Future<void> deleteAccount(StudyRepository repository) async {
     final user = _auth.currentUser;
     if (user == null) return;
