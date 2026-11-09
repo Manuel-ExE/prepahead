@@ -67,9 +67,85 @@ void main() {
 
     final database = AppDatabase.forTesting(NativeDatabase(file));
 
-    expect(database.schemaVersion, 5);
+    expect(database.schemaVersion, 6);
     final flags = await database.select(database.sessionFlags).get();
     expect(flags, isEmpty);
+
+    await database.close();
+    await directory.delete(recursive: true);
+  });
+
+  test('schema version 5 preserves questions and answers while adding mapping fields', () async {
+    final directory = await Directory.systemTemp.createTemp(
+      'prepahead-canonical-migration-test-',
+    );
+    final file = File('${directory.path}/legacy-canonical.sqlite');
+    final legacyDatabase = sqlite.sqlite3.open(file.path);
+    legacyDatabase.execute('''
+      CREATE TABLE questions (
+        id TEXT NOT NULL PRIMARY KEY,
+        exam TEXT NOT NULL DEFAULT 'JAMB_UTME',
+        subject_id TEXT NOT NULL,
+        topic TEXT NOT NULL,
+        prompt TEXT NOT NULL,
+        options_json TEXT NOT NULL,
+        correct_option_id TEXT NOT NULL,
+        explanation TEXT NOT NULL,
+        source_label TEXT NOT NULL,
+        schema_version INTEGER NOT NULL DEFAULT 1
+      )
+    ''');
+    legacyDatabase.execute('''
+      CREATE TABLE study_sessions (
+        id TEXT NOT NULL PRIMARY KEY,
+        started_at_ms INTEGER NOT NULL,
+        updated_at_ms INTEGER NOT NULL,
+        current_index INTEGER NOT NULL DEFAULT 0,
+        status TEXT NOT NULL DEFAULT 'in_progress',
+        mode TEXT NOT NULL DEFAULT 'practice',
+        deadline_at_ms INTEGER,
+        pomodoro_focus_seconds INTEGER,
+        pomodoro_break_seconds INTEGER,
+        pomodoro_phase TEXT,
+        pomodoro_cycles_completed INTEGER NOT NULL DEFAULT 0
+      )
+    ''');
+    legacyDatabase.execute('''
+      CREATE TABLE session_answers (
+        session_id TEXT NOT NULL,
+        question_id TEXT NOT NULL,
+        selected_option_id TEXT,
+        updated_at_ms INTEGER NOT NULL,
+        PRIMARY KEY (session_id, question_id)
+      )
+    ''');
+    legacyDatabase.execute('''
+      INSERT INTO questions
+        (id, subject_id, topic, prompt, options_json, correct_option_id, explanation, source_label)
+      VALUES ('legacy-q', 'mathematics', 'JAMB 1987', 'Legacy prompt', '[]', 'A', 'Legacy explanation', 'Legacy source')
+    ''');
+    legacyDatabase.execute('''
+      INSERT INTO study_sessions (id, started_at_ms, updated_at_ms)
+      VALUES ('legacy-session', 1000, 2000)
+    ''');
+    legacyDatabase.execute('''
+      INSERT INTO session_answers (session_id, question_id, selected_option_id, updated_at_ms)
+      VALUES ('legacy-session', 'legacy-q', 'A', 2000)
+    ''');
+    legacyDatabase.execute('PRAGMA user_version = 5');
+    legacyDatabase.dispose();
+
+    final database = AppDatabase.forTesting(NativeDatabase(file));
+    final row = await database.select(database.questions).getSingle();
+    expect(row.id, 'legacy-q');
+    expect(row.topic, 'JAMB 1987');
+    expect(row.topicId, isNull);
+    expect(row.mappingStatus, 'legacy');
+    expect(row.mappingConfidence, 0);
+    expect(row.sourceStatus, 'unverified');
+    final answers = await database.select(database.sessionAnswers).get();
+    expect(answers, hasLength(1));
+    expect(answers.single.questionId, 'legacy-q');
 
     await database.close();
     await directory.delete(recursive: true);
