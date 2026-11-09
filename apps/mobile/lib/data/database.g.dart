@@ -2460,6 +2460,290 @@ class SessionFlagsCompanion extends UpdateCompanion<SessionFlag> {
   }
 }
 
+class $QuestionBookmarksTable extends QuestionBookmarks
+    with TableInfo<$QuestionBookmarksTable, QuestionBookmark> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $QuestionBookmarksTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _questionIdMeta = const VerificationMeta(
+    'questionId',
+  );
+  @override
+  late final GeneratedColumn<String> questionId = GeneratedColumn<String>(
+    'question_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _createdAtMsMeta = const VerificationMeta(
+    'createdAtMs',
+  );
+  @override
+  late final GeneratedColumn<int> createdAtMs = GeneratedColumn<int>(
+    'created_at_ms',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _updatedAtMsMeta = const VerificationMeta(
+    'updatedAtMs',
+  );
+  @override
+  late final GeneratedColumn<int> updatedAtMs = GeneratedColumn<int>(
+    'updated_at_ms',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [questionId, createdAtMs, updatedAtMs];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'question_bookmarks';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<QuestionBookmark> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('question_id')) {
+      context.handle(
+        _questionIdMeta,
+        questionId.isAcceptableOrUnknown(data['question_id']!, _questionIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_questionIdMeta);
+    }
+    if (data.containsKey('created_at_ms')) {
+      context.handle(
+        _createdAtMsMeta,
+        createdAtMs.isAcceptableOrUnknown(
+          data['created_at_ms']!,
+          _createdAtMsMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMsMeta);
+    }
+    if (data.containsKey('updated_at_ms')) {
+      context.handle(
+        _updatedAtMsMeta,
+        updatedAtMs.isAcceptableOrUnknown(
+          data['updated_at_ms']!,
+          _updatedAtMsMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMsMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {questionId};
+  @override
+  QuestionBookmark map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return QuestionBookmark(
+      questionId:
+          attachedDatabase.typeMapping.read(
+            DriftSqlType.string,
+            data['${effectivePrefix}question_id'],
+          )!,
+      createdAtMs:
+          attachedDatabase.typeMapping.read(
+            DriftSqlType.int,
+            data['${effectivePrefix}created_at_ms'],
+          )!,
+      updatedAtMs:
+          attachedDatabase.typeMapping.read(
+            DriftSqlType.int,
+            data['${effectivePrefix}updated_at_ms'],
+          )!,
+    );
+  }
+
+  @override
+  $QuestionBookmarksTable createAlias(String alias) {
+    return $QuestionBookmarksTable(attachedDatabase, alias);
+  }
+}
+
+class QuestionBookmark extends DataClass
+    implements Insertable<QuestionBookmark> {
+  /// Logical question reference without a foreign key so pack refreshes can
+  /// retain bookmarks for questions that are temporarily absent.
+  final String questionId;
+  final int createdAtMs;
+  final int updatedAtMs;
+  const QuestionBookmark({
+    required this.questionId,
+    required this.createdAtMs,
+    required this.updatedAtMs,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['question_id'] = Variable<String>(questionId);
+    map['created_at_ms'] = Variable<int>(createdAtMs);
+    map['updated_at_ms'] = Variable<int>(updatedAtMs);
+    return map;
+  }
+
+  QuestionBookmarksCompanion toCompanion(bool nullToAbsent) {
+    return QuestionBookmarksCompanion(
+      questionId: Value(questionId),
+      createdAtMs: Value(createdAtMs),
+      updatedAtMs: Value(updatedAtMs),
+    );
+  }
+
+  factory QuestionBookmark.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return QuestionBookmark(
+      questionId: serializer.fromJson<String>(json['questionId']),
+      createdAtMs: serializer.fromJson<int>(json['createdAtMs']),
+      updatedAtMs: serializer.fromJson<int>(json['updatedAtMs']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'questionId': serializer.toJson<String>(questionId),
+      'createdAtMs': serializer.toJson<int>(createdAtMs),
+      'updatedAtMs': serializer.toJson<int>(updatedAtMs),
+    };
+  }
+
+  QuestionBookmark copyWith({
+    String? questionId,
+    int? createdAtMs,
+    int? updatedAtMs,
+  }) => QuestionBookmark(
+    questionId: questionId ?? this.questionId,
+    createdAtMs: createdAtMs ?? this.createdAtMs,
+    updatedAtMs: updatedAtMs ?? this.updatedAtMs,
+  );
+  QuestionBookmark copyWithCompanion(QuestionBookmarksCompanion data) {
+    return QuestionBookmark(
+      questionId:
+          data.questionId.present ? data.questionId.value : this.questionId,
+      createdAtMs:
+          data.createdAtMs.present ? data.createdAtMs.value : this.createdAtMs,
+      updatedAtMs:
+          data.updatedAtMs.present ? data.updatedAtMs.value : this.updatedAtMs,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('QuestionBookmark(')
+          ..write('questionId: $questionId, ')
+          ..write('createdAtMs: $createdAtMs, ')
+          ..write('updatedAtMs: $updatedAtMs')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(questionId, createdAtMs, updatedAtMs);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is QuestionBookmark &&
+          other.questionId == this.questionId &&
+          other.createdAtMs == this.createdAtMs &&
+          other.updatedAtMs == this.updatedAtMs);
+}
+
+class QuestionBookmarksCompanion extends UpdateCompanion<QuestionBookmark> {
+  final Value<String> questionId;
+  final Value<int> createdAtMs;
+  final Value<int> updatedAtMs;
+  final Value<int> rowid;
+  const QuestionBookmarksCompanion({
+    this.questionId = const Value.absent(),
+    this.createdAtMs = const Value.absent(),
+    this.updatedAtMs = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  QuestionBookmarksCompanion.insert({
+    required String questionId,
+    required int createdAtMs,
+    required int updatedAtMs,
+    this.rowid = const Value.absent(),
+  }) : questionId = Value(questionId),
+       createdAtMs = Value(createdAtMs),
+       updatedAtMs = Value(updatedAtMs);
+  static Insertable<QuestionBookmark> custom({
+    Expression<String>? questionId,
+    Expression<int>? createdAtMs,
+    Expression<int>? updatedAtMs,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (questionId != null) 'question_id': questionId,
+      if (createdAtMs != null) 'created_at_ms': createdAtMs,
+      if (updatedAtMs != null) 'updated_at_ms': updatedAtMs,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  QuestionBookmarksCompanion copyWith({
+    Value<String>? questionId,
+    Value<int>? createdAtMs,
+    Value<int>? updatedAtMs,
+    Value<int>? rowid,
+  }) {
+    return QuestionBookmarksCompanion(
+      questionId: questionId ?? this.questionId,
+      createdAtMs: createdAtMs ?? this.createdAtMs,
+      updatedAtMs: updatedAtMs ?? this.updatedAtMs,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (questionId.present) {
+      map['question_id'] = Variable<String>(questionId.value);
+    }
+    if (createdAtMs.present) {
+      map['created_at_ms'] = Variable<int>(createdAtMs.value);
+    }
+    if (updatedAtMs.present) {
+      map['updated_at_ms'] = Variable<int>(updatedAtMs.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('QuestionBookmarksCompanion(')
+          ..write('questionId: $questionId, ')
+          ..write('createdAtMs: $createdAtMs, ')
+          ..write('updatedAtMs: $updatedAtMs, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 class $AppSettingsTable extends AppSettings
     with TableInfo<$AppSettingsTable, AppSetting> {
   @override
@@ -2680,6 +2964,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   );
   late final $SessionAnswersTable sessionAnswers = $SessionAnswersTable(this);
   late final $SessionFlagsTable sessionFlags = $SessionFlagsTable(this);
+  late final $QuestionBookmarksTable questionBookmarks =
+      $QuestionBookmarksTable(this);
   late final $AppSettingsTable appSettings = $AppSettingsTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
@@ -2691,6 +2977,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     sessionQuestions,
     sessionAnswers,
     sessionFlags,
+    questionBookmarks,
     appSettings,
   ];
 }
@@ -3982,6 +4269,200 @@ typedef $$SessionFlagsTableProcessedTableManager =
       SessionFlag,
       PrefetchHooks Function()
     >;
+typedef $$QuestionBookmarksTableCreateCompanionBuilder =
+    QuestionBookmarksCompanion Function({
+      required String questionId,
+      required int createdAtMs,
+      required int updatedAtMs,
+      Value<int> rowid,
+    });
+typedef $$QuestionBookmarksTableUpdateCompanionBuilder =
+    QuestionBookmarksCompanion Function({
+      Value<String> questionId,
+      Value<int> createdAtMs,
+      Value<int> updatedAtMs,
+      Value<int> rowid,
+    });
+
+class $$QuestionBookmarksTableFilterComposer
+    extends Composer<_$AppDatabase, $QuestionBookmarksTable> {
+  $$QuestionBookmarksTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get questionId => $composableBuilder(
+    column: $table.questionId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get createdAtMs => $composableBuilder(
+    column: $table.createdAtMs,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get updatedAtMs => $composableBuilder(
+    column: $table.updatedAtMs,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$QuestionBookmarksTableOrderingComposer
+    extends Composer<_$AppDatabase, $QuestionBookmarksTable> {
+  $$QuestionBookmarksTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get questionId => $composableBuilder(
+    column: $table.questionId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get createdAtMs => $composableBuilder(
+    column: $table.createdAtMs,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get updatedAtMs => $composableBuilder(
+    column: $table.updatedAtMs,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$QuestionBookmarksTableAnnotationComposer
+    extends Composer<_$AppDatabase, $QuestionBookmarksTable> {
+  $$QuestionBookmarksTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get questionId => $composableBuilder(
+    column: $table.questionId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get createdAtMs => $composableBuilder(
+    column: $table.createdAtMs,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get updatedAtMs => $composableBuilder(
+    column: $table.updatedAtMs,
+    builder: (column) => column,
+  );
+}
+
+class $$QuestionBookmarksTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $QuestionBookmarksTable,
+          QuestionBookmark,
+          $$QuestionBookmarksTableFilterComposer,
+          $$QuestionBookmarksTableOrderingComposer,
+          $$QuestionBookmarksTableAnnotationComposer,
+          $$QuestionBookmarksTableCreateCompanionBuilder,
+          $$QuestionBookmarksTableUpdateCompanionBuilder,
+          (
+            QuestionBookmark,
+            BaseReferences<
+              _$AppDatabase,
+              $QuestionBookmarksTable,
+              QuestionBookmark
+            >,
+          ),
+          QuestionBookmark,
+          PrefetchHooks Function()
+        > {
+  $$QuestionBookmarksTableTableManager(
+    _$AppDatabase db,
+    $QuestionBookmarksTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer:
+              () => $$QuestionBookmarksTableFilterComposer(
+                $db: db,
+                $table: table,
+              ),
+          createOrderingComposer:
+              () => $$QuestionBookmarksTableOrderingComposer(
+                $db: db,
+                $table: table,
+              ),
+          createComputedFieldComposer:
+              () => $$QuestionBookmarksTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<String> questionId = const Value.absent(),
+                Value<int> createdAtMs = const Value.absent(),
+                Value<int> updatedAtMs = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => QuestionBookmarksCompanion(
+                questionId: questionId,
+                createdAtMs: createdAtMs,
+                updatedAtMs: updatedAtMs,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String questionId,
+                required int createdAtMs,
+                required int updatedAtMs,
+                Value<int> rowid = const Value.absent(),
+              }) => QuestionBookmarksCompanion.insert(
+                questionId: questionId,
+                createdAtMs: createdAtMs,
+                updatedAtMs: updatedAtMs,
+                rowid: rowid,
+              ),
+          withReferenceMapper:
+              (p0) =>
+                  p0
+                      .map(
+                        (e) => (
+                          e.readTable(table),
+                          BaseReferences(db, table, e),
+                        ),
+                      )
+                      .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$QuestionBookmarksTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $QuestionBookmarksTable,
+      QuestionBookmark,
+      $$QuestionBookmarksTableFilterComposer,
+      $$QuestionBookmarksTableOrderingComposer,
+      $$QuestionBookmarksTableAnnotationComposer,
+      $$QuestionBookmarksTableCreateCompanionBuilder,
+      $$QuestionBookmarksTableUpdateCompanionBuilder,
+      (
+        QuestionBookmark,
+        BaseReferences<
+          _$AppDatabase,
+          $QuestionBookmarksTable,
+          QuestionBookmark
+        >,
+      ),
+      QuestionBookmark,
+      PrefetchHooks Function()
+    >;
 typedef $$AppSettingsTableCreateCompanionBuilder =
     AppSettingsCompanion Function({
       required String key,
@@ -4143,6 +4624,8 @@ class $AppDatabaseManager {
       $$SessionAnswersTableTableManager(_db, _db.sessionAnswers);
   $$SessionFlagsTableTableManager get sessionFlags =>
       $$SessionFlagsTableTableManager(_db, _db.sessionFlags);
+  $$QuestionBookmarksTableTableManager get questionBookmarks =>
+      $$QuestionBookmarksTableTableManager(_db, _db.questionBookmarks);
   $$AppSettingsTableTableManager get appSettings =>
       $$AppSettingsTableTableManager(_db, _db.appSettings);
 }

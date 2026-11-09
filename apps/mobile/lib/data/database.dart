@@ -76,6 +76,17 @@ class SessionFlags extends Table {
   Set<Column<Object>> get primaryKey => {sessionId, questionId};
 }
 
+class QuestionBookmarks extends Table {
+  /// Logical question reference without a foreign key so pack refreshes can
+  /// retain bookmarks for questions that are temporarily absent.
+  TextColumn get questionId => text()();
+  IntColumn get createdAtMs => integer()();
+  IntColumn get updatedAtMs => integer()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {questionId};
+}
+
 class AppSettings extends Table {
   TextColumn get key => text()();
   TextColumn get value => text()();
@@ -91,6 +102,7 @@ class AppSettings extends Table {
     SessionQuestions,
     SessionAnswers,
     SessionFlags,
+    QuestionBookmarks,
     AppSettings,
   ],
 )
@@ -111,7 +123,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting(super.executor);
 
   @override
-  int get schemaVersion => 6;
+  int get schemaVersion => 7;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -161,6 +173,9 @@ class AppDatabase extends _$AppDatabase {
           "INSERT OR REPLACE INTO app_settings (key, value) "
           "VALUES ('canonical_question_metadata_version', 'pending')",
         );
+      }
+      if (from < 7) {
+        await m.createTable(questionBookmarks);
       }
     },
   );

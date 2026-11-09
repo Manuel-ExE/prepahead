@@ -22,11 +22,13 @@ class StudyRepository {
   Future<void> syncBundledQuestions(List<StudyQuestion> samples) async {
     await database.transaction(() async {
       for (final question in samples) {
-        final existing = await (database.select(database.questions)
-              ..where((row) => row.id.equals(question.id)))
-            .getSingleOrNull();
+        final existing =
+            await (database.select(database.questions)
+              ..where((row) => row.id.equals(question.id))).getSingleOrNull();
         if (existing == null) {
-          await database.into(database.questions).insert(
+          await database
+              .into(database.questions)
+              .insert(
                 QuestionsCompanion.insert(
                   id: question.id,
                   exam: const Value('JAMB_UTME'),
@@ -52,12 +54,9 @@ class StudyRepository {
         if (existing.mappingStatus == 'verified') {
           if (_questionContentChanged(existing, question)) {
             await (database.update(database.questions)
-                  ..where((row) => row.id.equals(question.id)))
-                .write(
-                  const QuestionsCompanion(
-                    mappingStatus: Value('needs_review'),
-                  ),
-                );
+              ..where((row) => row.id.equals(question.id))).write(
+              const QuestionsCompanion(mappingStatus: Value('needs_review')),
+            );
             await _saveMappingReviewMetadata(
               question,
               status: 'needs_review',
@@ -68,15 +67,14 @@ class StudyRepository {
           continue;
         }
         await (database.update(database.questions)
-              ..where((row) => row.id.equals(question.id)))
-            .write(
-              QuestionsCompanion(
-                topicId: Value(question.topicId),
-                mappingStatus: Value(question.mappingStatus),
-                mappingConfidence: Value(question.mappingConfidence),
-                sourceStatus: Value(question.sourceStatus),
-              ),
-            );
+          ..where((row) => row.id.equals(question.id))).write(
+          QuestionsCompanion(
+            topicId: Value(question.topicId),
+            mappingStatus: Value(question.mappingStatus),
+            mappingConfidence: Value(question.mappingConfidence),
+            sourceStatus: Value(question.sourceStatus),
+          ),
+        );
         await _saveMappingReviewMetadata(question);
       }
     });
@@ -99,9 +97,10 @@ class StudyRepository {
       'question_mapping_review:$questionId';
 
   Future<String?> _storedReviewer(String questionId, String field) async {
-    final row = await (database.select(database.appSettings)
-          ..where((setting) => setting.key.equals(_mappingReviewKey(questionId))))
-        .getSingleOrNull();
+    final row =
+        await (database.select(database.appSettings)..where(
+          (setting) => setting.key.equals(_mappingReviewKey(questionId)),
+        )).getSingleOrNull();
     if (row == null) return null;
     try {
       final decoded = jsonDecode(row.value);
@@ -117,7 +116,9 @@ class StudyRepository {
     String? reviewedBy,
     String? reviewedAt,
   }) async {
-    await database.into(database.appSettings).insertOnConflictUpdate(
+    await database
+        .into(database.appSettings)
+        .insertOnConflictUpdate(
           AppSettingsCompanion.insert(
             key: _mappingReviewKey(question.id),
             value: jsonEncode({
@@ -334,6 +335,71 @@ class StudyRepository {
     return row.read(countExp) ?? 0;
   }
 
+  Future<bool> isQuestionBookmarked(String questionId) async {
+    final row =
+        await (database.select(database.questionBookmarks)..where(
+          (bookmark) => bookmark.questionId.equals(questionId),
+        )).getSingleOrNull();
+    return row != null;
+  }
+
+  Future<List<StudyQuestion>> loadBookmarkedQuestions() async {
+    final bookmarks =
+        await (database.select(database.questionBookmarks)..orderBy([
+          (bookmark) => OrderingTerm.desc(bookmark.updatedAtMs),
+        ])).get();
+    if (bookmarks.isEmpty) return const <StudyQuestion>[];
+    final questions =
+        await (database.select(database.questions)..where(
+          (question) => question.id.isIn(
+            bookmarks.map((bookmark) => bookmark.questionId),
+          ),
+        )).get();
+    final byId = {for (final question in questions) question.id: question};
+    return [
+      for (final bookmark in bookmarks)
+        if (byId[bookmark.questionId] case final question?)
+          StudyQuestion.fromRow(question),
+    ];
+  }
+
+  Future<void> bookmarkQuestion(String questionId, {int? nowMs}) async {
+    final question =
+        await (database.select(database.questions)
+          ..where((row) => row.id.equals(questionId))).getSingleOrNull();
+    if (question == null) throw StateError('Question was not found.');
+    final now = nowMs ?? DateTime.now().millisecondsSinceEpoch;
+    final existing =
+        await (database.select(database.questionBookmarks)..where(
+          (bookmark) => bookmark.questionId.equals(questionId),
+        )).getSingleOrNull();
+    await database
+        .into(database.questionBookmarks)
+        .insertOnConflictUpdate(
+          QuestionBookmarksCompanion.insert(
+            questionId: questionId,
+            createdAtMs: existing?.createdAtMs ?? now,
+            updatedAtMs: now,
+          ),
+        );
+    await _markCloudDataChanged();
+  }
+
+  Future<List<String>> loadBookmarkedQuestionIds() async {
+    final rows =
+        await (database.select(database.questionBookmarks)..orderBy([
+          (bookmark) => OrderingTerm.desc(bookmark.updatedAtMs),
+        ])).get();
+    return [for (final row in rows) row.questionId];
+  }
+
+  Future<void> unbookmarkQuestion(String questionId) async {
+    final deleted =
+        await (database.delete(database.questionBookmarks)
+          ..where((bookmark) => bookmark.questionId.equals(questionId))).go();
+    if (deleted > 0) await _markCloudDataChanged();
+  }
+
   Future<bool> hasCompletedWelcome() async {
     final setting =
         await (database.select(database.appSettings)..where(
@@ -494,6 +560,7 @@ class StudyRepository {
       await database.delete(database.sessionAnswers).go();
       await database.delete(database.sessionQuestions).go();
       await database.delete(database.studySessions).go();
+      await database.delete(database.questionBookmarks).go();
       final settings = await database.select(database.appSettings).get();
       for (final setting in settings) {
         if (_isLocalOnlyCloudSetting(setting.key)) continue;
@@ -852,6 +919,7 @@ class StudyRepository {
 
   Future<Map<String, dynamic>> exportCloudData() async {
     final settings = await database.select(database.appSettings).get();
+    final bookmarks = await database.select(database.questionBookmarks).get();
     final sessions = await database.select(database.studySessions).get();
     final sessionData = <Map<String, dynamic>>[];
     for (final session in sessions) {
@@ -896,6 +964,14 @@ class StudyRepository {
           if (!_isLocalOnlyCloudSetting(setting.key))
             setting.key: setting.value,
       },
+      'bookmarks': [
+        for (final bookmark in bookmarks)
+          {
+            'questionId': bookmark.questionId,
+            'createdAtMs': bookmark.createdAtMs,
+            'updatedAtMs': bookmark.updatedAtMs,
+          },
+      ],
       'sessions': sessionData,
     };
   }
@@ -947,6 +1023,27 @@ class StudyRepository {
                 value: entry.value as String,
               ),
             );
+      }
+      final bookmarks = data['bookmarks'];
+      // Pre-v7 snapshots omit this field. Missing data is not a delete signal.
+      final shouldApplyBookmarks =
+          bookmarks is List && (preferRemoteRecords || !preferLocalRecords);
+      if (shouldApplyBookmarks) {
+        await database.delete(database.questionBookmarks).go();
+        for (final rawBookmark in bookmarks) {
+          if (rawBookmark is! Map || rawBookmark['questionId'] is! String) {
+            continue;
+          }
+          await database
+              .into(database.questionBookmarks)
+              .insert(
+                QuestionBookmarksCompanion.insert(
+                  questionId: rawBookmark['questionId'] as String,
+                  createdAtMs: _cloudInt(rawBookmark['createdAtMs']),
+                  updatedAtMs: _cloudInt(rawBookmark['updatedAtMs']),
+                ),
+              );
+        }
       }
       for (final rawSession in sessions) {
         if (rawSession is! Map) continue;
