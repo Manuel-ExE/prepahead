@@ -16,6 +16,9 @@ class StudyQuestion {
     this.mappingStatus = 'legacy',
     this.mappingConfidence = 0,
     this.sourceStatus = 'unverified',
+    this.mappingReviewStatus = 'pending',
+    this.mappingReviewedBy,
+    this.mappingReviewedAt,
   });
 
   final String id;
@@ -30,6 +33,9 @@ class StudyQuestion {
   final String mappingStatus;
   final double mappingConfidence;
   final String sourceStatus;
+  final String mappingReviewStatus;
+  final String? mappingReviewedBy;
+  final String? mappingReviewedAt;
 
   bool get isCanonicalTopicMapped =>
       topicId != null &&
@@ -59,6 +65,13 @@ class StudyQuestion {
       mappingStatus: (json['mappingStatus'] as String?) ?? 'legacy',
       mappingConfidence: (json['mappingConfidence'] as num?)?.toDouble() ?? 0,
       sourceStatus: (json['sourceStatus'] as String?) ?? 'unverified',
+      mappingReviewStatus:
+          (json['mappingReviewStatus'] as String?) ??
+          ((json['mappingStatus'] as String?) == 'verified'
+              ? 'approved'
+              : 'pending'),
+      mappingReviewedBy: (json['mappingReviewedBy'] as String?)?.trim(),
+      mappingReviewedAt: (json['mappingReviewedAt'] as String?)?.trim(),
     );
   }
 

@@ -70,4 +70,58 @@ void main() {
       }
     },
   );
+
+  test('legacy labels and missing IDs never enter canonical mastery', () async {
+    final database = AppDatabase.forTesting(NativeDatabase.memory());
+    try {
+      final repository = StudyRepository(database);
+      await repository.syncBundledQuestions([
+        canonicalQuestion('verified-math', 'verified'),
+        StudyQuestion(
+          id: 'legacy-no-id',
+          subjectId: 'mathematics',
+          topic: 'Algebra',
+          topicId: null,
+          mappingStatus: 'legacy',
+          prompt: 'Legacy',
+          options: canonicalQuestion('template', 'legacy').options,
+          correctOptionId: 'A',
+          explanation: 'Because.',
+          sourceLabel: 'Test source',
+        ),
+        StudyQuestion(
+          id: 'verified-physics',
+          subjectId: 'physics',
+          topic: 'Legacy topic label',
+          topicId: 'algebra',
+          mappingStatus: 'verified',
+          mappingConfidence: 1,
+          prompt: 'Physics',
+          options: canonicalQuestion('template-physics', 'legacy').options,
+          correctOptionId: 'A',
+          explanation: 'Because.',
+          sourceLabel: 'Test source',
+        ),
+      ]);
+      final session = await repository.startSession(questionLimit: 3);
+      for (final question in session.questions) {
+        await repository.saveAnswer(
+          sessionId: session.id,
+          questionId: question.id,
+          optionId: 'A',
+        );
+      }
+      await repository.completeSession(session.id);
+
+      final stats = await repository.topicPerformance();
+      expect(stats, hasLength(2));
+      expect(stats.map((stat) => stat.subjectId).toSet(), {
+        'mathematics',
+        'physics',
+      });
+      expect(stats.map((stat) => stat.topic).toSet(), {'algebra'});
+    } finally {
+      await database.close();
+    }
+  });
 }

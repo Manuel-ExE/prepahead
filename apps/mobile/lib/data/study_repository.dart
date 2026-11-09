@@ -16,48 +16,110 @@ class StudyRepository {
   final Uuid _uuid = const Uuid();
 
   /// Adds newly bundled IDs without rewriting question content used by attempts.
-  /// Canonical mapping metadata is safe to refresh in place because it does not
-  /// change question IDs or any saved session/answer rows.
+  /// Verified mappings are human decisions and remain authoritative across
+  /// pack refreshes. Changed verified content is marked for review instead of
+  /// silently downgrading the decision.
   Future<void> syncBundledQuestions(List<StudyQuestion> samples) async {
     await database.transaction(() async {
-      await database.batch((batch) {
-        batch.insertAll(
-          database.questions,
-          samples.map(
-            (question) => QuestionsCompanion.insert(
-              id: question.id,
-              exam: const Value('JAMB_UTME'),
-              subjectId: question.subjectId,
-              topic: question.topic,
-              topicId: Value(question.topicId),
-              mappingStatus: Value(question.mappingStatus),
-              mappingConfidence: Value(question.mappingConfidence),
-              sourceStatus: Value(question.sourceStatus),
-              prompt: question.prompt,
-              optionsJson: jsonEncode(
-                question.options.map((option) => option.toJson()).toList(),
-              ),
-              correctOptionId: question.correctOptionId,
-              explanation: question.explanation,
-              sourceLabel: question.sourceLabel,
-              schemaVersion: const Value(1),
-            ),
-          ),
-          mode: InsertMode.insertOrIgnore,
-        );
-      });
       for (final question in samples) {
+        final existing = await (database.select(database.questions)
+              ..where((row) => row.id.equals(question.id)))
+            .getSingleOrNull();
+        if (existing == null) {
+          await database.into(database.questions).insert(
+                QuestionsCompanion.insert(
+                  id: question.id,
+                  exam: const Value('JAMB_UTME'),
+                  subjectId: question.subjectId,
+                  topic: question.topic,
+                  topicId: Value(question.topicId),
+                  mappingStatus: Value(question.mappingStatus),
+                  mappingConfidence: Value(question.mappingConfidence),
+                  sourceStatus: Value(question.sourceStatus),
+                  prompt: question.prompt,
+                  optionsJson: jsonEncode(
+                    question.options.map((option) => option.toJson()).toList(),
+                  ),
+                  correctOptionId: question.correctOptionId,
+                  explanation: question.explanation,
+                  sourceLabel: question.sourceLabel,
+                  schemaVersion: const Value(1),
+                ),
+              );
+          await _saveMappingReviewMetadata(question);
+          continue;
+        }
+        if (existing.mappingStatus == 'verified') {
+          if (_questionContentChanged(existing, question)) {
+            await _saveMappingReviewMetadata(
+              question,
+              status: 'needs_review',
+              reviewedBy: await _storedReviewer(question.id, 'reviewedBy'),
+              reviewedAt: await _storedReviewer(question.id, 'reviewedAt'),
+            );
+          }
+          continue;
+        }
         await (database.update(database.questions)
-          ..where((row) => row.id.equals(question.id))).write(
-          QuestionsCompanion(
-            topicId: Value(question.topicId),
-            mappingStatus: Value(question.mappingStatus),
-            mappingConfidence: Value(question.mappingConfidence),
-            sourceStatus: Value(question.sourceStatus),
-          ),
-        );
+              ..where((row) => row.id.equals(question.id)))
+            .write(
+              QuestionsCompanion(
+                topicId: Value(question.topicId),
+                mappingStatus: Value(question.mappingStatus),
+                mappingConfidence: Value(question.mappingConfidence),
+                sourceStatus: Value(question.sourceStatus),
+              ),
+            );
+        await _saveMappingReviewMetadata(question);
       }
     });
+  }
+
+  bool _questionContentChanged(Question existing, StudyQuestion incoming) {
+    final options = jsonEncode(
+      incoming.options.map((option) => option.toJson()).toList(),
+    );
+    return existing.subjectId != incoming.subjectId ||
+        existing.topic != incoming.topic ||
+        existing.prompt != incoming.prompt ||
+        existing.optionsJson != options ||
+        existing.correctOptionId != incoming.correctOptionId ||
+        existing.explanation != incoming.explanation ||
+        existing.sourceLabel != incoming.sourceLabel;
+  }
+
+  String _mappingReviewKey(String questionId) =>
+      'question_mapping_review:$questionId';
+
+  Future<String?> _storedReviewer(String questionId, String field) async {
+    final row = await (database.select(database.appSettings)
+          ..where((setting) => setting.key.equals(_mappingReviewKey(questionId))))
+        .getSingleOrNull();
+    if (row == null) return null;
+    try {
+      final decoded = jsonDecode(row.value);
+      return decoded is Map<String, dynamic> ? decoded[field] as String? : null;
+    } on FormatException {
+      return null;
+    }
+  }
+
+  Future<void> _saveMappingReviewMetadata(
+    StudyQuestion question, {
+    String? status,
+    String? reviewedBy,
+    String? reviewedAt,
+  }) async {
+    await database.into(database.appSettings).insertOnConflictUpdate(
+          AppSettingsCompanion.insert(
+            key: _mappingReviewKey(question.id),
+            value: jsonEncode({
+              'status': status ?? question.mappingReviewStatus,
+              'reviewedBy': reviewedBy ?? question.mappingReviewedBy,
+              'reviewedAt': reviewedAt ?? question.mappingReviewedAt,
+            }),
+          ),
+        );
   }
 
   /// Imports bundled questions only when the asset pack changes or local rows

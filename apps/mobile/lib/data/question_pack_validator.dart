@@ -93,6 +93,13 @@ List<StudyQuestion> parseQuestionPack(String source) {
             (schemaVersion == 1 ? 'legacy' : 'unmapped'),
         mappingConfidence: (raw['mappingConfidence'] as num?)?.toDouble() ?? 0,
         sourceStatus: (raw['sourceStatus'] as String?) ?? 'unverified',
+        mappingReviewStatus:
+            (raw['mappingReviewStatus'] as String?) ??
+            ((raw['mappingStatus'] as String?) == 'verified'
+                ? 'approved'
+                : 'pending'),
+        mappingReviewedBy: (raw['mappingReviewedBy'] as String?)?.trim(),
+        mappingReviewedAt: (raw['mappingReviewedAt'] as String?)?.trim(),
       ),
     );
   }
