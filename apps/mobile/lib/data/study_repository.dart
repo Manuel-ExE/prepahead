@@ -1729,4 +1729,66 @@ class StudyRepository {
     });
     await _markCloudDataChanged();
   }
+
+  Future<Set<String>> _loadIdSet(String key) async {
+    final setting =
+        await (database.select(database.appSettings)
+          ..where((table) => table.key.equals(key))).getSingleOrNull();
+    if (setting == null) return <String>{};
+    try {
+      final decoded = jsonDecode(setting.value);
+      if (decoded is! List) return <String>{};
+      return decoded.whereType<String>().toSet();
+    } on FormatException {
+      return <String>{};
+    }
+  }
+
+  Future<void> _saveIdSet(String key, Set<String> ids) async {
+    await database
+        .into(database.appSettings)
+        .insertOnConflictUpdate(
+          AppSettingsCompanion.insert(
+            key: key,
+            value: jsonEncode(ids.toList()..sort()),
+          ),
+        );
+    await _markCloudDataChanged();
+  }
+
+  /// Locally bookmarked question ids (used for revision lists).
+  Future<Set<String>> loadBookmarks() => _loadIdSet('bookmarked_question_ids');
+
+  Future<bool> isBookmarked(String questionId) async =>
+      (await loadBookmarks()).contains(questionId);
+
+  Future<bool> toggleBookmark(String questionId) async {
+    final bookmarks = await loadBookmarks();
+    final nowBookmarked = !bookmarks.contains(questionId);
+    if (nowBookmarked) {
+      bookmarks.add(questionId);
+    } else {
+      bookmarks.remove(questionId);
+    }
+    await _saveIdSet('bookmarked_question_ids', bookmarks);
+    return nowBookmarked;
+  }
+
+  /// Question ids the student flagged as missing a proper explanation.
+  Future<Set<String>> loadExplanationFlags() =>
+      _loadIdSet('explanation_flagged_question_ids');
+
+  Future<void> flagMissingExplanation(String questionId) async {
+    final flags = await loadExplanationFlags();
+    if (flags.add(questionId)) {
+      await _saveIdSet('explanation_flagged_question_ids', flags);
+    }
+  }
+
+  Future<void> unflagExplanation(String questionId) async {
+    final flags = await loadExplanationFlags();
+    if (flags.remove(questionId)) {
+      await _saveIdSet('explanation_flagged_question_ids', flags);
+    }
+  }
 }
