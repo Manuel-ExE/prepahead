@@ -29,3 +29,21 @@ python3 tools/generate_question_crosswalk.py \
   content/syllabus.json \
   content/question-crosswalk/pilot-crosswalk.jsonl
 ```
+
+Apply the crosswalk metadata to both the source pack and the bundled Flutter
+asset with:
+
+```sh
+python3 tools/apply_question_crosswalk.py \
+  --pack content/sample-questions/questions.json \
+  --crosswalk content/question-crosswalk/pilot-crosswalk.jsonl \
+  --output /tmp/questions.json
+cp /tmp/questions.json content/sample-questions/questions.json
+cp /tmp/questions.json apps/mobile/assets/questions.json
+```
+
+This operation preserves every question ID, legacy `topic`, examination year,
+prompt, options, answer key, explanation, and provenance field. It copies the
+crosswalk status exactly and therefore does not verify or promote suggested
+mappings. The 917 suggested rows remain `suggested` until a human review
+changes the crosswalk itself.

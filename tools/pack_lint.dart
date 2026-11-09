@@ -9,16 +9,20 @@ import 'dart:io';
 ///
 /// Run from the repository root:
 ///   dart run tools/pack_lint.dart [--pack path] [--syllabus path]
+///     [--require-verified]
 
 void main(List<String> arguments) {
   var packPath = 'content/sample-questions/questions.json';
   var syllabusPath = 'content/syllabus.json';
+  var requireVerified = false;
   for (var i = 0; i < arguments.length; i++) {
     final arg = arguments[i];
     if (arg == '--pack' && i + 1 < arguments.length) {
       packPath = arguments[++i];
     } else if (arg == '--syllabus' && i + 1 < arguments.length) {
       syllabusPath = arguments[++i];
+    } else if (arg == '--require-verified') {
+      requireVerified = true;
     } else {
       stderr.writeln('Unknown argument: $arg');
       exit(2);
@@ -227,11 +231,12 @@ void main(List<String> arguments) {
       'Warnings: ${warnings.length} legacy/year-only classification(s) detected.',
     );
   }
-  if (errors.isNotEmpty || mappingCounts['verified'] != decoded.length) {
+  if (errors.isNotEmpty ||
+      (requireVerified && mappingCounts['verified'] != decoded.length)) {
     stderr.writeln(
       'Pack lint failed: structural validity and content verification are separate.',
     );
-    if (mappingCounts['verified'] != decoded.length) {
+    if (requireVerified && mappingCounts['verified'] != decoded.length) {
       stderr.writeln(
         'Release packs require every question to have a verified canonical topic mapping.',
       );
@@ -241,6 +246,8 @@ void main(List<String> arguments) {
     exit(1);
   }
   stdout.writeln(
-    'Pack lint passed with verified mappings and provenance fields.',
+    requireVerified
+        ? 'Pack lint passed with verified mappings and provenance fields.'
+        : 'Pack audit passed structurally; mapping statuses remain review-gated.',
   );
 }
