@@ -111,11 +111,13 @@ class _PomodoroScreenState extends State<PomodoroScreen> {
 
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text(justFinishedFocus
-            ? (_completedSessions % 4 == 0
-                ? 'Focus session complete! Take a long break.'
-                : 'Focus session complete! Take a short break.')
-            : 'Break over. Back to focus!'),
+        content: Text(
+          justFinishedFocus
+              ? (_completedSessions % 4 == 0
+                  ? 'Focus session complete! Take a long break.'
+                  : 'Focus session complete! Take a short break.')
+              : 'Break over. Back to focus!',
+        ),
       ),
     );
   }
@@ -131,12 +133,14 @@ class _PomodoroScreenState extends State<PomodoroScreen> {
 
   /// Quick practice set from the selected subjects during a break.
   Future<void> _quickPractice() async {
-    final pool = _bank
-        .where((q) =>
-            _studySubjects.isEmpty ||
-            _studySubjects.contains(q.subject))
-        .toList()
-      ..shuffle();
+    final pool =
+        _bank
+            .where(
+              (q) =>
+                  _studySubjects.isEmpty || _studySubjects.contains(q.subject),
+            )
+            .toList()
+          ..shuffle();
     final questions = pool.take(5).toList();
     if (questions.isEmpty) return;
     _timer?.cancel();
@@ -144,23 +148,28 @@ class _PomodoroScreenState extends State<PomodoroScreen> {
     await Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (_) => PracticeScreen(
-          questions: questions,
-          config: QuizConfig(
-            subject: _studySubjects.isEmpty
-                ? 'All subjects'
-                : 'Study session mix',
-            count: questions.length,
-            durationMinutes: 0,
-          ),
-        ),
+        builder:
+            (_) => PracticeScreen(
+              questions: questions,
+              config: QuizConfig(
+                subject:
+                    _studySubjects.isEmpty
+                        ? 'All subjects'
+                        : 'Study session mix',
+                count: questions.length,
+                durationMinutes: 0,
+              ),
+            ),
       ),
     );
   }
 
   Future<void> _saveSettings() async {
     await ProgressService.savePomodoroSettings(
-        _focusMin, _shortBreakMin, _longBreakMin);
+      _focusMin,
+      _shortBreakMin,
+      _longBreakMin,
+    );
   }
 
   String get _timeLabel {
@@ -183,13 +192,10 @@ class _PomodoroScreenState extends State<PomodoroScreen> {
               children: [
                 Text(
                   _isBreak ? 'Break time' : 'Focus',
-                  style: Theme.of(context)
-                      .textTheme
-                      .titleMedium
-                      ?.copyWith(
-                        color: _isBreak ? Colors.teal : cs.primary,
-                        fontWeight: FontWeight.bold,
-                      ),
+                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                    color: _isBreak ? Colors.teal : cs.primary,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
                 const SizedBox(height: 16),
                 Stack(
@@ -199,8 +205,8 @@ class _PomodoroScreenState extends State<PomodoroScreen> {
                       height: 200,
                       width: 200,
                       child: CircularProgressIndicator(
-                        value: _secondsLeft /
-                            (_phaseTotal == 0 ? 1 : _phaseTotal),
+                        value:
+                            _secondsLeft / (_phaseTotal == 0 ? 1 : _phaseTotal),
                         strokeWidth: 10,
                         color: _isBreak ? Colors.teal : cs.primary,
                         backgroundColor: cs.surfaceContainerHighest,
@@ -208,9 +214,7 @@ class _PomodoroScreenState extends State<PomodoroScreen> {
                     ),
                     Text(
                       _timeLabel,
-                      style: Theme.of(context)
-                          .textTheme
-                          .displayMedium
+                      style: Theme.of(context).textTheme.displayMedium
                           ?.copyWith(fontWeight: FontWeight.bold),
                     ),
                   ],
@@ -219,9 +223,9 @@ class _PomodoroScreenState extends State<PomodoroScreen> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: List.generate(4, (i) {
-                    final done = i < _completedSessions % 4 ||
-                        (_completedSessions > 0 &&
-                            _completedSessions % 4 == 0);
+                    final done =
+                        i < _completedSessions % 4 ||
+                        (_completedSessions > 0 && _completedSessions % 4 == 0);
                     return Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 4),
                       child: Icon(
@@ -238,16 +242,16 @@ class _PomodoroScreenState extends State<PomodoroScreen> {
                   children: [
                     FilledButton.icon(
                       onPressed: _toggleRun,
-                      icon: Icon(
-                          _running ? Icons.pause : Icons.play_arrow),
+                      icon: Icon(_running ? Icons.pause : Icons.play_arrow),
                       label: Text(_running ? 'Pause' : 'Start'),
                     ),
                     const SizedBox(width: 12),
                     OutlinedButton(
-                        onPressed: _phaseDone, child: const Text('Skip')),
+                      onPressed: _phaseDone,
+                      child: const Text('Skip'),
+                    ),
                     const SizedBox(width: 12),
-                    TextButton(
-                        onPressed: _reset, child: const Text('Reset')),
+                    TextButton(onPressed: _reset, child: const Text('Reset')),
                   ],
                 ),
                 const SizedBox(height: 12),
@@ -272,25 +276,33 @@ class _PomodoroScreenState extends State<PomodoroScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('Session settings',
-                      style: Theme.of(context).textTheme.titleMedium),
+                  Text(
+                    'Session settings',
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
                   const SizedBox(height: 12),
                   Row(
                     children: [
                       Expanded(
                         child: DropdownButtonFormField<int>(
-                          value: _focusOptions.contains(_focusMin)
-                              ? _focusMin
-                              : 25,
+                          value:
+                              _focusOptions.contains(_focusMin)
+                                  ? _focusMin
+                                  : 25,
                           decoration: const InputDecoration(
                             labelText: 'Focus (min)',
                             border: OutlineInputBorder(),
                             isDense: true,
                           ),
-                          items: _focusOptions
-                              .map((v) => DropdownMenuItem(
-                                  value: v, child: Text('$v')))
-                              .toList(),
+                          items:
+                              _focusOptions
+                                  .map(
+                                    (v) => DropdownMenuItem(
+                                      value: v,
+                                      child: Text('$v'),
+                                    ),
+                                  )
+                                  .toList(),
                           onChanged: (v) {
                             if (v == null || _running) return;
                             setState(() {
@@ -306,24 +318,29 @@ class _PomodoroScreenState extends State<PomodoroScreen> {
                       const SizedBox(width: 12),
                       Expanded(
                         child: DropdownButtonFormField<int>(
-                          value: _shortOptions.contains(_shortBreakMin)
-                              ? _shortBreakMin
-                              : 5,
+                          value:
+                              _shortOptions.contains(_shortBreakMin)
+                                  ? _shortBreakMin
+                                  : 5,
                           decoration: const InputDecoration(
                             labelText: 'Short break',
                             border: OutlineInputBorder(),
                             isDense: true,
                           ),
-                          items: _shortOptions
-                              .map((v) => DropdownMenuItem(
-                                  value: v, child: Text('$v')))
-                              .toList(),
+                          items:
+                              _shortOptions
+                                  .map(
+                                    (v) => DropdownMenuItem(
+                                      value: v,
+                                      child: Text('$v'),
+                                    ),
+                                  )
+                                  .toList(),
                           onChanged: (v) {
                             if (v == null || _running) return;
                             setState(() {
                               _shortBreakMin = v;
-                              if (_isBreak &&
-                                  _completedSessions % 4 != 0) {
+                              if (_isBreak && _completedSessions % 4 != 0) {
                                 _secondsLeft = _shortBreakMin * 60;
                               }
                             });
@@ -334,18 +351,24 @@ class _PomodoroScreenState extends State<PomodoroScreen> {
                       const SizedBox(width: 12),
                       Expanded(
                         child: DropdownButtonFormField<int>(
-                          value: _longOptions.contains(_longBreakMin)
-                              ? _longBreakMin
-                              : 15,
+                          value:
+                              _longOptions.contains(_longBreakMin)
+                                  ? _longBreakMin
+                                  : 15,
                           decoration: const InputDecoration(
                             labelText: 'Long break',
                             border: OutlineInputBorder(),
                             isDense: true,
                           ),
-                          items: _longOptions
-                              .map((v) => DropdownMenuItem(
-                                  value: v, child: Text('$v')))
-                              .toList(),
+                          items:
+                              _longOptions
+                                  .map(
+                                    (v) => DropdownMenuItem(
+                                      value: v,
+                                      child: Text('$v'),
+                                    ),
+                                  )
+                                  .toList(),
                           onChanged: (v) {
                             if (v == null || _running) return;
                             setState(() => _longBreakMin = v);
@@ -356,8 +379,10 @@ class _PomodoroScreenState extends State<PomodoroScreen> {
                     ],
                   ),
                   const Divider(height: 24),
-                  Text('Study subjects',
-                      style: Theme.of(context).textTheme.titleSmall),
+                  Text(
+                    'Study subjects',
+                    style: Theme.of(context).textTheme.titleSmall,
+                  ),
                   const SizedBox(height: 4),
                   const Text(
                     'Optional: pick what this session is for. Quick '
@@ -368,17 +393,21 @@ class _PomodoroScreenState extends State<PomodoroScreen> {
                   Wrap(
                     spacing: 8,
                     runSpacing: 8,
-                    children: _subjects
-                        .map((s) => FilterChip(
-                              label: Text(s),
-                              selected: _studySubjects.contains(s),
-                              onSelected: (v) => setState(() {
-                                v
-                                    ? _studySubjects.add(s)
-                                    : _studySubjects.remove(s);
-                              }),
-                            ))
-                        .toList(),
+                    children:
+                        _subjects
+                            .map(
+                              (s) => FilterChip(
+                                label: Text(s),
+                                selected: _studySubjects.contains(s),
+                                onSelected:
+                                    (v) => setState(() {
+                                      v
+                                          ? _studySubjects.add(s)
+                                          : _studySubjects.remove(s);
+                                    }),
+                              ),
+                            )
+                            .toList(),
                   ),
                 ],
               ),

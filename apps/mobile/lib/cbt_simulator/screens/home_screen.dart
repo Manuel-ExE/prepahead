@@ -71,10 +71,10 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   QuizConfig get _currentConfig => QuizConfig(
-        subject: _subject,
-        count: _count == 'All' ? _bank.length : int.parse(_count),
-        durationMinutes: int.parse(_duration),
-      );
+    subject: _subject,
+    count: _count == 'All' ? _bank.length : int.parse(_count),
+    durationMinutes: int.parse(_duration),
+  );
 
   Future<void> _startTimedTest() async {
     final questions = QuizLoader.buildTest(
@@ -86,10 +86,8 @@ class _HomeScreenState extends State<HomeScreen> {
     await Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (_) => QuizScreen(
-          questions: questions,
-          config: _currentConfig,
-        ),
+        builder:
+            (_) => QuizScreen(questions: questions, config: _currentConfig),
       ),
     );
     _load();
@@ -105,14 +103,15 @@ class _HomeScreenState extends State<HomeScreen> {
     await Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (_) => QuizScreen(
-          questions: questions,
-          config: QuizConfig(
-            subject: 'All subjects',
-            count: _bank.length,
-            durationMinutes: 60,
-          ),
-        ),
+        builder:
+            (_) => QuizScreen(
+              questions: questions,
+              config: QuizConfig(
+                subject: 'All subjects',
+                count: _bank.length,
+                durationMinutes: 60,
+              ),
+            ),
       ),
     );
     _load();
@@ -143,34 +142,42 @@ class _HomeScreenState extends State<HomeScreen> {
     final profiles = await ProfileService.listProfiles();
     final activeId = await ProfileService.activeProfileId();
     if (!mounted) return;
-    await showModalBottomSheet<void>(
+    await showModalBottomSheet<Object?>(
       context: context,
-      builder: (context) => SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Padding(
-              padding: EdgeInsets.all(16),
-              child: Text('Who is studying?',
-                  style: TextStyle(fontWeight: FontWeight.bold)),
+      builder:
+          (context) => SafeArea(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Padding(
+                  padding: EdgeInsets.all(16),
+                  child: Text(
+                    'Who is studying?',
+                    style: TextStyle(fontWeight: FontWeight.bold),
+                  ),
+                ),
+                ...profiles.map(
+                  (p) => ListTile(
+                    leading: Text(
+                      p.avatar,
+                      style: const TextStyle(fontSize: 24),
+                    ),
+                    title: Text(p.name.isEmpty ? 'Student' : p.name),
+                    trailing:
+                        p.id == activeId
+                            ? const Icon(Icons.check_circle)
+                            : null,
+                    onTap: () => Navigator.pop(context, p.id),
+                  ),
+                ),
+                ListTile(
+                  leading: const Icon(Icons.person_add_alt),
+                  title: const Text('Manage profiles'),
+                  onTap: () => Navigator.pop(context, 'manage'),
+                ),
+              ],
             ),
-            ...profiles.map((p) => ListTile(
-                  leading: Text(p.avatar,
-                      style: const TextStyle(fontSize: 24)),
-                  title: Text(p.name.isEmpty ? 'Student' : p.name),
-                  trailing: p.id == activeId
-                      ? const Icon(Icons.check_circle)
-                      : null,
-                  onTap: () => Navigator.pop(context, p.id),
-                )),
-            ListTile(
-              leading: const Icon(Icons.person_add_alt),
-              title: const Text('Manage profiles'),
-              onTap: () => Navigator.pop(context, 'manage'),
-            ),
-          ],
-        ),
-      ),
+          ),
     ).then((choice) async {
       if (choice == null) return;
       if (choice == 'manage') {
@@ -207,14 +214,15 @@ class _HomeScreenState extends State<HomeScreen> {
     await Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (_) => PracticeScreen(
-          questions: questions,
-          config: QuizConfig(
-            subject: 'Daily challenge',
-            count: questions.length,
-            durationMinutes: 10,
-          ),
-        ),
+        builder:
+            (_) => PracticeScreen(
+              questions: questions,
+              config: QuizConfig(
+                subject: 'Daily challenge',
+                count: questions.length,
+                durationMinutes: 10,
+              ),
+            ),
       ),
     );
     await ProgressService.markDailyDone();
@@ -237,15 +245,18 @@ class _HomeScreenState extends State<HomeScreen> {
                 Expanded(
                   child: Text(
                     "Today's challenge",
-                    style: Theme.of(context)
-                        .textTheme
-                        .titleMedium
-                        ?.copyWith(fontWeight: FontWeight.bold),
+                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                 ),
-                Text('+50 XP',
-                    style: TextStyle(
-                        color: cs.primary, fontWeight: FontWeight.bold)),
+                Text(
+                  '+50 XP',
+                  style: TextStyle(
+                    color: cs.primary,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
               ],
             ),
             const SizedBox(height: 4),
@@ -271,13 +282,14 @@ class _HomeScreenState extends State<HomeScreen> {
     final examDay = DateTime(exam.year, exam.month, exam.day);
     final nowDay = DateTime(today.year, today.month, today.day);
     final days = examDay.difference(nowDay).inDays;
-    final label = days < 0
-        ? 'Exam date has passed — new date?'
-        : days == 0
+    final label =
+        days < 0
+            ? 'Exam date has passed — new date?'
+            : days == 0
             ? 'Exam is TODAY. Good luck!'
             : days == 1
-                ? '1 day to go'
-                : '$days days to go';
+            ? '1 day to go'
+            : '$days days to go';
     final d = '${exam.day}/${exam.month}/${exam.year}';
     return Card(
       color: cs.primaryContainer,
@@ -291,21 +303,25 @@ class _HomeScreenState extends State<HomeScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(label,
-                      style: Theme.of(context)
-                          .textTheme
-                          .titleMedium
-                          ?.copyWith(fontWeight: FontWeight.bold)),
-                  Text('JAMB exam on $d',
-                      style: Theme.of(context).textTheme.bodySmall),
+                  Text(
+                    label,
+                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  Text(
+                    'JAMB exam on $d',
+                    style: Theme.of(context).textTheme.bodySmall,
+                  ),
                 ],
               ),
             ),
             TextButton(
-              onPressed: () => Navigator.push(
-                context,
-                MaterialPageRoute(builder: (_) => const ProfileScreen()),
-              ).then((_) => _load()),
+              onPressed:
+                  () => Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (_) => const ProfileScreen()),
+                  ).then((_) => _load()),
               child: const Text('Change'),
             ),
           ],
@@ -320,26 +336,26 @@ class _HomeScreenState extends State<HomeScreen> {
     final p = _progress;
     if (p == null || _bank.isEmpty) return;
     final gaps = AnalyticsService.topicGaps(_bank, p);
-    final urgent = gaps.take(3)
-        .map((g) => '${g.subject}|${g.topic}')
-        .toSet();
-    final pool = _bank
-        .where((q) => urgent.contains(ProgressService.topicKey(q)))
-        .toList()
-      ..shuffle();
+    final urgent = gaps.take(3).map((g) => '${g.subject}|${g.topic}').toSet();
+    final pool =
+        _bank
+            .where((q) => urgent.contains(ProgressService.topicKey(q)))
+            .toList()
+          ..shuffle();
     if (pool.isEmpty) return;
     final questions = pool.take(15).toList();
     await Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (_) => PracticeScreen(
-          questions: questions,
-          config: QuizConfig(
-            subject: 'Weak topics',
-            count: questions.length,
-            durationMinutes: 0,
-          ),
-        ),
+        builder:
+            (_) => PracticeScreen(
+              questions: questions,
+              config: QuizConfig(
+                subject: 'Weak topics',
+                count: questions.length,
+                durationMinutes: 0,
+              ),
+            ),
       ),
     );
     _load();
@@ -360,150 +376,170 @@ class _HomeScreenState extends State<HomeScreen> {
               padding: const EdgeInsets.only(right: 8),
               child: Row(
                 children: [
-                  const Icon(Icons.local_fire_department,
-                      color: Colors.orange),
+                  const Icon(Icons.local_fire_department, color: Colors.orange),
                   const SizedBox(width: 4),
-                  Text('${_progress!.streakCurrent}',
-                      style: const TextStyle(fontWeight: FontWeight.bold)),
+                  Text(
+                    '${_progress!.streakCurrent}',
+                    style: const TextStyle(fontWeight: FontWeight.bold),
+                  ),
                 ],
               ),
             ),
           IconButton(
             tooltip: 'Switch profile',
-            icon: Text(_progress?.avatar ?? '🎓',
-                style: const TextStyle(fontSize: 20)),
+            icon: Text(
+              _progress?.avatar ?? '🎓',
+              style: const TextStyle(fontSize: 20),
+            ),
             onPressed: _switchProfile,
           ),
         ],
       ),
-      body: _loading
-          ? const Center(child: CircularProgressIndicator())
-          : ListView(
-              padding: const EdgeInsets.all(16),
-              children: [
-                if (_reminderDue) ...[
-                  _buildReminderCard(cs),
+      body:
+          _loading
+              ? const Center(child: CircularProgressIndicator())
+              : ListView(
+                padding: const EdgeInsets.all(16),
+                children: [
+                  if (_reminderDue) ...[
+                    _buildReminderCard(cs),
+                    const SizedBox(height: 12),
+                  ],
+                  if (_progress?.examDate != null) ...[
+                    _buildCountdownCard(cs),
+                    const SizedBox(height: 12),
+                  ],
+                  if (_dailyAvailable) ...[
+                    _buildDailyCard(cs),
+                    const SizedBox(height: 12),
+                  ],
+                  _buildProfileCard(cs),
                   const SizedBox(height: 12),
-                ],
-                if (_progress?.examDate != null) ...[
-                  _buildCountdownCard(cs),
-                  const SizedBox(height: 12),
-                ],
-                if (_dailyAvailable) ...[
-                  _buildDailyCard(cs),
-                  const SizedBox(height: 12),
-                ],
-                _buildProfileCard(cs),
-                const SizedBox(height: 12),
-                Card(
-                  child: Padding(
-                    padding: const EdgeInsets.all(16),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        Text('Test settings',
-                            style:
-                                Theme.of(context).textTheme.titleMedium),
-                        const SizedBox(height: 12),
-                        DropdownButtonFormField<String>(
-                          value: _subject,
-                          decoration: const InputDecoration(
-                            labelText: 'Subject',
-                            border: OutlineInputBorder(),
+                  Card(
+                    child: Padding(
+                      padding: const EdgeInsets.all(16),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Text(
+                            'Test settings',
+                            style: Theme.of(context).textTheme.titleMedium,
                           ),
-                          items: subjects
-                              .map((s) => DropdownMenuItem(
-                                    value: s,
-                                    child: Text(s),
-                                  ))
-                              .toList(),
-                          onChanged: (v) =>
-                              setState(() => _subject = v ?? _subject),
-                        ),
-                        const SizedBox(height: 12),
-                        Row(
-                          children: [
-                            Expanded(
-                              child: DropdownButtonFormField<String>(
-                                value: _count,
-                                decoration: const InputDecoration(
-                                  labelText: 'Questions',
-                                  border: OutlineInputBorder(),
-                                ),
-                                items: const ['10', '15', '20', '30', 'All']
-                                    .map((c) => DropdownMenuItem(
-                                          value: c,
-                                          child: Text(c),
-                                        ))
-                                    .toList(),
-                                onChanged: (v) =>
-                                    setState(() => _count = v ?? _count),
-                              ),
+                          const SizedBox(height: 12),
+                          DropdownButtonFormField<String>(
+                            value: _subject,
+                            decoration: const InputDecoration(
+                              labelText: 'Subject',
+                              border: OutlineInputBorder(),
                             ),
-                            const SizedBox(width: 12),
-                            Expanded(
-                              child: DropdownButtonFormField<String>(
-                                value: _duration,
-                                decoration: const InputDecoration(
-                                  labelText: 'Minutes',
-                                  border: OutlineInputBorder(),
-                                ),
-                                items: const ['10', '15', '30', '45', '60']
-                                    .map((m) => DropdownMenuItem(
-                                          value: m,
-                                          child: Text(m),
-                                        ))
+                            items:
+                                subjects
+                                    .map(
+                                      (s) => DropdownMenuItem(
+                                        value: s,
+                                        child: Text(s),
+                                      ),
+                                    )
                                     .toList(),
-                                onChanged: (v) =>
-                                    setState(() => _duration = v ?? _duration),
+                            onChanged:
+                                (v) => setState(() => _subject = v ?? _subject),
+                          ),
+                          const SizedBox(height: 12),
+                          Row(
+                            children: [
+                              Expanded(
+                                child: DropdownButtonFormField<String>(
+                                  value: _count,
+                                  decoration: const InputDecoration(
+                                    labelText: 'Questions',
+                                    border: OutlineInputBorder(),
+                                  ),
+                                  items:
+                                      const ['10', '15', '20', '30', 'All']
+                                          .map(
+                                            (c) => DropdownMenuItem(
+                                              value: c,
+                                              child: Text(c),
+                                            ),
+                                          )
+                                          .toList(),
+                                  onChanged:
+                                      (v) =>
+                                          setState(() => _count = v ?? _count),
+                                ),
                               ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 16),
-                        FilledButton.icon(
-                          onPressed: _startTimedTest,
-                          icon: const Icon(Icons.timer),
-                          label: const Text('Start timed test'),
-                        ),
-                      ],
+                              const SizedBox(width: 12),
+                              Expanded(
+                                child: DropdownButtonFormField<String>(
+                                  value: _duration,
+                                  decoration: const InputDecoration(
+                                    labelText: 'Minutes',
+                                    border: OutlineInputBorder(),
+                                  ),
+                                  items:
+                                      const ['10', '15', '30', '45', '60']
+                                          .map(
+                                            (m) => DropdownMenuItem(
+                                              value: m,
+                                              child: Text(m),
+                                            ),
+                                          )
+                                          .toList(),
+                                  onChanged:
+                                      (v) => setState(
+                                        () => _duration = v ?? _duration,
+                                      ),
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 16),
+                          FilledButton.icon(
+                            onPressed: _startTimedTest,
+                            icon: const Icon(Icons.timer),
+                            label: const Text('Start timed test'),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
-                ),
-                const SizedBox(height: 12),
-                _buildModesCard(cs),
-                const SizedBox(height: 12),
-                _buildStatsCard(cs),
-                const SizedBox(height: 12),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text('Recent attempts',
-                        style: Theme.of(context).textTheme.titleMedium),
-                    TextButton(
-                      onPressed: _attempts.isEmpty
-                          ? null
-                          : () => Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                  builder: (_) => const HistoryScreen(),
+                  const SizedBox(height: 12),
+                  _buildModesCard(cs),
+                  const SizedBox(height: 12),
+                  _buildStatsCard(cs),
+                  const SizedBox(height: 12),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text(
+                        'Recent attempts',
+                        style: Theme.of(context).textTheme.titleMedium,
+                      ),
+                      TextButton(
+                        onPressed:
+                            _attempts.isEmpty
+                                ? null
+                                : () => Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (_) => const HistoryScreen(),
+                                  ),
                                 ),
-                              ),
-                      child: const Text('View all'),
-                    ),
-                  ],
-                ),
-                if (_attempts.isEmpty)
-                  const Padding(
-                    padding: EdgeInsets.symmetric(vertical: 24),
-                    child: Text(
-                      'No attempts yet. Take your first test to see your analysis here.',
-                    ),
-                  )
-                else
-                  ..._attempts.take(3).map(_attemptTile),
-              ],
-            ),
+                        child: const Text('View all'),
+                      ),
+                    ],
+                  ),
+                  if (_attempts.isEmpty)
+                    const Padding(
+                      padding: EdgeInsets.symmetric(vertical: 24),
+                      child: Text(
+                        'No attempts yet. Take your first test to see your analysis here.',
+                      ),
+                    )
+                  else
+                    ..._attempts.take(3).map(_attemptTile),
+                ],
+              ),
     );
   }
 
@@ -541,17 +577,14 @@ class _HomeScreenState extends State<HomeScreen> {
                       children: [
                         Text(
                           p.name.isEmpty ? 'Welcome, student' : p.name,
-                          style: Theme.of(context)
-                              .textTheme
-                              .titleMedium
+                          style: Theme.of(context).textTheme.titleMedium
                               ?.copyWith(fontWeight: FontWeight.bold),
                         ),
                         Text(
                           'Level $level • $title',
-                          style: Theme.of(context)
-                              .textTheme
-                              .bodySmall
-                              ?.copyWith(color: cs.primary),
+                          style: Theme.of(
+                            context,
+                          ).textTheme.bodySmall?.copyWith(color: cs.primary),
                         ),
                       ],
                     ),
@@ -582,7 +615,8 @@ class _HomeScreenState extends State<HomeScreen> {
                   Navigator.push(
                     context,
                     MaterialPageRoute(
-                        builder: (_) => const AchievementsScreen()),
+                      builder: (_) => const AchievementsScreen(),
+                    ),
                   );
                 },
                 icon: const Icon(Icons.emoji_events, size: 18),
@@ -615,8 +649,7 @@ class _HomeScreenState extends State<HomeScreen> {
             IconButton(
               tooltip: 'Dismiss',
               icon: const Icon(Icons.close, size: 18),
-              onPressed: () =>
-                  setState(() => _reminderDismissed = true),
+              onPressed: () => setState(() => _reminderDismissed = true),
             ),
           ],
         ),
@@ -625,12 +658,15 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Widget _buildModesCard(ColorScheme cs) {
-    Widget tile(IconData icon, String title, String subtitle,
-        VoidCallback onTap) {
+    Widget tile(
+      IconData icon,
+      String title,
+      String subtitle,
+      VoidCallback onTap,
+    ) {
       return ListTile(
         leading: Icon(icon, color: cs.primary),
-        title: Text(title,
-            style: const TextStyle(fontWeight: FontWeight.w600)),
+        title: Text(title, style: const TextStyle(fontWeight: FontWeight.w600)),
         subtitle: Text(subtitle, style: const TextStyle(fontSize: 12)),
         trailing: const Icon(Icons.chevron_right),
         onTap: onTap,
@@ -638,80 +674,122 @@ class _HomeScreenState extends State<HomeScreen> {
     }
 
     Future<void> push(Widget screen) async {
-      await Navigator.push(
-        context,
-        MaterialPageRoute(builder: (_) => screen),
-      );
+      await Navigator.push(context, MaterialPageRoute(builder: (_) => screen));
       _load();
     }
 
     return Card(
       child: Column(
         children: [
-          tile(Icons.bolt, 'Weak-topic drill',
-              'One tap: practice built from your worst topics',
-              _startWeakDrill),
+          tile(
+            Icons.bolt,
+            'Weak-topic drill',
+            'One tap: practice built from your worst topics',
+            _startWeakDrill,
+          ),
           const Divider(height: 1),
-          tile(Icons.school_outlined, 'JAMB exam',
-              'English + 3 subjects, 2 hours, aggregate over 400',
-              () => push(const JambSetupScreen())),
+          tile(
+            Icons.school_outlined,
+            'JAMB exam',
+            'English + 3 subjects, 2 hours, aggregate over 400',
+            () => push(const JambSetupScreen()),
+          ),
           const Divider(height: 1),
-          tile(Icons.quiz_outlined, 'Mock exam',
-              'All subjects, full bank, 60 minutes', _startMock),
+          tile(
+            Icons.quiz_outlined,
+            'Mock exam',
+            'All subjects, full bank, 60 minutes',
+            _startMock,
+          ),
           const Divider(height: 1),
-          tile(Icons.tune, 'Custom mock',
-              'Pick subjects, question count and your own time limit',
-              () => push(const CustomMockScreen())),
+          tile(
+            Icons.tune,
+            'Custom mock',
+            'Pick subjects, question count and your own time limit',
+            () => push(const CustomMockScreen()),
+          ),
           const Divider(height: 1),
-          tile(Icons.edit_note, 'Practice mode',
-              'Pick one or many subjects, instant answers',
-              () => push(const PracticeSetupScreen())),
+          tile(
+            Icons.edit_note,
+            'Practice mode',
+            'Pick one or many subjects, instant answers',
+            () => push(const PracticeSetupScreen()),
+          ),
           const Divider(height: 1),
-          tile(Icons.style_outlined, 'Flashcards',
-              'Spaced repetition of your bookmarks',
-              () => push(const FlashcardScreen())),
+          tile(
+            Icons.style_outlined,
+            'Flashcards',
+            'Spaced repetition of your bookmarks',
+            () => push(const FlashcardScreen()),
+          ),
           const Divider(height: 1),
-          tile(Icons.av_timer, 'Pomodoro',
-              'Flexible focus sessions with study subjects',
-              () => push(const PomodoroScreen())),
+          tile(
+            Icons.av_timer,
+            'Pomodoro',
+            'Flexible focus sessions with study subjects',
+            () => push(const PomodoroScreen()),
+          ),
           const Divider(height: 1),
-          tile(Icons.insights, 'My progress',
-              'Streaks, topic mastery and syllabus coverage',
-              () => push(const ProgressScreen())),
+          tile(
+            Icons.insights,
+            'My progress',
+            'Streaks, topic mastery and syllabus coverage',
+            () => push(const ProgressScreen()),
+          ),
           const Divider(height: 1),
-          tile(Icons.query_stats, 'Performance analysis',
-              'Trends, subject and topic analytics, recommendations',
-              () => push(const AnalyticsScreen())),
+          tile(
+            Icons.query_stats,
+            'Performance analysis',
+            'Trends, subject and topic analytics, recommendations',
+            () => push(const AnalyticsScreen()),
+          ),
           const Divider(height: 1),
-          tile(Icons.emoji_events_outlined, 'Achievements',
-              'Milestones, badges and XP rewards',
-              () => push(const AchievementsScreen())),
+          tile(
+            Icons.emoji_events_outlined,
+            'Achievements',
+            'Milestones, badges and XP rewards',
+            () => push(const AchievementsScreen()),
+          ),
           const Divider(height: 1),
-          tile(Icons.account_balance_outlined, 'Institutions',
-              'Nigerian universities and polytechnics directory',
-              () => push(const DirectoryScreen())),
+          tile(
+            Icons.account_balance_outlined,
+            'Institutions',
+            'Nigerian universities and polytechnics directory',
+            () => push(const DirectoryScreen()),
+          ),
           const Divider(height: 1),
-          tile(Icons.bookmarks, 'Bookmarks',
-              'Questions you saved for later', () {
-            Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (_) => const BankBrowserScreen(bookmarksOnly: true),
-              ),
-            );
-          }),
+          tile(
+            Icons.bookmarks,
+            'Bookmarks',
+            'Questions you saved for later',
+            () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => const BankBrowserScreen(bookmarksOnly: true),
+                ),
+              );
+            },
+          ),
           const Divider(height: 1),
-          tile(Icons.menu_book, 'Browse questions',
-              'Study the bank with answers and explanations', () {
-            Navigator.push(
-              context,
-              MaterialPageRoute(builder: (_) => const BankBrowserScreen()),
-            );
-          }),
+          tile(
+            Icons.menu_book,
+            'Browse questions',
+            'Study the bank with answers and explanations',
+            () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => const BankBrowserScreen()),
+              );
+            },
+          ),
           const Divider(height: 1),
-          tile(Icons.backup_outlined, 'Backup & restore',
-              'Export or import all your progress as text',
-              () => push(const BackupScreen())),
+          tile(
+            Icons.backup_outlined,
+            'Backup & restore',
+            'Export or import all your progress as text',
+            () => push(const BackupScreen()),
+          ),
         ],
       ),
     );
@@ -723,8 +801,7 @@ class _HomeScreenState extends State<HomeScreen> {
     if (_attempts.isNotEmpty) {
       final scores = _attempts.map((a) => a.scorePct).toList();
       best = '${scores.reduce((a, b) => a > b ? a : b).round()}%';
-      average =
-          '${(scores.reduce((a, b) => a + b) / scores.length).round()}%';
+      average = '${(scores.reduce((a, b) => a + b) / scores.length).round()}%';
     }
     return Card(
       child: Padding(
@@ -744,11 +821,13 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget _stat(String value, String label, ColorScheme cs) {
     return Column(
       children: [
-        Text(value,
-            style: Theme.of(context)
-                .textTheme
-                .headlineSmall
-                ?.copyWith(color: cs.primary, fontWeight: FontWeight.bold)),
+        Text(
+          value,
+          style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+            color: cs.primary,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
         const SizedBox(height: 4),
         Text(label, style: Theme.of(context).textTheme.bodySmall),
       ],

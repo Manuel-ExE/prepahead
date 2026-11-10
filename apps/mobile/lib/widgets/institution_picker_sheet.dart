@@ -142,14 +142,15 @@ class _InstitutionPickerSheetState extends State<InstitutionPickerSheet> {
               children: [
                 Text(
                   institution.name,
-                  style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                    fontWeight: FontWeight.w800,
-                  ),
+                  style: Theme.of(
+                    context,
+                  ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800),
                 ),
                 const SizedBox(height: 12),
                 if (location.isNotEmpty) Text('Location: $location'),
                 Text('Type: ${institution.ownership} ${institution.category}'),
-                if (institution.acronym != null && institution.acronym!.isNotEmpty)
+                if (institution.acronym != null &&
+                    institution.acronym!.isNotEmpty)
                   Text('Acronym: ${institution.acronym}'),
                 if (institution.founded != null)
                   Text('Founded: ${institution.founded}'),

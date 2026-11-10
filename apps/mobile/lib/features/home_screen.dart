@@ -265,9 +265,9 @@ class _PrepAheadHomeState extends State<PrepAheadHome> {
   }
 
   Future<void> _openCbtSimulator() async {
-    await Navigator.of(context).push<void>(
-      MaterialPageRoute<void>(builder: (_) => const CbtApp()),
-    );
+    await Navigator.of(
+      context,
+    ).push<void>(MaterialPageRoute<void>(builder: (_) => const CbtApp()));
     if (mounted) setState(_refresh);
   }
 

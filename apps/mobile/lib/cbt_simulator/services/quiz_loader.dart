@@ -52,9 +52,10 @@ class QuizLoader {
     required String subject,
     required int count,
   }) {
-    final pool = (subject == 'All subjects')
-        ? List<Question>.from(bank)
-        : bank.where((q) => q.subject == subject).toList();
+    final pool =
+        (subject == 'All subjects')
+            ? List<Question>.from(bank)
+            : bank.where((q) => q.subject == subject).toList();
     pool.shuffle(Random());
     if (count >= pool.length) return pool;
     return pool.sublist(0, count);
@@ -70,8 +71,7 @@ class QuizLoader {
     final out = <Question>[];
     for (final subject in subjects) {
       final pool =
-          bank.where((q) => q.subject == subject).toList()
-            ..shuffle(Random());
+          bank.where((q) => q.subject == subject).toList()..shuffle(Random());
       out.addAll(pool);
     }
     return out;

@@ -51,9 +51,7 @@ class _CustomMockScreenState extends State<CustomMockScreen> {
   /// means all subjects.
   List<Question> get _pool {
     if (_selectedSubjects.isEmpty) return List<Question>.from(_bank);
-    return _bank
-        .where((q) => _selectedSubjects.contains(q.subject))
-        .toList();
+    return _bank.where((q) => _selectedSubjects.contains(q.subject)).toList();
   }
 
   /// The count actually used, capped at what the selection can supply.
@@ -65,9 +63,7 @@ class _CustomMockScreenState extends State<CustomMockScreen> {
   OutlineInputBorder get _border {
     return OutlineInputBorder(
       borderRadius: BorderRadius.circular(12),
-      borderSide: BorderSide(
-        color: Theme.of(context).colorScheme.outline,
-      ),
+      borderSide: BorderSide(color: Theme.of(context).colorScheme.outline),
     );
   }
 
@@ -77,20 +73,20 @@ class _CustomMockScreenState extends State<CustomMockScreen> {
     final questions = pool.take(_effectiveCount).toList();
     if (questions.isEmpty) return;
 
-    final subjectLabel = _selectedSubjects.length == 1
-        ? _selectedSubjects.first
-        : 'Custom mock';
+    final subjectLabel =
+        _selectedSubjects.length == 1 ? _selectedSubjects.first : 'Custom mock';
 
     await Navigator.of(context).push(
       MaterialPageRoute(
-        builder: (_) => QuizScreen(
-          questions: questions,
-          config: QuizConfig(
-            subject: subjectLabel,
-            count: questions.length,
-            durationMinutes: _minutes,
-          ),
-        ),
+        builder:
+            (_) => QuizScreen(
+              questions: questions,
+              config: QuizConfig(
+                subject: subjectLabel,
+                count: questions.length,
+                durationMinutes: _minutes,
+              ),
+            ),
       ),
     );
 
@@ -131,14 +127,15 @@ class _CustomMockScreenState extends State<CustomMockScreen> {
                         ),
                       ),
                       TextButton(
-                        onPressed: () =>
-                            setState(() => _selectedSubjects
-                                .addAll(subjects)),
+                        onPressed:
+                            () => setState(
+                              () => _selectedSubjects.addAll(subjects),
+                            ),
                         child: const Text('Select all'),
                       ),
                       TextButton(
-                        onPressed: () =>
-                            setState(() => _selectedSubjects.clear()),
+                        onPressed:
+                            () => setState(() => _selectedSubjects.clear()),
                         child: const Text('Clear'),
                       ),
                     ],
@@ -147,28 +144,29 @@ class _CustomMockScreenState extends State<CustomMockScreen> {
                   Wrap(
                     spacing: 8,
                     runSpacing: 8,
-                    children: subjects.map((subject) {
-                      final selected =
-                          _selectedSubjects.contains(subject);
-                      return FilterChip(
-                        label: Text(subject),
-                        selected: selected,
-                        onSelected: (value) => setState(() {
-                          if (value) {
-                            _selectedSubjects.add(subject);
-                          } else {
-                            _selectedSubjects.remove(subject);
-                          }
-                        }),
-                      );
-                    }).toList(),
+                    children:
+                        subjects.map((subject) {
+                          final selected = _selectedSubjects.contains(subject);
+                          return FilterChip(
+                            label: Text(subject),
+                            selected: selected,
+                            onSelected:
+                                (value) => setState(() {
+                                  if (value) {
+                                    _selectedSubjects.add(subject);
+                                  } else {
+                                    _selectedSubjects.remove(subject);
+                                  }
+                                }),
+                          );
+                        }).toList(),
                   ),
                   const SizedBox(height: 8),
                   Text(
                     'Leave empty to use every subject.',
                     style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          color: colorScheme.onSurfaceVariant,
-                        ),
+                      color: colorScheme.onSurfaceVariant,
+                    ),
                   ),
                 ],
               ),
@@ -187,38 +185,46 @@ class _CustomMockScreenState extends State<CustomMockScreen> {
                   ),
                   const SizedBox(height: 12),
                   DropdownButtonFormField<int>(
-                    value: _countChoices.contains(_count)
-                        ? _count
-                        : _countChoices.first,
+                    value:
+                        _countChoices.contains(_count)
+                            ? _count
+                            : _countChoices.first,
                     decoration: InputDecoration(
                       labelText: 'Number of questions',
                       border: _border,
                     ),
-                    items: _countChoices
-                        .map((n) => DropdownMenuItem(
-                              value: n,
-                              child: Text('$n questions'),
-                            ))
-                        .toList(),
+                    items:
+                        _countChoices
+                            .map(
+                              (n) => DropdownMenuItem(
+                                value: n,
+                                child: Text('$n questions'),
+                              ),
+                            )
+                            .toList(),
                     onChanged: (value) {
                       if (value != null) setState(() => _count = value);
                     },
                   ),
                   const SizedBox(height: 16),
                   DropdownButtonFormField<int>(
-                    value: _minuteChoices.contains(_minutes)
-                        ? _minutes
-                        : _minuteChoices.first,
+                    value:
+                        _minuteChoices.contains(_minutes)
+                            ? _minutes
+                            : _minuteChoices.first,
                     decoration: InputDecoration(
                       labelText: 'Duration (minutes)',
                       border: _border,
                     ),
-                    items: _minuteChoices
-                        .map((n) => DropdownMenuItem(
-                              value: n,
-                              child: Text('$n minutes'),
-                            ))
-                        .toList(),
+                    items:
+                        _minuteChoices
+                            .map(
+                              (n) => DropdownMenuItem(
+                                value: n,
+                                child: Text('$n minutes'),
+                              ),
+                            )
+                            .toList(),
                     onChanged: (value) {
                       if (value != null) setState(() => _minutes = value);
                     },
@@ -227,9 +233,9 @@ class _CustomMockScreenState extends State<CustomMockScreen> {
                   Text(
                     '$available questions available',
                     style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                          color: colorScheme.primary,
-                          fontWeight: FontWeight.w600,
-                        ),
+                      color: colorScheme.primary,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                 ],
               ),

@@ -38,8 +38,7 @@ class _FlashcardScreenState extends State<FlashcardScreen> {
     });
   }
 
-  Question? get _current =>
-      _index < _deck.length ? _deck[_index] : null;
+  Question? get _current => _index < _deck.length ? _deck[_index] : null;
 
   Future<void> _grade(bool remembered) async {
     final q = _current;
@@ -63,13 +62,14 @@ class _FlashcardScreenState extends State<FlashcardScreen> {
 
     return Scaffold(
       appBar: AppBar(title: const Text('Flashcards')),
-      body: _loading
-          ? const Center(child: CircularProgressIndicator())
-          : _deck.isEmpty
+      body:
+          _loading
+              ? const Center(child: CircularProgressIndicator())
+              : _deck.isEmpty
               ? _buildEmpty(cs)
               : _finished
-                  ? _buildComplete(cs)
-                  : _buildCard(cs),
+              ? _buildComplete(cs)
+              : _buildCard(cs),
     );
   }
 
@@ -91,10 +91,9 @@ class _FlashcardScreenState extends State<FlashcardScreen> {
             Text(
               'Cards you bookmark resurface on a spaced schedule: after 1, 3, 7, 16 and 35 days, so you remember them long term.',
               textAlign: TextAlign.center,
-              style: Theme.of(context)
-                  .textTheme
-                  .bodyMedium
-                  ?.copyWith(color: cs.onSurfaceVariant),
+              style: Theme.of(
+                context,
+              ).textTheme.bodyMedium?.copyWith(color: cs.onSurfaceVariant),
             ),
           ],
         ),
@@ -119,10 +118,9 @@ class _FlashcardScreenState extends State<FlashcardScreen> {
             Text(
               'You reviewed $_reviewed ${_reviewed == 1 ? 'card' : 'cards'}. They will come back on their next due date.',
               textAlign: TextAlign.center,
-              style: Theme.of(context)
-                  .textTheme
-                  .bodyMedium
-                  ?.copyWith(color: cs.onSurfaceVariant),
+              style: Theme.of(
+                context,
+              ).textTheme.bodyMedium?.copyWith(color: cs.onSurfaceVariant),
             ),
             const SizedBox(height: 24),
             FilledButton(
@@ -152,10 +150,9 @@ class _FlashcardScreenState extends State<FlashcardScreen> {
                 ),
                 Text(
                   '$_reviewed reviewed',
-                  style: Theme.of(context)
-                      .textTheme
-                      .labelMedium
-                      ?.copyWith(color: cs.onSurfaceVariant),
+                  style: Theme.of(
+                    context,
+                  ).textTheme.labelMedium?.copyWith(color: cs.onSurfaceVariant),
                 ),
               ],
             ),
@@ -171,55 +168,57 @@ class _FlashcardScreenState extends State<FlashcardScreen> {
           Expanded(
             child: SingleChildScrollView(
               padding: const EdgeInsets.all(16),
-              child: Card(
+              child: SizedBox(
                 width: double.infinity,
-                child: Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Wrap(
-                        spacing: 8,
-                        runSpacing: 4,
-                        children: [
-                          Chip(
-                            label: Text(q.subject),
-                            labelStyle: const TextStyle(fontSize: 12),
-                            visualDensity: VisualDensity.compact,
-                          ),
-                          Chip(
-                            label: Text(q.topic),
-                            labelStyle: const TextStyle(fontSize: 12),
-                            visualDensity: VisualDensity.compact,
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 16),
-                      Text(
-                        q.text,
-                        style: Theme.of(context).textTheme.titleMedium,
-                      ),
-                      if (_revealed) ...[
+                child: Card(
+                  child: Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Wrap(
+                          spacing: 8,
+                          runSpacing: 4,
+                          children: [
+                            Chip(
+                              label: Text(q.subject),
+                              labelStyle: const TextStyle(fontSize: 12),
+                              visualDensity: VisualDensity.compact,
+                            ),
+                            Chip(
+                              label: Text(q.topic),
+                              labelStyle: const TextStyle(fontSize: 12),
+                              visualDensity: VisualDensity.compact,
+                            ),
+                          ],
+                        ),
                         const SizedBox(height: 16),
-                        for (var i = 0; i < q.options.length; i++)
-                          _optionRow(q, i, cs),
-                        if (q.explanation.isNotEmpty) ...[
-                          const SizedBox(height: 12),
-                          Container(
-                            width: double.infinity,
-                            padding: const EdgeInsets.all(12),
-                            decoration: BoxDecoration(
-                              color: cs.surfaceContainerHighest,
-                              borderRadius: BorderRadius.circular(8),
+                        Text(
+                          q.text,
+                          style: Theme.of(context).textTheme.titleMedium,
+                        ),
+                        if (_revealed) ...[
+                          const SizedBox(height: 16),
+                          for (var i = 0; i < q.options.length; i++)
+                            _optionRow(q, i, cs),
+                          if (q.explanation.isNotEmpty) ...[
+                            const SizedBox(height: 12),
+                            Container(
+                              width: double.infinity,
+                              padding: const EdgeInsets.all(12),
+                              decoration: BoxDecoration(
+                                color: cs.surfaceContainerHighest,
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                              child: Text(
+                                q.explanation,
+                                style: Theme.of(context).textTheme.bodyMedium,
+                              ),
                             ),
-                            child: Text(
-                              q.explanation,
-                              style: Theme.of(context).textTheme.bodyMedium,
-                            ),
-                          ),
+                          ],
                         ],
                       ],
-                    ],
+                    ),
                   ),
                 ),
               ),
@@ -227,37 +226,38 @@ class _FlashcardScreenState extends State<FlashcardScreen> {
           ),
           Padding(
             padding: const EdgeInsets.all(16),
-            child: _revealed
-                ? Row(
-                    children: [
-                      Expanded(
-                        child: OutlinedButton.icon(
-                          onPressed: () => _grade(false),
-                          style: OutlinedButton.styleFrom(
-                            foregroundColor: Colors.red.shade700,
-                            side: BorderSide(color: Colors.red.shade300),
+            child:
+                _revealed
+                    ? Row(
+                      children: [
+                        Expanded(
+                          child: OutlinedButton.icon(
+                            onPressed: () => _grade(false),
+                            style: OutlinedButton.styleFrom(
+                              foregroundColor: Colors.red.shade700,
+                              side: BorderSide(color: Colors.red.shade300),
+                            ),
+                            icon: const Icon(Icons.close),
+                            label: const Text('Forgot'),
                           ),
-                          icon: const Icon(Icons.close),
-                          label: const Text('Forgot'),
                         ),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: FilledButton.icon(
-                          onPressed: () => _grade(true),
-                          icon: const Icon(Icons.check),
-                          label: const Text('Got it'),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: FilledButton.icon(
+                            onPressed: () => _grade(true),
+                            icon: const Icon(Icons.check),
+                            label: const Text('Got it'),
+                          ),
                         ),
+                      ],
+                    )
+                    : SizedBox(
+                      width: double.infinity,
+                      child: FilledButton(
+                        onPressed: () => setState(() => _revealed = true),
+                        child: const Text('Show answer'),
                       ),
-                    ],
-                  )
-                : SizedBox(
-                    width: double.infinity,
-                    child: FilledButton(
-                      onPressed: () => setState(() => _revealed = true),
-                      child: const Text('Show answer'),
                     ),
-                  ),
           ),
         ],
       ),

@@ -17,9 +17,9 @@ class FlashcardData {
   Map<String, dynamic> toJson() => {'box': box, 'due': due};
 
   static FlashcardData fromJson(Map<String, dynamic> json) => FlashcardData(
-        box: (json['box'] as num?)?.toInt() ?? 0,
-        due: json['due'] as String? ?? '',
-      );
+    box: (json['box'] as num?)?.toInt() ?? 0,
+    due: json['due'] as String? ?? '',
+  );
 }
 
 /// Days between reviews for each box (Leitner-style).
@@ -156,7 +156,8 @@ class ProgressService {
     final pomodoro = (data['pomodoroSettings'] as Map<String, dynamic>?) ?? {};
     return ProgressData(
       bookmarks: Set<int>.from(
-          List<int>.from((data['bookmarks'] as List?) ?? [])),
+        List<int>.from((data['bookmarks'] as List?) ?? []),
+      ),
       seen: Set<int>.from(List<int>.from((data['seen'] as List?) ?? [])),
       mastery: mastery,
       streakCurrent: (streak['current'] as num?)?.toInt() ?? 0,
@@ -164,8 +165,9 @@ class ProgressService {
       lastStudyDate: streak['last'] as String?,
       pomodoros: (data['pomodoros'] as num?)?.toInt() ?? 0,
       xp: (data['xp'] as num?)?.toInt() ?? 0,
-      achievements: (data['achievements'] as Map<String, dynamic>? ?? {})
-          .map((k, v) => MapEntry(k, v.toString())),
+      achievements: (data['achievements'] as Map<String, dynamic>? ?? {}).map(
+        (k, v) => MapEntry(k, v.toString()),
+      ),
       name: profile['name'] as String? ?? '',
       avatar: profile['avatar'] as String? ?? '🎓',
       reminderEnabled: reminder['enabled'] as bool? ?? false,
@@ -178,16 +180,19 @@ class ProgressService {
       totalCorrect: (data['totalCorrect'] as num?)?.toInt() ?? 0,
       examDate: data['examDate'] as String?,
       dailyDate: data['dailyDate'] as String?,
-      notes: ((data['notes'] as Map<String, dynamic>?) ?? {})
-          .map((k, v) => MapEntry(int.parse(k), v as String)),
-      flashcards: ((data['flashcards'] as Map<String, dynamic>?) ?? {})
-          .map((k, v) => MapEntry(
-              int.parse(k), FlashcardData.fromJson(v as Map<String, dynamic>))),
+      notes: ((data['notes'] as Map<String, dynamic>?) ?? {}).map(
+        (k, v) => MapEntry(int.parse(k), v as String),
+      ),
+      flashcards: ((data['flashcards'] as Map<String, dynamic>?) ?? {}).map(
+        (k, v) => MapEntry(
+          int.parse(k),
+          FlashcardData.fromJson(v as Map<String, dynamic>),
+        ),
+      ),
     );
   }
 
-  static Future<Set<int>> loadBookmarkIds() async =>
-      (await load()).bookmarks;
+  static Future<Set<int>> loadBookmarkIds() async => (await load()).bookmarks;
 
   /// Bookmarks (or unbookmarks) a question. Returns true if now bookmarked.
   /// Bookmarked questions are enrolled in the flashcard schedule.
@@ -233,13 +238,12 @@ class ProgressService {
     data['totalCorrect'] =
         ((data['totalCorrect'] as num?)?.toInt() ?? 0) + correctCount;
 
-    final mastery =
-        Map<String, dynamic>.from((data['mastery'] as Map?) ?? {});
+    final mastery = Map<String, dynamic>.from((data['mastery'] as Map?) ?? {});
     for (final r in records) {
       final key = topicKey(r.question);
       final m = Map<String, dynamic>.from(
-          (mastery[key] as Map?) ??
-              {'correct': 0, 'total': 0, 'ewma': 0.0});
+        (mastery[key] as Map?) ?? {'correct': 0, 'total': 0, 'ewma': 0.0},
+      );
       m['total'] = ((m['total'] as num?)?.toInt() ?? 0) + 1;
       if (r.isCorrect) {
         m['correct'] = ((m['correct'] as num?)?.toInt() ?? 0) + 1;
@@ -249,9 +253,10 @@ class ProgressService {
       final result = r.isCorrect ? 100.0 : 0.0;
       // First few answers: plain accuracy. After that, a weighted
       // average where recent answers count more (EWMA).
-      m['ewma'] = total <= 3
-          ? correct / total * 100
-          : ((m['ewma'] as num?)?.toDouble() ?? 0) * 0.7 + result * 0.3;
+      m['ewma'] =
+          total <= 3
+              ? correct / total * 100
+              : ((m['ewma'] as num?)?.toDouble() ?? 0) * 0.7 + result * 0.3;
       mastery[key] = m;
     }
     data['mastery'] = mastery;
@@ -263,19 +268,22 @@ class ProgressService {
   /// Counts today towards the study streak. Call after any study activity.
   static Future<void> registerStudy() async {
     final data = await _loadRaw();
-    final streak =
-        Map<String, dynamic>.from((data['streak'] as Map?) ?? {});
-    final today = today();
-    if (streak['last'] == today) return; // already counted today
+    final streak = Map<String, dynamic>.from((data['streak'] as Map?) ?? {});
+    final todayKey = ProgressService.today();
+    if (streak['last'] == todayKey) return; // already counted today
 
-    final yesterday = _dateStr(DateTime.now().subtract(const Duration(days: 1)));
-    final current = streak['last'] == yesterday
-        ? ((streak['current'] as num?)?.toInt() ?? 0) + 1
-        : 1;
-    final best = current > ((streak['best'] as num?)?.toInt() ?? 0)
-        ? current
-        : ((streak['best'] as num?)?.toInt() ?? 0);
-    streak['last'] = today;
+    final yesterday = _dateStr(
+      DateTime.now().subtract(const Duration(days: 1)),
+    );
+    final current =
+        streak['last'] == yesterday
+            ? ((streak['current'] as num?)?.toInt() ?? 0) + 1
+            : 1;
+    final best =
+        current > ((streak['best'] as num?)?.toInt() ?? 0)
+            ? current
+            : ((streak['best'] as num?)?.toInt() ?? 0);
+    streak['last'] = todayKey;
     streak['current'] = current;
     streak['best'] = best;
     data['streak'] = streak;
@@ -303,8 +311,7 @@ class ProgressService {
   /// Returns false if it was already unlocked.
   static Future<bool> unlockAchievement(String id, int bonusXp) async {
     final data = await _loadRaw();
-    final map = Map<String, dynamic>.from(
-        (data['achievements'] as Map?) ?? {});
+    final map = Map<String, dynamic>.from((data['achievements'] as Map?) ?? {});
     if (map.containsKey(id)) return false;
     map[id] = _dateStr(DateTime.now());
     data['achievements'] = map;
@@ -321,20 +328,18 @@ class ProgressService {
   }
 
   /// Saves the daily study reminder settings.
-  static Future<void> saveReminder(
-      bool enabled, int hour, int minute) async {
+  static Future<void> saveReminder(bool enabled, int hour, int minute) async {
     final data = await _loadRaw();
-    data['reminder'] = {
-      'enabled': enabled,
-      'hour': hour,
-      'minute': minute,
-    };
+    data['reminder'] = {'enabled': enabled, 'hour': hour, 'minute': minute};
     await _saveRaw(data);
   }
 
   /// Saves flexible pomodoro durations.
   static Future<void> savePomodoroSettings(
-      int focusMin, int shortMin, int longMin) async {
+    int focusMin,
+    int shortMin,
+    int longMin,
+  ) async {
     final data = await _loadRaw();
     data['pomodoroSettings'] = {
       'focus': focusMin,
@@ -381,7 +386,8 @@ class ProgressService {
     final data = await _loadRaw();
     final cards = Map<String, dynamic>.from((data['flashcards'] as Map?) ?? {});
     final current = FlashcardData.fromJson(
-        Map<String, dynamic>.from(cards['$questionId'] as Map? ?? {}));
+      Map<String, dynamic>.from(cards['$questionId'] as Map? ?? {}),
+    );
     final box = remembered ? (current.box + 1).clamp(0, 5) : 0;
     final due = DateTime.now().add(Duration(days: flashcardIntervals[box]));
     cards['$questionId'] = {'box': box, 'due': _dateStr(due)};
@@ -393,9 +399,13 @@ class ProgressService {
   /// Flashcard ids due today or earlier (from bookmarked questions).
   static Future<List<int>> dueFlashcardIds() async {
     final p = await load();
-    final today = today();
+    final todayKey = ProgressService.today();
     return p.flashcards.entries
-        .where((e) => p.bookmarks.contains(e.key) && e.value.due <= today)
+        .where(
+          (e) =>
+              p.bookmarks.contains(e.key) &&
+              e.value.due.compareTo(todayKey) <= 0,
+        )
         .map((e) => e.key)
         .toList();
   }

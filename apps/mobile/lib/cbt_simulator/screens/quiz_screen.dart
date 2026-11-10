@@ -15,11 +15,7 @@ class QuizScreen extends StatefulWidget {
   final List<Question> questions;
   final QuizConfig config;
 
-  const QuizScreen({
-    super.key,
-    required this.questions,
-    required this.config,
-  });
+  const QuizScreen({super.key, required this.questions, required this.config});
 
   @override
   State<QuizScreen> createState() => _QuizScreenState();
@@ -83,8 +79,7 @@ class _QuizScreenState extends State<QuizScreen> {
     return '$m:$s';
   }
 
-  int get _answeredCount =>
-      _selections.where((s) => s != null).length;
+  int get _answeredCount => _selections.where((s) => s != null).length;
 
   void _submit({required bool timeUp}) {
     if (_submitted) return;
@@ -92,7 +87,10 @@ class _QuizScreenState extends State<QuizScreen> {
     _timer?.cancel();
 
     final records = Analyzer.buildRecords(
-        widget.questions, _selections, _confidence);
+      widget.questions,
+      _selections,
+      _confidence,
+    );
     final result = AttemptResult(
       date: DateTime.now(),
       records: records,
@@ -106,7 +104,9 @@ class _QuizScreenState extends State<QuizScreen> {
   }
 
   Future<void> _awardAndShow(
-      AttemptResult result, List<AnswerRecord> records) async {
+    AttemptResult result,
+    List<AnswerRecord> records,
+  ) async {
     await ProgressService.recordAnswers(records);
     final reward = await GamificationService.awardAttempt(
       records: records,
@@ -118,36 +118,39 @@ class _QuizScreenState extends State<QuizScreen> {
     Navigator.pushReplacement(
       context,
       MaterialPageRoute(
-        builder: (_) => ResultScreen(
-          result: result,
-          config: widget.config,
-          reward: reward,
-        ),
+        builder:
+            (_) => ResultScreen(
+              result: result,
+              config: widget.config,
+              reward: reward,
+            ),
       ),
     );
   }
 
   Future<void> _confirmSubmit() async {
     final unanswered = widget.questions.length - _answeredCount;
-    final message = unanswered == 0
-        ? 'You have answered every question. Submit the test?'
-        : 'You have $unanswered unanswered question(s). Submit anyway?';
+    final message =
+        unanswered == 0
+            ? 'You have answered every question. Submit the test?'
+            : 'You have $unanswered unanswered question(s). Submit anyway?';
     final ok = await showDialog<bool>(
       context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('Submit test'),
-        content: Text(message),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Keep going'),
+      builder:
+          (ctx) => AlertDialog(
+            title: const Text('Submit test'),
+            content: Text(message),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(ctx, false),
+                child: const Text('Keep going'),
+              ),
+              FilledButton(
+                onPressed: () => Navigator.pop(ctx, true),
+                child: const Text('Submit'),
+              ),
+            ],
           ),
-          FilledButton(
-            onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Submit'),
-          ),
-        ],
-      ),
     );
     if (ok == true) _submit(timeUp: false);
   }
@@ -155,53 +158,56 @@ class _QuizScreenState extends State<QuizScreen> {
   void _openGrid() {
     showModalBottomSheet(
       context: context,
-      builder: (ctx) => SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(16),
-          child: GridView.count(
-            crossAxisCount: 6,
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            mainAxisSpacing: 8,
-            crossAxisSpacing: 8,
-            childAspectRatio: 1,
-            children: List.generate(widget.questions.length, (i) {
-              final answered = _selections[i] != null;
-              final flagged = _flagged.contains(i);
-              final isCurrent = i == _current;
-              final cs = Theme.of(ctx).colorScheme;
-              return InkWell(
-                borderRadius: BorderRadius.circular(8),
-                onTap: () {
-                  setState(() => _current = i);
-                  Navigator.pop(ctx);
-                },
-                child: Container(
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    color: answered
-                        ? cs.primary
-                        : flagged
-                            ? Colors.orange
-                            : cs.surfaceContainerHighest,
+      builder:
+          (ctx) => SafeArea(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.all(16),
+              child: GridView.count(
+                crossAxisCount: 6,
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                mainAxisSpacing: 8,
+                crossAxisSpacing: 8,
+                childAspectRatio: 1,
+                children: List.generate(widget.questions.length, (i) {
+                  final answered = _selections[i] != null;
+                  final flagged = _flagged.contains(i);
+                  final isCurrent = i == _current;
+                  final cs = Theme.of(ctx).colorScheme;
+                  return InkWell(
                     borderRadius: BorderRadius.circular(8),
-                    border: isCurrent
-                        ? Border.all(width: 2, color: cs.outline)
-                        : null,
-                  ),
-                  child: Text(
-                    '${i + 1}',
-                    style: TextStyle(
-                      color: answered ? Colors.white : null,
-                      fontWeight: FontWeight.bold,
+                    onTap: () {
+                      setState(() => _current = i);
+                      Navigator.pop(ctx);
+                    },
+                    child: Container(
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        color:
+                            answered
+                                ? cs.primary
+                                : flagged
+                                ? Colors.orange
+                                : cs.surfaceContainerHighest,
+                        borderRadius: BorderRadius.circular(8),
+                        border:
+                            isCurrent
+                                ? Border.all(width: 2, color: cs.outline)
+                                : null,
+                      ),
+                      child: Text(
+                        '${i + 1}',
+                        style: TextStyle(
+                          color: answered ? Colors.white : null,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
                     ),
-                  ),
-                ),
-              );
-            }),
+                  );
+                }),
+              ),
+            ),
           ),
-        ),
-      ),
     );
   }
 
@@ -227,9 +233,11 @@ class _QuizScreenState extends State<QuizScreen> {
                   overflow: TextOverflow.ellipsis,
                 ),
               ),
-              Icon(Icons.timer,
-                  size: 18,
-                  color: _remaining < 60 ? Colors.red : cs.primary),
+              Icon(
+                Icons.timer,
+                size: 18,
+                color: _remaining < 60 ? Colors.red : cs.primary,
+              ),
               const SizedBox(width: 4),
               Text(
                 _timeLabel,
@@ -243,9 +251,10 @@ class _QuizScreenState extends State<QuizScreen> {
           bottom: PreferredSize(
             preferredSize: const Size.fromHeight(4),
             child: LinearProgressIndicator(
-              value: widget.questions.isEmpty
-                  ? 0
-                  : _answeredCount / widget.questions.length,
+              value:
+                  widget.questions.isEmpty
+                      ? 0
+                      : _answeredCount / widget.questions.length,
               minHeight: 4,
             ),
           ),
@@ -259,28 +268,22 @@ class _QuizScreenState extends State<QuizScreen> {
                 color: _bookmarks.contains(q.id) ? Colors.amber : null,
               ),
               onPressed: () async {
-                final added =
-                    await ProgressService.toggleBookmark(q.id);
+                final added = await ProgressService.toggleBookmark(q.id);
                 setState(() {
-                  added
-                      ? _bookmarks.add(q.id)
-                      : _bookmarks.remove(q.id);
+                  added ? _bookmarks.add(q.id) : _bookmarks.remove(q.id);
                 });
               },
             ),
             IconButton(
               tooltip: 'Flag for review',
               icon: Icon(
-                _flagged.contains(_current)
-                    ? Icons.flag
-                    : Icons.flag_outlined,
-                color: _flagged.contains(_current)
-                    ? Colors.orange
-                    : null,
+                _flagged.contains(_current) ? Icons.flag : Icons.flag_outlined,
+                color: _flagged.contains(_current) ? Colors.orange : null,
               ),
-              onPressed: () => setState(() {
-                if (!_flagged.remove(_current)) _flagged.add(_current);
-              }),
+              onPressed:
+                  () => setState(() {
+                    if (!_flagged.remove(_current)) _flagged.add(_current);
+                  }),
             ),
             IconButton(
               tooltip: 'Mark: sure / guess',
@@ -288,22 +291,25 @@ class _QuizScreenState extends State<QuizScreen> {
                 _confidence[_current] == 'sure'
                     ? Icons.thumb_up
                     : _confidence[_current] == 'guess'
-                        ? Icons.casino
-                        : Icons.psychology_alt_outlined,
-                color: _confidence[_current] == 'sure'
-                    ? Colors.green
-                    : _confidence[_current] == 'guess'
+                    ? Icons.casino
+                    : Icons.psychology_alt_outlined,
+                color:
+                    _confidence[_current] == 'sure'
+                        ? Colors.green
+                        : _confidence[_current] == 'guess'
                         ? Colors.orange
                         : null,
               ),
-              onPressed: () => setState(() {
-                final current = _confidence[_current];
-                _confidence[_current] = current == null
-                    ? 'sure'
-                    : current == 'sure'
-                        ? 'guess'
-                        : null;
-              }),
+              onPressed:
+                  () => setState(() {
+                    final current = _confidence[_current];
+                    _confidence[_current] =
+                        current == null
+                            ? 'sure'
+                            : current == 'sure'
+                            ? 'guess'
+                            : null;
+                  }),
             ),
           ],
         ),
@@ -315,17 +321,20 @@ class _QuizScreenState extends State<QuizScreen> {
                 height: 44,
                 child: ListView(
                   scrollDirection: Axis.horizontal,
-                  children: _subjectStarts
-                      .map((e) => Padding(
-                            padding: const EdgeInsets.only(right: 8),
-                            child: ChoiceChip(
-                              label: Text(e.key),
-                              selected: q.subject == e.key,
-                              onSelected: (_) =>
-                                  setState(() => _current = e.value),
+                  children:
+                      _subjectStarts
+                          .map(
+                            (e) => Padding(
+                              padding: const EdgeInsets.only(right: 8),
+                              child: ChoiceChip(
+                                label: Text(e.key),
+                                selected: q.subject == e.key,
+                                onSelected:
+                                    (_) => setState(() => _current = e.value),
+                              ),
                             ),
-                          ))
-                      .toList(),
+                          )
+                          .toList(),
                 ),
               ),
               const SizedBox(height: 8),
@@ -334,25 +343,19 @@ class _QuizScreenState extends State<QuizScreen> {
               spacing: 8,
               children: [
                 Chip(
-                  label: Text(q.subject,
-                      style: const TextStyle(fontSize: 12)),
+                  label: Text(q.subject, style: const TextStyle(fontSize: 12)),
                   visualDensity: VisualDensity.compact,
                 ),
                 Chip(
-                  label: Text(q.topic,
-                      style: const TextStyle(fontSize: 12)),
+                  label: Text(q.topic, style: const TextStyle(fontSize: 12)),
                   visualDensity: VisualDensity.compact,
                 ),
               ],
             ),
             const SizedBox(height: 12),
-            Text(
-              q.text,
-              style: Theme.of(context).textTheme.titleLarge,
-            ),
+            Text(q.text, style: Theme.of(context).textTheme.titleLarge),
             const SizedBox(height: 16),
-            for (var i = 0; i < q.options.length; i++)
-              _optionTile(q, i),
+            for (var i = 0; i < q.options.length; i++) _optionTile(q, i),
           ],
         ),
         bottomNavigationBar: SafeArea(
@@ -373,9 +376,10 @@ class _QuizScreenState extends State<QuizScreen> {
                 ),
                 const SizedBox(width: 8),
                 FilledButton(
-                  onPressed: isLast
-                      ? _confirmSubmit
-                      : () => setState(() => _current++),
+                  onPressed:
+                      isLast
+                          ? _confirmSubmit
+                          : () => setState(() => _current++),
                   child: Text(isLast ? 'Submit' : 'Next'),
                 ),
               ],
@@ -389,21 +393,23 @@ class _QuizScreenState extends State<QuizScreen> {
   Future<void> _confirmQuit() async {
     final ok = await showDialog<bool>(
       context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('Leave the test?'),
-        content: const Text(
-            'Your answers in this attempt will not be saved.'),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Stay'),
+      builder:
+          (ctx) => AlertDialog(
+            title: const Text('Leave the test?'),
+            content: const Text(
+              'Your answers in this attempt will not be saved.',
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(ctx, false),
+                child: const Text('Stay'),
+              ),
+              FilledButton(
+                onPressed: () => Navigator.pop(ctx, true),
+                child: const Text('Leave'),
+              ),
+            ],
           ),
-          FilledButton(
-            onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Leave'),
-          ),
-        ],
-      ),
     );
     if (ok == true && mounted) {
       _timer?.cancel();

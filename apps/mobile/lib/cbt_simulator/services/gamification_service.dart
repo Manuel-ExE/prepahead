@@ -1,3 +1,5 @@
+import 'package:flutter/material.dart';
+
 import '../models/attempt.dart';
 import '../models/question.dart';
 import 'progress_service.dart';
@@ -5,8 +7,10 @@ import 'storage_service.dart';
 
 /// XP awarded per correct answer.
 const int xpPerCorrect = 10;
+
 /// Participation XP for finishing an attempt, however it went.
 const int xpPerAttempt = 5;
+
 /// Bonus for completing a full JAMB-mode exam.
 const int xpJambBonus = 25;
 
@@ -42,8 +46,12 @@ class Achievement {
   final String description;
   final IconData icon;
   final int rewardXp;
-  final bool Function(ProgressData p, List<SavedAttempt> attempts,
-      AwardContext ctx) check;
+  final bool Function(
+    ProgressData p,
+    List<SavedAttempt> attempts,
+    AwardContext ctx,
+  )
+  check;
 
   const Achievement({
     required this.id,
@@ -71,8 +79,16 @@ class GamificationService {
   }
 
   static const List<String> _titles = [
-    'Rookie', 'Beginner', 'Learner', 'Scholar', 'Achiever',
-    'Expert', 'Master', 'Mentor', 'Champion', 'Legend',
+    'Rookie',
+    'Beginner',
+    'Learner',
+    'Scholar',
+    'Achiever',
+    'Expert',
+    'Master',
+    'Mentor',
+    'Champion',
+    'Legend',
   ];
 
   static String titleForLevel(int level) =>
@@ -130,8 +146,7 @@ class GamificationService {
       description: 'Score 75% or more in any test',
       icon: Icons.gps_fixed,
       rewardXp: 100,
-      check: (p, attempts, ctx) =>
-          attempts.any((a) => a.scorePct >= 75),
+      check: (p, attempts, ctx) => attempts.any((a) => a.scorePct >= 75),
     ),
     Achievement(
       id: 'perfect',
@@ -139,8 +154,7 @@ class GamificationService {
       description: 'Score 100% in a test',
       icon: Icons.military_tech,
       rewardXp: 250,
-      check: (p, attempts, ctx) =>
-          attempts.any((a) => a.scorePct >= 100),
+      check: (p, attempts, ctx) => attempts.any((a) => a.scorePct >= 100),
     ),
     Achievement(
       id: 'jamb_sit',
@@ -204,8 +218,9 @@ class GamificationService {
       description: 'Reach Mastered level on any topic',
       icon: Icons.emoji_events,
       rewardXp: 100,
-      check: (p, attempts, ctx) =>
-          p.mastery.values.any((m) => m.level == 'Mastered'),
+      check:
+          (p, attempts, ctx) =>
+              p.mastery.values.any((m) => m.level == 'Mastered'),
     ),
     Achievement(
       id: 'master_5',
@@ -213,10 +228,9 @@ class GamificationService {
       description: 'Master 5 different topics',
       icon: Icons.diamond,
       rewardXp: 300,
-      check: (p, attempts, ctx) => p.mastery.values
-          .where((m) => m.level == 'Mastered')
-          .length >=
-          5,
+      check:
+          (p, attempts, ctx) =>
+              p.mastery.values.where((m) => m.level == 'Mastered').length >= 5,
     ),
     Achievement(
       id: 'pomo_10',

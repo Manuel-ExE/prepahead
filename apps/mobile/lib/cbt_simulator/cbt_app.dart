@@ -27,23 +27,26 @@ class _CbtAppState extends State<CbtApp> {
   Widget build(BuildContext context) {
     return ValueListenableBuilder<ThemeMode>(
       valueListenable: ThemeService.notifier,
-      builder: (context, mode, _) => MaterialApp(
-        title: 'CBT Simulator',
-        debugShowCheckedModeBanner: false,
-        theme: ThemeData(
-          useMaterial3: true,
-          colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF1B5E20)),
-        ),
-        darkTheme: ThemeData(
-          useMaterial3: true,
-          colorScheme: ColorScheme.fromSeed(
-            seedColor: const Color(0xFF1B5E20),
-            brightness: Brightness.dark,
+      builder:
+          (context, mode, _) => MaterialApp(
+            title: 'CBT Simulator',
+            debugShowCheckedModeBanner: false,
+            theme: ThemeData(
+              useMaterial3: true,
+              colorScheme: ColorScheme.fromSeed(
+                seedColor: const Color(0xFF1B5E20),
+              ),
+            ),
+            darkTheme: ThemeData(
+              useMaterial3: true,
+              colorScheme: ColorScheme.fromSeed(
+                seedColor: const Color(0xFF1B5E20),
+                brightness: Brightness.dark,
+              ),
+            ),
+            themeMode: mode,
+            home: const HomeScreen(),
           ),
-        ),
-        themeMode: mode,
-        home: const HomeScreen(),
-      ),
     );
   }
 }

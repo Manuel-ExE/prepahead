@@ -8,15 +8,19 @@ class StudentProfile {
   final String name;
   final String avatar;
 
-  const StudentProfile({required this.id, required this.name, required this.avatar});
+  const StudentProfile({
+    required this.id,
+    required this.name,
+    required this.avatar,
+  });
 
   Map<String, dynamic> toJson() => {'id': id, 'name': name, 'avatar': avatar};
 
   factory StudentProfile.fromJson(Map<String, dynamic> json) => StudentProfile(
-        id: json['id'] as String,
-        name: json['name'] as String,
-        avatar: json['avatar'] as String,
-      );
+    id: json['id'] as String,
+    name: json['name'] as String,
+    avatar: json['avatar'] as String,
+  );
 }
 
 /// Manages the list of profiles and which one is active. All progress
@@ -36,13 +40,14 @@ class ProfileService {
     if (_ensured) return;
     final prefs = await SharedPreferences.getInstance();
     if (prefs.getString(_profilesKey) == null) {
-      final hasLegacy = prefs.getString(_legacyProgressKey) != null ||
+      final hasLegacy =
+          prefs.getString(_legacyProgressKey) != null ||
           prefs.getString(_legacyAttemptsKey) != null;
       const id = 'default';
       await prefs.setString(
         _profilesKey,
         jsonEncode([
-          {'id': id, 'name': 'Player 1', 'avatar': '🎓'}
+          {'id': id, 'name': 'Player 1', 'avatar': '🎓'},
         ]),
       );
       await prefs.setString(_activeKey, id);
@@ -95,7 +100,10 @@ class ProfileService {
     await prefs.setString(_activeKey, id);
   }
 
-  static Future<StudentProfile> createProfile(String name, String avatar) async {
+  static Future<StudentProfile> createProfile(
+    String name,
+    String avatar,
+  ) async {
     final prefs = await SharedPreferences.getInstance();
     final profiles = await listProfiles();
     final id = 'p${DateTime.now().millisecondsSinceEpoch}';
@@ -130,11 +138,13 @@ class ProfileService {
     await ensure();
     return prefs
         .getKeys()
-        .where((k) =>
-            k.startsWith('cbt_progress_') ||
-            k.startsWith('cbt_attempts_') ||
-            k == _profilesKey ||
-            k == _activeKey)
+        .where(
+          (k) =>
+              k.startsWith('cbt_progress_') ||
+              k.startsWith('cbt_attempts_') ||
+              k == _profilesKey ||
+              k == _activeKey,
+        )
         .toList();
   }
 }

@@ -34,28 +34,29 @@ class _ReviewScreenState extends State<ReviewScreen> {
     final controller = TextEditingController(text: _notes[q.id] ?? '');
     final saved = await showDialog<bool>(
       context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Personal note'),
-        content: TextField(
-          controller: controller,
-          maxLines: 5,
-          autofocus: true,
-          decoration: const InputDecoration(
-            hintText: 'Write a reminder for this question...',
-            border: OutlineInputBorder(),
+      builder:
+          (context) => AlertDialog(
+            title: const Text('Personal note'),
+            content: TextField(
+              controller: controller,
+              maxLines: 5,
+              autofocus: true,
+              decoration: const InputDecoration(
+                hintText: 'Write a reminder for this question...',
+                border: OutlineInputBorder(),
+              ),
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(context, false),
+                child: const Text('Remove'),
+              ),
+              FilledButton(
+                onPressed: () => Navigator.pop(context, true),
+                child: const Text('Save'),
+              ),
+            ],
           ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: const Text('Remove'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: const Text('Save'),
-          ),
-        ],
-      ),
     );
     final text = controller.text.trim();
     controller.dispose();
@@ -87,9 +88,14 @@ class _ReviewScreenState extends State<ReviewScreen> {
           return Card(
             margin: const EdgeInsets.only(bottom: 8),
             child: ExpansionTile(
-              tileColor: r.isCorrect
-                  ? Colors.green.withOpacity(0.06)
-                  : Colors.red.withOpacity(0.06),
+              backgroundColor:
+                  r.isCorrect
+                      ? Colors.green.withOpacity(0.06)
+                      : Colors.red.withOpacity(0.06),
+              collapsedBackgroundColor:
+                  r.isCorrect
+                      ? Colors.green.withOpacity(0.06)
+                      : Colors.red.withOpacity(0.06),
               leading: Icon(
                 r.isCorrect ? Icons.check_circle : Icons.cancel,
                 color: r.isCorrect ? Colors.green : Colors.red,
@@ -97,23 +103,23 @@ class _ReviewScreenState extends State<ReviewScreen> {
               title: Text(
                 'Q${i + 1}. ${q.subject} - ${q.topic}',
                 style: const TextStyle(
-                    fontSize: 14, fontWeight: FontWeight.w600),
+                  fontSize: 14,
+                  fontWeight: FontWeight.w600,
+                ),
               ),
               subtitle: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    q.text,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                  ),
+                  Text(q.text, maxLines: 2, overflow: TextOverflow.ellipsis),
                   if (note.isNotEmpty)
                     Text(
                       'My note: $note',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
-                          fontSize: 12, fontStyle: FontStyle.italic),
+                        fontSize: 12,
+                        fontStyle: FontStyle.italic,
+                      ),
                     ),
                 ],
               ),
@@ -128,8 +134,10 @@ class _ReviewScreenState extends State<ReviewScreen> {
                 tooltip: 'Personal note',
                 onPressed: () => _editNote(q),
               ),
-              childrenPadding:
-                  const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+              childrenPadding: const EdgeInsets.symmetric(
+                horizontal: 16,
+                vertical: 8,
+              ),
               children: [
                 Align(
                   alignment: Alignment.centerLeft,
@@ -147,7 +155,9 @@ class _ReviewScreenState extends State<ReviewScreen> {
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
-                          fontSize: 12, fontStyle: FontStyle.italic),
+                        fontSize: 12,
+                        fontStyle: FontStyle.italic,
+                      ),
                     ),
                   ),
                 ],
@@ -178,8 +188,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
     );
   }
 
-  Widget _optionRow(
-      Question q, int j, AnswerRecord r, ColorScheme cs) {
+  Widget _optionRow(Question q, int j, AnswerRecord r, ColorScheme cs) {
     final isCorrectOption = j == q.answerIndex;
     final isSelected = r.selectedIndex == j;
     Color? bg;
@@ -198,9 +207,10 @@ class _ReviewScreenState extends State<ReviewScreen> {
         color: bg,
         borderRadius: BorderRadius.circular(8),
         border: Border.all(
-          color: isCorrectOption
-              ? Colors.green
-              : isSelected
+          color:
+              isCorrectOption
+                  ? Colors.green
+                  : isSelected
                   ? Colors.red
                   : cs.outlineVariant,
         ),
@@ -208,16 +218,24 @@ class _ReviewScreenState extends State<ReviewScreen> {
       child: Row(
         children: [
           if (icon != null) ...[
-            Icon(icon, size: 16, color: isCorrectOption ? Colors.green : Colors.red),
+            Icon(
+              icon,
+              size: 16,
+              color: isCorrectOption ? Colors.green : Colors.red,
+            ),
             const SizedBox(width: 8),
           ],
           Expanded(child: Text(q.options[j])),
           if (isSelected && !isCorrectOption)
-            const Text('Your answer',
-                style: TextStyle(fontSize: 11, color: Colors.red)),
+            const Text(
+              'Your answer',
+              style: TextStyle(fontSize: 11, color: Colors.red),
+            ),
           if (isCorrectOption)
-            const Text('Correct',
-                style: TextStyle(fontSize: 11, color: Colors.green)),
+            const Text(
+              'Correct',
+              style: TextStyle(fontSize: 11, color: Colors.green),
+            ),
         ],
       ),
     );

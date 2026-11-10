@@ -78,8 +78,7 @@ class Recommendation {
 class AnalyticsService {
   /// Attempts in chronological order (oldest first).
   static List<TrendPoint> trends(List<SavedAttempt> attempts) {
-    final sorted = attempts.toList()
-      ..sort((a, b) => a.date.compareTo(b.date));
+    final sorted = attempts.toList()..sort((a, b) => a.date.compareTo(b.date));
     return sorted
         .map((a) => TrendPoint(date: a.date, score: a.scorePct))
         .toList();
@@ -105,21 +104,23 @@ class AnalyticsService {
         entry[1] += ct[1];
       });
     }
-    final stats = map.entries
-        .map((e) => SubjectStat(
-              subject: e.key,
-              correct: e.value[0],
-              total: e.value[1],
-            ))
-        .toList();
+    final stats =
+        map.entries
+            .map(
+              (e) => SubjectStat(
+                subject: e.key,
+                correct: e.value[0],
+                total: e.value[1],
+              ),
+            )
+            .toList();
     stats.sort((a, b) => a.pct.compareTo(b.pct)); // weakest first
     return stats;
   }
 
   /// Comprehensive gap analysis across every topic in the bank.
   /// Topics are ranked by gap score, most urgent first.
-  static List<TopicGap> topicGaps(
-      List<Question> bank, ProgressData progress) {
+  static List<TopicGap> topicGaps(List<Question> bank, ProgressData progress) {
     final byTopic = <String, List<Question>>{};
     for (final q in bank) {
       byTopic.putIfAbsent(ProgressService.topicKey(q), () => []).add(q);
@@ -130,30 +131,32 @@ class AnalyticsService {
       final m = progress.mastery[key];
       final subject = questions.first.subject;
       final topic = questions.first.topic;
-      final seen =
-          questions.where((q) => progress.seen.contains(q.id)).length;
+      final seen = questions.where((q) => progress.seen.contains(q.id)).length;
       final coverage = seen / questions.length;
 
       if (m == null || m.total == 0) {
         // Never touched: a coverage gap worth flagging, but less
         // urgent than a topic the student is actively failing.
-        gaps.add(TopicGap(
-          subject: subject,
-          topic: topic,
-          mastery: 0,
-          accuracy: null,
-          seen: seen,
-          totalInBank: questions.length,
-          gapScore: 20 + coverage * 20, // 20..40
-          reason: 'Not attempted yet',
-        ));
+        gaps.add(
+          TopicGap(
+            subject: subject,
+            topic: topic,
+            mastery: 0,
+            accuracy: null,
+            seen: seen,
+            totalInBank: questions.length,
+            gapScore: 20 + coverage * 20, // 20..40
+            reason: 'Not attempted yet',
+          ),
+        );
         return;
       }
 
       final accuracy = m.correct / m.total * 100;
       // Blend: mastery is the main signal (recency weighted), all-time
       // accuracy confirms it, thin coverage widens the gap.
-      final gap = (100 - m.mastery) * 0.6 +
+      final gap =
+          (100 - m.mastery) * 0.6 +
           (100 - accuracy) * 0.25 +
           (1 - coverage) * 15;
       String reason;
@@ -168,16 +171,18 @@ class AnalyticsService {
       } else {
         reason = 'Nearly there (${m.mastery.round()}%)';
       }
-      gaps.add(TopicGap(
-        subject: subject,
-        topic: topic,
-        mastery: m.mastery,
-        accuracy: accuracy,
-        seen: seen,
-        totalInBank: questions.length,
-        gapScore: gap.clamp(0, 100),
-        reason: reason,
-      ));
+      gaps.add(
+        TopicGap(
+          subject: subject,
+          topic: topic,
+          mastery: m.mastery,
+          accuracy: accuracy,
+          seen: seen,
+          totalInBank: questions.length,
+          gapScore: gap.clamp(0, 100),
+          reason: reason,
+        ),
+      );
     });
 
     gaps.sort((a, b) => b.gapScore.compareTo(a.gapScore));
@@ -199,82 +204,98 @@ class AnalyticsService {
         .where((g) => g.accuracy != null && g.gapScore >= 45)
         .take(3);
     for (final g in failing) {
-      recs.add(Recommendation(
-        title: 'Revise ${g.topic}',
-        detail: '${g.subject}: ${g.reason}. '
-            'Try a focused practice set on this topic.',
-        icon: Icons.build,
-      ));
+      recs.add(
+        Recommendation(
+          title: 'Revise ${g.topic}',
+          detail:
+              '${g.subject}: ${g.reason}. '
+              'Try a focused practice set on this topic.',
+          icon: Icons.build,
+        ),
+      );
     }
 
     // 2. Untouched topics worth starting.
     final untouched = gaps.where((g) => g.accuracy == null).take(2);
     for (final g in untouched) {
-      recs.add(Recommendation(
-        title: 'Start ${g.topic}',
-        detail:
-            'You have not attempted any ${g.subject} questions on this '
-            'topic yet. Cover it before the exam.',
-        icon: Icons.explore,
-      ));
+      recs.add(
+        Recommendation(
+          title: 'Start ${g.topic}',
+          detail:
+              'You have not attempted any ${g.subject} questions on this '
+              'topic yet. Cover it before the exam.',
+          icon: Icons.explore,
+        ),
+      );
     }
 
     // 3. Streak: keep it alive or rebuild it.
     final today = ProgressService.today();
     if (progress.streakCurrent == 0) {
-      recs.add(Recommendation(
-        title: 'Start a study streak',
-        detail:
-            'Any test, practice session or pomodoro today starts a new '
-            'day-streak.',
-        icon: Icons.local_fire_department,
-      ));
+      recs.add(
+        Recommendation(
+          title: 'Start a study streak',
+          detail:
+              'Any test, practice session or pomodoro today starts a new '
+              'day-streak.',
+          icon: Icons.local_fire_department,
+        ),
+      );
     } else if (progress.lastStudyDate != today) {
-      recs.add(Recommendation(
-        title: 'Keep your ${progress.streakCurrent}-day streak',
-        detail: 'You have not studied today. One quick practice set '
-            'keeps the streak alive.',
-        icon: Icons.local_fire_department,
-      ));
+      recs.add(
+        Recommendation(
+          title: 'Keep your ${progress.streakCurrent}-day streak',
+          detail:
+              'You have not studied today. One quick practice set '
+              'keeps the streak alive.',
+          icon: Icons.local_fire_department,
+        ),
+      );
     }
 
     // 4. Weakest subject overall.
     final subjects = subjectStats(attempts);
-    final weakest =
-        subjects.where((s) => s.total >= 10).toList().firstOrNull;
+    final weakest = subjects.where((s) => s.total >= 10).toList().firstOrNull;
     if (weakest != null && weakest.pct < 60) {
-      recs.add(Recommendation(
-        title: 'Focus on ${weakest.subject}',
-        detail:
-            'Your weakest subject overall: ${weakest.pct.round()}% across '
-            '${weakest.total} questions.',
-        icon: Icons.priority_high,
-      ));
+      recs.add(
+        Recommendation(
+          title: 'Focus on ${weakest.subject}',
+          detail:
+              'Your weakest subject overall: ${weakest.pct.round()}% across '
+              '${weakest.total} questions.',
+          icon: Icons.priority_high,
+        ),
+      );
     }
 
     // 5. Coverage push.
-    final uncovered = gaps
-        .where((g) => g.accuracy == null || g.seen < g.totalInBank * 0.5)
-        .length;
+    final uncovered =
+        gaps
+            .where((g) => g.accuracy == null || g.seen < g.totalInBank * 0.5)
+            .length;
     if (uncovered >= 5) {
-      recs.add(Recommendation(
-        title: 'Broaden your coverage',
-        detail:
-            '$uncovered topics are barely touched. Use Browse questions '
-            'and practice mode to cover the full syllabus.',
-        icon: Icons.map,
-      ));
+      recs.add(
+        Recommendation(
+          title: 'Broaden your coverage',
+          detail:
+              '$uncovered topics are barely touched. Use Browse questions '
+              'and practice mode to cover the full syllabus.',
+          icon: Icons.map,
+        ),
+      );
     }
 
     // 6. On track: push to the next level.
     if (recs.isEmpty) {
-      recs.add(Recommendation(
-        title: 'You are on track',
-        detail:
-            'No urgent gaps right now. Sit a full mock exam to test '
-            'yourself under exam conditions.',
-        icon: Icons.verified,
-      ));
+      recs.add(
+        Recommendation(
+          title: 'You are on track',
+          detail:
+              'No urgent gaps right now. Sit a full mock exam to test '
+              'yourself under exam conditions.',
+          icon: Icons.verified,
+        ),
+      );
     }
     return recs.take(6).toList();
   }

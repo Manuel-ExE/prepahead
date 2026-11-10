@@ -84,7 +84,10 @@ class _TrendsTab extends StatelessWidget {
     final points = AnalyticsService.trends(data.attempts);
     final improvement = AnalyticsService.improvement(points);
     final recs = AnalyticsService.recommendations(
-        data.bank, data.progress, data.attempts);
+      data.bank,
+      data.progress,
+      data.attempts,
+    );
 
     return ListView(
       padding: const EdgeInsets.all(16),
@@ -98,16 +101,18 @@ class _TrendsTab extends StatelessWidget {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text('Score trend',
-                        style: Theme.of(context).textTheme.titleMedium),
+                    Text(
+                      'Score trend',
+                      style: Theme.of(context).textTheme.titleMedium,
+                    ),
                     if (improvement != null)
                       Container(
                         padding: const EdgeInsets.symmetric(
-                            horizontal: 10, vertical: 4),
+                          horizontal: 10,
+                          vertical: 4,
+                        ),
                         decoration: BoxDecoration(
-                          color: (improvement >= 0
-                                  ? Colors.green
-                                  : Colors.red)
+                          color: (improvement >= 0 ? Colors.green : Colors.red)
                               .withOpacity(0.15),
                           borderRadius: BorderRadius.circular(12),
                         ),
@@ -117,9 +122,7 @@ class _TrendsTab extends StatelessWidget {
                           style: TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.bold,
-                            color: improvement >= 0
-                                ? Colors.green
-                                : Colors.red,
+                            color: improvement >= 0 ? Colors.green : Colors.red,
                           ),
                         ),
                       ),
@@ -144,19 +147,24 @@ class _TrendsTab extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 16),
-        Text('What to study next',
-            style: Theme.of(context).textTheme.titleMedium),
+        Text(
+          'What to study next',
+          style: Theme.of(context).textTheme.titleMedium,
+        ),
         const SizedBox(height: 8),
-        ...recs.map((r) => Card(
-              margin: const EdgeInsets.only(bottom: 8),
-              child: ListTile(
-                leading: Icon(r.icon, color: cs.primary),
-                title: Text(r.title,
-                    style:
-                        const TextStyle(fontWeight: FontWeight.w600)),
-                subtitle: Text(r.detail),
+        ...recs.map(
+          (r) => Card(
+            margin: const EdgeInsets.only(bottom: 8),
+            child: ListTile(
+              leading: Icon(r.icon, color: cs.primary),
+              title: Text(
+                r.title,
+                style: const TextStyle(fontWeight: FontWeight.w600),
               ),
-            )),
+              subtitle: Text(r.detail),
+            ),
+          ),
+        ),
         const SizedBox(height: 24),
       ],
     );
@@ -176,14 +184,15 @@ class _TrendPainter extends CustomPainter {
     final maxY = 100.0;
     final n = points.length;
     Offset pointAt(int i) => Offset(
-          n == 1 ? size.width / 2 : i / (n - 1) * size.width,
-          size.height - points[i].score / maxY * size.height,
-        );
+      n == 1 ? size.width / 2 : i / (n - 1) * size.width,
+      size.height - points[i].score / maxY * size.height,
+    );
 
     // Grid lines at 25/50/75/100.
-    final grid = Paint()
-      ..strokeWidth = 1
-      ..color = cs.outlineVariant;
+    final grid =
+        Paint()
+          ..strokeWidth = 1
+          ..color = cs.outlineVariant;
     for (final v in [25.0, 50.0, 75.0, 100.0]) {
       final y = size.height - v / maxY * size.height;
       canvas.drawLine(Offset(0, y), Offset(size.width, y), grid);
@@ -194,7 +203,8 @@ class _TrendPainter extends CustomPainter {
     for (var i = 0; i < n; i++) {
       fillPath.lineTo(pointAt(i).dx, pointAt(i).dy);
     }
-    fillPath.lineTo(size.width, size.height)..close();
+    fillPath.lineTo(size.width, size.height);
+    fillPath.close();
     canvas.drawPath(
       fillPath,
       Paint()
@@ -203,10 +213,11 @@ class _TrendPainter extends CustomPainter {
     );
 
     // The line itself.
-    final line = Paint()
-      ..strokeWidth = 3
-      ..strokeCap = StrokeCap.round
-      ..color = cs.primary;
+    final line =
+        Paint()
+          ..strokeWidth = 3
+          ..strokeCap = StrokeCap.round
+          ..color = cs.primary;
     for (var i = 0; i < n - 1; i++) {
       canvas.drawLine(pointAt(i), pointAt(i + 1), line);
     }
@@ -247,8 +258,10 @@ class _SubjectsTab extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
-        Text('All-time accuracy per subject, weakest first',
-            style: Theme.of(context).textTheme.bodySmall),
+        Text(
+          'All-time accuracy per subject, weakest first',
+          style: Theme.of(context).textTheme.bodySmall,
+        ),
         const SizedBox(height: 8),
         ...stats.map((s) {
           final pct = s.pct;
@@ -262,14 +275,17 @@ class _SubjectsTab extends StatelessWidget {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text(s.subject,
-                          style: const TextStyle(
-                              fontWeight: FontWeight.w600)),
-                      Text('${pct.round()}%',
-                          style: TextStyle(
-                            fontWeight: FontWeight.bold,
-                            color: _bandColor(pct),
-                          )),
+                      Text(
+                        s.subject,
+                        style: const TextStyle(fontWeight: FontWeight.w600),
+                      ),
+                      Text(
+                        '${pct.round()}%',
+                        style: TextStyle(
+                          fontWeight: FontWeight.bold,
+                          color: _bandColor(pct),
+                        ),
+                      ),
                     ],
                   ),
                   const SizedBox(height: 6),
@@ -281,8 +297,10 @@ class _SubjectsTab extends StatelessWidget {
                     backgroundColor: cs.surfaceContainerHighest,
                   ),
                   const SizedBox(height: 4),
-                  Text('${s.correct}/${s.total} questions correct',
-                      style: Theme.of(context).textTheme.bodySmall),
+                  Text(
+                    '${s.correct}/${s.total} questions correct',
+                    style: Theme.of(context).textTheme.bodySmall,
+                  ),
                 ],
               ),
             ),
@@ -315,8 +333,10 @@ class _TopicsTab extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
-        Text('Every topic ranked by learning gap, most urgent first',
-            style: Theme.of(context).textTheme.bodySmall),
+        Text(
+          'Every topic ranked by learning gap, most urgent first',
+          style: Theme.of(context).textTheme.bodySmall,
+        ),
         const SizedBox(height: 8),
         ...gaps.map((g) {
           final color = gapColor(g.gapScore);
@@ -333,13 +353,14 @@ class _TopicsTab extends StatelessWidget {
                         child: Text(
                           '${g.topic} (${g.subject})',
                           overflow: TextOverflow.ellipsis,
-                          style:
-                              const TextStyle(fontWeight: FontWeight.w600),
+                          style: const TextStyle(fontWeight: FontWeight.w600),
                         ),
                       ),
                       Container(
                         padding: const EdgeInsets.symmetric(
-                            horizontal: 8, vertical: 2),
+                          horizontal: 8,
+                          vertical: 2,
+                        ),
                         decoration: BoxDecoration(
                           color: color.withOpacity(0.15),
                           borderRadius: BorderRadius.circular(10),
@@ -368,11 +389,14 @@ class _TopicsTab extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(width: 8),
-                      Text('gap ${g.gapScore.round()}',
-                          style: TextStyle(
-                              fontSize: 12,
-                              fontWeight: FontWeight.bold,
-                              color: color)),
+                      Text(
+                        'gap ${g.gapScore.round()}',
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.bold,
+                          color: color,
+                        ),
+                      ),
                     ],
                   ),
                   const SizedBox(height: 4),

@@ -43,61 +43,63 @@ class _HistoryScreenState extends State<HistoryScreen> {
             ),
         ],
       ),
-      body: _loading
-          ? const Center(child: CircularProgressIndicator())
-          : _attempts.isEmpty
+      body:
+          _loading
+              ? const Center(child: CircularProgressIndicator())
+              : _attempts.isEmpty
               ? const Center(child: Text('No attempts yet.'))
               : ListView.builder(
-                  padding: const EdgeInsets.all(12),
-                  itemCount: _attempts.length,
-                  itemBuilder: (context, i) {
-                    final a = _attempts[i];
-                    final color =
-                        a.scorePct >= 50 ? Colors.green : Colors.red;
-                    return Card(
-                      child: ListTile(
-                        leading: CircleAvatar(
-                          backgroundColor: color.withOpacity(0.15),
-                          child: Text(
-                            '${a.scorePct.round()}',
-                            style: TextStyle(
-                              color: color,
-                              fontWeight: FontWeight.bold,
-                            ),
+                padding: const EdgeInsets.all(12),
+                itemCount: _attempts.length,
+                itemBuilder: (context, i) {
+                  final a = _attempts[i];
+                  final color = a.scorePct >= 50 ? Colors.green : Colors.red;
+                  return Card(
+                    child: ListTile(
+                      leading: CircleAvatar(
+                        backgroundColor: color.withOpacity(0.15),
+                        child: Text(
+                          '${a.scorePct.round()}',
+                          style: TextStyle(
+                            color: color,
+                            fontWeight: FontWeight.bold,
                           ),
                         ),
-                        title: Text('${a.correct}/${a.total} correct'),
-                        subtitle: Text(
-                          a.weakTopics.isEmpty
-                              ? _formatDate(a.date)
-                              : '${_formatDate(a.date)}\nWeak: ${a.weakTopics.join(', ')}',
-                        ),
-                        isThreeLine: a.weakTopics.isNotEmpty,
                       ),
-                    );
-                  },
-                ),
+                      title: Text('${a.correct}/${a.total} correct'),
+                      subtitle: Text(
+                        a.weakTopics.isEmpty
+                            ? _formatDate(a.date)
+                            : '${_formatDate(a.date)}\nWeak: ${a.weakTopics.join(', ')}',
+                      ),
+                      isThreeLine: a.weakTopics.isNotEmpty,
+                    ),
+                  );
+                },
+              ),
     );
   }
 
   Future<void> _confirmClear() async {
     final ok = await showDialog<bool>(
       context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('Clear history?'),
-        content:
-            const Text('All saved attempts will be deleted permanently.'),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Cancel'),
+      builder:
+          (ctx) => AlertDialog(
+            title: const Text('Clear history?'),
+            content: const Text(
+              'All saved attempts will be deleted permanently.',
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(ctx, false),
+                child: const Text('Cancel'),
+              ),
+              FilledButton(
+                onPressed: () => Navigator.pop(ctx, true),
+                child: const Text('Clear'),
+              ),
+            ],
           ),
-          FilledButton(
-            onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Clear'),
-          ),
-        ],
-      ),
     );
     if (ok == true) {
       await StorageService.clearHistory();

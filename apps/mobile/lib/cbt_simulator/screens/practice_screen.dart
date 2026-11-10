@@ -60,7 +60,10 @@ class _PracticeScreenState extends State<PracticeScreen> {
       return;
     }
     final records = Analyzer.buildRecords(
-        widget.questions, _selections, _confidence);
+      widget.questions,
+      _selections,
+      _confidence,
+    );
     await ProgressService.recordAnswers(records);
     final reward = await GamificationService.awardAttempt(
       records: records,
@@ -78,11 +81,12 @@ class _PracticeScreenState extends State<PracticeScreen> {
     Navigator.pushReplacement(
       context,
       MaterialPageRoute(
-        builder: (_) => ResultScreen(
-          result: finished,
-          config: widget.config,
-          reward: reward,
-        ),
+        builder:
+            (_) => ResultScreen(
+              result: finished,
+              config: widget.config,
+              reward: reward,
+            ),
       ),
     );
   }
@@ -101,8 +105,7 @@ class _PracticeScreenState extends State<PracticeScreen> {
               _bookmarks.contains(_q.id)
                   ? Icons.bookmark
                   : Icons.bookmark_border,
-              color:
-                  _bookmarks.contains(_q.id) ? cs.primary : null,
+              color: _bookmarks.contains(_q.id) ? cs.primary : null,
             ),
             onPressed: _toggleBookmark,
           ),
@@ -112,22 +115,25 @@ class _PracticeScreenState extends State<PracticeScreen> {
               _confidence[_current] == 'sure'
                   ? Icons.thumb_up
                   : _confidence[_current] == 'guess'
-                      ? Icons.casino
-                      : Icons.psychology_alt_outlined,
-              color: _confidence[_current] == 'sure'
-                  ? Colors.green
-                  : _confidence[_current] == 'guess'
+                  ? Icons.casino
+                  : Icons.psychology_alt_outlined,
+              color:
+                  _confidence[_current] == 'sure'
+                      ? Colors.green
+                      : _confidence[_current] == 'guess'
                       ? Colors.orange
                       : null,
             ),
-            onPressed: () => setState(() {
-              final current = _confidence[_current];
-              _confidence[_current] = current == null
-                  ? 'sure'
-                  : current == 'sure'
-                      ? 'guess'
-                      : null;
-            }),
+            onPressed:
+                () => setState(() {
+                  final current = _confidence[_current];
+                  _confidence[_current] =
+                      current == null
+                          ? 'sure'
+                          : current == 'sure'
+                          ? 'guess'
+                          : null;
+                }),
           ),
         ],
       ),
@@ -138,13 +144,11 @@ class _PracticeScreenState extends State<PracticeScreen> {
             spacing: 8,
             children: [
               Chip(
-                label: Text(_q.subject,
-                    style: const TextStyle(fontSize: 12)),
+                label: Text(_q.subject, style: const TextStyle(fontSize: 12)),
                 visualDensity: VisualDensity.compact,
               ),
               Chip(
-                label: Text(_q.topic,
-                    style: const TextStyle(fontSize: 12)),
+                label: Text(_q.topic, style: const TextStyle(fontSize: 12)),
                 visualDensity: VisualDensity.compact,
               ),
             ],
@@ -159,14 +163,16 @@ class _PracticeScreenState extends State<PracticeScreen> {
               width: double.infinity,
               padding: const EdgeInsets.all(14),
               decoration: BoxDecoration(
-                color: _selections[_current] == _q.answerIndex
-                    ? Colors.green.withOpacity(0.1)
-                    : Colors.red.withOpacity(0.1),
+                color:
+                    _selections[_current] == _q.answerIndex
+                        ? Colors.green.withOpacity(0.1)
+                        : Colors.red.withOpacity(0.1),
                 borderRadius: BorderRadius.circular(12),
                 border: Border.all(
-                  color: _selections[_current] == _q.answerIndex
-                      ? Colors.green
-                      : Colors.red,
+                  color:
+                      _selections[_current] == _q.answerIndex
+                          ? Colors.green
+                          : Colors.red,
                 ),
               ),
               child: Column(
@@ -178,16 +184,18 @@ class _PracticeScreenState extends State<PracticeScreen> {
                         : 'Correct answer: ${_q.correctAnswer}',
                     style: TextStyle(
                       fontWeight: FontWeight.bold,
-                      color: _selections[_current] == _q.answerIndex
-                          ? Colors.green
-                          : Colors.red,
+                      color:
+                          _selections[_current] == _q.answerIndex
+                              ? Colors.green
+                              : Colors.red,
                     ),
                   ),
                   if (_q.explanation.isNotEmpty) ...[
                     const SizedBox(height: 6),
-                    Text(_q.explanation,
-                        style: const TextStyle(
-                            fontStyle: FontStyle.italic)),
+                    Text(
+                      _q.explanation,
+                      style: const TextStyle(fontStyle: FontStyle.italic),
+                    ),
                   ],
                 ],
               ),
@@ -229,9 +237,10 @@ class _PracticeScreenState extends State<PracticeScreen> {
       padding: const EdgeInsets.only(bottom: 10),
       child: InkWell(
         borderRadius: BorderRadius.circular(12),
-        onTap: _locked
-            ? null
-            : () => setState(() {
+        onTap:
+            _locked
+                ? null
+                : () => setState(() {
                   _selections[_current] = i;
                   _locked = true;
                 }),
@@ -246,9 +255,10 @@ class _PracticeScreenState extends State<PracticeScreen> {
             children: [
               CircleAvatar(
                 radius: 13,
-                backgroundColor: _locked && isCorrect
-                    ? Colors.green
-                    : selected
+                backgroundColor:
+                    _locked && isCorrect
+                        ? Colors.green
+                        : selected
                         ? cs.primary
                         : cs.surfaceContainerHighest,
                 child: Text(
@@ -256,9 +266,10 @@ class _PracticeScreenState extends State<PracticeScreen> {
                   style: TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.bold,
-                    color: (_locked && isCorrect) || selected
-                        ? Colors.white
-                        : null,
+                    color:
+                        (_locked && isCorrect) || selected
+                            ? Colors.white
+                            : null,
                   ),
                 ),
               ),

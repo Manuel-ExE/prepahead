@@ -45,11 +45,11 @@ class _AchievementsScreenState extends State<AchievementsScreen> {
                   padding: const EdgeInsets.all(16),
                   child: Column(
                     children: [
-                      Text('$unlockedCount / ${all.length} unlocked',
-                          style: Theme.of(context)
-                              .textTheme
-                              .titleMedium
-                              ?.copyWith(fontWeight: FontWeight.bold)),
+                      Text(
+                        '$unlockedCount / ${all.length} unlocked',
+                        style: Theme.of(context).textTheme.titleMedium
+                            ?.copyWith(fontWeight: FontWeight.bold),
+                      ),
                       const SizedBox(height: 8),
                       LinearProgressIndicator(
                         value: unlockedCount / all.length,
@@ -77,9 +77,10 @@ class _AchievementsScreenState extends State<AchievementsScreen> {
     return Card(
       color: unlocked ? cs.primaryContainer : null,
       child: ListTile(
-        leading: unlocked
-            ? Icon(a.icon, color: cs.primary, size: 32)
-            : Icon(Icons.lock_outline, color: cs.outline, size: 28),
+        leading:
+            unlocked
+                ? Icon(a.icon, color: cs.primary, size: 32)
+                : Icon(Icons.lock_outline, color: cs.outline, size: 28),
         title: Text(
           a.title,
           style: TextStyle(
@@ -96,9 +97,7 @@ class _AchievementsScreenState extends State<AchievementsScreen> {
         trailing: Container(
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
           decoration: BoxDecoration(
-            color: unlocked
-                ? cs.primary
-                : cs.surfaceContainerHighest,
+            color: unlocked ? cs.primary : cs.surfaceContainerHighest,
             borderRadius: BorderRadius.circular(12),
           ),
           child: Text(

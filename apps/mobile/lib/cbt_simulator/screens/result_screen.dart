@@ -30,27 +30,29 @@ class ResultScreen extends StatelessWidget {
     // Practice results have durationMinutes 0; retake them as a timed
     // test of 15 minutes.
     final minutes = config.durationMinutes > 0 ? config.durationMinutes : 15;
-    final questions = config.isJamb
-        ? QuizLoader.buildJambTest(bank, config.jambSubjects)
-        : QuizLoader.buildTest(
-            bank,
-            subject: config.subject,
-            count: config.count,
-          );
+    final questions =
+        config.isJamb
+            ? QuizLoader.buildJambTest(bank, config.jambSubjects)
+            : QuizLoader.buildTest(
+              bank,
+              subject: config.subject,
+              count: config.count,
+            );
     if (!context.mounted) return;
     Navigator.pushReplacement(
       context,
       MaterialPageRoute(
-        builder: (_) => QuizScreen(
-          questions: questions,
-          config: QuizConfig(
-            subject: config.subject,
-            count: config.count,
-            durationMinutes: minutes,
-            isJamb: config.isJamb,
-            jambSubjects: config.jambSubjects,
-          ),
-        ),
+        builder:
+            (_) => QuizScreen(
+              questions: questions,
+              config: QuizConfig(
+                subject: config.subject,
+                count: config.count,
+                durationMinutes: minutes,
+                isJamb: config.isJamb,
+                jambSubjects: config.jambSubjects,
+              ),
+            ),
       ),
     );
   }
@@ -63,8 +65,7 @@ class ResultScreen extends StatelessWidget {
     final rows = <Widget>[];
     for (final subject in subjects) {
       final st = topics.where((t) => t.subject == subject).toList();
-      final correct =
-          st.map((t) => t.correct).fold(0, (a, b) => a + b);
+      final correct = st.map((t) => t.correct).fold(0, (a, b) => a + b);
       final total = st.map((t) => t.total).fold(0, (a, b) => a + b);
       final score = total == 0 ? 0 : (correct / total * 100).round();
       aggregate += score;
@@ -87,28 +88,28 @@ class ResultScreen extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('JAMB score sheet',
-                style: Theme.of(context).textTheme.titleMedium),
+            Text(
+              'JAMB score sheet',
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
             const SizedBox(height: 8),
             ...rows,
             const Divider(height: 24),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text('Aggregate',
-                    style: Theme.of(context)
-                        .textTheme
-                        .titleMedium
-                        ?.copyWith(fontWeight: FontWeight.bold)),
+                Text(
+                  'Aggregate',
+                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
                 Text(
                   '$aggregate / 400',
-                  style: Theme.of(context)
-                      .textTheme
-                      .titleLarge
-                      ?.copyWith(
-                        fontWeight: FontWeight.bold,
-                        color: cs.primary,
-                      ),
+                  style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                    fontWeight: FontWeight.bold,
+                    color: cs.primary,
+                  ),
                 ),
               ],
             ),
@@ -123,17 +124,12 @@ class ResultScreen extends StatelessWidget {
     final cs = Theme.of(context).colorScheme;
     final topics = Analyzer.topicScores(result.records);
     final weak = topics.where((t) => t.pct < 50).toList();
-    final improving = topics
-        .where((t) => t.pct >= 50 && t.pct < 75)
-        .toList();
+    final improving = topics.where((t) => t.pct >= 50 && t.pct < 75).toList();
     final pct = result.scorePct;
     final color = _bandColor(pct);
-    final luckyGuesses =
-        result.records.where((r) => r.isLuckyGuess).length;
-    final overconfident =
-        result.records.where((r) => r.isOverconfident).length;
-    final hasConfidenceData =
-        result.records.any((r) => r.confidence != null);
+    final luckyGuesses = result.records.where((r) => r.isLuckyGuess).length;
+    final overconfident = result.records.where((r) => r.isOverconfident).length;
+    final hasConfidenceData = result.records.any((r) => r.confidence != null);
 
     return Scaffold(
       appBar: AppBar(title: const Text('Result & analysis')),
@@ -154,9 +150,7 @@ class ResultScreen extends StatelessWidget {
                         const SizedBox(width: 8),
                         Text(
                           '+${reward!.xpGained} XP earned',
-                          style: Theme.of(context)
-                              .textTheme
-                              .titleMedium
+                          style: Theme.of(context).textTheme.titleMedium
                               ?.copyWith(fontWeight: FontWeight.bold),
                         ),
                       ],
@@ -177,8 +171,10 @@ class ResultScreen extends StatelessWidget {
           if (result.timeUp)
             const Padding(
               padding: EdgeInsets.only(bottom: 8),
-              child: Text('Time was up. Your answers were submitted.',
-                  style: TextStyle(fontStyle: FontStyle.italic)),
+              child: Text(
+                'Time was up. Your answers were submitted.',
+                style: TextStyle(fontStyle: FontStyle.italic),
+              ),
             ),
           Card(
             child: Padding(
@@ -195,19 +191,17 @@ class ResultScreen extends StatelessWidget {
                           value: pct / 100,
                           strokeWidth: 10,
                           color: color,
-                          backgroundColor:
-                              cs.surfaceContainerHighest,
+                          backgroundColor: cs.surfaceContainerHighest,
                         ),
                       ),
                       Text(
                         '${pct.round()}%',
-                        style: Theme.of(context)
-                            .textTheme
-                            .headlineMedium
-                            ?.copyWith(
-                              fontWeight: FontWeight.bold,
-                              color: color,
-                            ),
+                        style: Theme.of(
+                          context,
+                        ).textTheme.headlineMedium?.copyWith(
+                          fontWeight: FontWeight.bold,
+                          color: color,
+                        ),
                       ),
                     ],
                   ),
@@ -218,7 +212,9 @@ class ResultScreen extends StatelessWidget {
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    pct >= 50 ? 'Passed. Keep it up.' : 'Below pass mark (50%).',
+                    pct >= 50
+                        ? 'Passed. Keep it up.'
+                        : 'Below pass mark (50%).',
                     style: TextStyle(color: color, fontWeight: FontWeight.w600),
                   ),
                 ],
@@ -233,9 +229,10 @@ class ResultScreen extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('Confidence check',
-                        style:
-                            Theme.of(context).textTheme.titleMedium),
+                    Text(
+                      'Confidence check',
+                      style: Theme.of(context).textTheme.titleMedium,
+                    ),
                     const SizedBox(height: 8),
                     Row(
                       children: [
@@ -245,9 +242,7 @@ class ResultScreen extends StatelessWidget {
                           'Lucky guesses: $luckyGuesses',
                           style: TextStyle(
                             fontWeight: FontWeight.w600,
-                            color: luckyGuesses > 0
-                                ? Colors.green
-                                : null,
+                            color: luckyGuesses > 0 ? Colors.green : null,
                           ),
                         ),
                         const SizedBox(width: 24),
@@ -257,9 +252,7 @@ class ResultScreen extends StatelessWidget {
                           'Overconfident: $overconfident',
                           style: TextStyle(
                             fontWeight: FontWeight.w600,
-                            color: overconfident > 0
-                                ? Colors.orange
-                                : null,
+                            color: overconfident > 0 ? Colors.orange : null,
                           ),
                         ),
                       ],
@@ -279,20 +272,20 @@ class ResultScreen extends StatelessWidget {
             _jambAggregateCard(topics, context),
             const SizedBox(height: 16),
           ],
-          Text('Subject breakdown',
-              style: Theme.of(context).textTheme.titleMedium),
+          Text(
+            'Subject breakdown',
+            style: Theme.of(context).textTheme.titleMedium,
+          ),
           const SizedBox(height: 8),
-          ...topics
-              .map((t) => t.subject)
-              .toSet()
-              .map((subject) {
+          ...topics.map((t) => t.subject).toSet().map((subject) {
             final subjectTopics =
                 topics.where((t) => t.subject == subject).toList();
             final correct = subjectTopics
                 .map((t) => t.correct)
                 .fold(0, (a, b) => a + b);
-            final total =
-                subjectTopics.map((t) => t.total).fold(0, (a, b) => a + b);
+            final total = subjectTopics
+                .map((t) => t.total)
+                .fold(0, (a, b) => a + b);
             final spct = total == 0 ? 0.0 : correct / total * 100;
             return Padding(
               padding: const EdgeInsets.only(bottom: 10),
@@ -330,8 +323,10 @@ class ResultScreen extends StatelessWidget {
               ),
             )
           else ...[
-            Text('Areas to work on',
-                style: Theme.of(context).textTheme.titleMedium),
+            Text(
+              'Areas to work on',
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
             const SizedBox(height: 8),
             if (weak.isEmpty)
               const Text('No topic scored below 50%. Well done.')
@@ -339,8 +334,10 @@ class ResultScreen extends StatelessWidget {
               ...weak.map((t) => _topicTile(t, Colors.red)),
             if (improving.isNotEmpty) ...[
               const SizedBox(height: 12),
-              Text('Getting there (below 75%)',
-                  style: Theme.of(context).textTheme.titleSmall),
+              Text(
+                'Getting there (below 75%)',
+                style: Theme.of(context).textTheme.titleSmall,
+              ),
               const SizedBox(height: 8),
               ...improving.map((t) => _topicTile(t, Colors.orange)),
             ],
@@ -351,12 +348,13 @@ class ResultScreen extends StatelessWidget {
           ],
           const SizedBox(height: 24),
           FilledButton.icon(
-            onPressed: () => Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (_) => ReviewScreen(records: result.records),
-              ),
-            ),
+            onPressed:
+                () => Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => ReviewScreen(records: result.records),
+                  ),
+                ),
             icon: const Icon(Icons.rate_review_outlined),
             label: const Text('Review answers'),
           ),
@@ -368,8 +366,8 @@ class ResultScreen extends StatelessWidget {
           ),
           const SizedBox(height: 8),
           TextButton(
-            onPressed: () =>
-                Navigator.popUntil(context, (route) => route.isFirst),
+            onPressed:
+                () => Navigator.popUntil(context, (route) => route.isFirst),
             child: const Text('Back to home'),
           ),
           const SizedBox(height: 16),

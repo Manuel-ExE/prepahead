@@ -64,8 +64,7 @@ class _BackupScreenState extends State<BackupScreen> {
     if (decoded is! Map<String, dynamic>) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-            content: Text("That doesn't look like a valid backup.")),
+        const SnackBar(content: Text("That doesn't look like a valid backup.")),
       );
       return;
     }
@@ -75,8 +74,7 @@ class _BackupScreenState extends State<BackupScreen> {
       final key = entry.key;
       final value = entry.value;
       if (value is List) {
-        await prefs.setStringList(
-            key, value.map((e) => e.toString()).toList());
+        await prefs.setStringList(key, value.map((e) => e.toString()).toList());
       } else if (value is bool) {
         await prefs.setBool(key, value);
       } else if (value is int) {
@@ -89,8 +87,9 @@ class _BackupScreenState extends State<BackupScreen> {
     }
 
     if (!mounted) return;
-    ScaffoldMessenger.of(context)
-        .showSnackBar(const SnackBar(content: Text('Data restored')));
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(const SnackBar(content: Text('Data restored')));
     Navigator.of(context).pop();
   }
 
@@ -127,8 +126,9 @@ class _BackupScreenState extends State<BackupScreen> {
                       child: SingleChildScrollView(
                         child: SelectableText(
                           _exportJson,
-                          style: theme.textTheme.bodySmall!
-                              .copyWith(fontFamily: 'monospace'),
+                          style: theme.textTheme.bodySmall!.copyWith(
+                            fontFamily: 'monospace',
+                          ),
                         ),
                       ),
                     ),
@@ -178,8 +178,9 @@ class _BackupScreenState extends State<BackupScreen> {
             'The backup includes every profile\'s progress and attempt '
             'history, and stays on this device until you copy it '
             'somewhere safe yourself.',
-            style: theme.textTheme.bodySmall!
-                .copyWith(color: theme.colorScheme.onSurfaceVariant),
+            style: theme.textTheme.bodySmall!.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
           ),
         ],
       ),

@@ -36,8 +36,7 @@ class AttemptResult {
 
   int get total => records.length;
   int get correctCount => records.where((r) => r.isCorrect).length;
-  double get scorePct =>
-      total == 0 ? 0 : (correctCount / total) * 100;
+  double get scorePct => total == 0 ? 0 : (correctCount / total) * 100;
 }
 
 /// A finished test saved to device storage (no question objects, just tallies).
@@ -63,26 +62,26 @@ class SavedAttempt {
   });
 
   Map<String, dynamic> toJson() => {
-        'date': date.toIso8601String(),
-        'total': total,
-        'correct': correct,
-        'scorePct': scorePct,
-        'subjectScores': subjectScores,
-        'weakTopics': weakTopics,
-        'luckyGuesses': luckyGuesses,
-        'overconfident': overconfident,
-      };
+    'date': date.toIso8601String(),
+    'total': total,
+    'correct': correct,
+    'scorePct': scorePct,
+    'subjectScores': subjectScores,
+    'weakTopics': weakTopics,
+    'luckyGuesses': luckyGuesses,
+    'overconfident': overconfident,
+  };
 
   factory SavedAttempt.fromJson(Map<String, dynamic> json) => SavedAttempt(
-        date: DateTime.parse(json['date'] as String),
-        total: json['total'] as int,
-        correct: json['correct'] as int,
-        scorePct: (json['scorePct'] as num).toDouble(),
-        subjectScores: (json['subjectScores'] as Map<String, dynamic>).map(
-          (k, v) => MapEntry(k, List<int>.from(v as List)),
-        ),
-        weakTopics: List<String>.from(json['weakTopics'] as List),
-        luckyGuesses: (json['luckyGuesses'] as num?)?.toInt() ?? 0,
-        overconfident: (json['overconfident'] as num?)?.toInt() ?? 0,
-      );
+    date: DateTime.parse(json['date'] as String),
+    total: json['total'] as int,
+    correct: json['correct'] as int,
+    scorePct: (json['scorePct'] as num).toDouble(),
+    subjectScores: (json['subjectScores'] as Map<String, dynamic>).map(
+      (k, v) => MapEntry(k, List<int>.from(v as List)),
+    ),
+    weakTopics: List<String>.from(json['weakTopics'] as List),
+    luckyGuesses: (json['luckyGuesses'] as num?)?.toInt() ?? 0,
+    overconfident: (json['overconfident'] as num?)?.toInt() ?? 0,
+  );
 }

@@ -38,12 +38,9 @@ class _JambSetupScreenState extends State<JambSetupScreen> {
   }
 
   List<String> get _otherSubjects {
-    final set = _bank
-        .map((q) => q.subject)
-        .toSet()
-        .where((s) => s != _english)
-        .toList()
-      ..sort();
+    final set =
+        _bank.map((q) => q.subject).toSet().where((s) => s != _english).toList()
+          ..sort();
     return set;
   }
 
@@ -76,16 +73,17 @@ class _JambSetupScreenState extends State<JambSetupScreen> {
     await Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (_) => QuizScreen(
-          questions: questions,
-          config: QuizConfig(
-            subject: _english,
-            count: questions.length,
-            durationMinutes: _jambMinutes,
-            isJamb: true,
-            jambSubjects: subjects,
-          ),
-        ),
+        builder:
+            (_) => QuizScreen(
+              questions: questions,
+              config: QuizConfig(
+                subject: _english,
+                count: questions.length,
+                durationMinutes: _jambMinutes,
+                isJamb: true,
+                jambSubjects: subjects,
+              ),
+            ),
       ),
     );
     if (mounted) Navigator.pop(context);
@@ -117,8 +115,10 @@ class _JambSetupScreenState extends State<JambSetupScreen> {
             ),
           ),
           const SizedBox(height: 16),
-          Text('Compulsory subject',
-              style: Theme.of(context).textTheme.titleMedium),
+          Text(
+            'Compulsory subject',
+            style: Theme.of(context).textTheme.titleMedium,
+          ),
           const SizedBox(height: 8),
           FilterChip(
             selected: true,
@@ -129,20 +129,25 @@ class _JambSetupScreenState extends State<JambSetupScreen> {
             ),
           ),
           const SizedBox(height: 16),
-          Text('Choose $_othersNeeded other subjects '
-              '(${_others.length}/$_othersNeeded selected)',
-              style: Theme.of(context).textTheme.titleMedium),
+          Text(
+            'Choose $_othersNeeded other subjects '
+            '(${_others.length}/$_othersNeeded selected)',
+            style: Theme.of(context).textTheme.titleMedium,
+          ),
           const SizedBox(height: 8),
           Wrap(
             spacing: 8,
             runSpacing: 8,
-            children: _otherSubjects
-                .map((s) => FilterChip(
-                      selected: _others.contains(s),
-                      onSelected: (_) => _toggle(s),
-                      label: Text('$s  (${_countFor(s)})'),
-                    ))
-                .toList(),
+            children:
+                _otherSubjects
+                    .map(
+                      (s) => FilterChip(
+                        selected: _others.contains(s),
+                        onSelected: (_) => _toggle(s),
+                        label: Text('$s  (${_countFor(s)})'),
+                      ),
+                    )
+                    .toList(),
           ),
           const SizedBox(height: 16),
           Text(

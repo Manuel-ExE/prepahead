@@ -6,8 +6,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 class ThemeService {
   static const _key = 'cbt_theme';
 
-  static final ValueNotifier<ThemeMode> notifier =
-      ValueNotifier<ThemeMode>(ThemeMode.system);
+  static final ValueNotifier<ThemeMode> notifier = ValueNotifier<ThemeMode>(
+    ThemeMode.system,
+  );
 
   static Future<void> load() async {
     final prefs = await SharedPreferences.getInstance();
@@ -30,8 +31,8 @@ class ThemeService {
   }
 
   static String get label => switch (notifier.value) {
-        ThemeMode.light => 'Light',
-        ThemeMode.dark => 'Dark',
-        _ => 'System',
-      };
+    ThemeMode.light => 'Light',
+    ThemeMode.dark => 'Dark',
+    _ => 'System',
+  };
 }

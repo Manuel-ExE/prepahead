@@ -42,9 +42,10 @@ class _BankBrowserScreenState extends State<BankBrowserScreen> {
 
   List<Question> get _filtered {
     final subjects = _bank.map((q) => q.subject).toSet().toList()..sort();
-    var list = (_subject == 'All subjects')
-        ? _bank
-        : _bank.where((q) => q.subject == _subject).toList();
+    var list =
+        (_subject == 'All subjects')
+            ? _bank
+            : _bank.where((q) => q.subject == _subject).toList();
     if (widget.bookmarksOnly) {
       list = list.where((q) => _bookmarks.contains(q.id)).toList();
     }
@@ -64,28 +65,29 @@ class _BankBrowserScreenState extends State<BankBrowserScreen> {
     final controller = TextEditingController(text: _notes[q.id] ?? '');
     final saved = await showDialog<bool>(
       context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Personal note'),
-        content: TextField(
-          controller: controller,
-          maxLines: 5,
-          autofocus: true,
-          decoration: const InputDecoration(
-            hintText: 'Write a reminder for this question...',
-            border: OutlineInputBorder(),
+      builder:
+          (context) => AlertDialog(
+            title: const Text('Personal note'),
+            content: TextField(
+              controller: controller,
+              maxLines: 5,
+              autofocus: true,
+              decoration: const InputDecoration(
+                hintText: 'Write a reminder for this question...',
+                border: OutlineInputBorder(),
+              ),
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(context, false),
+                child: const Text('Remove'),
+              ),
+              FilledButton(
+                onPressed: () => Navigator.pop(context, true),
+                child: const Text('Save'),
+              ),
+            ],
           ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: const Text('Remove'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: const Text('Save'),
-          ),
-        ],
-      ),
     );
     final text = controller.text.trim();
     controller.dispose();
@@ -110,180 +112,192 @@ class _BankBrowserScreenState extends State<BankBrowserScreen> {
       appBar: AppBar(
         title: Text(widget.bookmarksOnly ? 'Bookmarks' : 'Question bank'),
       ),
-      body: _loading
-          ? const Center(child: CircularProgressIndicator())
-          : Column(
-              children: [
-                Padding(
-                  padding: const EdgeInsets.all(12),
-                  child: DropdownButtonFormField<String>(
-                    value: _subject,
-                    decoration: const InputDecoration(
-                      labelText: 'Subject',
-                      border: OutlineInputBorder(),
-                      isDense: true,
+      body:
+          _loading
+              ? const Center(child: CircularProgressIndicator())
+              : Column(
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.all(12),
+                    child: DropdownButtonFormField<String>(
+                      value: _subject,
+                      decoration: const InputDecoration(
+                        labelText: 'Subject',
+                        border: OutlineInputBorder(),
+                        isDense: true,
+                      ),
+                      items:
+                          ['All subjects', ...subjects]
+                              .map(
+                                (s) =>
+                                    DropdownMenuItem(value: s, child: Text(s)),
+                              )
+                              .toList(),
+                      onChanged:
+                          (v) => setState(() => _subject = v ?? _subject),
                     ),
-                    items: ['All subjects', ...subjects]
-                        .map((s) =>
-                            DropdownMenuItem(value: s, child: Text(s)))
-                        .toList(),
-                    onChanged: (v) => setState(() => _subject = v ?? _subject),
                   ),
-                ),
-                Expanded(
-                  child: _filtered.isEmpty
-                      ? Center(
-                          child: Text(widget.bookmarksOnly
-                              ? 'No bookmarks yet. Tap the bookmark icon during a test or practice to save questions here.'
-                              : 'No questions for this subject.'),
-                        ),
-                      : ListView.builder(
-                          padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
-                          itemCount: _filtered.length,
-                          itemBuilder: (context, i) {
-                            final q = _filtered[i];
-                            final bookmarked = _bookmarks.contains(q.id);
-                            final note = _notes[q.id] ?? '';
-                            return Card(
-                              margin:
-                                  const EdgeInsets.only(bottom: 8),
-                              child: ExpansionTile(
-                                title: Text(
-                                  '${q.subject} - ${q.topic}',
-                                  style: const TextStyle(
-                                      fontSize: 13,
-                                      fontWeight: FontWeight.w600),
-                                ),
-                                subtitle: Column(
-                                  crossAxisAlignment:
-                                      CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      q.text,
-                                      maxLines: 2,
-                                      overflow: TextOverflow.ellipsis,
-                                    ),
-                                    if (note.isNotEmpty)
-                                      Text(
-                                        'My note: $note',
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
-                                        style: const TextStyle(
-                                            fontSize: 12,
-                                            fontStyle:
-                                                FontStyle.italic),
-                                      ),
-                                  ],
-                                ),
-                                trailing: Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    IconButton(
-                                      icon: Icon(
-                                        note.isNotEmpty
-                                            ? Icons.sticky_note_2
-                                            : Icons.sticky_note_2_outlined,
-                                        color: note.isNotEmpty
-                                            ? cs.secondary
-                                            : null,
-                                        size: 20,
-                                      ),
-                                      tooltip: 'Personal note',
-                                      onPressed: () => _editNote(q),
-                                    ),
-                                    IconButton(
-                                      icon: Icon(
-                                        bookmarked
-                                            ? Icons.bookmark
-                                            : Icons.bookmark_border,
-                                        color: bookmarked
-                                            ? cs.primary
-                                            : null,
-                                      ),
-                                      onPressed: () => _toggle(q.id),
-                                    ),
-                                  ],
-                                ),
-                                childrenPadding: const EdgeInsets
-                                    .symmetric(
-                                    horizontal: 16, vertical: 8),
-                                children: [
-                                  Align(
-                                    alignment: Alignment.centerLeft,
-                                    child: Text(q.text,
-                                        style: Theme.of(context)
-                                            .textTheme
-                                            .bodyLarge),
-                                  ),
-                                  if (note.isNotEmpty) ...[
-                                    const SizedBox(height: 8),
-                                    Align(
-                                      alignment: Alignment.centerLeft,
-                                      child: Text(
-                                        'My note: $note',
-                                        maxLines: 2,
-                                        overflow: TextOverflow.ellipsis,
-                                        style: const TextStyle(
-                                            fontSize: 12,
-                                            fontStyle:
-                                                FontStyle.italic),
-                                      ),
-                                    ),
-                                  ],
-                                  const SizedBox(height: 12),
-                                  for (var j = 0;
-                                      j < q.options.length;
-                                      j++)
-                                    Padding(
-                                      padding: const EdgeInsets
-                                          .only(bottom: 6),
-                                      child: Row(
-                                        children: [
-                                          Icon(
-                                            j == q.answerIndex
-                                                ? Icons.check_circle
-                                                : Icons
-                                                    .radio_button_unchecked,
-                                            size: 16,
-                                            color: j == q.answerIndex
-                                                ? Colors.green
-                                                : cs.outline,
-                                          ),
-                                          const SizedBox(width: 8),
-                                          Expanded(
-                                              child:
-                                                  Text(q.options[j])),
-                                        ],
-                                      ),
-                                    ),
-                                  if (q.explanation.isNotEmpty) ...[
-                                    const SizedBox(height: 8),
-                                    Container(
-                                      width: double.infinity,
-                                      padding:
-                                          const EdgeInsets.all(12),
-                                      decoration: BoxDecoration(
-                                        color: cs.secondaryContainer,
-                                        borderRadius:
-                                            BorderRadius.circular(10),
-                                      ),
-                                      child: Text(
-                                        'Explanation: ${q.explanation}',
-                                        style: const TextStyle(
-                                            fontStyle:
-                                                FontStyle.italic),
-                                      ),
-                                    ),
-                                  ],
-                                  const SizedBox(height: 8),
-                                ],
+                  Expanded(
+                    child:
+                        _filtered.isEmpty
+                            ? Center(
+                              child: Text(
+                                widget.bookmarksOnly
+                                    ? 'No bookmarks yet. Tap the bookmark icon during a test or practice to save questions here.'
+                                    : 'No questions for this subject.',
                               ),
-                            );
-                          },
-                        ),
-                ),
-              ],
-            ),
+                            )
+                            : ListView.builder(
+                              padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+                              itemCount: _filtered.length,
+                              itemBuilder: (context, i) {
+                                final q = _filtered[i];
+                                final bookmarked = _bookmarks.contains(q.id);
+                                final note = _notes[q.id] ?? '';
+                                return Card(
+                                  margin: const EdgeInsets.only(bottom: 8),
+                                  child: ExpansionTile(
+                                    title: Text(
+                                      '${q.subject} - ${q.topic}',
+                                      style: const TextStyle(
+                                        fontSize: 13,
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                    ),
+                                    subtitle: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Text(
+                                          q.text,
+                                          maxLines: 2,
+                                          overflow: TextOverflow.ellipsis,
+                                        ),
+                                        if (note.isNotEmpty)
+                                          Text(
+                                            'My note: $note',
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis,
+                                            style: const TextStyle(
+                                              fontSize: 12,
+                                              fontStyle: FontStyle.italic,
+                                            ),
+                                          ),
+                                      ],
+                                    ),
+                                    trailing: Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        IconButton(
+                                          icon: Icon(
+                                            note.isNotEmpty
+                                                ? Icons.sticky_note_2
+                                                : Icons.sticky_note_2_outlined,
+                                            color:
+                                                note.isNotEmpty
+                                                    ? cs.secondary
+                                                    : null,
+                                            size: 20,
+                                          ),
+                                          tooltip: 'Personal note',
+                                          onPressed: () => _editNote(q),
+                                        ),
+                                        IconButton(
+                                          icon: Icon(
+                                            bookmarked
+                                                ? Icons.bookmark
+                                                : Icons.bookmark_border,
+                                            color:
+                                                bookmarked ? cs.primary : null,
+                                          ),
+                                          onPressed: () => _toggle(q.id),
+                                        ),
+                                      ],
+                                    ),
+                                    childrenPadding: const EdgeInsets.symmetric(
+                                      horizontal: 16,
+                                      vertical: 8,
+                                    ),
+                                    children: [
+                                      Align(
+                                        alignment: Alignment.centerLeft,
+                                        child: Text(
+                                          q.text,
+                                          style:
+                                              Theme.of(
+                                                context,
+                                              ).textTheme.bodyLarge,
+                                        ),
+                                      ),
+                                      if (note.isNotEmpty) ...[
+                                        const SizedBox(height: 8),
+                                        Align(
+                                          alignment: Alignment.centerLeft,
+                                          child: Text(
+                                            'My note: $note',
+                                            maxLines: 2,
+                                            overflow: TextOverflow.ellipsis,
+                                            style: const TextStyle(
+                                              fontSize: 12,
+                                              fontStyle: FontStyle.italic,
+                                            ),
+                                          ),
+                                        ),
+                                      ],
+                                      const SizedBox(height: 12),
+                                      for (var j = 0; j < q.options.length; j++)
+                                        Padding(
+                                          padding: const EdgeInsets.only(
+                                            bottom: 6,
+                                          ),
+                                          child: Row(
+                                            children: [
+                                              Icon(
+                                                j == q.answerIndex
+                                                    ? Icons.check_circle
+                                                    : Icons
+                                                        .radio_button_unchecked,
+                                                size: 16,
+                                                color:
+                                                    j == q.answerIndex
+                                                        ? Colors.green
+                                                        : cs.outline,
+                                              ),
+                                              const SizedBox(width: 8),
+                                              Expanded(
+                                                child: Text(q.options[j]),
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                      if (q.explanation.isNotEmpty) ...[
+                                        const SizedBox(height: 8),
+                                        Container(
+                                          width: double.infinity,
+                                          padding: const EdgeInsets.all(12),
+                                          decoration: BoxDecoration(
+                                            color: cs.secondaryContainer,
+                                            borderRadius: BorderRadius.circular(
+                                              10,
+                                            ),
+                                          ),
+                                          child: Text(
+                                            'Explanation: ${q.explanation}',
+                                            style: const TextStyle(
+                                              fontStyle: FontStyle.italic,
+                                            ),
+                                          ),
+                                        ),
+                                      ],
+                                      const SizedBox(height: 8),
+                                    ],
+                                  ),
+                                );
+                              },
+                            ),
+                  ),
+                ],
+              ),
     );
   }
 }
