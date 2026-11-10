@@ -18,6 +18,7 @@ dependencies:
   firebase_app_check: ^0.5.1
   google_sign_in: ^6.2.2
   http: ^1.2.2
+  shared_preferences: ^2.3.2
 dev_dependencies:
   flutter_test:
     sdk: flutter
@@ -31,4 +32,7 @@ flutter:
     - assets/institutions_dataset.json
     - assets/questions.json
     - assets/syllabus.json
+    - assets/cbt_sim_questions.json
+    - assets/cbt_universities.json
+    - assets/cbt_polytechnics.json
     - assets/institutions_dataset.json

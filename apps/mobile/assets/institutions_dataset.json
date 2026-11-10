@@ -1,141 +1,453 @@
 [
   {
-    "name": "University of Ibadan",
-    "state": "Oyo",
-    "category": "University",
-    "ownership": "Federal"
+    "name": "Covenant Polytechnic",
+    "state": "Abia",
+    "category": "Polytechnic",
+    "ownership": "Private",
+    "acronym": "COVENANTPOLY",
+    "city": "Aba",
+    "founded": null
   },
   {
-    "name": "University of Lagos",
-    "state": "Lagos",
-    "category": "University",
-    "ownership": "Federal"
+    "name": "Federal Polytechnic Ngodo Isuochi",
+    "state": "Abia",
+    "category": "Polytechnic",
+    "ownership": "Federal",
+    "acronym": "FEDPONGODO",
+    "city": "Ngodo Isuochi",
+    "founded": null
   },
   {
-    "name": "Ahmadu Bello University",
-    "state": "Kaduna",
-    "category": "University",
-    "ownership": "Federal"
+    "name": "Ogbonnaya Onu Polytechnic (Abia State Polytechnic)",
+    "state": "Abia",
+    "category": "Polytechnic",
+    "ownership": "State",
+    "acronym": "ABIAPOLY",
+    "city": "Aba",
+    "founded": null
   },
   {
-    "name": "University of Nigeria, Nsukka",
-    "state": "Enugu",
-    "category": "University",
-    "ownership": "Federal"
+    "name": "Temple Gate Polytechnic",
+    "state": "Abia",
+    "category": "Polytechnic",
+    "ownership": "Private",
+    "acronym": "TGP",
+    "city": "Aba",
+    "founded": null
   },
   {
-    "name": "Obafemi Awolowo University",
-    "state": "Osun",
-    "category": "University",
-    "ownership": "Federal"
+    "name": "Adamawa State Polytechnic",
+    "state": "Adamawa",
+    "category": "Polytechnic",
+    "ownership": "State",
+    "acronym": "ADAPOLY",
+    "city": "Yola",
+    "founded": null
   },
   {
-    "name": "University of Benin",
-    "state": "Edo",
-    "category": "University",
-    "ownership": "Federal"
+    "name": "Federal Polytechnic Mubi",
+    "state": "Adamawa",
+    "category": "Polytechnic",
+    "ownership": "Federal",
+    "acronym": "FEDPOMUBI",
+    "city": "Mubi",
+    "founded": null
   },
   {
-    "name": "University of Ilorin",
-    "state": "Kwara",
-    "category": "University",
-    "ownership": "Federal"
+    "name": "Akwa Ibom State College of Arts and Science",
+    "state": "Akwa Ibom",
+    "category": "Polytechnic",
+    "ownership": "State",
+    "acronym": "AKSCAS",
+    "city": "Nung Ukim",
+    "founded": null
   },
   {
-    "name": "University of Jos",
-    "state": "Plateau",
-    "category": "University",
-    "ownership": "Federal"
+    "name": "Akwa Ibom State Polytechnic",
+    "state": "Akwa Ibom",
+    "category": "Polytechnic",
+    "ownership": "State",
+    "acronym": "AKWAPOLY",
+    "city": "Ikot Osurua",
+    "founded": null
   },
   {
-    "name": "Federal University of Technology, Akure",
-    "state": "Ondo",
-    "category": "University",
-    "ownership": "Federal"
+    "name": "Brainfill Polytechnic",
+    "state": "Akwa Ibom",
+    "category": "Polytechnic",
+    "ownership": "Private",
+    "acronym": "BRAINFILLPOLY",
+    "city": "Ikot Ekpene",
+    "founded": null
   },
   {
-    "name": "Federal University of Technology, Minna",
-    "state": "Niger",
-    "category": "University",
-    "ownership": "Federal"
+    "name": "Federal Polytechnic Ukana",
+    "state": "Akwa Ibom",
+    "category": "Polytechnic",
+    "ownership": "Federal",
+    "acronym": "FEDPOLYUKANA",
+    "city": "Ukana",
+    "founded": null
   },
   {
-    "name": "Federal University of Technology, Owerri",
-    "state": "Imo",
-    "category": "University",
-    "ownership": "Federal"
+    "name": "Foundation Polytechnic",
+    "state": "Akwa Ibom",
+    "category": "Polytechnic",
+    "ownership": "Private",
+    "acronym": "FOUNDATIONPOLY",
+    "city": "Ikot Ekpene",
+    "founded": null
   },
   {
-    "name": "Lagos State University",
-    "state": "Lagos",
-    "category": "University",
-    "ownership": "State"
+    "name": "Heritage Polytechnic",
+    "state": "Akwa Ibom",
+    "category": "Polytechnic",
+    "ownership": "Private",
+    "acronym": "HERITAGEPOLY",
+    "city": "Eket",
+    "founded": null
   },
   {
-    "name": "Rivers State University",
-    "state": "Rivers",
-    "category": "University",
-    "ownership": "State"
+    "name": "Ibom Metropolitan Polytechnic",
+    "state": "Akwa Ibom",
+    "category": "Polytechnic",
+    "ownership": "Private",
+    "acronym": "IBOMMETROPOLY",
+    "city": "Uyo",
+    "founded": null
   },
   {
-    "name": "Olabisi Onabanjo University",
-    "state": "Ogun",
-    "category": "University",
-    "ownership": "State"
+    "name": "Maritime Academy of Nigeria",
+    "state": "Akwa Ibom",
+    "category": "Polytechnic",
+    "ownership": "Federal",
+    "acronym": "MAN",
+    "city": "Oron",
+    "founded": 1979
   },
   {
-    "name": "Delta State University, Abraka",
+    "name": "Trinity Polytechnic",
+    "state": "Akwa Ibom",
+    "category": "Polytechnic",
+    "ownership": "Private",
+    "acronym": "TRINITYPOLY",
+    "city": "Uyo",
+    "founded": null
+  },
+  {
+    "name": "Anambra State Polytechnic",
+    "state": "Anambra",
+    "category": "Polytechnic",
+    "ownership": "State",
+    "acronym": "ANSPOLY",
+    "city": "Mgbakwu",
+    "founded": null
+  },
+  {
+    "name": "Federal Polytechnic Oko",
+    "state": "Anambra",
+    "category": "Polytechnic",
+    "ownership": "Federal",
+    "acronym": "OKOPOLY",
+    "city": "Oko",
+    "founded": null
+  },
+  {
+    "name": "Grundtvig Polytechnic",
+    "state": "Anambra",
+    "category": "Polytechnic",
+    "ownership": "Private",
+    "acronym": "GRUNDTVIGPOLY",
+    "city": "Oba",
+    "founded": null
+  },
+  {
+    "name": "Abubakar Tatari Ali Polytechnic",
+    "state": "Bauchi",
+    "category": "Polytechnic",
+    "ownership": "State",
+    "acronym": "ATAPOLY",
+    "city": "Bauchi",
+    "founded": null
+  },
+  {
+    "name": "Federal Polytechnic Bauchi",
+    "state": "Bauchi",
+    "category": "Polytechnic",
+    "ownership": "Federal",
+    "acronym": "FPTB",
+    "city": "Bauchi",
+    "founded": 1979
+  },
+  {
+    "name": "Bayelsa State Polytechnic",
+    "state": "Bayelsa",
+    "category": "Polytechnic",
+    "ownership": "State",
+    "acronym": "BAYPOLY",
+    "city": "Ekeremor",
+    "founded": null
+  },
+  {
+    "name": "Federal Polytechnic Ekowe",
+    "state": "Bayelsa",
+    "category": "Polytechnic",
+    "ownership": "Federal",
+    "acronym": "FEDPOEKOWE",
+    "city": "Ekowe",
+    "founded": 2007
+  },
+  {
+    "name": "Akawe Torkula Polytechnic",
+    "state": "Benue",
+    "category": "Polytechnic",
+    "ownership": "State",
+    "acronym": "ATPOLY",
+    "city": "Makurdi",
+    "founded": null
+  },
+  {
+    "name": "Ashi Polytechnic",
+    "state": "Benue",
+    "category": "Polytechnic",
+    "ownership": "Private",
+    "acronym": "ASHIPOLY",
+    "city": "Anyiin",
+    "founded": null
+  },
+  {
+    "name": "Benue State Polytechnic",
+    "state": "Benue",
+    "category": "Polytechnic",
+    "ownership": "State",
+    "acronym": "BENPOLY",
+    "city": "Ugbokolo",
+    "founded": null
+  },
+  {
+    "name": "Federal Polytechnic Wannune",
+    "state": "Benue",
+    "category": "Polytechnic",
+    "ownership": "Federal",
+    "acronym": "FEDPOLYWANNUNE",
+    "city": "Tarka",
+    "founded": null
+  },
+  {
+    "name": "Gboko Polytechnic",
+    "state": "Benue",
+    "category": "Polytechnic",
+    "ownership": "Private",
+    "acronym": "GBOKOPOLY",
+    "city": "Gboko",
+    "founded": null
+  },
+  {
+    "name": "Nigerian Army College of Environmental Science and Technology",
+    "state": "Benue",
+    "category": "Polytechnic",
+    "ownership": "Federal",
+    "acronym": "NACEST",
+    "city": "Makurdi",
+    "founded": null
+  },
+  {
+    "name": "Federal Polytechnic Monguno",
+    "state": "Borno",
+    "category": "Polytechnic",
+    "ownership": "Federal",
+    "acronym": "FEDPOLYMONGUNO",
+    "city": "Monguno",
+    "founded": null
+  },
+  {
+    "name": "Ramat Polytechnic",
+    "state": "Borno",
+    "category": "Polytechnic",
+    "ownership": "State",
+    "acronym": "RAMATPOLY",
+    "city": "Maiduguri",
+    "founded": null
+  },
+  {
+    "name": "Cross River Institute of Technology and Management",
+    "state": "Cross River",
+    "category": "Polytechnic",
+    "ownership": "State",
+    "acronym": "CRITM",
+    "city": "Ugep",
+    "founded": null
+  },
+  {
+    "name": "Federal Polytechnic Ugep",
+    "state": "Cross River",
+    "category": "Polytechnic",
+    "ownership": "Federal",
+    "acronym": "FEDPOLYUGEP",
+    "city": "Ugep",
+    "founded": null
+  },
+  {
+    "name": "Bellarks Polytechnic",
     "state": "Delta",
-    "category": "University",
-    "ownership": "State"
+    "category": "Polytechnic",
+    "ownership": "Private",
+    "acronym": "BELLARKSPOLY",
+    "city": "Kwale",
+    "founded": null
   },
   {
-    "name": "Covenant University",
-    "state": "Ogun",
-    "category": "University",
-    "ownership": "Private"
+    "name": "Delta State Maritime Polytechnic",
+    "state": "Delta",
+    "category": "Polytechnic",
+    "ownership": "State",
+    "acronym": "DSMP",
+    "city": "Burutu",
+    "founded": null
   },
   {
-    "name": "Afe Babalola University",
+    "name": "Delta State Polytechnic, Ogwashi-Uku",
+    "state": "Delta",
+    "category": "Polytechnic",
+    "ownership": "State",
+    "acronym": "DSPG",
+    "city": "Ogwashi-Uku",
+    "founded": 2002
+  },
+  {
+    "name": "Delta State Polytechnic, Otefe-Oghara",
+    "state": "Delta",
+    "category": "Polytechnic",
+    "ownership": "State",
+    "acronym": "OGHARAPOLY",
+    "city": "Otefe",
+    "founded": 2002
+  },
+  {
+    "name": "Federal Polytechnic Orogun",
+    "state": "Delta",
+    "category": "Polytechnic",
+    "ownership": "Federal",
+    "acronym": "FEDPOLYOROGUN",
+    "city": "Orogun",
+    "founded": null
+  },
+  {
+    "name": "Nation Builders Polytechnic",
+    "state": "Delta",
+    "category": "Polytechnic",
+    "ownership": "Private",
+    "acronym": "NABCOTECH",
+    "city": "Asaba",
+    "founded": null
+  },
+  {
+    "name": "Petroleum Training Institute",
+    "state": "Delta",
+    "category": "Polytechnic",
+    "ownership": "Federal",
+    "acronym": "PTI",
+    "city": "Effurun",
+    "founded": 1973
+  },
+  {
+    "name": "Akanu Ibiam Federal Polytechnic",
+    "state": "Ebonyi",
+    "category": "Polytechnic",
+    "ownership": "Federal",
+    "acronym": "FEDPOAIU",
+    "city": "Unwana",
+    "founded": 1981
+  },
+  {
+    "name": "Auchi Polytechnic",
+    "state": "Edo",
+    "category": "Polytechnic",
+    "ownership": "Federal",
+    "acronym": "AUCHIPOLY",
+    "city": "Auchi",
+    "founded": 1964
+  },
+  {
+    "name": "Edo State Polytechnic",
+    "state": "Edo",
+    "category": "Polytechnic",
+    "ownership": "State",
+    "acronym": "EDOPOLY",
+    "city": "Usen",
+    "founded": null
+  },
+  {
+    "name": "Global Polytechnic",
+    "state": "Edo",
+    "category": "Polytechnic",
+    "ownership": "Private",
+    "acronym": "GLOBALPOLY",
+    "city": "Benin City",
+    "founded": null
+  },
+  {
+    "name": "Kings Polytechnic",
+    "state": "Edo",
+    "category": "Polytechnic",
+    "ownership": "Private",
+    "acronym": "KINGSPOLY",
+    "city": "Ubiaja",
+    "founded": null
+  },
+  {
+    "name": "National Institute of Construction Technology and Management",
+    "state": "Edo",
+    "category": "Polytechnic",
+    "ownership": "Federal",
+    "acronym": "NICTM",
+    "city": "Uromi",
+    "founded": null
+  },
+  {
+    "name": "Shaka Polytechnic",
+    "state": "Edo",
+    "category": "Polytechnic",
+    "ownership": "Private",
+    "acronym": "SHAKAPOLY",
+    "city": "Benin City",
+    "founded": null
+  },
+  {
+    "name": "Ajayi Polytechnic",
     "state": "Ekiti",
-    "category": "University",
-    "ownership": "Private"
-  },
-  {
-    "name": "Babcock University",
-    "state": "Ogun",
-    "category": "University",
-    "ownership": "Private"
-  },
-  {
-    "name": "Pan-Atlantic University",
-    "state": "Lagos",
-    "category": "University",
-    "ownership": "Private"
-  },
-  {
-    "name": "Bowen University",
-    "state": "Osun",
-    "category": "University",
-    "ownership": "Private"
-  },
-  {
-    "name": "Yaba College of Technology",
-    "state": "Lagos",
     "category": "Polytechnic",
-    "ownership": "Federal"
+    "ownership": "Private",
+    "acronym": "AJAYIPOLY",
+    "city": "Ikere",
+    "founded": null
   },
   {
-    "name": "Federal Polytechnic, Ilaro",
-    "state": "Ogun",
+    "name": "Crown Polytechnic",
+    "state": "Ekiti",
     "category": "Polytechnic",
-    "ownership": "Federal"
+    "ownership": "Private",
+    "acronym": "CROWNPOLY",
+    "city": "Ado-Ekiti",
+    "founded": null
   },
   {
-    "name": "Federal Polytechnic, Ede",
-    "state": "Osun",
+    "name": "Ekiti State College of Agriculture and Technology",
+    "state": "Ekiti",
     "category": "Polytechnic",
-    "ownership": "Federal"
+    "ownership": "State",
+    "acronym": "EKSCOTECH",
+    "city": "Ado-Ekiti",
+    "founded": null
+  },
+  {
+    "name": "Federal Polytechnic Ado-Ekiti",
+    "state": "Ekiti",
+    "category": "Polytechnic",
+    "ownership": "Federal",
+    "acronym": "FEDPOADO",
+    "city": "Ado-Ekiti",
+    "founded": 1977
   },
   {
     "name": "Federal Polytechnic, Ado-Ekiti",
@@ -144,21 +456,3803 @@
     "ownership": "Federal"
   },
   {
-    "name": "The Polytechnic, Ibadan",
-    "state": "Oyo",
+    "name": "Federal Polytechnic Ohodo",
+    "state": "Enugu",
     "category": "Polytechnic",
-    "ownership": "State"
+    "ownership": "Federal",
+    "acronym": "FEDPOLYOHODO",
+    "city": "Ohodo",
+    "founded": null
   },
   {
-    "name": "Moshood Abiola Polytechnic",
-    "state": "Ogun",
+    "name": "Institute of Management and Technology, Enugu",
+    "state": "Enugu",
     "category": "Polytechnic",
-    "ownership": "State"
+    "ownership": "State",
+    "acronym": "IMT",
+    "city": "Enugu",
+    "founded": 1973
+  },
+  {
+    "name": "Marist Polytechnic",
+    "state": "Enugu",
+    "category": "Polytechnic",
+    "ownership": "Private",
+    "acronym": "MARISTPOLY",
+    "city": "Enugu",
+    "founded": null
+  },
+  {
+    "name": "Mater Dei Polytechnic",
+    "state": "Enugu",
+    "category": "Polytechnic",
+    "ownership": "Private",
+    "acronym": "MATERDEIPOLY",
+    "city": "Ugwuoba",
+    "founded": null
+  },
+  {
+    "name": "Our Saviour Institute of Science and Technology",
+    "state": "Enugu",
+    "category": "Polytechnic",
+    "ownership": "Private",
+    "acronym": "OSISATECH",
+    "city": "Enugu",
+    "founded": null
+  },
+  {
+    "name": "Citi Polytechnic",
+    "state": "Federal Capital Territory",
+    "category": "Polytechnic",
+    "ownership": "Private",
+    "acronym": "CITIPOLY",
+    "city": "Bwari",
+    "founded": null
+  },
+  {
+    "name": "Dorben Polytechnic",
+    "state": "Federal Capital Territory",
+    "category": "Polytechnic",
+    "ownership": "Private",
+    "acronym": "DORBENPOLY",
+    "city": "Bwari",
+    "founded": null
+  },
+  {
+    "name": "Federal Polytechnic Kaltungo",
+    "state": "Gombe",
+    "category": "Polytechnic",
+    "ownership": "Federal",
+    "acronym": "FEDPOLYKLT",
+    "city": "Kaltungo",
+    "founded": null
+  },
+  {
+    "name": "Gombe State Polytechnic",
+    "state": "Gombe",
+    "category": "Polytechnic",
+    "ownership": "State",
+    "acronym": "GSP",
+    "city": "Bajoga",
+    "founded": null
+  },
+  {
+    "name": "Federal Polytechnic Nekede",
+    "state": "Imo",
+    "category": "Polytechnic",
+    "ownership": "Federal",
+    "acronym": "NEKEDEPOLY",
+    "city": "Nekede",
+    "founded": null
+  },
+  {
+    "name": "Imo State Polytechnic",
+    "state": "Imo",
+    "category": "Polytechnic",
+    "ownership": "State",
+    "acronym": "IMOPOLY",
+    "city": "Umuagwo",
+    "founded": null
+  },
+  {
+    "name": "Binyaminu Usman Polytechnic",
+    "state": "Jigawa",
+    "category": "Polytechnic",
+    "ownership": "State",
+    "acronym": "BUPOLY",
+    "city": "Hadejia",
+    "founded": null
+  },
+  {
+    "name": "Hussaini Adamu Federal Polytechnic",
+    "state": "Jigawa",
+    "category": "Polytechnic",
+    "ownership": "Federal",
+    "acronym": "HAFEDPOLY",
+    "city": "Kazaure",
+    "founded": null
+  },
+  {
+    "name": "Jigawa State Polytechnic",
+    "state": "Jigawa",
+    "category": "Polytechnic",
+    "ownership": "State",
+    "acronym": "JIGPOLY",
+    "city": "Dutse",
+    "founded": null
+  },
+  {
+    "name": "Air Force Institute of Technology",
+    "state": "Kaduna",
+    "category": "Polytechnic",
+    "ownership": "Federal",
+    "acronym": "AFIT",
+    "city": "Kaduna",
+    "founded": null
+  },
+  {
+    "name": "Kaduna Polytechnic",
+    "state": "Kaduna",
+    "category": "Polytechnic",
+    "ownership": "Federal",
+    "acronym": "KADPOLY",
+    "city": "Kaduna",
+    "founded": 1956
+  },
+  {
+    "name": "Nigerian College of Aviation Technology",
+    "state": "Kaduna",
+    "category": "Polytechnic",
+    "ownership": "Federal",
+    "acronym": "NCAT",
+    "city": "Zaria",
+    "founded": 1964
+  },
+  {
+    "name": "Nuhu Bamalli Polytechnic",
+    "state": "Kaduna",
+    "category": "Polytechnic",
+    "ownership": "State",
+    "acronym": "NUBAPOLY",
+    "city": "Zaria",
+    "founded": null
+  },
+  {
+    "name": "Federal Polytechnic Kabo",
+    "state": "Kano",
+    "category": "Polytechnic",
+    "ownership": "Federal",
+    "acronym": "FEDPOLYKABO",
+    "city": "Kabo",
+    "founded": 2022
+  },
+  {
+    "name": "Kano State Polytechnic",
+    "state": "Kano",
+    "category": "Polytechnic",
+    "ownership": "State",
+    "acronym": "KANOPOLY",
+    "city": "Kano",
+    "founded": null
+  },
+  {
+    "name": "Federal Polytechnic Daura",
+    "state": "Katsina",
+    "category": "Polytechnic",
+    "ownership": "Federal",
+    "acronym": "FEDPODAURA",
+    "city": "Daura",
+    "founded": 2019
+  },
+  {
+    "name": "Hassan Usman Katsina Polytechnic",
+    "state": "Katsina",
+    "category": "Polytechnic",
+    "ownership": "State",
+    "acronym": "HUKPOLY",
+    "city": "Katsina",
+    "founded": null
+  },
+  {
+    "name": "Katsina Institute of Technology and Management",
+    "state": "Katsina",
+    "category": "Polytechnic",
+    "ownership": "State",
+    "acronym": "KSITM",
+    "city": "Katsina",
+    "founded": null
+  },
+  {
+    "name": "Kebbi State Polytechnic",
+    "state": "Kebbi",
+    "category": "Polytechnic",
+    "ownership": "State",
+    "acronym": "KESPO",
+    "city": "Dakingari",
+    "founded": null
+  },
+  {
+    "name": "Waziri Umaru Federal Polytechnic",
+    "state": "Kebbi",
+    "category": "Polytechnic",
+    "ownership": "Federal",
+    "acronym": "WUFPBK",
+    "city": "Birnin Kebbi",
+    "founded": 1976
+  },
+  {
+    "name": "Federal Polytechnic Idah",
+    "state": "Kogi",
+    "category": "Polytechnic",
+    "ownership": "Federal",
+    "acronym": "FEPODA",
+    "city": "Idah",
+    "founded": 1977
+  },
+  {
+    "name": "Kogi State Polytechnic",
+    "state": "Kogi",
+    "category": "Polytechnic",
+    "ownership": "State",
+    "acronym": "KSPOLY",
+    "city": "Lokoja",
+    "founded": null
+  },
+  {
+    "name": "Federal Polytechnic Offa",
+    "state": "Kwara",
+    "category": "Polytechnic",
+    "ownership": "Federal",
+    "acronym": "FEDPOFFA",
+    "city": "Offa",
+    "founded": 1992
+  },
+  {
+    "name": "Graceland Polytechnic",
+    "state": "Kwara",
+    "category": "Polytechnic",
+    "ownership": "Private",
+    "acronym": "GRACELANDPOLY",
+    "city": "Offa",
+    "founded": null
+  },
+  {
+    "name": "Harvard Polytechnic",
+    "state": "Kwara",
+    "category": "Polytechnic",
+    "ownership": "Private",
+    "acronym": "HARVARDPOLY",
+    "city": "Ilorin",
+    "founded": null
+  },
+  {
+    "name": "Kwara State Polytechnic",
+    "state": "Kwara",
+    "category": "Polytechnic",
+    "ownership": "State",
+    "acronym": "KWARAPOLY",
+    "city": "Ilorin",
+    "founded": 1973
+  },
+  {
+    "name": "Lens Polytechnic",
+    "state": "Kwara",
+    "category": "Polytechnic",
+    "ownership": "Private",
+    "acronym": "LENSPOLY",
+    "city": "Offa",
+    "founded": null
+  },
+  {
+    "name": "Newland Polytechnic",
+    "state": "Kwara",
+    "category": "Polytechnic",
+    "ownership": "Private",
+    "acronym": "NEWLANDPOLY",
+    "city": "Ilorin",
+    "founded": null
+  },
+  {
+    "name": "The Polytechnic, Igbo-Owu",
+    "state": "Kwara",
+    "category": "Polytechnic",
+    "ownership": "Private",
+    "acronym": "POLYIGBOOWU",
+    "city": "Igbo-Owu",
+    "founded": null
+  },
+  {
+    "name": "Coastal Polytechnic",
+    "state": "Lagos",
+    "category": "Polytechnic",
+    "ownership": "Private",
+    "acronym": "COASTALPOLY",
+    "city": "Badagry",
+    "founded": null
+  },
+  {
+    "name": "Eko College of Management and Technology",
+    "state": "Lagos",
+    "category": "Polytechnic",
+    "ownership": "Private",
+    "acronym": "EKOCITY",
+    "city": "Ikotun",
+    "founded": null
+  },
+  {
+    "name": "Enville Polytechnic",
+    "state": "Lagos",
+    "category": "Polytechnic",
+    "ownership": "Private",
+    "acronym": "ENVILLEPOLY",
+    "city": "Ikeja",
+    "founded": null
+  },
+  {
+    "name": "Grace Polytechnic",
+    "state": "Lagos",
+    "category": "Polytechnic",
+    "ownership": "Private",
+    "acronym": "GRACEPOLY",
+    "city": "Surulere",
+    "founded": null
+  },
+  {
+    "name": "Lagos City Polytechnic",
+    "state": "Lagos",
+    "category": "Polytechnic",
+    "ownership": "Private",
+    "acronym": "LAGOSCITYPOLY",
+    "city": "Ikeja",
+    "founded": null
   },
   {
     "name": "Lagos State Polytechnic",
     "state": "Lagos",
     "category": "Polytechnic",
     "ownership": "State"
+  },
+  {
+    "name": "Nigerian Institute of Journalism",
+    "state": "Lagos",
+    "category": "Polytechnic",
+    "ownership": "Private",
+    "acronym": "NIJ",
+    "city": "Ikeja",
+    "founded": null
+  },
+  {
+    "name": "Paramount Polytechnic",
+    "state": "Lagos",
+    "category": "Polytechnic",
+    "ownership": "Private",
+    "acronym": "PARAMOUNTPOLY",
+    "city": "Ejigbo",
+    "founded": null
+  },
+  {
+    "name": "Ronik Polytechnic",
+    "state": "Lagos",
+    "category": "Polytechnic",
+    "ownership": "Private",
+    "acronym": "RONIKPOLY",
+    "city": "Ejigbo",
+    "founded": null
+  },
+  {
+    "name": "TimeOn Kairos Polytechnic",
+    "state": "Lagos",
+    "category": "Polytechnic",
+    "ownership": "Private",
+    "acronym": "TIMEONKAIROS",
+    "city": "Agege",
+    "founded": null
+  },
+  {
+    "name": "Yaba College of Technology",
+    "state": "Lagos",
+    "category": "Polytechnic",
+    "ownership": "Federal",
+    "acronym": "YABATECH",
+    "city": "Yaba",
+    "founded": 1947
+  },
+  {
+    "name": "Al-Hikmah Polytechnic",
+    "state": "Nasarawa",
+    "category": "Polytechnic",
+    "ownership": "Private",
+    "acronym": "ALHIKMAHPOLY",
+    "city": "Karu",
+    "founded": null
+  },
+  {
+    "name": "College of Agriculture, Science and Technology, Lafia",
+    "state": "Nasarawa",
+    "category": "Polytechnic",
+    "ownership": "State",
+    "acronym": "COAST LAFIA",
+    "city": "Lafia",
+    "founded": null
+  },
+  {
+    "name": "Federal Polytechnic Nasarawa",
+    "state": "Nasarawa",
+    "category": "Polytechnic",
+    "ownership": "Federal",
+    "acronym": "FEDPONAS",
+    "city": "Nasarawa",
+    "founded": 1983
+  },
+  {
+    "name": "Isa Mustapha Agwai I Polytechnic",
+    "state": "Nasarawa",
+    "category": "Polytechnic",
+    "ownership": "State",
+    "acronym": "IMAP",
+    "city": "Lafia",
+    "founded": null
+  },
+  {
+    "name": "NACABS Polytechnic",
+    "state": "Nasarawa",
+    "category": "Polytechnic",
+    "ownership": "Private",
+    "acronym": "NACABSPOLY",
+    "city": "Akwanga",
+    "founded": null
+  },
+  {
+    "name": "Federal Polytechnic Bida",
+    "state": "Niger",
+    "category": "Polytechnic",
+    "ownership": "Federal",
+    "acronym": "FEDPOLYBIDA",
+    "city": "Bida",
+    "founded": 1977
+  },
+  {
+    "name": "Niger State Polytechnic",
+    "state": "Niger",
+    "category": "Polytechnic",
+    "ownership": "State",
+    "acronym": "NIGERPOLY",
+    "city": "Zungeru",
+    "founded": null
+  },
+  {
+    "name": "Allover Central Polytechnic",
+    "state": "Ogun",
+    "category": "Polytechnic",
+    "ownership": "Private",
+    "acronym": "ALLOVERPOLY",
+    "city": "Sango-Ota",
+    "founded": null
+  },
+  {
+    "name": "D.S. Adegbenro ICT Polytechnic",
+    "state": "Ogun",
+    "category": "Polytechnic",
+    "ownership": "State",
+    "acronym": "DSAPOLY",
+    "city": "Itori",
+    "founded": null
+  },
+  {
+    "name": "Federal Polytechnic Ilaro",
+    "state": "Ogun",
+    "category": "Polytechnic",
+    "ownership": "Federal",
+    "acronym": "FEDPOLYILARO",
+    "city": "Ilaro",
+    "founded": 1979
+  },
+  {
+    "name": "Federal Polytechnic, Ilaro",
+    "state": "Ogun",
+    "category": "Polytechnic",
+    "ownership": "Federal"
+  },
+  {
+    "name": "Gateway Polytechnic, Saapade",
+    "state": "Ogun",
+    "category": "Polytechnic",
+    "ownership": "State",
+    "acronym": "GAPOSA",
+    "city": "Saapade",
+    "founded": null
+  },
+  {
+    "name": "Landmark Polytechnic",
+    "state": "Ogun",
+    "category": "Polytechnic",
+    "ownership": "Private",
+    "acronym": "LANDMARKPOLY",
+    "city": "Aiyetoro",
+    "founded": null
+  },
+  {
+    "name": "Moshood Abiola Polytechnic",
+    "state": "Ogun",
+    "category": "Polytechnic",
+    "ownership": "State",
+    "acronym": "MAPOLY",
+    "city": "Abeokuta"
+  },
+  {
+    "name": "Ogun State Institute of Technology",
+    "state": "Ogun",
+    "category": "Polytechnic",
+    "ownership": "State",
+    "acronym": "OGITECH",
+    "city": "Igbesa",
+    "founded": null
+  },
+  {
+    "name": "Stars Polytechnic",
+    "state": "Ogun",
+    "category": "Polytechnic",
+    "ownership": "Private",
+    "acronym": "STARSPOLY",
+    "city": "Ota",
+    "founded": null
+  },
+  {
+    "name": "Best Solution Polytechnic",
+    "state": "Ondo",
+    "category": "Polytechnic",
+    "ownership": "Private",
+    "acronym": "BESTPOTECH",
+    "city": "Akure",
+    "founded": null
+  },
+  {
+    "name": "British Transatlantic Polytechnic",
+    "state": "Ondo",
+    "category": "Polytechnic",
+    "ownership": "Private",
+    "acronym": "BRITISHPOLY",
+    "city": "Akure",
+    "founded": null
+  },
+  {
+    "name": "Federal Polytechnic Ile-Oluji",
+    "state": "Ondo",
+    "category": "Polytechnic",
+    "ownership": "Federal",
+    "acronym": "FEDPOLEL",
+    "city": "Ile-Oluji",
+    "founded": 2016
+  },
+  {
+    "name": "Rufus Giwa Polytechnic",
+    "state": "Ondo",
+    "category": "Polytechnic",
+    "ownership": "State",
+    "acronym": "RUGIPO",
+    "city": "Owo",
+    "founded": null
+  },
+  {
+    "name": "Federal Polytechnic Ede",
+    "state": "Osun",
+    "category": "Polytechnic",
+    "ownership": "Federal",
+    "acronym": "FEDPOEDE",
+    "city": "Ede",
+    "founded": 1992
+  },
+  {
+    "name": "Federal Polytechnic, Ede",
+    "state": "Osun",
+    "category": "Polytechnic",
+    "ownership": "Federal"
+  },
+  {
+    "name": "Igbajo Polytechnic",
+    "state": "Osun",
+    "category": "Polytechnic",
+    "ownership": "Private",
+    "acronym": "IGBAJOPOLY",
+    "city": "Igbajo",
+    "founded": null
+  },
+  {
+    "name": "Interlink Polytechnic",
+    "state": "Osun",
+    "category": "Polytechnic",
+    "ownership": "Private",
+    "acronym": "INTERLINKPOLY",
+    "city": "Ijebu-Jesa",
+    "founded": null
+  },
+  {
+    "name": "Osun State College of Technology",
+    "state": "Osun",
+    "category": "Polytechnic",
+    "ownership": "State",
+    "acronym": "OSCOTECH",
+    "city": "Esa-Oke",
+    "founded": null
+  },
+  {
+    "name": "Osun State Polytechnic",
+    "state": "Osun",
+    "category": "Polytechnic",
+    "ownership": "State",
+    "acronym": "OSPOLY",
+    "city": "Iree",
+    "founded": null
+  },
+  {
+    "name": "Villanova Polytechnic",
+    "state": "Osun",
+    "category": "Polytechnic",
+    "ownership": "Private",
+    "acronym": "VILLANOVAPOLY",
+    "city": "Imesi-Ile",
+    "founded": null
+  },
+  {
+    "name": "Adeseun Ogundoyin Polytechnic",
+    "state": "Oyo",
+    "category": "Polytechnic",
+    "ownership": "State",
+    "acronym": "AOPE",
+    "city": "Eruwa",
+    "founded": null
+  },
+  {
+    "name": "American Polytechnic",
+    "state": "Oyo",
+    "category": "Polytechnic",
+    "ownership": "Private",
+    "acronym": "WAPOLY",
+    "city": "Wasimi",
+    "founded": null
+  },
+  {
+    "name": "Bolmor Polytechnic",
+    "state": "Oyo",
+    "category": "Polytechnic",
+    "ownership": "Private",
+    "acronym": "BOLMORPOLY",
+    "city": "Ibadan",
+    "founded": null
+  },
+  {
+    "name": "Federal Polytechnic Ayede",
+    "state": "Oyo",
+    "category": "Polytechnic",
+    "ownership": "Federal",
+    "acronym": "FEDPOLYAYEDE",
+    "city": "Ayede",
+    "founded": null
+  },
+  {
+    "name": "Ibadan City Polytechnic",
+    "state": "Oyo",
+    "category": "Polytechnic",
+    "ownership": "Private",
+    "acronym": "ICP",
+    "city": "Ibadan",
+    "founded": null
+  },
+  {
+    "name": "Novelty Polytechnic",
+    "state": "Oyo",
+    "category": "Polytechnic",
+    "ownership": "Private",
+    "acronym": "NOVELTYPOLY",
+    "city": "Kishi",
+    "founded": null
+  },
+  {
+    "name": "Oyo State College of Agriculture and Technology",
+    "state": "Oyo",
+    "category": "Polytechnic",
+    "ownership": "State",
+    "acronym": "OYSCATECH",
+    "city": "Igbo-Ora",
+    "founded": null
+  },
+  {
+    "name": "The Oke-Ogun Polytechnic",
+    "state": "Oyo",
+    "category": "Polytechnic",
+    "ownership": "State",
+    "acronym": "TOPS",
+    "city": "Saki",
+    "founded": null
+  },
+  {
+    "name": "The Polytechnic Ibadan",
+    "state": "Oyo",
+    "category": "Polytechnic",
+    "ownership": "State",
+    "acronym": "POLYIBADAN",
+    "city": "Ibadan",
+    "founded": 1970
+  },
+  {
+    "name": "The Polytechnic, Ibadan",
+    "state": "Oyo",
+    "category": "Polytechnic",
+    "ownership": "State"
+  },
+  {
+    "name": "Federal Polytechnic Nyak Shendam",
+    "state": "Plateau",
+    "category": "Polytechnic",
+    "ownership": "Federal",
+    "acronym": "FEDPOLYSHENDAM",
+    "city": "Shendam",
+    "founded": null
+  },
+  {
+    "name": "Plateau State Polytechnic",
+    "state": "Plateau",
+    "category": "Polytechnic",
+    "ownership": "State",
+    "acronym": "PLAPOLY",
+    "city": "Barkin Ladi",
+    "founded": null
+  },
+  {
+    "name": "United Polytechnic",
+    "state": "Plateau",
+    "category": "Polytechnic",
+    "ownership": "Private",
+    "acronym": "UNIPOLY",
+    "city": "Jos",
+    "founded": null
+  },
+  {
+    "name": "Captain Elechi Amadi Polytechnic",
+    "state": "Rivers",
+    "category": "Polytechnic",
+    "ownership": "State",
+    "acronym": "CEAPOLY",
+    "city": "Port Harcourt",
+    "founded": null
+  },
+  {
+    "name": "Eastern Polytechnic",
+    "state": "Rivers",
+    "category": "Polytechnic",
+    "ownership": "Private",
+    "acronym": "EASTERNPOLY",
+    "city": "Port Harcourt",
+    "founded": null
+  },
+  {
+    "name": "Federal Polytechnic of Oil and Gas Bonny",
+    "state": "Rivers",
+    "category": "Polytechnic",
+    "ownership": "Federal",
+    "acronym": "FEDPOBONNY",
+    "city": "Bonny",
+    "founded": null
+  },
+  {
+    "name": "Kenule Beeson Saro-Wiwa Polytechnic",
+    "state": "Rivers",
+    "category": "Polytechnic",
+    "ownership": "State",
+    "acronym": "KENPOLY",
+    "city": "Bori",
+    "founded": null
+  },
+  {
+    "name": "Umaru Ali Shinkafi Polytechnic",
+    "state": "Sokoto",
+    "category": "Polytechnic",
+    "ownership": "State",
+    "acronym": "UASPOLY",
+    "city": "Wamako",
+    "founded": null
+  },
+  {
+    "name": "Federal Polytechnic Bali",
+    "state": "Taraba",
+    "category": "Polytechnic",
+    "ownership": "Federal",
+    "acronym": "FEDPOBALI",
+    "city": "Bali",
+    "founded": 2007
+  },
+  {
+    "name": "Taraba State Polytechnic",
+    "state": "Taraba",
+    "category": "Polytechnic",
+    "ownership": "State",
+    "acronym": "TARABAPOLY",
+    "city": "Jalingo",
+    "founded": null
+  },
+  {
+    "name": "College of Administration, Management and Technology, Potiskum",
+    "state": "Yobe",
+    "category": "Polytechnic",
+    "ownership": "State",
+    "acronym": "CAMT",
+    "city": "Potiskum",
+    "founded": null
+  },
+  {
+    "name": "College of Agriculture, Science and Technology, Gujba",
+    "state": "Yobe",
+    "category": "Polytechnic",
+    "ownership": "State",
+    "acronym": "CAST GUJBA",
+    "city": "Gujba",
+    "founded": null
+  },
+  {
+    "name": "Federal Polytechnic Damaturu",
+    "state": "Yobe",
+    "category": "Polytechnic",
+    "ownership": "Federal",
+    "acronym": "FEDPODAM",
+    "city": "Damaturu",
+    "founded": 1993
+  },
+  {
+    "name": "Mai-Idris Alooma Polytechnic",
+    "state": "Yobe",
+    "category": "Polytechnic",
+    "ownership": "State",
+    "acronym": "MIAPOLY",
+    "city": "Geidam",
+    "founded": null
+  },
+  {
+    "name": "Abdu Gusau Polytechnic",
+    "state": "Zamfara",
+    "category": "Polytechnic",
+    "ownership": "State",
+    "acronym": "AGP",
+    "city": "Talata Mafara",
+    "founded": 1992
+  },
+  {
+    "name": "Federal Polytechnic Kaura-Namoda",
+    "state": "Zamfara",
+    "category": "Polytechnic",
+    "ownership": "Federal",
+    "acronym": "FEDPONAM",
+    "city": "Kaura Namoda",
+    "founded": 1983
+  },
+  {
+    "name": "Abia State University, Uturu",
+    "state": "Abia",
+    "category": "University",
+    "ownership": "State",
+    "acronym": "ABSU",
+    "city": "Uturu",
+    "founded": 1981
+  },
+  {
+    "name": "Amadeus University, Amizi",
+    "state": "Abia",
+    "category": "University",
+    "ownership": "Private",
+    "acronym": "AMADEV",
+    "city": "Amizi",
+    "founded": 2023
+  },
+  {
+    "name": "Clifford University, Owerrinta",
+    "state": "Abia",
+    "category": "University",
+    "ownership": "Private",
+    "acronym": "CLU",
+    "city": "Owerrinta",
+    "founded": 2016
+  },
+  {
+    "name": "Gregory University, Uturu",
+    "state": "Abia",
+    "category": "University",
+    "ownership": "Private",
+    "acronym": "GUU",
+    "city": "Uturu",
+    "founded": 2012
+  },
+  {
+    "name": "Lux Mundi University, Umuahia",
+    "state": "Abia",
+    "category": "University",
+    "ownership": "Private",
+    "acronym": "LMU-Abia",
+    "city": "Umuahia",
+    "founded": 2023
+  },
+  {
+    "name": "Michael Okpara University of Agriculture, Umudike",
+    "state": "Abia",
+    "category": "University",
+    "ownership": "Federal",
+    "acronym": "MOUAU",
+    "city": "Umudike",
+    "founded": 1992
+  },
+  {
+    "name": "Nigerian British University, Asa",
+    "state": "Abia",
+    "category": "University",
+    "ownership": "Private",
+    "acronym": "NBU",
+    "city": "Asa",
+    "founded": 2022
+  },
+  {
+    "name": "Spiritan University, Nneochi",
+    "state": "Abia",
+    "category": "University",
+    "ownership": "Private",
+    "acronym": "Spiritan",
+    "city": "Nneochi",
+    "founded": 2017
+  },
+  {
+    "name": "Adamawa State University, Mubi",
+    "state": "Adamawa",
+    "category": "University",
+    "ownership": "State",
+    "acronym": "ADSU",
+    "city": "Mubi",
+    "founded": 2002
+  },
+  {
+    "name": "American University of Nigeria, Yola",
+    "state": "Adamawa",
+    "category": "University",
+    "ownership": "Private",
+    "acronym": "AUN",
+    "city": "Yola",
+    "founded": 2003
+  },
+  {
+    "name": "Federal University of Agriculture, Mubi",
+    "state": "Adamawa",
+    "category": "University",
+    "ownership": "Federal",
+    "acronym": "FUNAAB-MUBI",
+    "city": "Mubi",
+    "founded": 2023
+  },
+  {
+    "name": "Modibbo Adama University of Technology, Yola",
+    "state": "Adamawa",
+    "category": "University",
+    "ownership": "Federal",
+    "acronym": "MAUTECH",
+    "city": "Yola",
+    "founded": 1981
+  },
+  {
+    "name": "Akwa Ibom State University, Ikot Akpaden",
+    "state": "Akwa Ibom",
+    "category": "University",
+    "ownership": "State",
+    "acronym": "AKSU",
+    "city": "Ikot Akpaden",
+    "founded": 2010
+  },
+  {
+    "name": "Federal University of Agriculture and Technology, Obio-Akpa, Akwa Ibom State",
+    "state": "Akwa Ibom",
+    "category": "University",
+    "ownership": "Federal",
+    "acronym": "FUAT-OBIOAKPA",
+    "city": "Obio-Akpa",
+    "founded": 2025
+  },
+  {
+    "name": "Federal University of Technology, Ikot Abasi, Akwa Ibom State",
+    "state": "Akwa Ibom",
+    "category": "University",
+    "ownership": "Federal",
+    "acronym": "FUT-IKOTABASI",
+    "city": "Ikot Abasi",
+    "founded": 2021
+  },
+  {
+    "name": "Obong University, Obong Ntak",
+    "state": "Akwa Ibom",
+    "category": "University",
+    "ownership": "Private",
+    "acronym": "OU",
+    "city": "Obong Ntak",
+    "founded": 2007
+  },
+  {
+    "name": "Ritman University, Ikot Ekpene",
+    "state": "Akwa Ibom",
+    "category": "University",
+    "ownership": "Private",
+    "acronym": "RU-AkwaIbom",
+    "city": "Ikot Ekpene",
+    "founded": 2015
+  },
+  {
+    "name": "Southern Atlantic University, Uyo",
+    "state": "Akwa Ibom",
+    "category": "University",
+    "ownership": "Private",
+    "acronym": "SAU",
+    "city": "Uyo",
+    "founded": 2025
+  },
+  {
+    "name": "Topfaith University, Mkpatak",
+    "state": "Akwa Ibom",
+    "category": "University",
+    "ownership": "Private",
+    "acronym": "TU",
+    "city": "Mkpatak",
+    "founded": 2021
+  },
+  {
+    "name": "University of Maritime Studies, Oron, Akwa Ibom State",
+    "state": "Akwa Ibom",
+    "category": "University",
+    "ownership": "Federal",
+    "acronym": "UMS-ORON",
+    "city": "Oron",
+    "founded": 2024
+  },
+  {
+    "name": "University of Uyo",
+    "state": "Akwa Ibom",
+    "category": "University",
+    "ownership": "Federal",
+    "acronym": "UNIUYO",
+    "city": "Uyo",
+    "founded": 1991
+  },
+  {
+    "name": "Chukwuemeka Odumegwu Ojukwu University, Uli",
+    "state": "Anambra",
+    "category": "University",
+    "ownership": "State",
+    "acronym": "COOU",
+    "city": "Uli",
+    "founded": 2000
+  },
+  {
+    "name": "Legacy University, Okija",
+    "state": "Anambra",
+    "category": "University",
+    "ownership": "Private",
+    "acronym": "LUN",
+    "city": "Okija",
+    "founded": 2016
+  },
+  {
+    "name": "Madonna University, Okija",
+    "state": "Anambra",
+    "category": "University",
+    "ownership": "Private",
+    "acronym": "MADONNA",
+    "city": "Okija",
+    "founded": 1999
+  },
+  {
+    "name": "Nnamdi Azikiwe University, Awka",
+    "state": "Anambra",
+    "category": "University",
+    "ownership": "Federal",
+    "acronym": "UNIZIK",
+    "city": "Awka",
+    "founded": 1992
+  },
+  {
+    "name": "Paul University, Awka",
+    "state": "Anambra",
+    "category": "University",
+    "ownership": "Private",
+    "acronym": "PU-Awka",
+    "city": "Awka",
+    "founded": 2009
+  },
+  {
+    "name": "Peter University, Achina-Onneh",
+    "state": "Anambra",
+    "category": "University",
+    "ownership": "Private",
+    "acronym": "PU",
+    "city": "Achina",
+    "founded": 2022
+  },
+  {
+    "name": "Shanahan University, Onitsha",
+    "state": "Anambra",
+    "category": "University",
+    "ownership": "Private",
+    "acronym": "SU-Onitsha",
+    "city": "Onitsha",
+    "founded": 2023
+  },
+  {
+    "name": "Tansian University, Umunya",
+    "state": "Anambra",
+    "category": "University",
+    "ownership": "Private",
+    "acronym": "TANU",
+    "city": "Umunya",
+    "founded": 2007
+  },
+  {
+    "name": "Transatlantic University of Medicine and Health Sciences, Umuchukwu",
+    "state": "Anambra",
+    "category": "University",
+    "ownership": "Private",
+    "acronym": "TUMHS",
+    "city": "Umuchukwu",
+    "founded": 2026
+  },
+  {
+    "name": "University on the Niger, Umunya",
+    "state": "Anambra",
+    "category": "University",
+    "ownership": "Private",
+    "acronym": "UON",
+    "city": "Umunya",
+    "founded": 2023
+  },
+  {
+    "name": "Abubakar Tafawa Balewa University, Bauchi",
+    "state": "Bauchi",
+    "category": "University",
+    "ownership": "Federal",
+    "acronym": "ATBU",
+    "city": "Bauchi",
+    "founded": 1988
+  },
+  {
+    "name": "Bauchi State University, Gadau",
+    "state": "Bauchi",
+    "category": "University",
+    "ownership": "State",
+    "acronym": "BASUG",
+    "city": "Gadau",
+    "founded": 2011
+  },
+  {
+    "name": "Federal University of Health Sciences, Azare, Bauchi State",
+    "state": "Bauchi",
+    "category": "University",
+    "ownership": "Federal",
+    "acronym": "FUHSA",
+    "city": "Azare",
+    "founded": 2021
+  },
+  {
+    "name": "Bayelsa Medical University",
+    "state": "Bayelsa",
+    "category": "University",
+    "ownership": "State",
+    "acronym": "BMU",
+    "city": "Yenagoa",
+    "founded": 2019
+  },
+  {
+    "name": "Federal University of Agriculture, Bassambiri, Bayelsa",
+    "state": "Bayelsa",
+    "category": "University",
+    "ownership": "Federal",
+    "acronym": "FUAB",
+    "city": "Bassambiri",
+    "founded": 2023
+  },
+  {
+    "name": "Federal University, Otuoke, Bayelsa",
+    "state": "Bayelsa",
+    "category": "University",
+    "ownership": "Federal",
+    "acronym": "FUOTUOKE",
+    "city": "Otuoke",
+    "founded": 2011
+  },
+  {
+    "name": "Hensard University, Toru-Orua",
+    "state": "Bayelsa",
+    "category": "University",
+    "ownership": "Private",
+    "acronym": "HENSARD",
+    "city": "Toru-Orua",
+    "founded": 2023
+  },
+  {
+    "name": "Niger Delta University, Wilberforce Island",
+    "state": "Bayelsa",
+    "category": "University",
+    "ownership": "State",
+    "acronym": "NDU",
+    "city": "Amassoma",
+    "founded": 2000
+  },
+  {
+    "name": "University of Africa, Toru-Orua",
+    "state": "Bayelsa",
+    "category": "University",
+    "ownership": "State",
+    "acronym": "UAT",
+    "city": "Toru-Orua",
+    "founded": 2016
+  },
+  {
+    "name": "Benue State University of Agriculture Science and Technology, Ihugh",
+    "state": "Benue",
+    "category": "University",
+    "ownership": "State",
+    "acronym": "BSUAST",
+    "city": "Ihugh",
+    "founded": 2025
+  },
+  {
+    "name": "Federal University of Health Sciences, Otukpo, Benue State",
+    "state": "Benue",
+    "category": "University",
+    "ownership": "Federal",
+    "acronym": "FUHSO",
+    "city": "Otukpo",
+    "founded": 2020
+  },
+  {
+    "name": "Joseph Sarwuan Tarka University, Makurdi",
+    "state": "Benue",
+    "category": "University",
+    "ownership": "Federal",
+    "acronym": "JSTUM",
+    "city": "Makurdi",
+    "founded": 1988
+  },
+  {
+    "name": "Rev. Fr. Moses Orshio Adasu University, Makurdi",
+    "state": "Benue",
+    "category": "University",
+    "ownership": "State",
+    "acronym": "BENSU",
+    "city": "Makurdi",
+    "founded": 1992
+  },
+  {
+    "name": "University of Mkar, Mkar",
+    "state": "Benue",
+    "category": "University",
+    "ownership": "Private",
+    "acronym": "UMKAR",
+    "city": "Mkar",
+    "founded": 2005
+  },
+  {
+    "name": "Al-Ansar University, Maiduguri",
+    "state": "Borno",
+    "category": "University",
+    "ownership": "Private",
+    "acronym": "AUM",
+    "city": "Maiduguri",
+    "founded": 2022
+  },
+  {
+    "name": "Kashim Ibrahim University, Maiduguri",
+    "state": "Borno",
+    "category": "University",
+    "ownership": "State",
+    "acronym": "KIBU",
+    "city": "Maiduguri",
+    "founded": 2016
+  },
+  {
+    "name": "Nigerian Army University, Biu",
+    "state": "Borno",
+    "category": "University",
+    "ownership": "Federal",
+    "acronym": "NAUB",
+    "city": "Biu",
+    "founded": 2018
+  },
+  {
+    "name": "University of Maiduguri",
+    "state": "Borno",
+    "category": "University",
+    "ownership": "Federal",
+    "acronym": "UNIMAID",
+    "city": "Maiduguri",
+    "founded": 1975
+  },
+  {
+    "name": "Arthur Javis University, Akpoyubo",
+    "state": "Cross River",
+    "category": "University",
+    "ownership": "Private",
+    "acronym": "AJU",
+    "city": "Akpoyubo",
+    "founded": 2016
+  },
+  {
+    "name": "British Canadian University, Obufu",
+    "state": "Cross River",
+    "category": "University",
+    "ownership": "Private",
+    "acronym": "BCU",
+    "city": "Obufu",
+    "founded": 2023
+  },
+  {
+    "name": "Cross River University of Education and Entrepreneurship, Akamkpa",
+    "state": "Cross River",
+    "category": "University",
+    "ownership": "State",
+    "acronym": "CRUEE",
+    "city": "Akamkpa",
+    "founded": 2025
+  },
+  {
+    "name": "Havilla University, Nde-Ikom",
+    "state": "Cross River",
+    "category": "University",
+    "ownership": "Private",
+    "acronym": "HAVILLA",
+    "city": "Nde-Ikom",
+    "founded": 2021
+  },
+  {
+    "name": "Pearl University, Calabar",
+    "state": "Cross River",
+    "category": "University",
+    "ownership": "Private",
+    "acronym": "PU-Calabar",
+    "city": "Calabar",
+    "founded": 2026
+  },
+  {
+    "name": "The Duke Medical University, Calabar",
+    "state": "Cross River",
+    "category": "University",
+    "ownership": "Private",
+    "acronym": "TDMU",
+    "city": "Calabar",
+    "founded": 2023
+  },
+  {
+    "name": "University of Calabar",
+    "state": "Cross River",
+    "category": "University",
+    "ownership": "Federal",
+    "acronym": "UNICAL",
+    "city": "Calabar",
+    "founded": 1975
+  },
+  {
+    "name": "University of Cross River State, Calabar",
+    "state": "Cross River",
+    "category": "University",
+    "ownership": "State",
+    "acronym": "UNICROSS",
+    "city": "Calabar",
+    "founded": 2004
+  },
+  {
+    "name": "Admiralty University, Ibusa",
+    "state": "Delta",
+    "category": "University",
+    "ownership": "Federal",
+    "acronym": "ADUN",
+    "city": "Ibusa",
+    "founded": 2023
+  },
+  {
+    "name": "Delta State University, Abraka",
+    "state": "Delta",
+    "category": "University",
+    "ownership": "State",
+    "acronym": "DELSU",
+    "city": "Abraka",
+    "founded": 1992
+  },
+  {
+    "name": "Delta University of Science and Technology, Ozoro",
+    "state": "Delta",
+    "category": "University",
+    "ownership": "State",
+    "acronym": "DSUST",
+    "city": "Ozoro",
+    "founded": 2021
+  },
+  {
+    "name": "Dennis Osadebe University, Asaba",
+    "state": "Delta",
+    "category": "University",
+    "ownership": "State",
+    "acronym": "DOU",
+    "city": "Asaba",
+    "founded": 2021
+  },
+  {
+    "name": "Edwin Clark University, Kaigbodo",
+    "state": "Delta",
+    "category": "University",
+    "ownership": "Private",
+    "acronym": "ECU",
+    "city": "Kaigbodo",
+    "founded": 2015
+  },
+  {
+    "name": "Federal University of Health Sciences, Kwale, Delta State",
+    "state": "Delta",
+    "category": "University",
+    "ownership": "Federal",
+    "acronym": "FUHS-Kwale",
+    "city": "Kwale",
+    "founded": 2023
+  },
+  {
+    "name": "Federal University of Petroleum Resources, Effurun",
+    "state": "Delta",
+    "category": "University",
+    "ownership": "Federal",
+    "acronym": "FUPRE",
+    "city": "Effurun",
+    "founded": 2007
+  },
+  {
+    "name": "Godday Erewa University, Sapele",
+    "state": "Delta",
+    "category": "University",
+    "ownership": "Private",
+    "acronym": "GEU",
+    "city": "Sapele",
+    "founded": 2026
+  },
+  {
+    "name": "Margaret Lawrence University, Umunede",
+    "state": "Delta",
+    "category": "University",
+    "ownership": "Private",
+    "acronym": "MLU",
+    "city": "Umunede",
+    "founded": 2022
+  },
+  {
+    "name": "Micheal and Cecilia Ibru University, Agbarha-Otor",
+    "state": "Delta",
+    "category": "University",
+    "ownership": "Private",
+    "acronym": "MCIU",
+    "city": "Agbarha-Otor",
+    "founded": 2015
+  },
+  {
+    "name": "Nigerian Maritime University, Okerenkoko, Delta State",
+    "state": "Delta",
+    "category": "University",
+    "ownership": "Federal",
+    "acronym": "NMU",
+    "city": "Okerenkoko",
+    "founded": 2018
+  },
+  {
+    "name": "Novena University, Ogume",
+    "state": "Delta",
+    "category": "University",
+    "ownership": "Private",
+    "acronym": "NU",
+    "city": "Ogume",
+    "founded": 2005
+  },
+  {
+    "name": "Sports University, Idumuje-Ugboko",
+    "state": "Delta",
+    "category": "University",
+    "ownership": "Private",
+    "acronym": "SUN-Delta",
+    "city": "Idumuje-Ugboko",
+    "founded": 2022
+  },
+  {
+    "name": "University of Delta, Agbor",
+    "state": "Delta",
+    "category": "University",
+    "ownership": "State",
+    "acronym": "UNIDEL",
+    "city": "Agbor",
+    "founded": 2021
+  },
+  {
+    "name": "Western Delta University, Oghara",
+    "state": "Delta",
+    "category": "University",
+    "ownership": "Private",
+    "acronym": "WDU",
+    "city": "Oghara",
+    "founded": 2007
+  },
+  {
+    "name": "Alex Ekwueme University, Ndufu-Alike, Ebonyi State",
+    "state": "Ebonyi",
+    "category": "University",
+    "ownership": "Federal",
+    "acronym": "AE-FUNAI",
+    "city": "Ndufu-Alike",
+    "founded": 2011
+  },
+  {
+    "name": "David Nweze Umahi Federal University of Medical Sciences, Uburu",
+    "state": "Ebonyi",
+    "category": "University",
+    "ownership": "Federal",
+    "acronym": "DNUFUMS",
+    "city": "Uburu",
+    "founded": 2022
+  },
+  {
+    "name": "Ebonyi State University of ICT, Science and Technology, Oferekpe",
+    "state": "Ebonyi",
+    "category": "University",
+    "ownership": "State",
+    "acronym": "EUIST",
+    "city": "Oferekpe",
+    "founded": 2025
+  },
+  {
+    "name": "Ebonyi State University, Abakaliki",
+    "state": "Ebonyi",
+    "category": "University",
+    "ownership": "State",
+    "acronym": "EBSU",
+    "city": "Abakaliki",
+    "founded": 2000
+  },
+  {
+    "name": "Euston University, Abakaliki",
+    "state": "Ebonyi",
+    "category": "University",
+    "ownership": "Private",
+    "acronym": "EUSTON",
+    "city": "Abakaliki",
+    "founded": 2026
+  },
+  {
+    "name": "Evangel University, Akaeze",
+    "state": "Ebonyi",
+    "category": "University",
+    "ownership": "Private",
+    "acronym": "EU",
+    "city": "Akaeze",
+    "founded": 2012
+  },
+  {
+    "name": "University of Aeronautics and Aerospace Engineering, Ezza",
+    "state": "Ebonyi",
+    "category": "University",
+    "ownership": "State",
+    "acronym": "UAAE",
+    "city": "Ezza",
+    "founded": 2025
+  },
+  {
+    "name": "Adeche Momoh University, Igarra",
+    "state": "Edo",
+    "category": "University",
+    "ownership": "Private",
+    "acronym": "ADMU",
+    "city": "Igarra",
+    "founded": 2026
+  },
+  {
+    "name": "Ambrose Alli University, Ekpoma",
+    "state": "Edo",
+    "category": "University",
+    "ownership": "State",
+    "acronym": "AAU-Ekpoma",
+    "city": "Ekpoma",
+    "founded": 1980
+  },
+  {
+    "name": "Benson Idahosa University, Benin City",
+    "state": "Edo",
+    "category": "University",
+    "ownership": "Private",
+    "acronym": "BIU",
+    "city": "Benin City",
+    "founded": 2002
+  },
+  {
+    "name": "Edo State University, Uzairue",
+    "state": "Edo",
+    "category": "University",
+    "ownership": "State",
+    "acronym": "EDSU",
+    "city": "Uzairue",
+    "founded": 2016
+  },
+  {
+    "name": "Glorious Vision University, Ogwa",
+    "state": "Edo",
+    "category": "University",
+    "ownership": "Private",
+    "acronym": "GVU",
+    "city": "Ogwa",
+    "founded": 2011
+  },
+  {
+    "name": "Igbinedion University, Okada",
+    "state": "Edo",
+    "category": "University",
+    "ownership": "Private",
+    "acronym": "IUO",
+    "city": "Okada",
+    "founded": 1999
+  },
+  {
+    "name": "Lighthouse University, Evbuobanosa",
+    "state": "Edo",
+    "category": "University",
+    "ownership": "Private",
+    "acronym": "LHUN",
+    "city": "Evbuobanosa",
+    "founded": 2024
+  },
+  {
+    "name": "Mudiame University, Irrua",
+    "state": "Edo",
+    "category": "University",
+    "ownership": "Private",
+    "acronym": "MUDIAME",
+    "city": "Irrua",
+    "founded": 2021
+  },
+  {
+    "name": "Tonine Iredia University of Communication, Benin City",
+    "state": "Edo",
+    "category": "University",
+    "ownership": "Private",
+    "acronym": "TIUC",
+    "city": "Benin City",
+    "founded": 2025
+  },
+  {
+    "name": "University of Benin",
+    "state": "Edo",
+    "category": "University",
+    "ownership": "Federal",
+    "acronym": "UNIBEN",
+    "city": "Benin City",
+    "founded": 1970
+  },
+  {
+    "name": "Wellspring University, Evbuobanosa",
+    "state": "Edo",
+    "category": "University",
+    "ownership": "Private",
+    "acronym": "WU",
+    "city": "Evbuobanosa",
+    "founded": 2009
+  },
+  {
+    "name": "Afe Babalola University",
+    "state": "Ekiti",
+    "category": "University",
+    "ownership": "Private"
+  },
+  {
+    "name": "Afe Babalola University, Ado-Ekiti",
+    "state": "Ekiti",
+    "category": "University",
+    "ownership": "Private",
+    "acronym": "ABUAD",
+    "city": "Ado-Ekiti",
+    "founded": 2009
+  },
+  {
+    "name": "Bamidele Olumilua University of Science and Technology, Ikere-Ekiti",
+    "state": "Ekiti",
+    "category": "University",
+    "ownership": "State",
+    "acronym": "BOUESTI",
+    "city": "Ikere-Ekiti",
+    "founded": 2020
+  },
+  {
+    "name": "Ekiti State University, Ado-Ekiti",
+    "state": "Ekiti",
+    "category": "University",
+    "ownership": "State",
+    "acronym": "EKSU",
+    "city": "Ado-Ekiti",
+    "founded": 1982
+  },
+  {
+    "name": "Federal University of Technology and Environmental Studies, Iyin-Ekiti, Ekiti State",
+    "state": "Ekiti",
+    "category": "University",
+    "ownership": "Federal",
+    "acronym": "FUTES",
+    "city": "Iyin-Ekiti",
+    "founded": 2025
+  },
+  {
+    "name": "Federal University, Oye-Ekiti, Ekiti State",
+    "state": "Ekiti",
+    "category": "University",
+    "ownership": "Federal",
+    "acronym": "FUOYE",
+    "city": "Oye-Ekiti",
+    "founded": 2011
+  },
+  {
+    "name": "High Flyers University, Ikere-Ekiti",
+    "state": "Ekiti",
+    "category": "University",
+    "ownership": "Private",
+    "acronym": "HFU",
+    "city": "Ikere-Ekiti",
+    "founded": 2026
+  },
+  {
+    "name": "Hillside University of Science and Technology, Okemisi",
+    "state": "Ekiti",
+    "category": "University",
+    "ownership": "Private",
+    "acronym": "HUST",
+    "city": "Okemisi",
+    "founded": 2023
+  },
+  {
+    "name": "Venite University, Iloro-Ekiti",
+    "state": "Ekiti",
+    "category": "University",
+    "ownership": "Private",
+    "acronym": "VU",
+    "city": "Iloro-Ekiti",
+    "founded": 2023
+  },
+  {
+    "name": "Caritas University, Enugu",
+    "state": "Enugu",
+    "category": "University",
+    "ownership": "Private",
+    "acronym": "CARITAS",
+    "city": "Amorji-Nike",
+    "founded": 2005
+  },
+  {
+    "name": "Coal City University, Enugu",
+    "state": "Enugu",
+    "category": "University",
+    "ownership": "Private",
+    "acronym": "CCU",
+    "city": "Enugu",
+    "founded": 2016
+  },
+  {
+    "name": "Enugu State University of Science and Technology, Enugu",
+    "state": "Enugu",
+    "category": "University",
+    "ownership": "State",
+    "acronym": "ESUT",
+    "city": "Enugu",
+    "founded": 1982
+  },
+  {
+    "name": "Federal University of Allied Health Sciences, Enugu",
+    "state": "Enugu",
+    "category": "University",
+    "ownership": "Federal",
+    "acronym": "FUAHS-Enugu",
+    "city": "Enugu",
+    "founded": 2024
+  },
+  {
+    "name": "Godfrey Okoye University, Enugu",
+    "state": "Enugu",
+    "category": "University",
+    "ownership": "Private",
+    "acronym": "GOUNI",
+    "city": "Ugwuomu-Nike",
+    "founded": 2009
+  },
+  {
+    "name": "Maduka University, Ekwegbe",
+    "state": "Enugu",
+    "category": "University",
+    "ownership": "Private",
+    "acronym": "MadukaU",
+    "city": "Ekwegbe",
+    "founded": 2023
+  },
+  {
+    "name": "PeaceLand University, Enugu",
+    "state": "Enugu",
+    "category": "University",
+    "ownership": "Private",
+    "acronym": "PLU",
+    "city": "Enugu",
+    "founded": 2023
+  },
+  {
+    "name": "Renaissance University, Enugu",
+    "state": "Enugu",
+    "category": "University",
+    "ownership": "Private",
+    "acronym": "RNU",
+    "city": "Ugbawka",
+    "founded": 2005
+  },
+  {
+    "name": "State University of Medical and Applied Sciences, Igbo-Eno",
+    "state": "Enugu",
+    "category": "University",
+    "ownership": "State",
+    "acronym": "SUMAS",
+    "city": "Igbo-Eno",
+    "founded": 2022
+  },
+  {
+    "name": "University of Nigeria, Nsukka",
+    "state": "Enugu",
+    "category": "University",
+    "ownership": "Federal",
+    "acronym": "UNN",
+    "city": "Nsukka",
+    "founded": 1960
+  },
+  {
+    "name": "African Aviation and Aerospace University",
+    "state": "FCT",
+    "category": "University",
+    "ownership": "Federal",
+    "acronym": "AAAU",
+    "city": "Abuja",
+    "founded": 2023
+  },
+  {
+    "name": "African University of Economics, Abuja",
+    "state": "FCT",
+    "category": "University",
+    "ownership": "Private",
+    "acronym": "AUE",
+    "city": "Abuja",
+    "founded": 2024
+  },
+  {
+    "name": "African University of Science and Technology, Abuja",
+    "state": "FCT",
+    "category": "University",
+    "ownership": "Private",
+    "acronym": "AUST",
+    "city": "Abuja",
+    "founded": 2007
+  },
+  {
+    "name": "Al-Muhibbah Open University, Abuja",
+    "state": "FCT",
+    "category": "University",
+    "ownership": "Private",
+    "acronym": "AMOU",
+    "city": "Abuja",
+    "founded": 2023
+  },
+  {
+    "name": "Amaj University, Kwali",
+    "state": "FCT",
+    "category": "University",
+    "ownership": "Private",
+    "acronym": "AMAJ",
+    "city": "Kwali",
+    "founded": 2023
+  },
+  {
+    "name": "Baze University, Abuja",
+    "state": "FCT",
+    "category": "University",
+    "ownership": "Private",
+    "acronym": "BAZE",
+    "city": "Abuja",
+    "founded": 2011
+  },
+  {
+    "name": "Canadian University of Nigeria, Abuja",
+    "state": "FCT",
+    "category": "University",
+    "ownership": "Private",
+    "acronym": "CUN-Abuja",
+    "city": "Abuja",
+    "founded": 2023
+  },
+  {
+    "name": "City University, Abuja",
+    "state": "FCT",
+    "category": "University",
+    "ownership": "Private",
+    "acronym": "CITYU",
+    "city": "Abuja",
+    "founded": 2026
+  },
+  {
+    "name": "Cosmopolitan University, Abuja",
+    "state": "FCT",
+    "category": "University",
+    "ownership": "Private",
+    "acronym": "CU-Abuja",
+    "city": "Abuja",
+    "founded": 2023
+  },
+  {
+    "name": "Eranova University, Abuja",
+    "state": "FCT",
+    "category": "University",
+    "ownership": "Private",
+    "acronym": "ERANOVA",
+    "city": "Abuja",
+    "founded": 2025
+  },
+  {
+    "name": "European University of Nigeria, Duboyi",
+    "state": "FCT",
+    "category": "University",
+    "ownership": "Private",
+    "acronym": "EUN",
+    "city": "Abuja",
+    "founded": 2022
+  },
+  {
+    "name": "Leadership University, Abuja",
+    "state": "FCT",
+    "category": "University",
+    "ownership": "Private",
+    "acronym": "LU",
+    "city": "Abuja",
+    "founded": 2025
+  },
+  {
+    "name": "Miva Open University, Abuja",
+    "state": "FCT",
+    "category": "University",
+    "ownership": "Private",
+    "acronym": "MIVA",
+    "city": "Abuja",
+    "founded": 2023
+  },
+  {
+    "name": "National Open University of Nigeria, Abuja",
+    "state": "FCT",
+    "category": "University",
+    "ownership": "Federal",
+    "acronym": "NOUN",
+    "city": "Abuja",
+    "founded": 2002
+  },
+  {
+    "name": "National University of Science and Technology, Abuja",
+    "state": "FCT",
+    "category": "University",
+    "ownership": "Federal",
+    "acronym": "NUST",
+    "city": "Abuja",
+    "founded": 2023
+  },
+  {
+    "name": "Nile University of Nigeria, Abuja",
+    "state": "FCT",
+    "category": "University",
+    "ownership": "Private",
+    "acronym": "NILE",
+    "city": "Abuja",
+    "founded": 2009
+  },
+  {
+    "name": "Philomath University, Kuje",
+    "state": "FCT",
+    "category": "University",
+    "ownership": "Private",
+    "acronym": "Philomath",
+    "city": "Kuje",
+    "founded": 2021
+  },
+  {
+    "name": "Prime University, Kuje",
+    "state": "FCT",
+    "category": "University",
+    "ownership": "Private",
+    "acronym": "PU-Kuje",
+    "city": "Kuje",
+    "founded": 2023
+  },
+  {
+    "name": "Ummah University of Nigeria, Abuja",
+    "state": "FCT",
+    "category": "University",
+    "ownership": "Private",
+    "acronym": "UUN",
+    "city": "Abuja",
+    "founded": 2026
+  },
+  {
+    "name": "University of Abuja, Gwagwalada",
+    "state": "FCT",
+    "category": "University",
+    "ownership": "Federal",
+    "acronym": "UNIABUJA",
+    "city": "Abuja",
+    "founded": 1988
+  },
+  {
+    "name": "Veritas University, Abuja",
+    "state": "FCT",
+    "category": "University",
+    "ownership": "Private",
+    "acronym": "VERITAS",
+    "city": "Abuja",
+    "founded": 2007
+  },
+  {
+    "name": "Federal University, Kashere, Gombe State",
+    "state": "Gombe",
+    "category": "University",
+    "ownership": "Federal",
+    "acronym": "FUKASHERE",
+    "city": "Kashere",
+    "founded": 2011
+  },
+  {
+    "name": "Gombe State University, Gombe",
+    "state": "Gombe",
+    "category": "University",
+    "ownership": "State",
+    "acronym": "GSU",
+    "city": "Gombe",
+    "founded": 2004
+  },
+  {
+    "name": "Jewel University, Gombe",
+    "state": "Gombe",
+    "category": "University",
+    "ownership": "Private",
+    "acronym": "JUG",
+    "city": "Gombe",
+    "founded": 2023
+  },
+  {
+    "name": "North Eastern University, Gombe",
+    "state": "Gombe",
+    "category": "University",
+    "ownership": "Private",
+    "acronym": "NEU",
+    "city": "Gombe",
+    "founded": 2022
+  },
+  {
+    "name": "Alvan Ikoku Federal University of Education, Owerri, Imo State",
+    "state": "Imo",
+    "category": "University",
+    "ownership": "Federal",
+    "acronym": "AIFUED",
+    "city": "Owerri",
+    "founded": 2023
+  },
+  {
+    "name": "Azione Verde University, Amaigbo",
+    "state": "Imo",
+    "category": "University",
+    "ownership": "Private",
+    "acronym": "AVU",
+    "city": "Amaigbo",
+    "founded": 2025
+  },
+  {
+    "name": "Bridget University, Mbaise",
+    "state": "Imo",
+    "category": "University",
+    "ownership": "Private",
+    "acronym": "BU",
+    "city": "Mbaise",
+    "founded": 2025
+  },
+  {
+    "name": "Claretian University of Nigeria, Nekede",
+    "state": "Imo",
+    "category": "University",
+    "ownership": "Private",
+    "acronym": "CUN",
+    "city": "Nekede",
+    "founded": 2021
+  },
+  {
+    "name": "Federal University of Technology, Owerri",
+    "state": "Imo",
+    "category": "University",
+    "ownership": "Federal",
+    "acronym": "FUTO",
+    "city": "Owerri",
+    "founded": 1980
+  },
+  {
+    "name": "Hezekiah University, Umudi",
+    "state": "Imo",
+    "category": "University",
+    "ownership": "Private",
+    "acronym": "HEZ",
+    "city": "Umudi",
+    "founded": 2015
+  },
+  {
+    "name": "Imo State University, Owerri",
+    "state": "Imo",
+    "category": "University",
+    "ownership": "State",
+    "acronym": "IMSU",
+    "city": "Owerri",
+    "founded": 1992
+  },
+  {
+    "name": "Kingsley Ozumba Mbadiwe University, Ogboko",
+    "state": "Imo",
+    "category": "University",
+    "ownership": "State",
+    "acronym": "KOMU",
+    "city": "Ogboko",
+    "founded": 2016
+  },
+  {
+    "name": "Maria Assumpta University, Owerri",
+    "state": "Imo",
+    "category": "University",
+    "ownership": "Private",
+    "acronym": "MAU",
+    "city": "Owerri",
+    "founded": 2026
+  },
+  {
+    "name": "University of Agriculture and Environmental Sciences, Umuagwo",
+    "state": "Imo",
+    "category": "University",
+    "ownership": "State",
+    "acronym": "UAES",
+    "city": "Umuagwo",
+    "founded": 2019
+  },
+  {
+    "name": "University of Innovation, Science and Technology, Omuma",
+    "state": "Imo",
+    "category": "University",
+    "ownership": "State",
+    "acronym": "UIST",
+    "city": "Omuma",
+    "founded": 2025
+  },
+  {
+    "name": "Federal University of Technology, Babura, Jigawa State",
+    "state": "Jigawa",
+    "category": "University",
+    "ownership": "Federal",
+    "acronym": "FUT-BABURA",
+    "city": "Babura",
+    "founded": 2021
+  },
+  {
+    "name": "Federal University, Dutse, Jigawa State",
+    "state": "Jigawa",
+    "category": "University",
+    "ownership": "Federal",
+    "acronym": "FU-DUTSE",
+    "city": "Dutse",
+    "founded": 2011
+  },
+  {
+    "name": "Jigawa State University of Medical and Allied Health Sciences, Majia",
+    "state": "Jigawa",
+    "category": "University",
+    "ownership": "State",
+    "acronym": "JUMAHS",
+    "city": "Majia",
+    "founded": 2026
+  },
+  {
+    "name": "Sule Lamido University, Kafin Hausa",
+    "state": "Jigawa",
+    "category": "University",
+    "ownership": "State",
+    "acronym": "SLU",
+    "city": "Kafin Hausa",
+    "founded": 2013
+  },
+  {
+    "name": "Ahmadu Bello University",
+    "state": "Kaduna",
+    "category": "University",
+    "ownership": "Federal"
+  },
+  {
+    "name": "Ahmadu Bello University, Zaria",
+    "state": "Kaduna",
+    "category": "University",
+    "ownership": "Federal",
+    "acronym": "ABU",
+    "city": "Zaria",
+    "founded": 1962
+  },
+  {
+    "name": "Air Force Institute of Technology, Kaduna",
+    "state": "Kaduna",
+    "category": "University",
+    "ownership": "Federal",
+    "acronym": "AFIT",
+    "city": "Kaduna",
+    "founded": 2018
+  },
+  {
+    "name": "College of Petroleum and Energy Studies, Kaduna",
+    "state": "Kaduna",
+    "category": "University",
+    "ownership": "Private",
+    "acronym": "CPES",
+    "city": "Kaduna",
+    "founded": 2023
+  },
+  {
+    "name": "Federal University of Applied Sciences, Kachia, Kaduna State",
+    "state": "Kaduna",
+    "category": "University",
+    "ownership": "Federal",
+    "acronym": "FUAS-KACHIA",
+    "city": "Kachia",
+    "founded": 2025
+  },
+  {
+    "name": "Federal University of Education, Zaria, Kaduna State",
+    "state": "Kaduna",
+    "category": "University",
+    "ownership": "Federal",
+    "acronym": "FUE-ZARIA",
+    "city": "Zaria",
+    "founded": 2023
+  },
+  {
+    "name": "Greenfield University, Kaduna",
+    "state": "Kaduna",
+    "category": "University",
+    "ownership": "Private",
+    "acronym": "GFU",
+    "city": "Kaduna",
+    "founded": 2019
+  },
+  {
+    "name": "Kaduna State University, Kaduna",
+    "state": "Kaduna",
+    "category": "University",
+    "ownership": "State",
+    "acronym": "KASU",
+    "city": "Kaduna",
+    "founded": 2004
+  },
+  {
+    "name": "Nigerian Defence Academy, Kaduna",
+    "state": "Kaduna",
+    "category": "University",
+    "ownership": "Federal",
+    "acronym": "NDA",
+    "city": "Kaduna",
+    "founded": 1985
+  },
+  {
+    "name": "Omega University, Kaduna",
+    "state": "Kaduna",
+    "category": "University",
+    "ownership": "Private",
+    "acronym": "OMEGA",
+    "city": "Kaduna",
+    "founded": 2026
+  },
+  {
+    "name": "Tazkiyah University, Kaduna",
+    "state": "Kaduna",
+    "category": "University",
+    "ownership": "Private",
+    "acronym": "Tazkiyah",
+    "city": "Kaduna",
+    "founded": 2025
+  },
+  {
+    "name": "Al-Istiqama University, Sumaila",
+    "state": "Kano",
+    "category": "University",
+    "ownership": "Private",
+    "acronym": "ALISTIQAMA",
+    "city": "Sumaila",
+    "founded": 2021
+  },
+  {
+    "name": "Aliko Dangote University of Science and Technology, Wudil",
+    "state": "Kano",
+    "category": "University",
+    "ownership": "State",
+    "acronym": "KUST",
+    "city": "Wudil",
+    "founded": 2000
+  },
+  {
+    "name": "Azman University, Kano",
+    "state": "Kano",
+    "category": "University",
+    "ownership": "Private",
+    "acronym": "AZMAN",
+    "city": "Kano",
+    "founded": 2023
+  },
+  {
+    "name": "Baba Ahmed University, Kano",
+    "state": "Kano",
+    "category": "University",
+    "ownership": "Private",
+    "acronym": "BAU",
+    "city": "Kano",
+    "founded": 2022
+  },
+  {
+    "name": "Bayero University, Kano",
+    "state": "Kano",
+    "category": "University",
+    "ownership": "Federal",
+    "acronym": "BUK",
+    "city": "Kano",
+    "founded": 1975
+  },
+  {
+    "name": "Capital City University, Kano",
+    "state": "Kano",
+    "category": "University",
+    "ownership": "Private",
+    "acronym": "CCUK",
+    "city": "Kano",
+    "founded": 2021
+  },
+  {
+    "name": "Federal University of Science and Technology, Kabo, Kano",
+    "state": "Kano",
+    "category": "University",
+    "ownership": "Federal",
+    "acronym": "FUST-KABO",
+    "city": "Kabo",
+    "founded": 2025
+  },
+  {
+    "name": "Khalifa Isiyaku Rabiu University, Kano",
+    "state": "Kano",
+    "category": "University",
+    "ownership": "Private",
+    "acronym": "KHAIRUN",
+    "city": "Kano",
+    "founded": 2022
+  },
+  {
+    "name": "Maryam Abacha American University of Nigeria, Kano",
+    "state": "Kano",
+    "category": "University",
+    "ownership": "Private",
+    "acronym": "MAAUN",
+    "city": "Kano",
+    "founded": 2021
+  },
+  {
+    "name": "Nigeria Police Academy, Wudil",
+    "state": "Kano",
+    "category": "University",
+    "ownership": "Federal",
+    "acronym": "POLAC",
+    "city": "Wudil",
+    "founded": 2013
+  },
+  {
+    "name": "Northwest University, Kano",
+    "state": "Kano",
+    "category": "University",
+    "ownership": "State",
+    "acronym": "NWU",
+    "city": "Kano",
+    "founded": 2012
+  },
+  {
+    "name": "Skyline University, Kano",
+    "state": "Kano",
+    "category": "University",
+    "ownership": "Private",
+    "acronym": "SUN",
+    "city": "Kano",
+    "founded": 2018
+  },
+  {
+    "name": "Yusuf Maitama Sule Federal University of Education, Kano",
+    "state": "Kano",
+    "category": "University",
+    "ownership": "Federal",
+    "acronym": "YMSFUED",
+    "city": "Kano",
+    "founded": 2023
+  },
+  {
+    "name": "Al-Qalam University, Katsina",
+    "state": "Katsina",
+    "category": "University",
+    "ownership": "Private",
+    "acronym": "AUK",
+    "city": "Katsina",
+    "founded": 2005
+  },
+  {
+    "name": "Federal University of Health Sciences, Katsina",
+    "state": "Katsina",
+    "category": "University",
+    "ownership": "Federal",
+    "acronym": "FUHS-Katsina",
+    "city": "Katsina",
+    "founded": 2023
+  },
+  {
+    "name": "Federal University of Transportation, Daura",
+    "state": "Katsina",
+    "category": "University",
+    "ownership": "Federal",
+    "acronym": "FUTD",
+    "city": "Daura",
+    "founded": 2022
+  },
+  {
+    "name": "Federal University, Dutsin-Ma, Katsina",
+    "state": "Katsina",
+    "category": "University",
+    "ownership": "Federal",
+    "acronym": "FUDMA",
+    "city": "Dutsin-Ma",
+    "founded": 2011
+  },
+  {
+    "name": "Umar Musa Yar'adua University, Katsina",
+    "state": "Katsina",
+    "category": "University",
+    "ownership": "State",
+    "acronym": "UMYU",
+    "city": "Katsina",
+    "founded": 2006
+  },
+  {
+    "name": "Federal University of Agriculture, Zuru, Kebbi State",
+    "state": "Kebbi",
+    "category": "University",
+    "ownership": "Federal",
+    "acronym": "FUAZ",
+    "city": "Zuru",
+    "founded": 2020
+  },
+  {
+    "name": "Federal University, Birnin Kebbi",
+    "state": "Kebbi",
+    "category": "University",
+    "ownership": "Federal",
+    "acronym": "FUBK",
+    "city": "Birnin Kebbi",
+    "founded": 2013
+  },
+  {
+    "name": "Kebbi State University of Science and Technology, Aliero",
+    "state": "Kebbi",
+    "category": "University",
+    "ownership": "State",
+    "acronym": "KSUSTA",
+    "city": "Aliero",
+    "founded": 2006
+  },
+  {
+    "name": "Rayhaan University, Kebbi",
+    "state": "Kebbi",
+    "category": "University",
+    "ownership": "Private",
+    "acronym": "RU-Kebbi",
+    "city": "Kebbi",
+    "founded": 2023
+  },
+  {
+    "name": "Al-Bayan University, Ankpa",
+    "state": "Kogi",
+    "category": "University",
+    "ownership": "Private",
+    "acronym": "ABU-Ankpa",
+    "city": "Ankpa",
+    "founded": 2023
+  },
+  {
+    "name": "Confluence University of Science and Technology, Osara",
+    "state": "Kogi",
+    "category": "University",
+    "ownership": "State",
+    "acronym": "CUSTECH",
+    "city": "Osara",
+    "founded": 2020
+  },
+  {
+    "name": "Federal University, Lokoja, Kogi State",
+    "state": "Kogi",
+    "category": "University",
+    "ownership": "Federal",
+    "acronym": "FULOKOJA",
+    "city": "Lokoja",
+    "founded": 2011
+  },
+  {
+    "name": "Kogi State University, Kabba",
+    "state": "Kogi",
+    "category": "University",
+    "ownership": "State",
+    "acronym": "KSU-Kabba",
+    "city": "Kabba",
+    "founded": 2023
+  },
+  {
+    "name": "Prince Abubakar Audu University, Anyigba",
+    "state": "Kogi",
+    "category": "University",
+    "ownership": "State",
+    "acronym": "PAAU",
+    "city": "Anyigba",
+    "founded": 1999
+  },
+  {
+    "name": "Salem University, Lokoja",
+    "state": "Kogi",
+    "category": "University",
+    "ownership": "Private",
+    "acronym": "SU",
+    "city": "Lokoja",
+    "founded": 2007
+  },
+  {
+    "name": "Al-Hikmah University, Ilorin",
+    "state": "Kwara",
+    "category": "University",
+    "ownership": "Private",
+    "acronym": "ALHIKMAH",
+    "city": "Ilorin",
+    "founded": 2005
+  },
+  {
+    "name": "Jimoh Babalola University, Ilorin",
+    "state": "Kwara",
+    "category": "University",
+    "ownership": "Private",
+    "acronym": "JBU",
+    "city": "Ilorin",
+    "founded": 2025
+  },
+  {
+    "name": "Kwara State University of Education, Ilorin",
+    "state": "Kwara",
+    "category": "University",
+    "ownership": "State",
+    "acronym": "KWASUED",
+    "city": "Ilorin",
+    "founded": 2024
+  },
+  {
+    "name": "Kwara State University, Malete",
+    "state": "Kwara",
+    "category": "University",
+    "ownership": "State",
+    "acronym": "KWASU",
+    "city": "Malete",
+    "founded": 2009
+  },
+  {
+    "name": "Landmark University, Omu-Aran",
+    "state": "Kwara",
+    "category": "University",
+    "ownership": "Private",
+    "acronym": "LMU",
+    "city": "Omu-Aran",
+    "founded": 2011
+  },
+  {
+    "name": "Lens University, Ilemona",
+    "state": "Kwara",
+    "category": "University",
+    "ownership": "Private",
+    "acronym": "LENS",
+    "city": "Ilemona",
+    "founded": 2025
+  },
+  {
+    "name": "Muhammad Kamalud University, Kwara",
+    "state": "Kwara",
+    "category": "University",
+    "ownership": "Private",
+    "acronym": "MKU",
+    "city": "Offa",
+    "founded": 2023
+  },
+  {
+    "name": "Ojaja University, Eyenkorin",
+    "state": "Kwara",
+    "category": "University",
+    "ownership": "Private",
+    "acronym": "OJAJA",
+    "city": "Eyenkorin",
+    "founded": 2016
+  },
+  {
+    "name": "Summit University, Offa",
+    "state": "Kwara",
+    "category": "University",
+    "ownership": "Private",
+    "acronym": "SU-Offa",
+    "city": "Offa",
+    "founded": 2015
+  },
+  {
+    "name": "Thomas Adewumi University, Oko-Irese",
+    "state": "Kwara",
+    "category": "University",
+    "ownership": "Private",
+    "acronym": "TAU",
+    "city": "Oko-Irese",
+    "founded": 2021
+  },
+  {
+    "name": "University of Ilorin",
+    "state": "Kwara",
+    "category": "University",
+    "ownership": "Federal",
+    "acronym": "UNILORIN",
+    "city": "Ilorin",
+    "founded": 1975
+  },
+  {
+    "name": "University of Offa, Kwara",
+    "state": "Kwara",
+    "category": "University",
+    "ownership": "Private",
+    "acronym": "UNIOFFA",
+    "city": "Offa",
+    "founded": 2021
+  },
+  {
+    "name": "Anchor University, Lagos",
+    "state": "Lagos",
+    "category": "University",
+    "ownership": "Private",
+    "acronym": "AUL",
+    "city": "Ayobo",
+    "founded": 2016
+  },
+  {
+    "name": "Augustine University, Ilara-Epe",
+    "state": "Lagos",
+    "category": "University",
+    "ownership": "Private",
+    "acronym": "AUI",
+    "city": "Ilara-Epe",
+    "founded": 2015
+  },
+  {
+    "name": "Caleb University, Lagos",
+    "state": "Lagos",
+    "category": "University",
+    "ownership": "Private",
+    "acronym": "CALEB",
+    "city": "Imota",
+    "founded": 2007
+  },
+  {
+    "name": "Federal University of Science and Technology, Epe",
+    "state": "Lagos",
+    "category": "University",
+    "ownership": "Federal",
+    "acronym": "FUST-EPE",
+    "city": "Epe",
+    "founded": 2025
+  },
+  {
+    "name": "Isaac Balami University of Aeronautics and Management, Lagos",
+    "state": "Lagos",
+    "category": "University",
+    "ownership": "Private",
+    "acronym": "IBUAM",
+    "city": "Lagos",
+    "founded": 2025
+  },
+  {
+    "name": "James Hope University, Lagos",
+    "state": "Lagos",
+    "category": "University",
+    "ownership": "Private",
+    "acronym": "JHU",
+    "city": "Lagos",
+    "founded": 2021
+  },
+  {
+    "name": "Lagos State University",
+    "state": "Lagos",
+    "category": "University",
+    "ownership": "State"
+  },
+  {
+    "name": "Lagos State University of Education, Ijanikin",
+    "state": "Lagos",
+    "category": "University",
+    "ownership": "State",
+    "acronym": "LASUED",
+    "city": "Ijanikin",
+    "founded": 2022
+  },
+  {
+    "name": "Lagos State University of Science and Technology, Ikorodu",
+    "state": "Lagos",
+    "category": "University",
+    "ownership": "State",
+    "acronym": "LASUSTECH",
+    "city": "Ikorodu",
+    "founded": 2022
+  },
+  {
+    "name": "Lagos State University, Ojo",
+    "state": "Lagos",
+    "category": "University",
+    "ownership": "State",
+    "acronym": "LASU",
+    "city": "Ojo",
+    "founded": 1983
+  },
+  {
+    "name": "Nigerian University of Technology and Management, Apapa",
+    "state": "Lagos",
+    "category": "University",
+    "ownership": "Private",
+    "acronym": "NUTM",
+    "city": "Apapa",
+    "founded": 2023
+  },
+  {
+    "name": "Pan-Atlantic University",
+    "state": "Lagos",
+    "category": "University",
+    "ownership": "Private"
+  },
+  {
+    "name": "Pan-Atlantic University, Lagos",
+    "state": "Lagos",
+    "category": "University",
+    "ownership": "Private",
+    "acronym": "PAU",
+    "city": "Lagos",
+    "founded": 2002
+  },
+  {
+    "name": "Regnum Medical University, Lagos",
+    "state": "Lagos",
+    "category": "University",
+    "ownership": "Private",
+    "acronym": "RMU",
+    "city": "Lagos",
+    "founded": 2026
+  },
+  {
+    "name": "Unique Open University, Ojo",
+    "state": "Lagos",
+    "category": "University",
+    "ownership": "Private",
+    "acronym": "UOU",
+    "city": "Ojo",
+    "founded": 2025
+  },
+  {
+    "name": "University of Lagos",
+    "state": "Lagos",
+    "category": "University",
+    "ownership": "Federal",
+    "acronym": "UNILAG",
+    "city": "Akoka",
+    "founded": 1962
+  },
+  {
+    "name": "Ave Maria University, Piyanko",
+    "state": "Nasarawa",
+    "category": "University",
+    "ownership": "Private",
+    "acronym": "AMU",
+    "city": "Piyanko",
+    "founded": 2021
+  },
+  {
+    "name": "Bingham University, New Karu",
+    "state": "Nasarawa",
+    "category": "University",
+    "ownership": "Private",
+    "acronym": "Bingham",
+    "city": "Karu",
+    "founded": 2005
+  },
+  {
+    "name": "Federal University, Lafia, Nasarawa State",
+    "state": "Nasarawa",
+    "category": "University",
+    "ownership": "Federal",
+    "acronym": "FULAFIA",
+    "city": "Lafia",
+    "founded": 2011
+  },
+  {
+    "name": "Mewar International University, Masaka",
+    "state": "Nasarawa",
+    "category": "University",
+    "ownership": "Private",
+    "acronym": "MIU",
+    "city": "Masaka",
+    "founded": 2021
+  },
+  {
+    "name": "Nasarawa State University, Keffi",
+    "state": "Nasarawa",
+    "category": "University",
+    "ownership": "State",
+    "acronym": "NSUK",
+    "city": "Keffi",
+    "founded": 2002
+  },
+  {
+    "name": "Phoenix University, Agwada",
+    "state": "Nasarawa",
+    "category": "University",
+    "ownership": "Private",
+    "acronym": "PU-Agwada",
+    "city": "Agwada",
+    "founded": 2023
+  },
+  {
+    "name": "AbdulKadir Kure University, Minna",
+    "state": "Niger",
+    "category": "University",
+    "ownership": "State",
+    "acronym": "AKU-Minna",
+    "city": "Minna",
+    "founded": 2023
+  },
+  {
+    "name": "Abdulsalam Abubakar University of Agriculture and Climate Action, Mokwa",
+    "state": "Niger",
+    "category": "University",
+    "ownership": "State",
+    "acronym": "AAUACA",
+    "city": "Mokwa",
+    "founded": 2025
+  },
+  {
+    "name": "Edusoko University, Bida",
+    "state": "Niger",
+    "category": "University",
+    "ownership": "Private",
+    "acronym": "EDUSOKO",
+    "city": "Bida",
+    "founded": 2021
+  },
+  {
+    "name": "El-Amin University, Minna",
+    "state": "Niger",
+    "category": "University",
+    "ownership": "Private",
+    "acronym": "ELAMIN",
+    "city": "Minna",
+    "founded": 2023
+  },
+  {
+    "name": "Federal University of Education, Kontagora, Niger State",
+    "state": "Niger",
+    "category": "University",
+    "ownership": "Federal",
+    "acronym": "FUE-KONTAGORA",
+    "city": "Kontagora",
+    "founded": 2023
+  },
+  {
+    "name": "Federal University of Technology, Minna",
+    "state": "Niger",
+    "category": "University",
+    "ownership": "Federal",
+    "acronym": "FUTMINNA",
+    "city": "Minna",
+    "founded": 1982
+  },
+  {
+    "name": "Ibrahim Badamasi Babangida University, Lapai",
+    "state": "Niger",
+    "category": "University",
+    "ownership": "State",
+    "acronym": "IBBU",
+    "city": "Lapai",
+    "founded": 2005
+  },
+  {
+    "name": "JEFAP University, Suleja",
+    "state": "Niger",
+    "category": "University",
+    "ownership": "Private",
+    "acronym": "JEFAP",
+    "city": "Suleja",
+    "founded": 2025
+  },
+  {
+    "name": "Newgate University, Minna",
+    "state": "Niger",
+    "category": "University",
+    "ownership": "Private",
+    "acronym": "NGU",
+    "city": "Minna",
+    "founded": 2022
+  },
+  {
+    "name": "Sani Bello University, Kontagora",
+    "state": "Niger",
+    "category": "University",
+    "ownership": "Private",
+    "acronym": "SBU",
+    "city": "Kontagora",
+    "founded": 2026
+  },
+  {
+    "name": "Abdulfattah Durojaiye University, Abeokuta",
+    "state": "Ogun",
+    "category": "University",
+    "ownership": "Private",
+    "acronym": "ADU",
+    "city": "Abeokuta",
+    "founded": 2026
+  },
+  {
+    "name": "Aletheia University, Ago-Iwoye",
+    "state": "Ogun",
+    "category": "University",
+    "ownership": "Private",
+    "acronym": "AUN-Ogun",
+    "city": "Ago-Iwoye",
+    "founded": 2023
+  },
+  {
+    "name": "American Open University, Abeokuta",
+    "state": "Ogun",
+    "category": "University",
+    "ownership": "Private",
+    "acronym": "AOU",
+    "city": "Abeokuta",
+    "founded": 2025
+  },
+  {
+    "name": "Babcock University",
+    "state": "Ogun",
+    "category": "University",
+    "ownership": "Private"
+  },
+  {
+    "name": "Babcock University, Ilishan-Remo",
+    "state": "Ogun",
+    "category": "University",
+    "ownership": "Private",
+    "acronym": "BABCOCK",
+    "city": "Ilishan-Remo",
+    "founded": 1999
+  },
+  {
+    "name": "Bells University of Technology, Ota",
+    "state": "Ogun",
+    "category": "University",
+    "ownership": "Private",
+    "acronym": "BUT",
+    "city": "Ota",
+    "founded": 2005
+  },
+  {
+    "name": "Chrisland University, Abeokuta",
+    "state": "Ogun",
+    "category": "University",
+    "ownership": "Private",
+    "acronym": "Chrisland",
+    "city": "Abeokuta",
+    "founded": 2015
+  },
+  {
+    "name": "Christopher University, Mowe",
+    "state": "Ogun",
+    "category": "University",
+    "ownership": "Private",
+    "acronym": "ChristopherU",
+    "city": "Mowe",
+    "founded": 2015
+  },
+  {
+    "name": "Covenant University",
+    "state": "Ogun",
+    "category": "University",
+    "ownership": "Private"
+  },
+  {
+    "name": "Covenant University, Ota",
+    "state": "Ogun",
+    "category": "University",
+    "ownership": "Private",
+    "acronym": "CU",
+    "city": "Ota",
+    "founded": 2002
+  },
+  {
+    "name": "Crawford University, Igbesa",
+    "state": "Ogun",
+    "category": "University",
+    "ownership": "Private",
+    "acronym": "CRAWFORD",
+    "city": "Igbesa",
+    "founded": 2005
+  },
+  {
+    "name": "Crescent University, Abeokuta",
+    "state": "Ogun",
+    "category": "University",
+    "ownership": "Private",
+    "acronym": "CUAB",
+    "city": "Abeokuta",
+    "founded": 2005
+  },
+  {
+    "name": "Federal University of Agriculture, Abeokuta",
+    "state": "Ogun",
+    "category": "University",
+    "ownership": "Federal",
+    "acronym": "FUNAAB",
+    "city": "Abeokuta",
+    "founded": 1988
+  },
+  {
+    "name": "Federal University of Medicine and Medical Sciences, Abeokuta",
+    "state": "Ogun",
+    "category": "University",
+    "ownership": "Federal",
+    "acronym": "FUMMSA",
+    "city": "Abeokuta",
+    "founded": 2023
+  },
+  {
+    "name": "Gerar University of Medical Science, Ijebu Imope",
+    "state": "Ogun",
+    "category": "University",
+    "ownership": "Private",
+    "acronym": "GUMS",
+    "city": "Ijebu Imope",
+    "founded": 2023
+  },
+  {
+    "name": "Hallmark University, Ijebi Itele",
+    "state": "Ogun",
+    "category": "University",
+    "ownership": "Private",
+    "acronym": "HALLMARK",
+    "city": "Itele",
+    "founded": 2015
+  },
+  {
+    "name": "Mcpherson University, Seriki Sotayo",
+    "state": "Ogun",
+    "category": "University",
+    "ownership": "Private",
+    "acronym": "MCU",
+    "city": "Ajebo",
+    "founded": 2012
+  },
+  {
+    "name": "Mercy Medical University, Iwo",
+    "state": "Ogun",
+    "category": "University",
+    "ownership": "Private",
+    "acronym": "MMU",
+    "city": "Iwo",
+    "founded": 2023
+  },
+  {
+    "name": "Monarch University, Iyesi-Ota",
+    "state": "Ogun",
+    "category": "University",
+    "ownership": "Private",
+    "acronym": "MONARCH",
+    "city": "Ota",
+    "founded": 2025
+  },
+  {
+    "name": "Moshood Abiola University of Science and Technology, Abeokuta",
+    "state": "Ogun",
+    "category": "University",
+    "ownership": "State",
+    "acronym": "MAUSTECH",
+    "city": "Abeokuta",
+    "founded": 2017
+  },
+  {
+    "name": "Mountain Top University, Ogun",
+    "state": "Ogun",
+    "category": "University",
+    "ownership": "Private",
+    "acronym": "MTU",
+    "city": "Makogi-Odo",
+    "founded": 2015
+  },
+  {
+    "name": "New City University, Ayetoro",
+    "state": "Ogun",
+    "category": "University",
+    "ownership": "Private",
+    "acronym": "NCU",
+    "city": "Ayetoro",
+    "founded": 2025
+  },
+  {
+    "name": "Olabisi Onabanjo University",
+    "state": "Ogun",
+    "category": "University",
+    "ownership": "State"
+  },
+  {
+    "name": "Olabisi Onabanjo University, Ago-Iwoye",
+    "state": "Ogun",
+    "category": "University",
+    "ownership": "State",
+    "acronym": "OOU",
+    "city": "Ago-Iwoye",
+    "founded": 1982
+  },
+  {
+    "name": "Southwestern University, Oku-Owa",
+    "state": "Ogun",
+    "category": "University",
+    "ownership": "Private",
+    "acronym": "SWU",
+    "city": "Oku-Owa",
+    "founded": 2012
+  },
+  {
+    "name": "Tai Solarin Federal University of Education, Ijagun, Ijebu Ode",
+    "state": "Ogun",
+    "category": "University",
+    "ownership": "Federal",
+    "acronym": "TASUED-Federal",
+    "city": "Ijagun",
+    "founded": 2025
+  },
+  {
+    "name": "Trinity University, Ogun",
+    "state": "Ogun",
+    "category": "University",
+    "ownership": "Private",
+    "acronym": "TU-Ogun",
+    "city": "Yaba",
+    "founded": 2019
+  },
+  {
+    "name": "Vision University, Ikogbo",
+    "state": "Ogun",
+    "category": "University",
+    "ownership": "Private",
+    "acronym": "VU-Ogun",
+    "city": "Ikogbo",
+    "founded": 2023
+  },
+  {
+    "name": "Achievers University, Owo",
+    "state": "Ondo",
+    "category": "University",
+    "ownership": "Private",
+    "acronym": "AU",
+    "city": "Owo",
+    "founded": 2007
+  },
+  {
+    "name": "Adekunle Ajasin University, Akungba-Akoko",
+    "state": "Ondo",
+    "category": "University",
+    "ownership": "State",
+    "acronym": "AAUA",
+    "city": "Akungba-Akoko",
+    "founded": 1999
+  },
+  {
+    "name": "Adeyemi Federal University of Education, Ondo",
+    "state": "Ondo",
+    "category": "University",
+    "ownership": "Federal",
+    "acronym": "AFUED",
+    "city": "Ondo",
+    "founded": 2023
+  },
+  {
+    "name": "Elizade University, Ilara-Mokin",
+    "state": "Ondo",
+    "category": "University",
+    "ownership": "Private",
+    "acronym": "ELIZADE",
+    "city": "Ilara-Mokin",
+    "founded": 2012
+  },
+  {
+    "name": "Federal University of Technology, Akure",
+    "state": "Ondo",
+    "category": "University",
+    "ownership": "Federal",
+    "acronym": "FUTA",
+    "city": "Akure",
+    "founded": 1981
+  },
+  {
+    "name": "Millenium Crest University, Ikare-Akoko",
+    "state": "Ondo",
+    "category": "University",
+    "ownership": "Private",
+    "acronym": "MCU-Ikare",
+    "city": "Ikare-Akoko",
+    "founded": 2026
+  },
+  {
+    "name": "Olusegun Agagu University of Science and Technology, Okitipupa",
+    "state": "Ondo",
+    "category": "University",
+    "ownership": "State",
+    "acronym": "OAUSTECH",
+    "city": "Okitipupa",
+    "founded": 2008
+  },
+  {
+    "name": "Sam Maris University, Ondo",
+    "state": "Ondo",
+    "category": "University",
+    "ownership": "Private",
+    "acronym": "SMU",
+    "city": "Ondo",
+    "founded": 2023
+  },
+  {
+    "name": "University of Fortune, Igbotako",
+    "state": "Ondo",
+    "category": "University",
+    "ownership": "Private",
+    "acronym": "UF",
+    "city": "Igbotako",
+    "founded": 2025
+  },
+  {
+    "name": "University of Medical Sciences, Ondo City",
+    "state": "Ondo",
+    "category": "University",
+    "ownership": "State",
+    "acronym": "UNIMED",
+    "city": "Ondo",
+    "founded": 2015
+  },
+  {
+    "name": "Wesley University, Ondo",
+    "state": "Ondo",
+    "category": "University",
+    "ownership": "Private",
+    "acronym": "WESLEY",
+    "city": "Ondo",
+    "founded": 2007
+  },
+  {
+    "name": "Adeleke University, Ede",
+    "state": "Osun",
+    "category": "University",
+    "ownership": "Private",
+    "acronym": "ADELEKE",
+    "city": "Ede",
+    "founded": 2011
+  },
+  {
+    "name": "Bowen University",
+    "state": "Osun",
+    "category": "University",
+    "ownership": "Private"
+  },
+  {
+    "name": "Bowen University, Iwo",
+    "state": "Osun",
+    "category": "University",
+    "ownership": "Private",
+    "acronym": "BOWEN",
+    "city": "Iwo",
+    "founded": 2001
+  },
+  {
+    "name": "Federal University of Agriculture and Developmental Studies, Iragbiji, Osun State",
+    "state": "Osun",
+    "category": "University",
+    "ownership": "Federal",
+    "acronym": "FUADS",
+    "city": "Iragbiji",
+    "founded": 2025
+  },
+  {
+    "name": "Federal University of Health Sciences, Ila Orangun, Osun State",
+    "state": "Osun",
+    "category": "University",
+    "ownership": "Federal",
+    "acronym": "FUHSI",
+    "city": "Ila Orangun",
+    "founded": 2021
+  },
+  {
+    "name": "Fountain University, Osogbo",
+    "state": "Osun",
+    "category": "University",
+    "ownership": "Private",
+    "acronym": "FUO",
+    "city": "Osogbo",
+    "founded": 2007
+  },
+  {
+    "name": "Joseph Ayo Babalola University, Ikeji-Arakeji",
+    "state": "Osun",
+    "category": "University",
+    "ownership": "Private",
+    "acronym": "JABU",
+    "city": "Ikeji-Arakeji",
+    "founded": 2006
+  },
+  {
+    "name": "Kings University, Ode-Omu",
+    "state": "Osun",
+    "category": "University",
+    "ownership": "Private",
+    "acronym": "KINGS",
+    "city": "Ode-Omu",
+    "founded": 2015
+  },
+  {
+    "name": "Minaret University, Ikirun",
+    "state": "Osun",
+    "category": "University",
+    "ownership": "Private",
+    "acronym": "MINARET",
+    "city": "Ikirun",
+    "founded": 2025
+  },
+  {
+    "name": "Obafemi Awolowo University",
+    "state": "Osun",
+    "category": "University",
+    "ownership": "Federal"
+  },
+  {
+    "name": "Obafemi Awolowo University, Ile-Ife",
+    "state": "Osun",
+    "category": "University",
+    "ownership": "Federal",
+    "acronym": "OAU",
+    "city": "Ile-Ife",
+    "founded": 1962
+  },
+  {
+    "name": "Oduduwa University, Ipetumodu",
+    "state": "Osun",
+    "category": "University",
+    "ownership": "Private",
+    "acronym": "ODUDUWA",
+    "city": "Ipetumodu",
+    "founded": 2009
+  },
+  {
+    "name": "Osun State University, Osogbo",
+    "state": "Osun",
+    "category": "University",
+    "ownership": "State",
+    "acronym": "UNIOSUN",
+    "city": "Osogbo",
+    "founded": 2006
+  },
+  {
+    "name": "Owolabi University, Oke-Ila Orangun",
+    "state": "Osun",
+    "category": "University",
+    "ownership": "Private",
+    "acronym": "OWU",
+    "city": "Oke-Ila Orangun",
+    "founded": 2026
+  },
+  {
+    "name": "Redeemer's University, Ede",
+    "state": "Osun",
+    "category": "University",
+    "ownership": "Private",
+    "acronym": "RUN",
+    "city": "Ede",
+    "founded": 2005
+  },
+  {
+    "name": "University of Ilesa",
+    "state": "Osun",
+    "category": "University",
+    "ownership": "State",
+    "acronym": "UNILESA",
+    "city": "Ilesa",
+    "founded": 2022
+  },
+  {
+    "name": "Westland University, Iwo",
+    "state": "Osun",
+    "category": "University",
+    "ownership": "Private",
+    "acronym": "WU-Osun",
+    "city": "Iwo",
+    "founded": 2019
+  },
+  {
+    "name": "Ajayi Crowther University, Oyo",
+    "state": "Oyo",
+    "category": "University",
+    "ownership": "Private",
+    "acronym": "ACU",
+    "city": "Oyo",
+    "founded": 2005
+  },
+  {
+    "name": "Atiba University, Oyo",
+    "state": "Oyo",
+    "category": "University",
+    "ownership": "Private",
+    "acronym": "AU-Oyo",
+    "city": "Oyo",
+    "founded": 2017
+  },
+  {
+    "name": "Dominican University, Ibadan",
+    "state": "Oyo",
+    "category": "University",
+    "ownership": "Private",
+    "acronym": "DUI",
+    "city": "Ibadan",
+    "founded": 2016
+  },
+  {
+    "name": "Dominion University, Ibadan",
+    "state": "Oyo",
+    "category": "University",
+    "ownership": "Private",
+    "acronym": "DOMINION",
+    "city": "Ibadan",
+    "founded": 2019
+  },
+  {
+    "name": "Emanuel Alayande University of Education, Oyo",
+    "state": "Oyo",
+    "category": "University",
+    "ownership": "State",
+    "acronym": "EAUED",
+    "city": "Oyo",
+    "founded": 2022
+  },
+  {
+    "name": "Federal University of Agriculture and Technology, Okeho, Oyo State",
+    "state": "Oyo",
+    "category": "University",
+    "ownership": "Federal",
+    "acronym": "FUAT-OKEHO",
+    "city": "Okeho",
+    "founded": 2025
+  },
+  {
+    "name": "First Technical University, Ibadan",
+    "state": "Oyo",
+    "category": "University",
+    "ownership": "State",
+    "acronym": "TECH-U",
+    "city": "Ibadan",
+    "founded": 2012
+  },
+  {
+    "name": "Kola Daisi University, Ibadan",
+    "state": "Oyo",
+    "category": "University",
+    "ownership": "Private",
+    "acronym": "KDU",
+    "city": "Ibadan",
+    "founded": 2016
+  },
+  {
+    "name": "Ladoke Akintola University of Technology, Ogbomoso",
+    "state": "Oyo",
+    "category": "University",
+    "ownership": "State",
+    "acronym": "LAUTECH",
+    "city": "Ogbomoso",
+    "founded": 1990
+  },
+  {
+    "name": "Lead City University, Ibadan",
+    "state": "Oyo",
+    "category": "University",
+    "ownership": "Private",
+    "acronym": "LCU",
+    "city": "Ibadan",
+    "founded": 2005
+  },
+  {
+    "name": "Precious Cornerstone University, Oyo",
+    "state": "Oyo",
+    "category": "University",
+    "ownership": "Private",
+    "acronym": "PCU",
+    "city": "Oyo",
+    "founded": 2017
+  },
+  {
+    "name": "University of Ibadan",
+    "state": "Oyo",
+    "category": "University",
+    "ownership": "Federal",
+    "acronym": "UI",
+    "city": "Ibadan",
+    "founded": 1948
+  },
+  {
+    "name": "West Midlands Open University, Ibadan",
+    "state": "Oyo",
+    "category": "University",
+    "ownership": "Private",
+    "acronym": "WMOU",
+    "city": "Ibadan",
+    "founded": 2023
+  },
+  {
+    "name": "Federal University of Education, Pankshin, Plateau State",
+    "state": "Plateau",
+    "category": "University",
+    "ownership": "Federal",
+    "acronym": "FUE-PANKSHIN",
+    "city": "Pankshin",
+    "founded": 2023
+  },
+  {
+    "name": "Karl-Kumm University, Vom",
+    "state": "Plateau",
+    "category": "University",
+    "ownership": "Private",
+    "acronym": "KKU",
+    "city": "Vom",
+    "founded": 2021
+  },
+  {
+    "name": "Plateau State University, Bokkos",
+    "state": "Plateau",
+    "category": "University",
+    "ownership": "State",
+    "acronym": "PLASU",
+    "city": "Bokkos",
+    "founded": 2005
+  },
+  {
+    "name": "University of Jos",
+    "state": "Plateau",
+    "category": "University",
+    "ownership": "Federal",
+    "acronym": "UNIJOS",
+    "city": "Jos",
+    "founded": 1975
+  },
+  {
+    "name": "Federal University of Environment and Technology, Tai, Rivers State",
+    "state": "Rivers",
+    "category": "University",
+    "ownership": "Federal",
+    "acronym": "FUET-TAI",
+    "city": "Tai",
+    "founded": 2025
+  },
+  {
+    "name": "Ignatius Ajuru University of Education, Rumuolumeni",
+    "state": "Rivers",
+    "category": "University",
+    "ownership": "State",
+    "acronym": "IAUE",
+    "city": "Port Harcourt",
+    "founded": 2010
+  },
+  {
+    "name": "PAMO University of Medical Sciences, Port Harcourt",
+    "state": "Rivers",
+    "category": "University",
+    "ownership": "Private",
+    "acronym": "PUMS",
+    "city": "Port Harcourt",
+    "founded": 2017
+  },
+  {
+    "name": "Rhema University, Obeama-Asa",
+    "state": "Rivers",
+    "category": "University",
+    "ownership": "Private",
+    "acronym": "RU",
+    "city": "Obeama-Asa",
+    "founded": 2009
+  },
+  {
+    "name": "Rivers State University",
+    "state": "Rivers",
+    "category": "University",
+    "ownership": "State"
+  },
+  {
+    "name": "Rivers State University, Port Harcourt",
+    "state": "Rivers",
+    "category": "University",
+    "ownership": "State",
+    "acronym": "RSU",
+    "city": "Port Harcourt",
+    "founded": 1979
+  },
+  {
+    "name": "University of Port Harcourt",
+    "state": "Rivers",
+    "category": "University",
+    "ownership": "Federal",
+    "acronym": "UNIPORT",
+    "city": "Port Harcourt",
+    "founded": 1975
+  },
+  {
+    "name": "Wigwe University, Isiokpo",
+    "state": "Rivers",
+    "category": "University",
+    "ownership": "Private",
+    "acronym": "WU-Rivers",
+    "city": "Isiokpo",
+    "founded": 2023
+  },
+  {
+    "name": "Iconic Open University, Sokoto",
+    "state": "Sokoto",
+    "category": "University",
+    "ownership": "Private",
+    "acronym": "IOUS",
+    "city": "Sokoto",
+    "founded": 2023
+  },
+  {
+    "name": "NorthWest University, Sokoto",
+    "state": "Sokoto",
+    "category": "University",
+    "ownership": "Private",
+    "acronym": "NWUS",
+    "city": "Sokoto",
+    "founded": 2022
+  },
+  {
+    "name": "Saisa University of Medical Sciences and Technology, Sokoto",
+    "state": "Sokoto",
+    "category": "University",
+    "ownership": "Private",
+    "acronym": "SUMST",
+    "city": "Sokoto",
+    "founded": 2022
+  },
+  {
+    "name": "Shehu Shagari University of Education, Sokoto",
+    "state": "Sokoto",
+    "category": "University",
+    "ownership": "State",
+    "acronym": "SSUED",
+    "city": "Sokoto",
+    "founded": 2022
+  },
+  {
+    "name": "Sokoto State University, Sokoto",
+    "state": "Sokoto",
+    "category": "University",
+    "ownership": "State",
+    "acronym": "SSU",
+    "city": "Sokoto",
+    "founded": 2009
+  },
+  {
+    "name": "Usmanu Danfodiyo University, Sokoto",
+    "state": "Sokoto",
+    "category": "University",
+    "ownership": "Federal",
+    "acronym": "UDUSOK",
+    "city": "Sokoto",
+    "founded": 1975
+  },
+  {
+    "name": "Federal University, Wukari, Taraba State",
+    "state": "Taraba",
+    "category": "University",
+    "ownership": "Federal",
+    "acronym": "FUWUKARI",
+    "city": "Wukari",
+    "founded": 2011
+  },
+  {
+    "name": "Greenland University, Jalingo",
+    "state": "Taraba",
+    "category": "University",
+    "ownership": "Private",
+    "acronym": "GU",
+    "city": "Jalingo",
+    "founded": 2025
+  },
+  {
+    "name": "Taraba State University of Tropical Agriculture, Science, Technology and Climate Action, Gembu",
+    "state": "Taraba",
+    "category": "University",
+    "ownership": "State",
+    "acronym": "TSUTASTCA",
+    "city": "Gembu",
+    "founded": 2026
+  },
+  {
+    "name": "Taraba State University, Jalingo",
+    "state": "Taraba",
+    "category": "University",
+    "ownership": "State",
+    "acronym": "TSU",
+    "city": "Jalingo",
+    "founded": 2008
+  },
+  {
+    "name": "Federal University, Gashua, Yobe",
+    "state": "Yobe",
+    "category": "University",
+    "ownership": "Federal",
+    "acronym": "FUGASHUA",
+    "city": "Gashua",
+    "founded": 2013
+  },
+  {
+    "name": "Yobe State University, Damaturu",
+    "state": "Yobe",
+    "category": "University",
+    "ownership": "State",
+    "acronym": "YSU",
+    "city": "Damaturu",
+    "founded": 2006
+  },
+  {
+    "name": "Federal University of Health Science and Technology, Tsafe",
+    "state": "Zamfara",
+    "category": "University",
+    "ownership": "Federal",
+    "acronym": "FUHST-TSAFE",
+    "city": "Tsafe",
+    "founded": 2025
+  },
+  {
+    "name": "Federal University, Gusau, Zamfara",
+    "state": "Zamfara",
+    "category": "University",
+    "ownership": "Federal",
+    "acronym": "FUGUS",
+    "city": "Gusau",
+    "founded": 2013
+  },
+  {
+    "name": "Huda University, Gusau",
+    "state": "Zamfara",
+    "category": "University",
+    "ownership": "Private",
+    "acronym": "HUDA",
+    "city": "Gusau",
+    "founded": 2023
+  },
+  {
+    "name": "Zamfara State University, Talata Mafara",
+    "state": "Zamfara",
+    "category": "University",
+    "ownership": "State",
+    "acronym": "ZAMSU",
+    "city": "Talata Mafara",
+    "founded": 2018
   }
 ]

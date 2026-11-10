@@ -1,0 +1,2873 @@
+[
+  {
+    "name": "AbdulKadir Kure University, Minna",
+    "acronym": "AKU-Minna",
+    "type": "State",
+    "state": "Niger",
+    "city": "Minna",
+    "founded": 2023,
+    "category": "General"
+  },
+  {
+    "name": "Abdulfattah Durojaiye University, Abeokuta",
+    "acronym": "ADU",
+    "type": "Private",
+    "state": "Ogun",
+    "city": "Abeokuta",
+    "founded": 2026,
+    "category": "General"
+  },
+  {
+    "name": "Abdulsalam Abubakar University of Agriculture and Climate Action, Mokwa",
+    "acronym": "AAUACA",
+    "type": "State",
+    "state": "Niger",
+    "city": "Mokwa",
+    "founded": 2025,
+    "category": "Agriculture"
+  },
+  {
+    "name": "Abia State University, Uturu",
+    "acronym": "ABSU",
+    "type": "State",
+    "state": "Abia",
+    "city": "Uturu",
+    "founded": 1981,
+    "category": "General"
+  },
+  {
+    "name": "Abubakar Tafawa Balewa University, Bauchi",
+    "acronym": "ATBU",
+    "type": "Federal",
+    "state": "Bauchi",
+    "city": "Bauchi",
+    "founded": 1988,
+    "category": "Technology"
+  },
+  {
+    "name": "Achievers University, Owo",
+    "acronym": "AU",
+    "type": "Private",
+    "state": "Ondo",
+    "city": "Owo",
+    "founded": 2007,
+    "category": "General"
+  },
+  {
+    "name": "Adamawa State University, Mubi",
+    "acronym": "ADSU",
+    "type": "State",
+    "state": "Adamawa",
+    "city": "Mubi",
+    "founded": 2002,
+    "category": "General"
+  },
+  {
+    "name": "Adeche Momoh University, Igarra",
+    "acronym": "ADMU",
+    "type": "Private",
+    "state": "Edo",
+    "city": "Igarra",
+    "founded": 2026,
+    "category": "General"
+  },
+  {
+    "name": "Adekunle Ajasin University, Akungba-Akoko",
+    "acronym": "AAUA",
+    "type": "State",
+    "state": "Ondo",
+    "city": "Akungba-Akoko",
+    "founded": 1999,
+    "category": "General"
+  },
+  {
+    "name": "Adeleke University, Ede",
+    "acronym": "ADELEKE",
+    "type": "Private",
+    "state": "Osun",
+    "city": "Ede",
+    "founded": 2011,
+    "category": "General"
+  },
+  {
+    "name": "Adeyemi Federal University of Education, Ondo",
+    "acronym": "AFUED",
+    "type": "Federal",
+    "state": "Ondo",
+    "city": "Ondo",
+    "founded": 2023,
+    "category": "Education"
+  },
+  {
+    "name": "Admiralty University, Ibusa",
+    "acronym": "ADUN",
+    "type": "Federal",
+    "state": "Delta",
+    "city": "Ibusa",
+    "founded": 2023,
+    "category": "Defence"
+  },
+  {
+    "name": "Afe Babalola University, Ado-Ekiti",
+    "acronym": "ABUAD",
+    "type": "Private",
+    "state": "Ekiti",
+    "city": "Ado-Ekiti",
+    "founded": 2009,
+    "category": "General"
+  },
+  {
+    "name": "African Aviation and Aerospace University",
+    "acronym": "AAAU",
+    "type": "Federal",
+    "state": "FCT",
+    "city": "Abuja",
+    "founded": 2023,
+    "category": "Aviation"
+  },
+  {
+    "name": "African University of Economics, Abuja",
+    "acronym": "AUE",
+    "type": "Private",
+    "state": "FCT",
+    "city": "Abuja",
+    "founded": 2024,
+    "category": "Economics"
+  },
+  {
+    "name": "African University of Science and Technology, Abuja",
+    "acronym": "AUST",
+    "type": "Private",
+    "state": "FCT",
+    "city": "Abuja",
+    "founded": 2007,
+    "category": "Science and Technology"
+  },
+  {
+    "name": "Ahmadu Bello University, Zaria",
+    "acronym": "ABU",
+    "type": "Federal",
+    "state": "Kaduna",
+    "city": "Zaria",
+    "founded": 1962,
+    "category": "General"
+  },
+  {
+    "name": "Air Force Institute of Technology, Kaduna",
+    "acronym": "AFIT",
+    "type": "Federal",
+    "state": "Kaduna",
+    "city": "Kaduna",
+    "founded": 2018,
+    "category": "Aviation"
+  },
+  {
+    "name": "Ajayi Crowther University, Oyo",
+    "acronym": "ACU",
+    "type": "Private",
+    "state": "Oyo",
+    "city": "Oyo",
+    "founded": 2005,
+    "category": "General"
+  },
+  {
+    "name": "Akwa Ibom State University, Ikot Akpaden",
+    "acronym": "AKSU",
+    "type": "State",
+    "state": "Akwa Ibom",
+    "city": "Ikot Akpaden",
+    "founded": 2010,
+    "category": "General"
+  },
+  {
+    "name": "Al-Ansar University, Maiduguri",
+    "acronym": "AUM",
+    "type": "Private",
+    "state": "Borno",
+    "city": "Maiduguri",
+    "founded": 2022,
+    "category": "General"
+  },
+  {
+    "name": "Al-Bayan University, Ankpa",
+    "acronym": "ABU-Ankpa",
+    "type": "Private",
+    "state": "Kogi",
+    "city": "Ankpa",
+    "founded": 2023,
+    "category": "General"
+  },
+  {
+    "name": "Al-Hikmah University, Ilorin",
+    "acronym": "ALHIKMAH",
+    "type": "Private",
+    "state": "Kwara",
+    "city": "Ilorin",
+    "founded": 2005,
+    "category": "General"
+  },
+  {
+    "name": "Al-Istiqama University, Sumaila",
+    "acronym": "ALISTIQAMA",
+    "type": "Private",
+    "state": "Kano",
+    "city": "Sumaila",
+    "founded": 2021,
+    "category": "General"
+  },
+  {
+    "name": "Al-Muhibbah Open University, Abuja",
+    "acronym": "AMOU",
+    "type": "Private",
+    "state": "FCT",
+    "city": "Abuja",
+    "founded": 2023,
+    "category": "Open Distance Learning"
+  },
+  {
+    "name": "Al-Qalam University, Katsina",
+    "acronym": "AUK",
+    "type": "Private",
+    "state": "Katsina",
+    "city": "Katsina",
+    "founded": 2005,
+    "category": "General"
+  },
+  {
+    "name": "Aletheia University, Ago-Iwoye",
+    "acronym": "AUN-Ogun",
+    "type": "Private",
+    "state": "Ogun",
+    "city": "Ago-Iwoye",
+    "founded": 2023,
+    "category": "General"
+  },
+  {
+    "name": "Alex Ekwueme University, Ndufu-Alike, Ebonyi State",
+    "acronym": "AE-FUNAI",
+    "type": "Federal",
+    "state": "Ebonyi",
+    "city": "Ndufu-Alike",
+    "founded": 2011,
+    "category": "General"
+  },
+  {
+    "name": "Aliko Dangote University of Science and Technology, Wudil",
+    "acronym": "KUST",
+    "type": "State",
+    "state": "Kano",
+    "city": "Wudil",
+    "founded": 2000,
+    "category": "Science and Technology"
+  },
+  {
+    "name": "Alvan Ikoku Federal University of Education, Owerri, Imo State",
+    "acronym": "AIFUED",
+    "type": "Federal",
+    "state": "Imo",
+    "city": "Owerri",
+    "founded": 2023,
+    "category": "Education"
+  },
+  {
+    "name": "Amadeus University, Amizi",
+    "acronym": "AMADEV",
+    "type": "Private",
+    "state": "Abia",
+    "city": "Amizi",
+    "founded": 2023,
+    "category": "General"
+  },
+  {
+    "name": "Amaj University, Kwali",
+    "acronym": "AMAJ",
+    "type": "Private",
+    "state": "FCT",
+    "city": "Kwali",
+    "founded": 2023,
+    "category": "General"
+  },
+  {
+    "name": "Ambrose Alli University, Ekpoma",
+    "acronym": "AAU-Ekpoma",
+    "type": "State",
+    "state": "Edo",
+    "city": "Ekpoma",
+    "founded": 1980,
+    "category": "General"
+  },
+  {
+    "name": "American Open University, Abeokuta",
+    "acronym": "AOU",
+    "type": "Private",
+    "state": "Ogun",
+    "city": "Abeokuta",
+    "founded": 2025,
+    "category": "Open Distance Learning"
+  },
+  {
+    "name": "American University of Nigeria, Yola",
+    "acronym": "AUN",
+    "type": "Private",
+    "state": "Adamawa",
+    "city": "Yola",
+    "founded": 2003,
+    "category": "General"
+  },
+  {
+    "name": "Anchor University, Lagos",
+    "acronym": "AUL",
+    "type": "Private",
+    "state": "Lagos",
+    "city": "Ayobo",
+    "founded": 2016,
+    "category": "General"
+  },
+  {
+    "name": "Arthur Javis University, Akpoyubo",
+    "acronym": "AJU",
+    "type": "Private",
+    "state": "Cross River",
+    "city": "Akpoyubo",
+    "founded": 2016,
+    "category": "General"
+  },
+  {
+    "name": "Atiba University, Oyo",
+    "acronym": "AU-Oyo",
+    "type": "Private",
+    "state": "Oyo",
+    "city": "Oyo",
+    "founded": 2017,
+    "category": "General"
+  },
+  {
+    "name": "Augustine University, Ilara-Epe",
+    "acronym": "AUI",
+    "type": "Private",
+    "state": "Lagos",
+    "city": "Ilara-Epe",
+    "founded": 2015,
+    "category": "General"
+  },
+  {
+    "name": "Ave Maria University, Piyanko",
+    "acronym": "AMU",
+    "type": "Private",
+    "state": "Nasarawa",
+    "city": "Piyanko",
+    "founded": 2021,
+    "category": "General"
+  },
+  {
+    "name": "Azione Verde University, Amaigbo",
+    "acronym": "AVU",
+    "type": "Private",
+    "state": "Imo",
+    "city": "Amaigbo",
+    "founded": 2025,
+    "category": "General"
+  },
+  {
+    "name": "Azman University, Kano",
+    "acronym": "AZMAN",
+    "type": "Private",
+    "state": "Kano",
+    "city": "Kano",
+    "founded": 2023,
+    "category": "General"
+  },
+  {
+    "name": "Baba Ahmed University, Kano",
+    "acronym": "BAU",
+    "type": "Private",
+    "state": "Kano",
+    "city": "Kano",
+    "founded": 2022,
+    "category": "General"
+  },
+  {
+    "name": "Babcock University, Ilishan-Remo",
+    "acronym": "BABCOCK",
+    "type": "Private",
+    "state": "Ogun",
+    "city": "Ilishan-Remo",
+    "founded": 1999,
+    "category": "General"
+  },
+  {
+    "name": "Bamidele Olumilua University of Science and Technology, Ikere-Ekiti",
+    "acronym": "BOUESTI",
+    "type": "State",
+    "state": "Ekiti",
+    "city": "Ikere-Ekiti",
+    "founded": 2020,
+    "category": "Science and Technology"
+  },
+  {
+    "name": "Bauchi State University, Gadau",
+    "acronym": "BASUG",
+    "type": "State",
+    "state": "Bauchi",
+    "city": "Gadau",
+    "founded": 2011,
+    "category": "General"
+  },
+  {
+    "name": "Bayelsa Medical University",
+    "acronym": "BMU",
+    "type": "State",
+    "state": "Bayelsa",
+    "city": "Yenagoa",
+    "founded": 2019,
+    "category": "Health Sciences"
+  },
+  {
+    "name": "Bayero University, Kano",
+    "acronym": "BUK",
+    "type": "Federal",
+    "state": "Kano",
+    "city": "Kano",
+    "founded": 1975,
+    "category": "General"
+  },
+  {
+    "name": "Baze University, Abuja",
+    "acronym": "BAZE",
+    "type": "Private",
+    "state": "FCT",
+    "city": "Abuja",
+    "founded": 2011,
+    "category": "General"
+  },
+  {
+    "name": "Bells University of Technology, Ota",
+    "acronym": "BUT",
+    "type": "Private",
+    "state": "Ogun",
+    "city": "Ota",
+    "founded": 2005,
+    "category": "Technology"
+  },
+  {
+    "name": "Benson Idahosa University, Benin City",
+    "acronym": "BIU",
+    "type": "Private",
+    "state": "Edo",
+    "city": "Benin City",
+    "founded": 2002,
+    "category": "General"
+  },
+  {
+    "name": "Benue State University of Agriculture Science and Technology, Ihugh",
+    "acronym": "BSUAST",
+    "type": "State",
+    "state": "Benue",
+    "city": "Ihugh",
+    "founded": 2025,
+    "category": "Agriculture"
+  },
+  {
+    "name": "Bingham University, New Karu",
+    "acronym": "Bingham",
+    "type": "Private",
+    "state": "Nasarawa",
+    "city": "Karu",
+    "founded": 2005,
+    "category": "General"
+  },
+  {
+    "name": "Bowen University, Iwo",
+    "acronym": "BOWEN",
+    "type": "Private",
+    "state": "Osun",
+    "city": "Iwo",
+    "founded": 2001,
+    "category": "General"
+  },
+  {
+    "name": "Bridget University, Mbaise",
+    "acronym": "BU",
+    "type": "Private",
+    "state": "Imo",
+    "city": "Mbaise",
+    "founded": 2025,
+    "category": "General"
+  },
+  {
+    "name": "British Canadian University, Obufu",
+    "acronym": "BCU",
+    "type": "Private",
+    "state": "Cross River",
+    "city": "Obufu",
+    "founded": 2023,
+    "category": "General"
+  },
+  {
+    "name": "Caleb University, Lagos",
+    "acronym": "CALEB",
+    "type": "Private",
+    "state": "Lagos",
+    "city": "Imota",
+    "founded": 2007,
+    "category": "General"
+  },
+  {
+    "name": "Canadian University of Nigeria, Abuja",
+    "acronym": "CUN-Abuja",
+    "type": "Private",
+    "state": "FCT",
+    "city": "Abuja",
+    "founded": 2023,
+    "category": "General"
+  },
+  {
+    "name": "Capital City University, Kano",
+    "acronym": "CCUK",
+    "type": "Private",
+    "state": "Kano",
+    "city": "Kano",
+    "founded": 2021,
+    "category": "General"
+  },
+  {
+    "name": "Caritas University, Enugu",
+    "acronym": "CARITAS",
+    "type": "Private",
+    "state": "Enugu",
+    "city": "Amorji-Nike",
+    "founded": 2005,
+    "category": "General"
+  },
+  {
+    "name": "Chrisland University, Abeokuta",
+    "acronym": "Chrisland",
+    "type": "Private",
+    "state": "Ogun",
+    "city": "Abeokuta",
+    "founded": 2015,
+    "category": "General"
+  },
+  {
+    "name": "Christopher University, Mowe",
+    "acronym": "ChristopherU",
+    "type": "Private",
+    "state": "Ogun",
+    "city": "Mowe",
+    "founded": 2015,
+    "category": "General"
+  },
+  {
+    "name": "Chukwuemeka Odumegwu Ojukwu University, Uli",
+    "acronym": "COOU",
+    "type": "State",
+    "state": "Anambra",
+    "city": "Uli",
+    "founded": 2000,
+    "category": "General"
+  },
+  {
+    "name": "City University, Abuja",
+    "acronym": "CITYU",
+    "type": "Private",
+    "state": "FCT",
+    "city": "Abuja",
+    "founded": 2026,
+    "category": "General"
+  },
+  {
+    "name": "Claretian University of Nigeria, Nekede",
+    "acronym": "CUN",
+    "type": "Private",
+    "state": "Imo",
+    "city": "Nekede",
+    "founded": 2021,
+    "category": "General"
+  },
+  {
+    "name": "Clifford University, Owerrinta",
+    "acronym": "CLU",
+    "type": "Private",
+    "state": "Abia",
+    "city": "Owerrinta",
+    "founded": 2016,
+    "category": "General"
+  },
+  {
+    "name": "Coal City University, Enugu",
+    "acronym": "CCU",
+    "type": "Private",
+    "state": "Enugu",
+    "city": "Enugu",
+    "founded": 2016,
+    "category": "General"
+  },
+  {
+    "name": "College of Petroleum and Energy Studies, Kaduna",
+    "acronym": "CPES",
+    "type": "Private",
+    "state": "Kaduna",
+    "city": "Kaduna",
+    "founded": 2023,
+    "category": "Petroleum"
+  },
+  {
+    "name": "Confluence University of Science and Technology, Osara",
+    "acronym": "CUSTECH",
+    "type": "State",
+    "state": "Kogi",
+    "city": "Osara",
+    "founded": 2020,
+    "category": "Science and Technology"
+  },
+  {
+    "name": "Cosmopolitan University, Abuja",
+    "acronym": "CU-Abuja",
+    "type": "Private",
+    "state": "FCT",
+    "city": "Abuja",
+    "founded": 2023,
+    "category": "General"
+  },
+  {
+    "name": "Covenant University, Ota",
+    "acronym": "CU",
+    "type": "Private",
+    "state": "Ogun",
+    "city": "Ota",
+    "founded": 2002,
+    "category": "General"
+  },
+  {
+    "name": "Crawford University, Igbesa",
+    "acronym": "CRAWFORD",
+    "type": "Private",
+    "state": "Ogun",
+    "city": "Igbesa",
+    "founded": 2005,
+    "category": "General"
+  },
+  {
+    "name": "Crescent University, Abeokuta",
+    "acronym": "CUAB",
+    "type": "Private",
+    "state": "Ogun",
+    "city": "Abeokuta",
+    "founded": 2005,
+    "category": "General"
+  },
+  {
+    "name": "Cross River University of Education and Entrepreneurship, Akamkpa",
+    "acronym": "CRUEE",
+    "type": "State",
+    "state": "Cross River",
+    "city": "Akamkpa",
+    "founded": 2025,
+    "category": "Education"
+  },
+  {
+    "name": "David Nweze Umahi Federal University of Medical Sciences, Uburu",
+    "acronym": "DNUFUMS",
+    "type": "Federal",
+    "state": "Ebonyi",
+    "city": "Uburu",
+    "founded": 2022,
+    "category": "Health Sciences"
+  },
+  {
+    "name": "Delta State University, Abraka",
+    "acronym": "DELSU",
+    "type": "State",
+    "state": "Delta",
+    "city": "Abraka",
+    "founded": 1992,
+    "category": "General"
+  },
+  {
+    "name": "Delta University of Science and Technology, Ozoro",
+    "acronym": "DSUST",
+    "type": "State",
+    "state": "Delta",
+    "city": "Ozoro",
+    "founded": 2021,
+    "category": "Science and Technology"
+  },
+  {
+    "name": "Dennis Osadebe University, Asaba",
+    "acronym": "DOU",
+    "type": "State",
+    "state": "Delta",
+    "city": "Asaba",
+    "founded": 2021,
+    "category": "General"
+  },
+  {
+    "name": "Dominican University, Ibadan",
+    "acronym": "DUI",
+    "type": "Private",
+    "state": "Oyo",
+    "city": "Ibadan",
+    "founded": 2016,
+    "category": "General"
+  },
+  {
+    "name": "Dominion University, Ibadan",
+    "acronym": "DOMINION",
+    "type": "Private",
+    "state": "Oyo",
+    "city": "Ibadan",
+    "founded": 2019,
+    "category": "General"
+  },
+  {
+    "name": "Ebonyi State University of ICT, Science and Technology, Oferekpe",
+    "acronym": "EUIST",
+    "type": "State",
+    "state": "Ebonyi",
+    "city": "Oferekpe",
+    "founded": 2025,
+    "category": "Science and Technology"
+  },
+  {
+    "name": "Ebonyi State University, Abakaliki",
+    "acronym": "EBSU",
+    "type": "State",
+    "state": "Ebonyi",
+    "city": "Abakaliki",
+    "founded": 2000,
+    "category": "General"
+  },
+  {
+    "name": "Edo State University, Uzairue",
+    "acronym": "EDSU",
+    "type": "State",
+    "state": "Edo",
+    "city": "Uzairue",
+    "founded": 2016,
+    "category": "General"
+  },
+  {
+    "name": "Edusoko University, Bida",
+    "acronym": "EDUSOKO",
+    "type": "Private",
+    "state": "Niger",
+    "city": "Bida",
+    "founded": 2021,
+    "category": "General"
+  },
+  {
+    "name": "Edwin Clark University, Kaigbodo",
+    "acronym": "ECU",
+    "type": "Private",
+    "state": "Delta",
+    "city": "Kaigbodo",
+    "founded": 2015,
+    "category": "General"
+  },
+  {
+    "name": "Ekiti State University, Ado-Ekiti",
+    "acronym": "EKSU",
+    "type": "State",
+    "state": "Ekiti",
+    "city": "Ado-Ekiti",
+    "founded": 1982,
+    "category": "General"
+  },
+  {
+    "name": "El-Amin University, Minna",
+    "acronym": "ELAMIN",
+    "type": "Private",
+    "state": "Niger",
+    "city": "Minna",
+    "founded": 2023,
+    "category": "General"
+  },
+  {
+    "name": "Elizade University, Ilara-Mokin",
+    "acronym": "ELIZADE",
+    "type": "Private",
+    "state": "Ondo",
+    "city": "Ilara-Mokin",
+    "founded": 2012,
+    "category": "General"
+  },
+  {
+    "name": "Emanuel Alayande University of Education, Oyo",
+    "acronym": "EAUED",
+    "type": "State",
+    "state": "Oyo",
+    "city": "Oyo",
+    "founded": 2022,
+    "category": "Education"
+  },
+  {
+    "name": "Enugu State University of Science and Technology, Enugu",
+    "acronym": "ESUT",
+    "type": "State",
+    "state": "Enugu",
+    "city": "Enugu",
+    "founded": 1982,
+    "category": "Science and Technology"
+  },
+  {
+    "name": "Eranova University, Abuja",
+    "acronym": "ERANOVA",
+    "type": "Private",
+    "state": "FCT",
+    "city": "Abuja",
+    "founded": 2025,
+    "category": "General"
+  },
+  {
+    "name": "European University of Nigeria, Duboyi",
+    "acronym": "EUN",
+    "type": "Private",
+    "state": "FCT",
+    "city": "Abuja",
+    "founded": 2022,
+    "category": "General"
+  },
+  {
+    "name": "Euston University, Abakaliki",
+    "acronym": "EUSTON",
+    "type": "Private",
+    "state": "Ebonyi",
+    "city": "Abakaliki",
+    "founded": 2026,
+    "category": "General"
+  },
+  {
+    "name": "Evangel University, Akaeze",
+    "acronym": "EU",
+    "type": "Private",
+    "state": "Ebonyi",
+    "city": "Akaeze",
+    "founded": 2012,
+    "category": "General"
+  },
+  {
+    "name": "Federal University of Agriculture and Developmental Studies, Iragbiji, Osun State",
+    "acronym": "FUADS",
+    "type": "Federal",
+    "state": "Osun",
+    "city": "Iragbiji",
+    "founded": 2025,
+    "category": "Agriculture"
+  },
+  {
+    "name": "Federal University of Agriculture and Technology, Obio-Akpa, Akwa Ibom State",
+    "acronym": "FUAT-OBIOAKPA",
+    "type": "Federal",
+    "state": "Akwa Ibom",
+    "city": "Obio-Akpa",
+    "founded": 2025,
+    "category": "Agriculture"
+  },
+  {
+    "name": "Federal University of Agriculture and Technology, Okeho, Oyo State",
+    "acronym": "FUAT-OKEHO",
+    "type": "Federal",
+    "state": "Oyo",
+    "city": "Okeho",
+    "founded": 2025,
+    "category": "Agriculture"
+  },
+  {
+    "name": "Federal University of Agriculture, Abeokuta",
+    "acronym": "FUNAAB",
+    "type": "Federal",
+    "state": "Ogun",
+    "city": "Abeokuta",
+    "founded": 1988,
+    "category": "Agriculture"
+  },
+  {
+    "name": "Federal University of Agriculture, Bassambiri, Bayelsa",
+    "acronym": "FUAB",
+    "type": "Federal",
+    "state": "Bayelsa",
+    "city": "Bassambiri",
+    "founded": 2023,
+    "category": "Agriculture"
+  },
+  {
+    "name": "Federal University of Agriculture, Mubi",
+    "acronym": "FUNAAB-MUBI",
+    "type": "Federal",
+    "state": "Adamawa",
+    "city": "Mubi",
+    "founded": 2023,
+    "category": "Agriculture"
+  },
+  {
+    "name": "Federal University of Agriculture, Zuru, Kebbi State",
+    "acronym": "FUAZ",
+    "type": "Federal",
+    "state": "Kebbi",
+    "city": "Zuru",
+    "founded": 2020,
+    "category": "Agriculture"
+  },
+  {
+    "name": "Federal University of Allied Health Sciences, Enugu",
+    "acronym": "FUAHS-Enugu",
+    "type": "Federal",
+    "state": "Enugu",
+    "city": "Enugu",
+    "founded": 2024,
+    "category": "Health Sciences"
+  },
+  {
+    "name": "Federal University of Applied Sciences, Kachia, Kaduna State",
+    "acronym": "FUAS-KACHIA",
+    "type": "Federal",
+    "state": "Kaduna",
+    "city": "Kachia",
+    "founded": 2025,
+    "category": "Science and Technology"
+  },
+  {
+    "name": "Federal University of Education, Kontagora, Niger State",
+    "acronym": "FUE-KONTAGORA",
+    "type": "Federal",
+    "state": "Niger",
+    "city": "Kontagora",
+    "founded": 2023,
+    "category": "Education"
+  },
+  {
+    "name": "Federal University of Education, Pankshin, Plateau State",
+    "acronym": "FUE-PANKSHIN",
+    "type": "Federal",
+    "state": "Plateau",
+    "city": "Pankshin",
+    "founded": 2023,
+    "category": "Education"
+  },
+  {
+    "name": "Federal University of Education, Zaria, Kaduna State",
+    "acronym": "FUE-ZARIA",
+    "type": "Federal",
+    "state": "Kaduna",
+    "city": "Zaria",
+    "founded": 2023,
+    "category": "Education"
+  },
+  {
+    "name": "Federal University of Environment and Technology, Tai, Rivers State",
+    "acronym": "FUET-TAI",
+    "type": "Federal",
+    "state": "Rivers",
+    "city": "Tai",
+    "founded": 2025,
+    "category": "Environment and Technology"
+  },
+  {
+    "name": "Federal University of Health Science and Technology, Tsafe",
+    "acronym": "FUHST-TSAFE",
+    "type": "Federal",
+    "state": "Zamfara",
+    "city": "Tsafe",
+    "founded": 2025,
+    "category": "Health Sciences"
+  },
+  {
+    "name": "Federal University of Health Sciences, Azare, Bauchi State",
+    "acronym": "FUHSA",
+    "type": "Federal",
+    "state": "Bauchi",
+    "city": "Azare",
+    "founded": 2021,
+    "category": "Health Sciences"
+  },
+  {
+    "name": "Federal University of Health Sciences, Ila Orangun, Osun State",
+    "acronym": "FUHSI",
+    "type": "Federal",
+    "state": "Osun",
+    "city": "Ila Orangun",
+    "founded": 2021,
+    "category": "Health Sciences"
+  },
+  {
+    "name": "Federal University of Health Sciences, Katsina",
+    "acronym": "FUHS-Katsina",
+    "type": "Federal",
+    "state": "Katsina",
+    "city": "Katsina",
+    "founded": 2023,
+    "category": "Health Sciences"
+  },
+  {
+    "name": "Federal University of Health Sciences, Kwale, Delta State",
+    "acronym": "FUHS-Kwale",
+    "type": "Federal",
+    "state": "Delta",
+    "city": "Kwale",
+    "founded": 2023,
+    "category": "Health Sciences"
+  },
+  {
+    "name": "Federal University of Health Sciences, Otukpo, Benue State",
+    "acronym": "FUHSO",
+    "type": "Federal",
+    "state": "Benue",
+    "city": "Otukpo",
+    "founded": 2020,
+    "category": "Health Sciences"
+  },
+  {
+    "name": "Federal University of Medicine and Medical Sciences, Abeokuta",
+    "acronym": "FUMMSA",
+    "type": "Federal",
+    "state": "Ogun",
+    "city": "Abeokuta",
+    "founded": 2023,
+    "category": "Health Sciences"
+  },
+  {
+    "name": "Federal University of Petroleum Resources, Effurun",
+    "acronym": "FUPRE",
+    "type": "Federal",
+    "state": "Delta",
+    "city": "Effurun",
+    "founded": 2007,
+    "category": "Petroleum"
+  },
+  {
+    "name": "Federal University of Science and Technology, Epe",
+    "acronym": "FUST-EPE",
+    "type": "Federal",
+    "state": "Lagos",
+    "city": "Epe",
+    "founded": 2025,
+    "category": "Science and Technology"
+  },
+  {
+    "name": "Federal University of Science and Technology, Kabo, Kano",
+    "acronym": "FUST-KABO",
+    "type": "Federal",
+    "state": "Kano",
+    "city": "Kabo",
+    "founded": 2025,
+    "category": "Science and Technology"
+  },
+  {
+    "name": "Federal University of Technology and Environmental Studies, Iyin-Ekiti, Ekiti State",
+    "acronym": "FUTES",
+    "type": "Federal",
+    "state": "Ekiti",
+    "city": "Iyin-Ekiti",
+    "founded": 2025,
+    "category": "Technology"
+  },
+  {
+    "name": "Federal University of Technology, Akure",
+    "acronym": "FUTA",
+    "type": "Federal",
+    "state": "Ondo",
+    "city": "Akure",
+    "founded": 1981,
+    "category": "Technology"
+  },
+  {
+    "name": "Federal University of Technology, Babura, Jigawa State",
+    "acronym": "FUT-BABURA",
+    "type": "Federal",
+    "state": "Jigawa",
+    "city": "Babura",
+    "founded": 2021,
+    "category": "Technology"
+  },
+  {
+    "name": "Federal University of Technology, Ikot Abasi, Akwa Ibom State",
+    "acronym": "FUT-IKOTABASI",
+    "type": "Federal",
+    "state": "Akwa Ibom",
+    "city": "Ikot Abasi",
+    "founded": 2021,
+    "category": "Technology"
+  },
+  {
+    "name": "Federal University of Technology, Minna",
+    "acronym": "FUTMINNA",
+    "type": "Federal",
+    "state": "Niger",
+    "city": "Minna",
+    "founded": 1982,
+    "category": "Technology"
+  },
+  {
+    "name": "Federal University of Technology, Owerri",
+    "acronym": "FUTO",
+    "type": "Federal",
+    "state": "Imo",
+    "city": "Owerri",
+    "founded": 1980,
+    "category": "Technology"
+  },
+  {
+    "name": "Federal University of Transportation, Daura",
+    "acronym": "FUTD",
+    "type": "Federal",
+    "state": "Katsina",
+    "city": "Daura",
+    "founded": 2022,
+    "category": "Transportation"
+  },
+  {
+    "name": "Federal University, Birnin Kebbi",
+    "acronym": "FUBK",
+    "type": "Federal",
+    "state": "Kebbi",
+    "city": "Birnin Kebbi",
+    "founded": 2013,
+    "category": "General"
+  },
+  {
+    "name": "Federal University, Dutse, Jigawa State",
+    "acronym": "FU-DUTSE",
+    "type": "Federal",
+    "state": "Jigawa",
+    "city": "Dutse",
+    "founded": 2011,
+    "category": "General"
+  },
+  {
+    "name": "Federal University, Dutsin-Ma, Katsina",
+    "acronym": "FUDMA",
+    "type": "Federal",
+    "state": "Katsina",
+    "city": "Dutsin-Ma",
+    "founded": 2011,
+    "category": "General"
+  },
+  {
+    "name": "Federal University, Gashua, Yobe",
+    "acronym": "FUGASHUA",
+    "type": "Federal",
+    "state": "Yobe",
+    "city": "Gashua",
+    "founded": 2013,
+    "category": "General"
+  },
+  {
+    "name": "Federal University, Gusau, Zamfara",
+    "acronym": "FUGUS",
+    "type": "Federal",
+    "state": "Zamfara",
+    "city": "Gusau",
+    "founded": 2013,
+    "category": "General"
+  },
+  {
+    "name": "Federal University, Kashere, Gombe State",
+    "acronym": "FUKASHERE",
+    "type": "Federal",
+    "state": "Gombe",
+    "city": "Kashere",
+    "founded": 2011,
+    "category": "General"
+  },
+  {
+    "name": "Federal University, Lafia, Nasarawa State",
+    "acronym": "FULAFIA",
+    "type": "Federal",
+    "state": "Nasarawa",
+    "city": "Lafia",
+    "founded": 2011,
+    "category": "General"
+  },
+  {
+    "name": "Federal University, Lokoja, Kogi State",
+    "acronym": "FULOKOJA",
+    "type": "Federal",
+    "state": "Kogi",
+    "city": "Lokoja",
+    "founded": 2011,
+    "category": "General"
+  },
+  {
+    "name": "Federal University, Otuoke, Bayelsa",
+    "acronym": "FUOTUOKE",
+    "type": "Federal",
+    "state": "Bayelsa",
+    "city": "Otuoke",
+    "founded": 2011,
+    "category": "General"
+  },
+  {
+    "name": "Federal University, Oye-Ekiti, Ekiti State",
+    "acronym": "FUOYE",
+    "type": "Federal",
+    "state": "Ekiti",
+    "city": "Oye-Ekiti",
+    "founded": 2011,
+    "category": "General"
+  },
+  {
+    "name": "Federal University, Wukari, Taraba State",
+    "acronym": "FUWUKARI",
+    "type": "Federal",
+    "state": "Taraba",
+    "city": "Wukari",
+    "founded": 2011,
+    "category": "General"
+  },
+  {
+    "name": "First Technical University, Ibadan",
+    "acronym": "TECH-U",
+    "type": "State",
+    "state": "Oyo",
+    "city": "Ibadan",
+    "founded": 2012,
+    "category": "Technology"
+  },
+  {
+    "name": "Fountain University, Osogbo",
+    "acronym": "FUO",
+    "type": "Private",
+    "state": "Osun",
+    "city": "Osogbo",
+    "founded": 2007,
+    "category": "General"
+  },
+  {
+    "name": "Gerar University of Medical Science, Ijebu Imope",
+    "acronym": "GUMS",
+    "type": "Private",
+    "state": "Ogun",
+    "city": "Ijebu Imope",
+    "founded": 2023,
+    "category": "Health Sciences"
+  },
+  {
+    "name": "Glorious Vision University, Ogwa",
+    "acronym": "GVU",
+    "type": "Private",
+    "state": "Edo",
+    "city": "Ogwa",
+    "founded": 2011,
+    "category": "General"
+  },
+  {
+    "name": "Godday Erewa University, Sapele",
+    "acronym": "GEU",
+    "type": "Private",
+    "state": "Delta",
+    "city": "Sapele",
+    "founded": 2026,
+    "category": "General"
+  },
+  {
+    "name": "Godfrey Okoye University, Enugu",
+    "acronym": "GOUNI",
+    "type": "Private",
+    "state": "Enugu",
+    "city": "Ugwuomu-Nike",
+    "founded": 2009,
+    "category": "General"
+  },
+  {
+    "name": "Gombe State University, Gombe",
+    "acronym": "GSU",
+    "type": "State",
+    "state": "Gombe",
+    "city": "Gombe",
+    "founded": 2004,
+    "category": "General"
+  },
+  {
+    "name": "Greenfield University, Kaduna",
+    "acronym": "GFU",
+    "type": "Private",
+    "state": "Kaduna",
+    "city": "Kaduna",
+    "founded": 2019,
+    "category": "General"
+  },
+  {
+    "name": "Greenland University, Jalingo",
+    "acronym": "GU",
+    "type": "Private",
+    "state": "Taraba",
+    "city": "Jalingo",
+    "founded": 2025,
+    "category": "General"
+  },
+  {
+    "name": "Gregory University, Uturu",
+    "acronym": "GUU",
+    "type": "Private",
+    "state": "Abia",
+    "city": "Uturu",
+    "founded": 2012,
+    "category": "General"
+  },
+  {
+    "name": "Hallmark University, Ijebi Itele",
+    "acronym": "HALLMARK",
+    "type": "Private",
+    "state": "Ogun",
+    "city": "Itele",
+    "founded": 2015,
+    "category": "General"
+  },
+  {
+    "name": "Havilla University, Nde-Ikom",
+    "acronym": "HAVILLA",
+    "type": "Private",
+    "state": "Cross River",
+    "city": "Nde-Ikom",
+    "founded": 2021,
+    "category": "General"
+  },
+  {
+    "name": "Hensard University, Toru-Orua",
+    "acronym": "HENSARD",
+    "type": "Private",
+    "state": "Bayelsa",
+    "city": "Toru-Orua",
+    "founded": 2023,
+    "category": "General"
+  },
+  {
+    "name": "Hezekiah University, Umudi",
+    "acronym": "HEZ",
+    "type": "Private",
+    "state": "Imo",
+    "city": "Umudi",
+    "founded": 2015,
+    "category": "General"
+  },
+  {
+    "name": "High Flyers University, Ikere-Ekiti",
+    "acronym": "HFU",
+    "type": "Private",
+    "state": "Ekiti",
+    "city": "Ikere-Ekiti",
+    "founded": 2026,
+    "category": "General"
+  },
+  {
+    "name": "Hillside University of Science and Technology, Okemisi",
+    "acronym": "HUST",
+    "type": "Private",
+    "state": "Ekiti",
+    "city": "Okemisi",
+    "founded": 2023,
+    "category": "Science and Technology"
+  },
+  {
+    "name": "Huda University, Gusau",
+    "acronym": "HUDA",
+    "type": "Private",
+    "state": "Zamfara",
+    "city": "Gusau",
+    "founded": 2023,
+    "category": "General"
+  },
+  {
+    "name": "Ibrahim Badamasi Babangida University, Lapai",
+    "acronym": "IBBU",
+    "type": "State",
+    "state": "Niger",
+    "city": "Lapai",
+    "founded": 2005,
+    "category": "General"
+  },
+  {
+    "name": "Iconic Open University, Sokoto",
+    "acronym": "IOUS",
+    "type": "Private",
+    "state": "Sokoto",
+    "city": "Sokoto",
+    "founded": 2023,
+    "category": "Open Distance Learning"
+  },
+  {
+    "name": "Igbinedion University, Okada",
+    "acronym": "IUO",
+    "type": "Private",
+    "state": "Edo",
+    "city": "Okada",
+    "founded": 1999,
+    "category": "General"
+  },
+  {
+    "name": "Ignatius Ajuru University of Education, Rumuolumeni",
+    "acronym": "IAUE",
+    "type": "State",
+    "state": "Rivers",
+    "city": "Port Harcourt",
+    "founded": 2010,
+    "category": "Education"
+  },
+  {
+    "name": "Imo State University, Owerri",
+    "acronym": "IMSU",
+    "type": "State",
+    "state": "Imo",
+    "city": "Owerri",
+    "founded": 1992,
+    "category": "General"
+  },
+  {
+    "name": "Isaac Balami University of Aeronautics and Management, Lagos",
+    "acronym": "IBUAM",
+    "type": "Private",
+    "state": "Lagos",
+    "city": "Lagos",
+    "founded": 2025,
+    "category": "Aviation"
+  },
+  {
+    "name": "JEFAP University, Suleja",
+    "acronym": "JEFAP",
+    "type": "Private",
+    "state": "Niger",
+    "city": "Suleja",
+    "founded": 2025,
+    "category": "General"
+  },
+  {
+    "name": "James Hope University, Lagos",
+    "acronym": "JHU",
+    "type": "Private",
+    "state": "Lagos",
+    "city": "Lagos",
+    "founded": 2021,
+    "category": "General"
+  },
+  {
+    "name": "Jewel University, Gombe",
+    "acronym": "JUG",
+    "type": "Private",
+    "state": "Gombe",
+    "city": "Gombe",
+    "founded": 2023,
+    "category": "General"
+  },
+  {
+    "name": "Jigawa State University of Medical and Allied Health Sciences, Majia",
+    "acronym": "JUMAHS",
+    "type": "State",
+    "state": "Jigawa",
+    "city": "Majia",
+    "founded": 2026,
+    "category": "Health Sciences"
+  },
+  {
+    "name": "Jimoh Babalola University, Ilorin",
+    "acronym": "JBU",
+    "type": "Private",
+    "state": "Kwara",
+    "city": "Ilorin",
+    "founded": 2025,
+    "category": "General"
+  },
+  {
+    "name": "Joseph Ayo Babalola University, Ikeji-Arakeji",
+    "acronym": "JABU",
+    "type": "Private",
+    "state": "Osun",
+    "city": "Ikeji-Arakeji",
+    "founded": 2006,
+    "category": "General"
+  },
+  {
+    "name": "Joseph Sarwuan Tarka University, Makurdi",
+    "acronym": "JSTUM",
+    "type": "Federal",
+    "state": "Benue",
+    "city": "Makurdi",
+    "founded": 1988,
+    "category": "Agriculture"
+  },
+  {
+    "name": "Kaduna State University, Kaduna",
+    "acronym": "KASU",
+    "type": "State",
+    "state": "Kaduna",
+    "city": "Kaduna",
+    "founded": 2004,
+    "category": "General"
+  },
+  {
+    "name": "Karl-Kumm University, Vom",
+    "acronym": "KKU",
+    "type": "Private",
+    "state": "Plateau",
+    "city": "Vom",
+    "founded": 2021,
+    "category": "General"
+  },
+  {
+    "name": "Kashim Ibrahim University, Maiduguri",
+    "acronym": "KIBU",
+    "type": "State",
+    "state": "Borno",
+    "city": "Maiduguri",
+    "founded": 2016,
+    "category": "General"
+  },
+  {
+    "name": "Kebbi State University of Science and Technology, Aliero",
+    "acronym": "KSUSTA",
+    "type": "State",
+    "state": "Kebbi",
+    "city": "Aliero",
+    "founded": 2006,
+    "category": "Science and Technology"
+  },
+  {
+    "name": "Khalifa Isiyaku Rabiu University, Kano",
+    "acronym": "KHAIRUN",
+    "type": "Private",
+    "state": "Kano",
+    "city": "Kano",
+    "founded": 2022,
+    "category": "General"
+  },
+  {
+    "name": "Kings University, Ode-Omu",
+    "acronym": "KINGS",
+    "type": "Private",
+    "state": "Osun",
+    "city": "Ode-Omu",
+    "founded": 2015,
+    "category": "General"
+  },
+  {
+    "name": "Kingsley Ozumba Mbadiwe University, Ogboko",
+    "acronym": "KOMU",
+    "type": "State",
+    "state": "Imo",
+    "city": "Ogboko",
+    "founded": 2016,
+    "category": "General"
+  },
+  {
+    "name": "Kogi State University, Kabba",
+    "acronym": "KSU-Kabba",
+    "type": "State",
+    "state": "Kogi",
+    "city": "Kabba",
+    "founded": 2023,
+    "category": "General"
+  },
+  {
+    "name": "Kola Daisi University, Ibadan",
+    "acronym": "KDU",
+    "type": "Private",
+    "state": "Oyo",
+    "city": "Ibadan",
+    "founded": 2016,
+    "category": "General"
+  },
+  {
+    "name": "Kwara State University of Education, Ilorin",
+    "acronym": "KWASUED",
+    "type": "State",
+    "state": "Kwara",
+    "city": "Ilorin",
+    "founded": 2024,
+    "category": "Education"
+  },
+  {
+    "name": "Kwara State University, Malete",
+    "acronym": "KWASU",
+    "type": "State",
+    "state": "Kwara",
+    "city": "Malete",
+    "founded": 2009,
+    "category": "General"
+  },
+  {
+    "name": "Ladoke Akintola University of Technology, Ogbomoso",
+    "acronym": "LAUTECH",
+    "type": "State",
+    "state": "Oyo",
+    "city": "Ogbomoso",
+    "founded": 1990,
+    "category": "Technology"
+  },
+  {
+    "name": "Lagos State University of Education, Ijanikin",
+    "acronym": "LASUED",
+    "type": "State",
+    "state": "Lagos",
+    "city": "Ijanikin",
+    "founded": 2022,
+    "category": "Education"
+  },
+  {
+    "name": "Lagos State University of Science and Technology, Ikorodu",
+    "acronym": "LASUSTECH",
+    "type": "State",
+    "state": "Lagos",
+    "city": "Ikorodu",
+    "founded": 2022,
+    "category": "Science and Technology"
+  },
+  {
+    "name": "Lagos State University, Ojo",
+    "acronym": "LASU",
+    "type": "State",
+    "state": "Lagos",
+    "city": "Ojo",
+    "founded": 1983,
+    "category": "General"
+  },
+  {
+    "name": "Landmark University, Omu-Aran",
+    "acronym": "LMU",
+    "type": "Private",
+    "state": "Kwara",
+    "city": "Omu-Aran",
+    "founded": 2011,
+    "category": "General"
+  },
+  {
+    "name": "Lead City University, Ibadan",
+    "acronym": "LCU",
+    "type": "Private",
+    "state": "Oyo",
+    "city": "Ibadan",
+    "founded": 2005,
+    "category": "General"
+  },
+  {
+    "name": "Leadership University, Abuja",
+    "acronym": "LU",
+    "type": "Private",
+    "state": "FCT",
+    "city": "Abuja",
+    "founded": 2025,
+    "category": "General"
+  },
+  {
+    "name": "Legacy University, Okija",
+    "acronym": "LUN",
+    "type": "Private",
+    "state": "Anambra",
+    "city": "Okija",
+    "founded": 2016,
+    "category": "General"
+  },
+  {
+    "name": "Lens University, Ilemona",
+    "acronym": "LENS",
+    "type": "Private",
+    "state": "Kwara",
+    "city": "Ilemona",
+    "founded": 2025,
+    "category": "General"
+  },
+  {
+    "name": "Lighthouse University, Evbuobanosa",
+    "acronym": "LHUN",
+    "type": "Private",
+    "state": "Edo",
+    "city": "Evbuobanosa",
+    "founded": 2024,
+    "category": "General"
+  },
+  {
+    "name": "Lux Mundi University, Umuahia",
+    "acronym": "LMU-Abia",
+    "type": "Private",
+    "state": "Abia",
+    "city": "Umuahia",
+    "founded": 2023,
+    "category": "General"
+  },
+  {
+    "name": "Madonna University, Okija",
+    "acronym": "MADONNA",
+    "type": "Private",
+    "state": "Anambra",
+    "city": "Okija",
+    "founded": 1999,
+    "category": "General"
+  },
+  {
+    "name": "Maduka University, Ekwegbe",
+    "acronym": "MadukaU",
+    "type": "Private",
+    "state": "Enugu",
+    "city": "Ekwegbe",
+    "founded": 2023,
+    "category": "General"
+  },
+  {
+    "name": "Margaret Lawrence University, Umunede",
+    "acronym": "MLU",
+    "type": "Private",
+    "state": "Delta",
+    "city": "Umunede",
+    "founded": 2022,
+    "category": "General"
+  },
+  {
+    "name": "Maria Assumpta University, Owerri",
+    "acronym": "MAU",
+    "type": "Private",
+    "state": "Imo",
+    "city": "Owerri",
+    "founded": 2026,
+    "category": "General"
+  },
+  {
+    "name": "Maryam Abacha American University of Nigeria, Kano",
+    "acronym": "MAAUN",
+    "type": "Private",
+    "state": "Kano",
+    "city": "Kano",
+    "founded": 2021,
+    "category": "General"
+  },
+  {
+    "name": "Mcpherson University, Seriki Sotayo",
+    "acronym": "MCU",
+    "type": "Private",
+    "state": "Ogun",
+    "city": "Ajebo",
+    "founded": 2012,
+    "category": "General"
+  },
+  {
+    "name": "Mercy Medical University, Iwo",
+    "acronym": "MMU",
+    "type": "Private",
+    "state": "Ogun",
+    "city": "Iwo",
+    "founded": 2023,
+    "category": "Health Sciences"
+  },
+  {
+    "name": "Mewar International University, Masaka",
+    "acronym": "MIU",
+    "type": "Private",
+    "state": "Nasarawa",
+    "city": "Masaka",
+    "founded": 2021,
+    "category": "General"
+  },
+  {
+    "name": "Michael Okpara University of Agriculture, Umudike",
+    "acronym": "MOUAU",
+    "type": "Federal",
+    "state": "Abia",
+    "city": "Umudike",
+    "founded": 1992,
+    "category": "Agriculture"
+  },
+  {
+    "name": "Micheal and Cecilia Ibru University, Agbarha-Otor",
+    "acronym": "MCIU",
+    "type": "Private",
+    "state": "Delta",
+    "city": "Agbarha-Otor",
+    "founded": 2015,
+    "category": "General"
+  },
+  {
+    "name": "Millenium Crest University, Ikare-Akoko",
+    "acronym": "MCU-Ikare",
+    "type": "Private",
+    "state": "Ondo",
+    "city": "Ikare-Akoko",
+    "founded": 2026,
+    "category": "General"
+  },
+  {
+    "name": "Minaret University, Ikirun",
+    "acronym": "MINARET",
+    "type": "Private",
+    "state": "Osun",
+    "city": "Ikirun",
+    "founded": 2025,
+    "category": "General"
+  },
+  {
+    "name": "Miva Open University, Abuja",
+    "acronym": "MIVA",
+    "type": "Private",
+    "state": "FCT",
+    "city": "Abuja",
+    "founded": 2023,
+    "category": "Open Distance Learning"
+  },
+  {
+    "name": "Modibbo Adama University of Technology, Yola",
+    "acronym": "MAUTECH",
+    "type": "Federal",
+    "state": "Adamawa",
+    "city": "Yola",
+    "founded": 1981,
+    "category": "Technology"
+  },
+  {
+    "name": "Monarch University, Iyesi-Ota",
+    "acronym": "MONARCH",
+    "type": "Private",
+    "state": "Ogun",
+    "city": "Ota",
+    "founded": 2025,
+    "category": "General"
+  },
+  {
+    "name": "Moshood Abiola University of Science and Technology, Abeokuta",
+    "acronym": "MAUSTECH",
+    "type": "State",
+    "state": "Ogun",
+    "city": "Abeokuta",
+    "founded": 2017,
+    "category": "Science and Technology"
+  },
+  {
+    "name": "Mountain Top University, Ogun",
+    "acronym": "MTU",
+    "type": "Private",
+    "state": "Ogun",
+    "city": "Makogi-Odo",
+    "founded": 2015,
+    "category": "General"
+  },
+  {
+    "name": "Mudiame University, Irrua",
+    "acronym": "MUDIAME",
+    "type": "Private",
+    "state": "Edo",
+    "city": "Irrua",
+    "founded": 2021,
+    "category": "General"
+  },
+  {
+    "name": "Muhammad Kamalud University, Kwara",
+    "acronym": "MKU",
+    "type": "Private",
+    "state": "Kwara",
+    "city": "Offa",
+    "founded": 2023,
+    "category": "General"
+  },
+  {
+    "name": "Nasarawa State University, Keffi",
+    "acronym": "NSUK",
+    "type": "State",
+    "state": "Nasarawa",
+    "city": "Keffi",
+    "founded": 2002,
+    "category": "General"
+  },
+  {
+    "name": "National Open University of Nigeria, Abuja",
+    "acronym": "NOUN",
+    "type": "Federal",
+    "state": "FCT",
+    "city": "Abuja",
+    "founded": 2002,
+    "category": "Open Distance Learning"
+  },
+  {
+    "name": "National University of Science and Technology, Abuja",
+    "acronym": "NUST",
+    "type": "Federal",
+    "state": "FCT",
+    "city": "Abuja",
+    "founded": 2023,
+    "category": "Science and Technology"
+  },
+  {
+    "name": "New City University, Ayetoro",
+    "acronym": "NCU",
+    "type": "Private",
+    "state": "Ogun",
+    "city": "Ayetoro",
+    "founded": 2025,
+    "category": "General"
+  },
+  {
+    "name": "Newgate University, Minna",
+    "acronym": "NGU",
+    "type": "Private",
+    "state": "Niger",
+    "city": "Minna",
+    "founded": 2022,
+    "category": "General"
+  },
+  {
+    "name": "Niger Delta University, Wilberforce Island",
+    "acronym": "NDU",
+    "type": "State",
+    "state": "Bayelsa",
+    "city": "Amassoma",
+    "founded": 2000,
+    "category": "General"
+  },
+  {
+    "name": "Nigeria Police Academy, Wudil",
+    "acronym": "POLAC",
+    "type": "Federal",
+    "state": "Kano",
+    "city": "Wudil",
+    "founded": 2013,
+    "category": "Defence"
+  },
+  {
+    "name": "Nigerian Army University, Biu",
+    "acronym": "NAUB",
+    "type": "Federal",
+    "state": "Borno",
+    "city": "Biu",
+    "founded": 2018,
+    "category": "Defence"
+  },
+  {
+    "name": "Nigerian British University, Asa",
+    "acronym": "NBU",
+    "type": "Private",
+    "state": "Abia",
+    "city": "Asa",
+    "founded": 2022,
+    "category": "General"
+  },
+  {
+    "name": "Nigerian Defence Academy, Kaduna",
+    "acronym": "NDA",
+    "type": "Federal",
+    "state": "Kaduna",
+    "city": "Kaduna",
+    "founded": 1985,
+    "category": "Defence"
+  },
+  {
+    "name": "Nigerian Maritime University, Okerenkoko, Delta State",
+    "acronym": "NMU",
+    "type": "Federal",
+    "state": "Delta",
+    "city": "Okerenkoko",
+    "founded": 2018,
+    "category": "Maritime"
+  },
+  {
+    "name": "Nigerian University of Technology and Management, Apapa",
+    "acronym": "NUTM",
+    "type": "Private",
+    "state": "Lagos",
+    "city": "Apapa",
+    "founded": 2023,
+    "category": "Science and Technology"
+  },
+  {
+    "name": "Nile University of Nigeria, Abuja",
+    "acronym": "NILE",
+    "type": "Private",
+    "state": "FCT",
+    "city": "Abuja",
+    "founded": 2009,
+    "category": "General"
+  },
+  {
+    "name": "Nnamdi Azikiwe University, Awka",
+    "acronym": "UNIZIK",
+    "type": "Federal",
+    "state": "Anambra",
+    "city": "Awka",
+    "founded": 1992,
+    "category": "General"
+  },
+  {
+    "name": "North Eastern University, Gombe",
+    "acronym": "NEU",
+    "type": "Private",
+    "state": "Gombe",
+    "city": "Gombe",
+    "founded": 2022,
+    "category": "General"
+  },
+  {
+    "name": "NorthWest University, Sokoto",
+    "acronym": "NWUS",
+    "type": "Private",
+    "state": "Sokoto",
+    "city": "Sokoto",
+    "founded": 2022,
+    "category": "General"
+  },
+  {
+    "name": "Northwest University, Kano",
+    "acronym": "NWU",
+    "type": "State",
+    "state": "Kano",
+    "city": "Kano",
+    "founded": 2012,
+    "category": "General"
+  },
+  {
+    "name": "Novena University, Ogume",
+    "acronym": "NU",
+    "type": "Private",
+    "state": "Delta",
+    "city": "Ogume",
+    "founded": 2005,
+    "category": "General"
+  },
+  {
+    "name": "Obafemi Awolowo University, Ile-Ife",
+    "acronym": "OAU",
+    "type": "Federal",
+    "state": "Osun",
+    "city": "Ile-Ife",
+    "founded": 1962,
+    "category": "General"
+  },
+  {
+    "name": "Obong University, Obong Ntak",
+    "acronym": "OU",
+    "type": "Private",
+    "state": "Akwa Ibom",
+    "city": "Obong Ntak",
+    "founded": 2007,
+    "category": "General"
+  },
+  {
+    "name": "Oduduwa University, Ipetumodu",
+    "acronym": "ODUDUWA",
+    "type": "Private",
+    "state": "Osun",
+    "city": "Ipetumodu",
+    "founded": 2009,
+    "category": "General"
+  },
+  {
+    "name": "Ojaja University, Eyenkorin",
+    "acronym": "OJAJA",
+    "type": "Private",
+    "state": "Kwara",
+    "city": "Eyenkorin",
+    "founded": 2016,
+    "category": "General"
+  },
+  {
+    "name": "Olabisi Onabanjo University, Ago-Iwoye",
+    "acronym": "OOU",
+    "type": "State",
+    "state": "Ogun",
+    "city": "Ago-Iwoye",
+    "founded": 1982,
+    "category": "General"
+  },
+  {
+    "name": "Olusegun Agagu University of Science and Technology, Okitipupa",
+    "acronym": "OAUSTECH",
+    "type": "State",
+    "state": "Ondo",
+    "city": "Okitipupa",
+    "founded": 2008,
+    "category": "Science and Technology"
+  },
+  {
+    "name": "Omega University, Kaduna",
+    "acronym": "OMEGA",
+    "type": "Private",
+    "state": "Kaduna",
+    "city": "Kaduna",
+    "founded": 2026,
+    "category": "General"
+  },
+  {
+    "name": "Osun State University, Osogbo",
+    "acronym": "UNIOSUN",
+    "type": "State",
+    "state": "Osun",
+    "city": "Osogbo",
+    "founded": 2006,
+    "category": "General"
+  },
+  {
+    "name": "Owolabi University, Oke-Ila Orangun",
+    "acronym": "OWU",
+    "type": "Private",
+    "state": "Osun",
+    "city": "Oke-Ila Orangun",
+    "founded": 2026,
+    "category": "General"
+  },
+  {
+    "name": "PAMO University of Medical Sciences, Port Harcourt",
+    "acronym": "PUMS",
+    "type": "Private",
+    "state": "Rivers",
+    "city": "Port Harcourt",
+    "founded": 2017,
+    "category": "Health Sciences"
+  },
+  {
+    "name": "Pan-Atlantic University, Lagos",
+    "acronym": "PAU",
+    "type": "Private",
+    "state": "Lagos",
+    "city": "Lagos",
+    "founded": 2002,
+    "category": "General"
+  },
+  {
+    "name": "Paul University, Awka",
+    "acronym": "PU-Awka",
+    "type": "Private",
+    "state": "Anambra",
+    "city": "Awka",
+    "founded": 2009,
+    "category": "General"
+  },
+  {
+    "name": "PeaceLand University, Enugu",
+    "acronym": "PLU",
+    "type": "Private",
+    "state": "Enugu",
+    "city": "Enugu",
+    "founded": 2023,
+    "category": "General"
+  },
+  {
+    "name": "Pearl University, Calabar",
+    "acronym": "PU-Calabar",
+    "type": "Private",
+    "state": "Cross River",
+    "city": "Calabar",
+    "founded": 2026,
+    "category": "General"
+  },
+  {
+    "name": "Peter University, Achina-Onneh",
+    "acronym": "PU",
+    "type": "Private",
+    "state": "Anambra",
+    "city": "Achina",
+    "founded": 2022,
+    "category": "General"
+  },
+  {
+    "name": "Philomath University, Kuje",
+    "acronym": "Philomath",
+    "type": "Private",
+    "state": "FCT",
+    "city": "Kuje",
+    "founded": 2021,
+    "category": "General"
+  },
+  {
+    "name": "Phoenix University, Agwada",
+    "acronym": "PU-Agwada",
+    "type": "Private",
+    "state": "Nasarawa",
+    "city": "Agwada",
+    "founded": 2023,
+    "category": "General"
+  },
+  {
+    "name": "Plateau State University, Bokkos",
+    "acronym": "PLASU",
+    "type": "State",
+    "state": "Plateau",
+    "city": "Bokkos",
+    "founded": 2005,
+    "category": "General"
+  },
+  {
+    "name": "Precious Cornerstone University, Oyo",
+    "acronym": "PCU",
+    "type": "Private",
+    "state": "Oyo",
+    "city": "Oyo",
+    "founded": 2017,
+    "category": "General"
+  },
+  {
+    "name": "Prime University, Kuje",
+    "acronym": "PU-Kuje",
+    "type": "Private",
+    "state": "FCT",
+    "city": "Kuje",
+    "founded": 2023,
+    "category": "General"
+  },
+  {
+    "name": "Prince Abubakar Audu University, Anyigba",
+    "acronym": "PAAU",
+    "type": "State",
+    "state": "Kogi",
+    "city": "Anyigba",
+    "founded": 1999,
+    "category": "General"
+  },
+  {
+    "name": "Rayhaan University, Kebbi",
+    "acronym": "RU-Kebbi",
+    "type": "Private",
+    "state": "Kebbi",
+    "city": "Kebbi",
+    "founded": 2023,
+    "category": "General"
+  },
+  {
+    "name": "Redeemer's University, Ede",
+    "acronym": "RUN",
+    "type": "Private",
+    "state": "Osun",
+    "city": "Ede",
+    "founded": 2005,
+    "category": "General"
+  },
+  {
+    "name": "Regnum Medical University, Lagos",
+    "acronym": "RMU",
+    "type": "Private",
+    "state": "Lagos",
+    "city": "Lagos",
+    "founded": 2026,
+    "category": "Health Sciences"
+  },
+  {
+    "name": "Renaissance University, Enugu",
+    "acronym": "RNU",
+    "type": "Private",
+    "state": "Enugu",
+    "city": "Ugbawka",
+    "founded": 2005,
+    "category": "General"
+  },
+  {
+    "name": "Rev. Fr. Moses Orshio Adasu University, Makurdi",
+    "acronym": "BENSU",
+    "type": "State",
+    "state": "Benue",
+    "city": "Makurdi",
+    "founded": 1992,
+    "category": "General"
+  },
+  {
+    "name": "Rhema University, Obeama-Asa",
+    "acronym": "RU",
+    "type": "Private",
+    "state": "Rivers",
+    "city": "Obeama-Asa",
+    "founded": 2009,
+    "category": "General"
+  },
+  {
+    "name": "Ritman University, Ikot Ekpene",
+    "acronym": "RU-AkwaIbom",
+    "type": "Private",
+    "state": "Akwa Ibom",
+    "city": "Ikot Ekpene",
+    "founded": 2015,
+    "category": "General"
+  },
+  {
+    "name": "Rivers State University, Port Harcourt",
+    "acronym": "RSU",
+    "type": "State",
+    "state": "Rivers",
+    "city": "Port Harcourt",
+    "founded": 1979,
+    "category": "General"
+  },
+  {
+    "name": "Saisa University of Medical Sciences and Technology, Sokoto",
+    "acronym": "SUMST",
+    "type": "Private",
+    "state": "Sokoto",
+    "city": "Sokoto",
+    "founded": 2022,
+    "category": "Health Sciences"
+  },
+  {
+    "name": "Salem University, Lokoja",
+    "acronym": "SU",
+    "type": "Private",
+    "state": "Kogi",
+    "city": "Lokoja",
+    "founded": 2007,
+    "category": "General"
+  },
+  {
+    "name": "Sam Maris University, Ondo",
+    "acronym": "SMU",
+    "type": "Private",
+    "state": "Ondo",
+    "city": "Ondo",
+    "founded": 2023,
+    "category": "General"
+  },
+  {
+    "name": "Sani Bello University, Kontagora",
+    "acronym": "SBU",
+    "type": "Private",
+    "state": "Niger",
+    "city": "Kontagora",
+    "founded": 2026,
+    "category": "General"
+  },
+  {
+    "name": "Shanahan University, Onitsha",
+    "acronym": "SU-Onitsha",
+    "type": "Private",
+    "state": "Anambra",
+    "city": "Onitsha",
+    "founded": 2023,
+    "category": "General"
+  },
+  {
+    "name": "Shehu Shagari University of Education, Sokoto",
+    "acronym": "SSUED",
+    "type": "State",
+    "state": "Sokoto",
+    "city": "Sokoto",
+    "founded": 2022,
+    "category": "Education"
+  },
+  {
+    "name": "Skyline University, Kano",
+    "acronym": "SUN",
+    "type": "Private",
+    "state": "Kano",
+    "city": "Kano",
+    "founded": 2018,
+    "category": "General"
+  },
+  {
+    "name": "Sokoto State University, Sokoto",
+    "acronym": "SSU",
+    "type": "State",
+    "state": "Sokoto",
+    "city": "Sokoto",
+    "founded": 2009,
+    "category": "General"
+  },
+  {
+    "name": "Southern Atlantic University, Uyo",
+    "acronym": "SAU",
+    "type": "Private",
+    "state": "Akwa Ibom",
+    "city": "Uyo",
+    "founded": 2025,
+    "category": "General"
+  },
+  {
+    "name": "Southwestern University, Oku-Owa",
+    "acronym": "SWU",
+    "type": "Private",
+    "state": "Ogun",
+    "city": "Oku-Owa",
+    "founded": 2012,
+    "category": "General"
+  },
+  {
+    "name": "Spiritan University, Nneochi",
+    "acronym": "Spiritan",
+    "type": "Private",
+    "state": "Abia",
+    "city": "Nneochi",
+    "founded": 2017,
+    "category": "General"
+  },
+  {
+    "name": "Sports University, Idumuje-Ugboko",
+    "acronym": "SUN-Delta",
+    "type": "Private",
+    "state": "Delta",
+    "city": "Idumuje-Ugboko",
+    "founded": 2022,
+    "category": "Sports"
+  },
+  {
+    "name": "State University of Medical and Applied Sciences, Igbo-Eno",
+    "acronym": "SUMAS",
+    "type": "State",
+    "state": "Enugu",
+    "city": "Igbo-Eno",
+    "founded": 2022,
+    "category": "Health Sciences"
+  },
+  {
+    "name": "Sule Lamido University, Kafin Hausa",
+    "acronym": "SLU",
+    "type": "State",
+    "state": "Jigawa",
+    "city": "Kafin Hausa",
+    "founded": 2013,
+    "category": "General"
+  },
+  {
+    "name": "Summit University, Offa",
+    "acronym": "SU-Offa",
+    "type": "Private",
+    "state": "Kwara",
+    "city": "Offa",
+    "founded": 2015,
+    "category": "General"
+  },
+  {
+    "name": "Tai Solarin Federal University of Education, Ijagun, Ijebu Ode",
+    "acronym": "TASUED-Federal",
+    "type": "Federal",
+    "state": "Ogun",
+    "city": "Ijagun",
+    "founded": 2025,
+    "category": "Education"
+  },
+  {
+    "name": "Tansian University, Umunya",
+    "acronym": "TANU",
+    "type": "Private",
+    "state": "Anambra",
+    "city": "Umunya",
+    "founded": 2007,
+    "category": "General"
+  },
+  {
+    "name": "Taraba State University of Tropical Agriculture, Science, Technology and Climate Action, Gembu",
+    "acronym": "TSUTASTCA",
+    "type": "State",
+    "state": "Taraba",
+    "city": "Gembu",
+    "founded": 2026,
+    "category": "Agriculture"
+  },
+  {
+    "name": "Taraba State University, Jalingo",
+    "acronym": "TSU",
+    "type": "State",
+    "state": "Taraba",
+    "city": "Jalingo",
+    "founded": 2008,
+    "category": "General"
+  },
+  {
+    "name": "Tazkiyah University, Kaduna",
+    "acronym": "Tazkiyah",
+    "type": "Private",
+    "state": "Kaduna",
+    "city": "Kaduna",
+    "founded": 2025,
+    "category": "General"
+  },
+  {
+    "name": "The Duke Medical University, Calabar",
+    "acronym": "TDMU",
+    "type": "Private",
+    "state": "Cross River",
+    "city": "Calabar",
+    "founded": 2023,
+    "category": "Health Sciences"
+  },
+  {
+    "name": "Thomas Adewumi University, Oko-Irese",
+    "acronym": "TAU",
+    "type": "Private",
+    "state": "Kwara",
+    "city": "Oko-Irese",
+    "founded": 2021,
+    "category": "General"
+  },
+  {
+    "name": "Tonine Iredia University of Communication, Benin City",
+    "acronym": "TIUC",
+    "type": "Private",
+    "state": "Edo",
+    "city": "Benin City",
+    "founded": 2025,
+    "category": "Communication"
+  },
+  {
+    "name": "Topfaith University, Mkpatak",
+    "acronym": "TU",
+    "type": "Private",
+    "state": "Akwa Ibom",
+    "city": "Mkpatak",
+    "founded": 2021,
+    "category": "General"
+  },
+  {
+    "name": "Transatlantic University of Medicine and Health Sciences, Umuchukwu",
+    "acronym": "TUMHS",
+    "type": "Private",
+    "state": "Anambra",
+    "city": "Umuchukwu",
+    "founded": 2026,
+    "category": "Health Sciences"
+  },
+  {
+    "name": "Trinity University, Ogun",
+    "acronym": "TU-Ogun",
+    "type": "Private",
+    "state": "Ogun",
+    "city": "Yaba",
+    "founded": 2019,
+    "category": "General"
+  },
+  {
+    "name": "Umar Musa Yar'adua University, Katsina",
+    "acronym": "UMYU",
+    "type": "State",
+    "state": "Katsina",
+    "city": "Katsina",
+    "founded": 2006,
+    "category": "General"
+  },
+  {
+    "name": "Ummah University of Nigeria, Abuja",
+    "acronym": "UUN",
+    "type": "Private",
+    "state": "FCT",
+    "city": "Abuja",
+    "founded": 2026,
+    "category": "General"
+  },
+  {
+    "name": "Unique Open University, Ojo",
+    "acronym": "UOU",
+    "type": "Private",
+    "state": "Lagos",
+    "city": "Ojo",
+    "founded": 2025,
+    "category": "Open Distance Learning"
+  },
+  {
+    "name": "University of Abuja, Gwagwalada",
+    "acronym": "UNIABUJA",
+    "type": "Federal",
+    "state": "FCT",
+    "city": "Abuja",
+    "founded": 1988,
+    "category": "General"
+  },
+  {
+    "name": "University of Aeronautics and Aerospace Engineering, Ezza",
+    "acronym": "UAAE",
+    "type": "State",
+    "state": "Ebonyi",
+    "city": "Ezza",
+    "founded": 2025,
+    "category": "Aviation"
+  },
+  {
+    "name": "University of Africa, Toru-Orua",
+    "acronym": "UAT",
+    "type": "State",
+    "state": "Bayelsa",
+    "city": "Toru-Orua",
+    "founded": 2016,
+    "category": "General"
+  },
+  {
+    "name": "University of Agriculture and Environmental Sciences, Umuagwo",
+    "acronym": "UAES",
+    "type": "State",
+    "state": "Imo",
+    "city": "Umuagwo",
+    "founded": 2019,
+    "category": "Agriculture"
+  },
+  {
+    "name": "University of Benin",
+    "acronym": "UNIBEN",
+    "type": "Federal",
+    "state": "Edo",
+    "city": "Benin City",
+    "founded": 1970,
+    "category": "General"
+  },
+  {
+    "name": "University of Calabar",
+    "acronym": "UNICAL",
+    "type": "Federal",
+    "state": "Cross River",
+    "city": "Calabar",
+    "founded": 1975,
+    "category": "General"
+  },
+  {
+    "name": "University of Cross River State, Calabar",
+    "acronym": "UNICROSS",
+    "type": "State",
+    "state": "Cross River",
+    "city": "Calabar",
+    "founded": 2004,
+    "category": "General"
+  },
+  {
+    "name": "University of Delta, Agbor",
+    "acronym": "UNIDEL",
+    "type": "State",
+    "state": "Delta",
+    "city": "Agbor",
+    "founded": 2021,
+    "category": "General"
+  },
+  {
+    "name": "University of Fortune, Igbotako",
+    "acronym": "UF",
+    "type": "Private",
+    "state": "Ondo",
+    "city": "Igbotako",
+    "founded": 2025,
+    "category": "General"
+  },
+  {
+    "name": "University of Ibadan",
+    "acronym": "UI",
+    "type": "Federal",
+    "state": "Oyo",
+    "city": "Ibadan",
+    "founded": 1948,
+    "category": "General"
+  },
+  {
+    "name": "University of Ilesa",
+    "acronym": "UNILESA",
+    "type": "State",
+    "state": "Osun",
+    "city": "Ilesa",
+    "founded": 2022,
+    "category": "General"
+  },
+  {
+    "name": "University of Ilorin",
+    "acronym": "UNILORIN",
+    "type": "Federal",
+    "state": "Kwara",
+    "city": "Ilorin",
+    "founded": 1975,
+    "category": "General"
+  },
+  {
+    "name": "University of Innovation, Science and Technology, Omuma",
+    "acronym": "UIST",
+    "type": "State",
+    "state": "Imo",
+    "city": "Omuma",
+    "founded": 2025,
+    "category": "Science and Technology"
+  },
+  {
+    "name": "University of Jos",
+    "acronym": "UNIJOS",
+    "type": "Federal",
+    "state": "Plateau",
+    "city": "Jos",
+    "founded": 1975,
+    "category": "General"
+  },
+  {
+    "name": "University of Lagos",
+    "acronym": "UNILAG",
+    "type": "Federal",
+    "state": "Lagos",
+    "city": "Akoka",
+    "founded": 1962,
+    "category": "General"
+  },
+  {
+    "name": "University of Maiduguri",
+    "acronym": "UNIMAID",
+    "type": "Federal",
+    "state": "Borno",
+    "city": "Maiduguri",
+    "founded": 1975,
+    "category": "General"
+  },
+  {
+    "name": "University of Maritime Studies, Oron, Akwa Ibom State",
+    "acronym": "UMS-ORON",
+    "type": "Federal",
+    "state": "Akwa Ibom",
+    "city": "Oron",
+    "founded": 2024,
+    "category": "Maritime"
+  },
+  {
+    "name": "University of Medical Sciences, Ondo City",
+    "acronym": "UNIMED",
+    "type": "State",
+    "state": "Ondo",
+    "city": "Ondo",
+    "founded": 2015,
+    "category": "Health Sciences"
+  },
+  {
+    "name": "University of Mkar, Mkar",
+    "acronym": "UMKAR",
+    "type": "Private",
+    "state": "Benue",
+    "city": "Mkar",
+    "founded": 2005,
+    "category": "General"
+  },
+  {
+    "name": "University of Nigeria, Nsukka",
+    "acronym": "UNN",
+    "type": "Federal",
+    "state": "Enugu",
+    "city": "Nsukka",
+    "founded": 1960,
+    "category": "General"
+  },
+  {
+    "name": "University of Offa, Kwara",
+    "acronym": "UNIOFFA",
+    "type": "Private",
+    "state": "Kwara",
+    "city": "Offa",
+    "founded": 2021,
+    "category": "General"
+  },
+  {
+    "name": "University of Port Harcourt",
+    "acronym": "UNIPORT",
+    "type": "Federal",
+    "state": "Rivers",
+    "city": "Port Harcourt",
+    "founded": 1975,
+    "category": "General"
+  },
+  {
+    "name": "University of Uyo",
+    "acronym": "UNIUYO",
+    "type": "Federal",
+    "state": "Akwa Ibom",
+    "city": "Uyo",
+    "founded": 1991,
+    "category": "General"
+  },
+  {
+    "name": "University on the Niger, Umunya",
+    "acronym": "UON",
+    "type": "Private",
+    "state": "Anambra",
+    "city": "Umunya",
+    "founded": 2023,
+    "category": "General"
+  },
+  {
+    "name": "Usmanu Danfodiyo University, Sokoto",
+    "acronym": "UDUSOK",
+    "type": "Federal",
+    "state": "Sokoto",
+    "city": "Sokoto",
+    "founded": 1975,
+    "category": "General"
+  },
+  {
+    "name": "Venite University, Iloro-Ekiti",
+    "acronym": "VU",
+    "type": "Private",
+    "state": "Ekiti",
+    "city": "Iloro-Ekiti",
+    "founded": 2023,
+    "category": "General"
+  },
+  {
+    "name": "Veritas University, Abuja",
+    "acronym": "VERITAS",
+    "type": "Private",
+    "state": "FCT",
+    "city": "Abuja",
+    "founded": 2007,
+    "category": "General"
+  },
+  {
+    "name": "Vision University, Ikogbo",
+    "acronym": "VU-Ogun",
+    "type": "Private",
+    "state": "Ogun",
+    "city": "Ikogbo",
+    "founded": 2023,
+    "category": "General"
+  },
+  {
+    "name": "Wellspring University, Evbuobanosa",
+    "acronym": "WU",
+    "type": "Private",
+    "state": "Edo",
+    "city": "Evbuobanosa",
+    "founded": 2009,
+    "category": "General"
+  },
+  {
+    "name": "Wesley University, Ondo",
+    "acronym": "WESLEY",
+    "type": "Private",
+    "state": "Ondo",
+    "city": "Ondo",
+    "founded": 2007,
+    "category": "General"
+  },
+  {
+    "name": "West Midlands Open University, Ibadan",
+    "acronym": "WMOU",
+    "type": "Private",
+    "state": "Oyo",
+    "city": "Ibadan",
+    "founded": 2023,
+    "category": "Open Distance Learning"
+  },
+  {
+    "name": "Western Delta University, Oghara",
+    "acronym": "WDU",
+    "type": "Private",
+    "state": "Delta",
+    "city": "Oghara",
+    "founded": 2007,
+    "category": "General"
+  },
+  {
+    "name": "Westland University, Iwo",
+    "acronym": "WU-Osun",
+    "type": "Private",
+    "state": "Osun",
+    "city": "Iwo",
+    "founded": 2019,
+    "category": "General"
+  },
+  {
+    "name": "Wigwe University, Isiokpo",
+    "acronym": "WU-Rivers",
+    "type": "Private",
+    "state": "Rivers",
+    "city": "Isiokpo",
+    "founded": 2023,
+    "category": "General"
+  },
+  {
+    "name": "Yobe State University, Damaturu",
+    "acronym": "YSU",
+    "type": "State",
+    "state": "Yobe",
+    "city": "Damaturu",
+    "founded": 2006,
+    "category": "General"
+  },
+  {
+    "name": "Yusuf Maitama Sule Federal University of Education, Kano",
+    "acronym": "YMSFUED",
+    "type": "Federal",
+    "state": "Kano",
+    "city": "Kano",
+    "founded": 2023,
+    "category": "Education"
+  },
+  {
+    "name": "Zamfara State University, Talata Mafara",
+    "acronym": "ZAMSU",
+    "type": "State",
+    "state": "Zamfara",
+    "city": "Talata Mafara",
+    "founded": 2018,
+    "category": "General"
+  }
+]

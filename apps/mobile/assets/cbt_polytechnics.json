@@ -1,0 +1,1298 @@
+[
+  {
+    "name": "Abdu Gusau Polytechnic",
+    "acronym": "AGP",
+    "type": "State",
+    "state": "Zamfara",
+    "city": "Talata Mafara",
+    "founded": 1992,
+    "category": "Polytechnic"
+  },
+  {
+    "name": "Abubakar Tatari Ali Polytechnic",
+    "acronym": "ATAPOLY",
+    "type": "State",
+    "state": "Bauchi",
+    "city": "Bauchi",
+    "founded": null,
+    "category": "Polytechnic"
+  },
+  {
+    "name": "Adamawa State Polytechnic",
+    "acronym": "ADAPOLY",
+    "type": "State",
+    "state": "Adamawa",
+    "city": "Yola",
+    "founded": null,
+    "category": "Polytechnic"
+  },
+  {
+    "name": "Adeseun Ogundoyin Polytechnic",
+    "acronym": "AOPE",
+    "type": "State",
+    "state": "Oyo",
+    "city": "Eruwa",
+    "founded": null,
+    "category": "Polytechnic"
+  },
+  {
+    "name": "Air Force Institute of Technology",
+    "acronym": "AFIT",
+    "type": "Federal",
+    "state": "Kaduna",
+    "city": "Kaduna",
+    "founded": null,
+    "category": "Polytechnic"
+  },
+  {
+    "name": "Ajayi Polytechnic",
+    "acronym": "AJAYIPOLY",
+    "type": "Private",
+    "state": "Ekiti",
+    "city": "Ikere",
+    "founded": null,
+    "category": "Polytechnic"
+  },
+  {
+    "name": "Akanu Ibiam Federal Polytechnic",
+    "acronym": "FEDPOAIU",
+    "type": "Federal",
+    "state": "Ebonyi",
+    "city": "Unwana",
+    "founded": 1981,
+    "category": "Polytechnic"
+  },
+  {
+    "name": "Akawe Torkula Polytechnic",
+    "acronym": "ATPOLY",
+    "type": "State",
+    "state": "Benue",
+    "city": "Makurdi",
+    "founded": null,
+    "category": "Polytechnic"
+  },
+  {
+    "name": "Akwa Ibom State College of Arts and Science",
+    "acronym": "AKSCAS",
+    "type": "State",
+    "state": "Akwa Ibom",
+    "city": "Nung Ukim",
+    "founded": null,
+    "category": "Monotechnic"
+  },
+  {
+    "name": "Akwa Ibom State Polytechnic",
+    "acronym": "AKWAPOLY",
+    "type": "State",
+    "state": "Akwa Ibom",
+    "city": "Ikot Osurua",
+    "founded": null,
+    "category": "Polytechnic"
+  },
+  {
+    "name": "Al-Hikmah Polytechnic",
+    "acronym": "ALHIKMAHPOLY",
+    "type": "Private",
+    "state": "Nasarawa",
+    "city": "Karu",
+    "founded": null,
+    "category": "Polytechnic"
+  },
+  {
+    "name": "Allover Central Polytechnic",
+    "acronym": "ALLOVERPOLY",
+    "type": "Private",
+    "state": "Ogun",
+    "city": "Sango-Ota",
+    "founded": null,
+    "category": "Polytechnic"
+  },
+  {
+    "name": "American Polytechnic",
+    "acronym": "WAPOLY",
+    "type": "Private",
+    "state": "Oyo",
+    "city": "Wasimi",
+    "founded": null,
+    "category": "Polytechnic"
+  },
+  {
+    "name": "Anambra State Polytechnic",
+    "acronym": "ANSPOLY",
+    "type": "State",
+    "state": "Anambra",
+    "city": "Mgbakwu",
+    "founded": null,
+    "category": "Polytechnic"
+  },
+  {
+    "name": "Ashi Polytechnic",
+    "acronym": "ASHIPOLY",
+    "type": "Private",
+    "state": "Benue",
+    "city": "Anyiin",
+    "founded": null,
+    "category": "Polytechnic"
+  },
+  {
+    "name": "Auchi Polytechnic",
+    "acronym": "AUCHIPOLY",
+    "type": "Federal",
+    "state": "Edo",
+    "city": "Auchi",
+    "founded": 1964,
+    "category": "Polytechnic"
+  },
+  {
+    "name": "Bayelsa State Polytechnic",
+    "acronym": "BAYPOLY",
+    "type": "State",
+    "state": "Bayelsa",
+    "city": "Ekeremor",
+    "founded": null,
+    "category": "Polytechnic"
+  },
+  {
+    "name": "Bellarks Polytechnic",
+    "acronym": "BELLARKSPOLY",
+    "type": "Private",
+    "state": "Delta",
+    "city": "Kwale",
+    "founded": null,
+    "category": "Polytechnic"
+  },
+  {
+    "name": "Benue State Polytechnic",
+    "acronym": "BENPOLY",
+    "type": "State",
+    "state": "Benue",
+    "city": "Ugbokolo",
+    "founded": null,
+    "category": "Polytechnic"
+  },
+  {
+    "name": "Best Solution Polytechnic",
+    "acronym": "BESTPOTECH",
+    "type": "Private",
+    "state": "Ondo",
+    "city": "Akure",
+    "founded": null,
+    "category": "Polytechnic"
+  },
+  {
+    "name": "Binyaminu Usman Polytechnic",
+    "acronym": "BUPOLY",
+    "type": "State",
+    "state": "Jigawa",
+    "city": "Hadejia",
+    "founded": null,
+    "category": "Polytechnic"
+  },
+  {
+    "name": "Bolmor Polytechnic",
+    "acronym": "BOLMORPOLY",
+    "type": "Private",
+    "state": "Oyo",
+    "city": "Ibadan",
+    "founded": null,
+    "category": "Polytechnic"
+  },
+  {
+    "name": "Brainfill Polytechnic",
+    "acronym": "BRAINFILLPOLY",
+    "type": "Private",
+    "state": "Akwa Ibom",
+    "city": "Ikot Ekpene",
+    "founded": null,
+    "category": "Polytechnic"
+  },
+  {
+    "name": "British Transatlantic Polytechnic",
+    "acronym": "BRITISHPOLY",
+    "type": "Private",
+    "state": "Ondo",
+    "city": "Akure",
+    "founded": null,
+    "category": "Polytechnic"
+  },
+  {
+    "name": "Captain Elechi Amadi Polytechnic",
+    "acronym": "CEAPOLY",
+    "type": "State",
+    "state": "Rivers",
+    "city": "Port Harcourt",
+    "founded": null,
+    "category": "Polytechnic"
+  },
+  {
+    "name": "Citi Polytechnic",
+    "acronym": "CITIPOLY",
+    "type": "Private",
+    "state": "Federal Capital Territory",
+    "city": "Bwari",
+    "founded": null,
+    "category": "Polytechnic"
+  },
+  {
+    "name": "Coastal Polytechnic",
+    "acronym": "COASTALPOLY",
+    "type": "Private",
+    "state": "Lagos",
+    "city": "Badagry",
+    "founded": null,
+    "category": "Polytechnic"
+  },
+  {
+    "name": "College of Administration, Management and Technology, Potiskum",
+    "acronym": "CAMT",
+    "type": "State",
+    "state": "Yobe",
+    "city": "Potiskum",
+    "founded": null,
+    "category": "Polytechnic"
+  },
+  {
+    "name": "College of Agriculture, Science and Technology, Gujba",
+    "acronym": "CAST GUJBA",
+    "type": "State",
+    "state": "Yobe",
+    "city": "Gujba",
+    "founded": null,
+    "category": "Monotechnic"
+  },
+  {
+    "name": "College of Agriculture, Science and Technology, Lafia",
+    "acronym": "COAST LAFIA",
+    "type": "State",
+    "state": "Nasarawa",
+    "city": "Lafia",
+    "founded": null,
+    "category": "Monotechnic"
+  },
+  {
+    "name": "Covenant Polytechnic",
+    "acronym": "COVENANTPOLY",
+    "type": "Private",
+    "state": "Abia",
+    "city": "Aba",
+    "founded": null,
+    "category": "Polytechnic"
+  },
+  {
+    "name": "Cross River Institute of Technology and Management",
+    "acronym": "CRITM",
+    "type": "State",
+    "state": "Cross River",
+    "city": "Ugep",
+    "founded": null,
+    "category": "Monotechnic"
+  },
+  {
+    "name": "Crown Polytechnic",
+    "acronym": "CROWNPOLY",
+    "type": "Private",
+    "state": "Ekiti",
+    "city": "Ado-Ekiti",
+    "founded": null,
+    "category": "Polytechnic"
+  },
+  {
+    "name": "D.S. Adegbenro ICT Polytechnic",
+    "acronym": "DSAPOLY",
+    "type": "State",
+    "state": "Ogun",
+    "city": "Itori",
+    "founded": null,
+    "category": "Polytechnic"
+  },
+  {
+    "name": "Delta State Maritime Polytechnic",
+    "acronym": "DSMP",
+    "type": "State",
+    "state": "Delta",
+    "city": "Burutu",
+    "founded": null,
+    "category": "Polytechnic"
+  },
+  {
+    "name": "Delta State Polytechnic, Ogwashi-Uku",
+    "acronym": "DSPG",
+    "type": "State",
+    "state": "Delta",
+    "city": "Ogwashi-Uku",
+    "founded": 2002,
+    "category": "Polytechnic"
+  },
+  {
+    "name": "Delta State Polytechnic, Otefe-Oghara",
+    "acronym": "OGHARAPOLY",
+    "type": "State",
+    "state": "Delta",
+    "city": "Otefe",
+    "founded": 2002,
+    "category": "Polytechnic"
+  },
+  {
+    "name": "Dorben Polytechnic",
+    "acronym": "DORBENPOLY",
+    "type": "Private",
+    "state": "Federal Capital Territory",
+    "city": "Bwari",
+    "founded": null,
+    "category": "Polytechnic"
+  },
+  {
+    "name": "Eastern Polytechnic",
+    "acronym": "EASTERNPOLY",
+    "type": "Private",
+    "state": "Rivers",
+    "city": "Port Harcourt",
+    "founded": null,
+    "category": "Polytechnic"
+  },
+  {
+    "name": "Edo State Polytechnic",
+    "acronym": "EDOPOLY",
+    "type": "State",
+    "state": "Edo",
+    "city": "Usen",
+    "founded": null,
+    "category": "Polytechnic"
+  },
+  {
+    "name": "Ekiti State College of Agriculture and Technology",
+    "acronym": "EKSCOTECH",
+    "type": "State",
+    "state": "Ekiti",
+    "city": "Ado-Ekiti",
+    "founded": null,
+    "category": "Monotechnic"
+  },
+  {
+    "name": "Eko College of Management and Technology",
+    "acronym": "EKOCITY",
+    "type": "Private",
+    "state": "Lagos",
+    "city": "Ikotun",
+    "founded": null,
+    "category": "Polytechnic"
+  },
+  {
+    "name": "Enville Polytechnic",
+    "acronym": "ENVILLEPOLY",
+    "type": "Private",
+    "state": "Lagos",
+    "city": "Ikeja",
+    "founded": null,
+    "category": "Polytechnic"
+  },
+  {
+    "name": "Federal Polytechnic Ado-Ekiti",
+    "acronym": "FEDPOADO",
+    "type": "Federal",
+    "state": "Ekiti",
+    "city": "Ado-Ekiti",
+    "founded": 1977,
+    "category": "Polytechnic"
+  },
+  {
+    "name": "Federal Polytechnic Ayede",
+    "acronym": "FEDPOLYAYEDE",
+    "type": "Federal",
+    "state": "Oyo",
+    "city": "Ayede",
+    "founded": null,
+    "category": "Polytechnic"
+  },
+  {
+    "name": "Federal Polytechnic Bali",
+    "acronym": "FEDPOBALI",
+    "type": "Federal",
+    "state": "Taraba",
+    "city": "Bali",
+    "founded": 2007,
+    "category": "Polytechnic"
+  },
+  {
+    "name": "Federal Polytechnic Bauchi",
+    "acronym": "FPTB",
+    "type": "Federal",
+    "state": "Bauchi",
+    "city": "Bauchi",
+    "founded": 1979,
+    "category": "Polytechnic"
+  },
+  {
+    "name": "Federal Polytechnic Bida",
+    "acronym": "FEDPOLYBIDA",
+    "type": "Federal",
+    "state": "Niger",
+    "city": "Bida",
+    "founded": 1977,
+    "category": "Polytechnic"
+  },
+  {
+    "name": "Federal Polytechnic Damaturu",
+    "acronym": "FEDPODAM",
+    "type": "Federal",
+    "state": "Yobe",
+    "city": "Damaturu",
+    "founded": 1993,
+    "category": "Polytechnic"
+  },
+  {
+    "name": "Federal Polytechnic Daura",
+    "acronym": "FEDPODAURA",
+    "type": "Federal",
+    "state": "Katsina",
+    "city": "Daura",
+    "founded": 2019,
+    "category": "Polytechnic"
+  },
+  {
+    "name": "Federal Polytechnic Ede",
+    "acronym": "FEDPOEDE",
+    "type": "Federal",
+    "state": "Osun",
+    "city": "Ede",
+    "founded": 1992,
+    "category": "Polytechnic"
+  },
+  {
+    "name": "Federal Polytechnic Ekowe",
+    "acronym": "FEDPOEKOWE",
+    "type": "Federal",
+    "state": "Bayelsa",
+    "city": "Ekowe",
+    "founded": 2007,
+    "category": "Polytechnic"
+  },
+  {
+    "name": "Federal Polytechnic Idah",
+    "acronym": "FEPODA",
+    "type": "Federal",
+    "state": "Kogi",
+    "city": "Idah",
+    "founded": 1977,
+    "category": "Polytechnic"
+  },
+  {
+    "name": "Federal Polytechnic Ilaro",
+    "acronym": "FEDPOLYILARO",
+    "type": "Federal",
+    "state": "Ogun",
+    "city": "Ilaro",
+    "founded": 1979,
+    "category": "Polytechnic"
+  },
+  {
+    "name": "Federal Polytechnic Ile-Oluji",
+    "acronym": "FEDPOLEL",
+    "type": "Federal",
+    "state": "Ondo",
+    "city": "Ile-Oluji",
+    "founded": 2016,
+    "category": "Polytechnic"
+  },
+  {
+    "name": "Federal Polytechnic Kabo",
+    "acronym": "FEDPOLYKABO",
+    "type": "Federal",
+    "state": "Kano",
+    "city": "Kabo",
+    "founded": 2022,
+    "category": "Polytechnic"
+  },
+  {
+    "name": "Federal Polytechnic Kaltungo",
+    "acronym": "FEDPOLYKLT",
+    "type": "Federal",
+    "state": "Gombe",
+    "city": "Kaltungo",
+    "founded": null,
+    "category": "Polytechnic"
+  },
+  {
+    "name": "Federal Polytechnic Kaura-Namoda",
+    "acronym": "FEDPONAM",
+    "type": "Federal",
+    "state": "Zamfara",
+    "city": "Kaura Namoda",
+    "founded": 1983,
+    "category": "Polytechnic"
+  },
+  {
+    "name": "Federal Polytechnic Monguno",
+    "acronym": "FEDPOLYMONGUNO",
+    "type": "Federal",
+    "state": "Borno",
+    "city": "Monguno",
+    "founded": null,
+    "category": "Polytechnic"
+  },
+  {
+    "name": "Federal Polytechnic Mubi",
+    "acronym": "FEDPOMUBI",
+    "type": "Federal",
+    "state": "Adamawa",
+    "city": "Mubi",
+    "founded": null,
+    "category": "Polytechnic"
+  },
+  {
+    "name": "Federal Polytechnic Nasarawa",
+    "acronym": "FEDPONAS",
+    "type": "Federal",
+    "state": "Nasarawa",
+    "city": "Nasarawa",
+    "founded": 1983,
+    "category": "Polytechnic"
+  },
+  {
+    "name": "Federal Polytechnic Nekede",
+    "acronym": "NEKEDEPOLY",
+    "type": "Federal",
+    "state": "Imo",
+    "city": "Nekede",
+    "founded": null,
+    "category": "Polytechnic"
+  },
+  {
+    "name": "Federal Polytechnic Ngodo Isuochi",
+    "acronym": "FEDPONGODO",
+    "type": "Federal",
+    "state": "Abia",
+    "city": "Ngodo Isuochi",
+    "founded": null,
+    "category": "Polytechnic"
+  },
+  {
+    "name": "Federal Polytechnic Nyak Shendam",
+    "acronym": "FEDPOLYSHENDAM",
+    "type": "Federal",
+    "state": "Plateau",
+    "city": "Shendam",
+    "founded": null,
+    "category": "Polytechnic"
+  },
+  {
+    "name": "Federal Polytechnic Offa",
+    "acronym": "FEDPOFFA",
+    "type": "Federal",
+    "state": "Kwara",
+    "city": "Offa",
+    "founded": 1992,
+    "category": "Polytechnic"
+  },
+  {
+    "name": "Federal Polytechnic Ohodo",
+    "acronym": "FEDPOLYOHODO",
+    "type": "Federal",
+    "state": "Enugu",
+    "city": "Ohodo",
+    "founded": null,
+    "category": "Polytechnic"
+  },
+  {
+    "name": "Federal Polytechnic Oko",
+    "acronym": "OKOPOLY",
+    "type": "Federal",
+    "state": "Anambra",
+    "city": "Oko",
+    "founded": null,
+    "category": "Polytechnic"
+  },
+  {
+    "name": "Federal Polytechnic Orogun",
+    "acronym": "FEDPOLYOROGUN",
+    "type": "Federal",
+    "state": "Delta",
+    "city": "Orogun",
+    "founded": null,
+    "category": "Polytechnic"
+  },
+  {
+    "name": "Federal Polytechnic Ugep",
+    "acronym": "FEDPOLYUGEP",
+    "type": "Federal",
+    "state": "Cross River",
+    "city": "Ugep",
+    "founded": null,
+    "category": "Polytechnic"
+  },
+  {
+    "name": "Federal Polytechnic Ukana",
+    "acronym": "FEDPOLYUKANA",
+    "type": "Federal",
+    "state": "Akwa Ibom",
+    "city": "Ukana",
+    "founded": null,
+    "category": "Polytechnic"
+  },
+  {
+    "name": "Federal Polytechnic Wannune",
+    "acronym": "FEDPOLYWANNUNE",
+    "type": "Federal",
+    "state": "Benue",
+    "city": "Tarka",
+    "founded": null,
+    "category": "Polytechnic"
+  },
+  {
+    "name": "Federal Polytechnic of Oil and Gas Bonny",
+    "acronym": "FEDPOBONNY",
+    "type": "Federal",
+    "state": "Rivers",
+    "city": "Bonny",
+    "founded": null,
+    "category": "Polytechnic"
+  },
+  {
+    "name": "Foundation Polytechnic",
+    "acronym": "FOUNDATIONPOLY",
+    "type": "Private",
+    "state": "Akwa Ibom",
+    "city": "Ikot Ekpene",
+    "founded": null,
+    "category": "Polytechnic"
+  },
+  {
+    "name": "Gateway Polytechnic, Saapade",
+    "acronym": "GAPOSA",
+    "type": "State",
+    "state": "Ogun",
+    "city": "Saapade",
+    "founded": null,
+    "category": "Polytechnic"
+  },
+  {
+    "name": "Gboko Polytechnic",
+    "acronym": "GBOKOPOLY",
+    "type": "Private",
+    "state": "Benue",
+    "city": "Gboko",
+    "founded": null,
+    "category": "Polytechnic"
+  },
+  {
+    "name": "Global Polytechnic",
+    "acronym": "GLOBALPOLY",
+    "type": "Private",
+    "state": "Edo",
+    "city": "Benin City",
+    "founded": null,
+    "category": "Polytechnic"
+  },
+  {
+    "name": "Gombe State Polytechnic",
+    "acronym": "GSP",
+    "type": "State",
+    "state": "Gombe",
+    "city": "Bajoga",
+    "founded": null,
+    "category": "Polytechnic"
+  },
+  {
+    "name": "Grace Polytechnic",
+    "acronym": "GRACEPOLY",
+    "type": "Private",
+    "state": "Lagos",
+    "city": "Surulere",
+    "founded": null,
+    "category": "Polytechnic"
+  },
+  {
+    "name": "Graceland Polytechnic",
+    "acronym": "GRACELANDPOLY",
+    "type": "Private",
+    "state": "Kwara",
+    "city": "Offa",
+    "founded": null,
+    "category": "Polytechnic"
+  },
+  {
+    "name": "Grundtvig Polytechnic",
+    "acronym": "GRUNDTVIGPOLY",
+    "type": "Private",
+    "state": "Anambra",
+    "city": "Oba",
+    "founded": null,
+    "category": "Polytechnic"
+  },
+  {
+    "name": "Harvard Polytechnic",
+    "acronym": "HARVARDPOLY",
+    "type": "Private",
+    "state": "Kwara",
+    "city": "Ilorin",
+    "founded": null,
+    "category": "Polytechnic"
+  },
+  {
+    "name": "Hassan Usman Katsina Polytechnic",
+    "acronym": "HUKPOLY",
+    "type": "State",
+    "state": "Katsina",
+    "city": "Katsina",
+    "founded": null,
+    "category": "Polytechnic"
+  },
+  {
+    "name": "Heritage Polytechnic",
+    "acronym": "HERITAGEPOLY",
+    "type": "Private",
+    "state": "Akwa Ibom",
+    "city": "Eket",
+    "founded": null,
+    "category": "Polytechnic"
+  },
+  {
+    "name": "Hussaini Adamu Federal Polytechnic",
+    "acronym": "HAFEDPOLY",
+    "type": "Federal",
+    "state": "Jigawa",
+    "city": "Kazaure",
+    "founded": null,
+    "category": "Polytechnic"
+  },
+  {
+    "name": "Ibadan City Polytechnic",
+    "acronym": "ICP",
+    "type": "Private",
+    "state": "Oyo",
+    "city": "Ibadan",
+    "founded": null,
+    "category": "Polytechnic"
+  },
+  {
+    "name": "Ibom Metropolitan Polytechnic",
+    "acronym": "IBOMMETROPOLY",
+    "type": "Private",
+    "state": "Akwa Ibom",
+    "city": "Uyo",
+    "founded": null,
+    "category": "Polytechnic"
+  },
+  {
+    "name": "Igbajo Polytechnic",
+    "acronym": "IGBAJOPOLY",
+    "type": "Private",
+    "state": "Osun",
+    "city": "Igbajo",
+    "founded": null,
+    "category": "Polytechnic"
+  },
+  {
+    "name": "Imo State Polytechnic",
+    "acronym": "IMOPOLY",
+    "type": "State",
+    "state": "Imo",
+    "city": "Umuagwo",
+    "founded": null,
+    "category": "Polytechnic"
+  },
+  {
+    "name": "Institute of Management and Technology, Enugu",
+    "acronym": "IMT",
+    "type": "State",
+    "state": "Enugu",
+    "city": "Enugu",
+    "founded": 1973,
+    "category": "Polytechnic"
+  },
+  {
+    "name": "Interlink Polytechnic",
+    "acronym": "INTERLINKPOLY",
+    "type": "Private",
+    "state": "Osun",
+    "city": "Ijebu-Jesa",
+    "founded": null,
+    "category": "Polytechnic"
+  },
+  {
+    "name": "Isa Mustapha Agwai I Polytechnic",
+    "acronym": "IMAP",
+    "type": "State",
+    "state": "Nasarawa",
+    "city": "Lafia",
+    "founded": null,
+    "category": "Polytechnic"
+  },
+  {
+    "name": "Jigawa State Polytechnic",
+    "acronym": "JIGPOLY",
+    "type": "State",
+    "state": "Jigawa",
+    "city": "Dutse",
+    "founded": null,
+    "category": "Polytechnic"
+  },
+  {
+    "name": "Kaduna Polytechnic",
+    "acronym": "KADPOLY",
+    "type": "Federal",
+    "state": "Kaduna",
+    "city": "Kaduna",
+    "founded": 1956,
+    "category": "Polytechnic"
+  },
+  {
+    "name": "Kano State Polytechnic",
+    "acronym": "KANOPOLY",
+    "type": "State",
+    "state": "Kano",
+    "city": "Kano",
+    "founded": null,
+    "category": "Polytechnic"
+  },
+  {
+    "name": "Katsina Institute of Technology and Management",
+    "acronym": "KSITM",
+    "type": "State",
+    "state": "Katsina",
+    "city": "Katsina",
+    "founded": null,
+    "category": "Monotechnic"
+  },
+  {
+    "name": "Kebbi State Polytechnic",
+    "acronym": "KESPO",
+    "type": "State",
+    "state": "Kebbi",
+    "city": "Dakingari",
+    "founded": null,
+    "category": "Polytechnic"
+  },
+  {
+    "name": "Kenule Beeson Saro-Wiwa Polytechnic",
+    "acronym": "KENPOLY",
+    "type": "State",
+    "state": "Rivers",
+    "city": "Bori",
+    "founded": null,
+    "category": "Polytechnic"
+  },
+  {
+    "name": "Kings Polytechnic",
+    "acronym": "KINGSPOLY",
+    "type": "Private",
+    "state": "Edo",
+    "city": "Ubiaja",
+    "founded": null,
+    "category": "Polytechnic"
+  },
+  {
+    "name": "Kogi State Polytechnic",
+    "acronym": "KSPOLY",
+    "type": "State",
+    "state": "Kogi",
+    "city": "Lokoja",
+    "founded": null,
+    "category": "Polytechnic"
+  },
+  {
+    "name": "Kwara State Polytechnic",
+    "acronym": "KWARAPOLY",
+    "type": "State",
+    "state": "Kwara",
+    "city": "Ilorin",
+    "founded": 1973,
+    "category": "Polytechnic"
+  },
+  {
+    "name": "Lagos City Polytechnic",
+    "acronym": "LAGOSCITYPOLY",
+    "type": "Private",
+    "state": "Lagos",
+    "city": "Ikeja",
+    "founded": null,
+    "category": "Polytechnic"
+  },
+  {
+    "name": "Landmark Polytechnic",
+    "acronym": "LANDMARKPOLY",
+    "type": "Private",
+    "state": "Ogun",
+    "city": "Aiyetoro",
+    "founded": null,
+    "category": "Polytechnic"
+  },
+  {
+    "name": "Lens Polytechnic",
+    "acronym": "LENSPOLY",
+    "type": "Private",
+    "state": "Kwara",
+    "city": "Offa",
+    "founded": null,
+    "category": "Polytechnic"
+  },
+  {
+    "name": "Mai-Idris Alooma Polytechnic",
+    "acronym": "MIAPOLY",
+    "type": "State",
+    "state": "Yobe",
+    "city": "Geidam",
+    "founded": null,
+    "category": "Polytechnic"
+  },
+  {
+    "name": "Marist Polytechnic",
+    "acronym": "MARISTPOLY",
+    "type": "Private",
+    "state": "Enugu",
+    "city": "Enugu",
+    "founded": null,
+    "category": "Polytechnic"
+  },
+  {
+    "name": "Maritime Academy of Nigeria",
+    "acronym": "MAN",
+    "type": "Federal",
+    "state": "Akwa Ibom",
+    "city": "Oron",
+    "founded": 1979,
+    "category": "Monotechnic"
+  },
+  {
+    "name": "Mater Dei Polytechnic",
+    "acronym": "MATERDEIPOLY",
+    "type": "Private",
+    "state": "Enugu",
+    "city": "Ugwuoba",
+    "founded": null,
+    "category": "Polytechnic"
+  },
+  {
+    "name": "Moshood Abiola Polytechnic",
+    "acronym": "MAPOLY",
+    "type": "State",
+    "state": "Ogun",
+    "city": "Abeokuta",
+    "founded": null,
+    "category": "Polytechnic"
+  },
+  {
+    "name": "NACABS Polytechnic",
+    "acronym": "NACABSPOLY",
+    "type": "Private",
+    "state": "Nasarawa",
+    "city": "Akwanga",
+    "founded": null,
+    "category": "Polytechnic"
+  },
+  {
+    "name": "Nation Builders Polytechnic",
+    "acronym": "NABCOTECH",
+    "type": "Private",
+    "state": "Delta",
+    "city": "Asaba",
+    "founded": null,
+    "category": "Polytechnic"
+  },
+  {
+    "name": "National Institute of Construction Technology and Management",
+    "acronym": "NICTM",
+    "type": "Federal",
+    "state": "Edo",
+    "city": "Uromi",
+    "founded": null,
+    "category": "Monotechnic"
+  },
+  {
+    "name": "Newland Polytechnic",
+    "acronym": "NEWLANDPOLY",
+    "type": "Private",
+    "state": "Kwara",
+    "city": "Ilorin",
+    "founded": null,
+    "category": "Polytechnic"
+  },
+  {
+    "name": "Niger State Polytechnic",
+    "acronym": "NIGERPOLY",
+    "type": "State",
+    "state": "Niger",
+    "city": "Zungeru",
+    "founded": null,
+    "category": "Polytechnic"
+  },
+  {
+    "name": "Nigerian Army College of Environmental Science and Technology",
+    "acronym": "NACEST",
+    "type": "Federal",
+    "state": "Benue",
+    "city": "Makurdi",
+    "founded": null,
+    "category": "Monotechnic"
+  },
+  {
+    "name": "Nigerian College of Aviation Technology",
+    "acronym": "NCAT",
+    "type": "Federal",
+    "state": "Kaduna",
+    "city": "Zaria",
+    "founded": 1964,
+    "category": "Monotechnic"
+  },
+  {
+    "name": "Nigerian Institute of Journalism",
+    "acronym": "NIJ",
+    "type": "Private",
+    "state": "Lagos",
+    "city": "Ikeja",
+    "founded": null,
+    "category": "Monotechnic"
+  },
+  {
+    "name": "Novelty Polytechnic",
+    "acronym": "NOVELTYPOLY",
+    "type": "Private",
+    "state": "Oyo",
+    "city": "Kishi",
+    "founded": null,
+    "category": "Polytechnic"
+  },
+  {
+    "name": "Nuhu Bamalli Polytechnic",
+    "acronym": "NUBAPOLY",
+    "type": "State",
+    "state": "Kaduna",
+    "city": "Zaria",
+    "founded": null,
+    "category": "Polytechnic"
+  },
+  {
+    "name": "Ogbonnaya Onu Polytechnic (Abia State Polytechnic)",
+    "acronym": "ABIAPOLY",
+    "type": "State",
+    "state": "Abia",
+    "city": "Aba",
+    "founded": null,
+    "category": "Polytechnic"
+  },
+  {
+    "name": "Ogun State Institute of Technology",
+    "acronym": "OGITECH",
+    "type": "State",
+    "state": "Ogun",
+    "city": "Igbesa",
+    "founded": null,
+    "category": "Polytechnic"
+  },
+  {
+    "name": "Osun State College of Technology",
+    "acronym": "OSCOTECH",
+    "type": "State",
+    "state": "Osun",
+    "city": "Esa-Oke",
+    "founded": null,
+    "category": "Polytechnic"
+  },
+  {
+    "name": "Osun State Polytechnic",
+    "acronym": "OSPOLY",
+    "type": "State",
+    "state": "Osun",
+    "city": "Iree",
+    "founded": null,
+    "category": "Polytechnic"
+  },
+  {
+    "name": "Our Saviour Institute of Science and Technology",
+    "acronym": "OSISATECH",
+    "type": "Private",
+    "state": "Enugu",
+    "city": "Enugu",
+    "founded": null,
+    "category": "Polytechnic"
+  },
+  {
+    "name": "Oyo State College of Agriculture and Technology",
+    "acronym": "OYSCATECH",
+    "type": "State",
+    "state": "Oyo",
+    "city": "Igbo-Ora",
+    "founded": null,
+    "category": "Monotechnic"
+  },
+  {
+    "name": "Paramount Polytechnic",
+    "acronym": "PARAMOUNTPOLY",
+    "type": "Private",
+    "state": "Lagos",
+    "city": "Ejigbo",
+    "founded": null,
+    "category": "Polytechnic"
+  },
+  {
+    "name": "Petroleum Training Institute",
+    "acronym": "PTI",
+    "type": "Federal",
+    "state": "Delta",
+    "city": "Effurun",
+    "founded": 1973,
+    "category": "Monotechnic"
+  },
+  {
+    "name": "Plateau State Polytechnic",
+    "acronym": "PLAPOLY",
+    "type": "State",
+    "state": "Plateau",
+    "city": "Barkin Ladi",
+    "founded": null,
+    "category": "Polytechnic"
+  },
+  {
+    "name": "Ramat Polytechnic",
+    "acronym": "RAMATPOLY",
+    "type": "State",
+    "state": "Borno",
+    "city": "Maiduguri",
+    "founded": null,
+    "category": "Polytechnic"
+  },
+  {
+    "name": "Ronik Polytechnic",
+    "acronym": "RONIKPOLY",
+    "type": "Private",
+    "state": "Lagos",
+    "city": "Ejigbo",
+    "founded": null,
+    "category": "Polytechnic"
+  },
+  {
+    "name": "Rufus Giwa Polytechnic",
+    "acronym": "RUGIPO",
+    "type": "State",
+    "state": "Ondo",
+    "city": "Owo",
+    "founded": null,
+    "category": "Polytechnic"
+  },
+  {
+    "name": "Shaka Polytechnic",
+    "acronym": "SHAKAPOLY",
+    "type": "Private",
+    "state": "Edo",
+    "city": "Benin City",
+    "founded": null,
+    "category": "Polytechnic"
+  },
+  {
+    "name": "Stars Polytechnic",
+    "acronym": "STARSPOLY",
+    "type": "Private",
+    "state": "Ogun",
+    "city": "Ota",
+    "founded": null,
+    "category": "Polytechnic"
+  },
+  {
+    "name": "Taraba State Polytechnic",
+    "acronym": "TARABAPOLY",
+    "type": "State",
+    "state": "Taraba",
+    "city": "Jalingo",
+    "founded": null,
+    "category": "Polytechnic"
+  },
+  {
+    "name": "Temple Gate Polytechnic",
+    "acronym": "TGP",
+    "type": "Private",
+    "state": "Abia",
+    "city": "Aba",
+    "founded": null,
+    "category": "Polytechnic"
+  },
+  {
+    "name": "The Oke-Ogun Polytechnic",
+    "acronym": "TOPS",
+    "type": "State",
+    "state": "Oyo",
+    "city": "Saki",
+    "founded": null,
+    "category": "Polytechnic"
+  },
+  {
+    "name": "The Polytechnic Ibadan",
+    "acronym": "POLYIBADAN",
+    "type": "State",
+    "state": "Oyo",
+    "city": "Ibadan",
+    "founded": 1970,
+    "category": "Polytechnic"
+  },
+  {
+    "name": "The Polytechnic, Igbo-Owu",
+    "acronym": "POLYIGBOOWU",
+    "type": "Private",
+    "state": "Kwara",
+    "city": "Igbo-Owu",
+    "founded": null,
+    "category": "Polytechnic"
+  },
+  {
+    "name": "TimeOn Kairos Polytechnic",
+    "acronym": "TIMEONKAIROS",
+    "type": "Private",
+    "state": "Lagos",
+    "city": "Agege",
+    "founded": null,
+    "category": "Polytechnic"
+  },
+  {
+    "name": "Trinity Polytechnic",
+    "acronym": "TRINITYPOLY",
+    "type": "Private",
+    "state": "Akwa Ibom",
+    "city": "Uyo",
+    "founded": null,
+    "category": "Polytechnic"
+  },
+  {
+    "name": "Umaru Ali Shinkafi Polytechnic",
+    "acronym": "UASPOLY",
+    "type": "State",
+    "state": "Sokoto",
+    "city": "Wamako",
+    "founded": null,
+    "category": "Polytechnic"
+  },
+  {
+    "name": "United Polytechnic",
+    "acronym": "UNIPOLY",
+    "type": "Private",
+    "state": "Plateau",
+    "city": "Jos",
+    "founded": null,
+    "category": "Polytechnic"
+  },
+  {
+    "name": "Villanova Polytechnic",
+    "acronym": "VILLANOVAPOLY",
+    "type": "Private",
+    "state": "Osun",
+    "city": "Imesi-Ile",
+    "founded": null,
+    "category": "Polytechnic"
+  },
+  {
+    "name": "Waziri Umaru Federal Polytechnic",
+    "acronym": "WUFPBK",
+    "type": "Federal",
+    "state": "Kebbi",
+    "city": "Birnin Kebbi",
+    "founded": 1976,
+    "category": "Polytechnic"
+  },
+  {
+    "name": "Yaba College of Technology",
+    "acronym": "YABATECH",
+    "type": "Federal",
+    "state": "Lagos",
+    "city": "Yaba",
+    "founded": 1947,
+    "category": "Polytechnic"
+  }
+]

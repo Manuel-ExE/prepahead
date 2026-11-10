@@ -9,12 +9,18 @@ class NigerianInstitution {
     required this.state,
     required this.category,
     required this.ownership,
+    this.acronym,
+    this.city,
+    this.founded,
   });
 
   final String name;
   final String state;
   final String category;
   final String ownership;
+  final String? acronym;
+  final String? city;
+  final int? founded;
 
   factory NigerianInstitution.fromJson(Map<String, dynamic> json) {
     return NigerianInstitution(
@@ -22,6 +28,9 @@ class NigerianInstitution {
       state: json['state'] as String,
       category: json['category'] as String,
       ownership: json['ownership'] as String,
+      acronym: json['acronym'] as String?,
+      city: json['city'] as String?,
+      founded: (json['founded'] as num?)?.toInt(),
     );
   }
 }
@@ -112,6 +121,49 @@ class _InstitutionPickerSheetState extends State<InstitutionPickerSheet> {
       _activeFilter = filter;
       _onSearchChanged();
     });
+  }
+
+  void _showInstitutionDetails(NigerianInstitution institution) {
+    showModalBottomSheet<void>(
+      context: context,
+      showDragHandle: true,
+      builder: (context) {
+        final location = [
+          if (institution.city != null && institution.city!.isNotEmpty)
+            institution.city,
+          if (institution.state.isNotEmpty) '${institution.state} State',
+        ].whereType<String>().join(' • ');
+        return SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  institution.name,
+                  style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                if (location.isNotEmpty) Text('Location: $location'),
+                Text('Type: ${institution.ownership} ${institution.category}'),
+                if (institution.acronym != null && institution.acronym!.isNotEmpty)
+                  Text('Acronym: ${institution.acronym}'),
+                if (institution.founded != null)
+                  Text('Founded: ${institution.founded}'),
+                const SizedBox(height: 16),
+                FilledButton(
+                  onPressed: () => Navigator.of(context).pop(),
+                  child: const Text('Close'),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
   }
 
   @override
@@ -240,6 +292,7 @@ class _InstitutionPickerSheetState extends State<InstitutionPickerSheet> {
                                       )
                                       : null,
                               onTap: () => Navigator.of(context).pop(inst),
+                              onLongPress: () => _showInstitutionDetails(inst),
                             );
                           },
                         ),

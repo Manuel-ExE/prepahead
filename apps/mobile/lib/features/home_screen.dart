@@ -18,6 +18,7 @@ import 'study_session_setup_screen.dart';
 import 'subject_picker_screen.dart';
 import 'settings_screen.dart';
 import '../widgets/playful_ui.dart';
+import '../cbt_simulator/cbt_app.dart';
 
 class PrepAheadHome extends StatefulWidget {
   const PrepAheadHome({
@@ -261,6 +262,13 @@ class _PrepAheadHomeState extends State<PrepAheadHome> {
     if (mounted) {
       setState(_refresh);
     }
+  }
+
+  Future<void> _openCbtSimulator() async {
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute<void>(builder: (_) => const CbtApp()),
+    );
+    if (mounted) setState(_refresh);
   }
 
   Future<void> _openCoverage({required bool canStartSession}) async {
@@ -598,6 +606,41 @@ class _PrepAheadHomeState extends State<PrepAheadHome> {
                   _QuestionPackSummary(
                     questionCount: home.questionCount,
                     subjectCount: home.subjectCount,
+                  ),
+                  const SizedBox(height: 16),
+                  Card(
+                    color: AppPalette.blueTint,
+                    child: Padding(
+                      padding: const EdgeInsets.all(18),
+                      child: Row(
+                        children: [
+                          const Icon(Icons.school_rounded, size: 30),
+                          const SizedBox(width: 14),
+                          const Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  'CBT Simulator tools',
+                                  style: TextStyle(fontWeight: FontWeight.w800),
+                                ),
+                                SizedBox(height: 4),
+                                Text(
+                                  'JAMB mode, flashcards, daily challenge, achievements and more.',
+                                  style: TextStyle(fontSize: 12),
+                                ),
+                              ],
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          IconButton(
+                            tooltip: 'Open CBT Simulator',
+                            onPressed: _openCbtSimulator,
+                            icon: const Icon(Icons.arrow_forward_rounded),
+                          ),
+                        ],
+                      ),
+                    ),
                   ),
                   const SizedBox(height: 16),
                   const _DemoNotice(),
