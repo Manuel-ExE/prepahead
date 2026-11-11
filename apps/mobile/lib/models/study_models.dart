@@ -67,7 +67,52 @@ class QuestionOption {
   Map<String, String> toJson() => {'id': id, 'text': text};
 }
 
-enum SessionMode { practice, timedMock }
+/// Practice, generic timed mock, or full UTME-style JAMB paper.
+enum SessionMode { practice, timedMock, jamb }
+
+/// Official JAMB UTME quotas used by the full examination engine.
+abstract final class JambQuotas {
+  static const String englishSubjectId = 'use-of-english';
+  static const int english = 60;
+  static const int otherSubject = 40;
+  static const int otherSubjectCount = 3;
+  static const int total = english + (otherSubject * otherSubjectCount); // 180
+  static const Duration defaultDuration = Duration(minutes: 120);
+}
+
+/// Result of checking whether the local bank can supply a JAMB paper.
+class JambAvailability {
+  const JambAvailability({
+    required this.requested,
+    required this.available,
+    required this.warnings,
+  });
+
+  /// Subject id → requested quota.
+  final Map<String, int> requested;
+
+  /// Subject id → questions actually available in the bank.
+  final Map<String, int> available;
+
+  /// Human-readable warnings for under-quota subjects.
+  final List<String> warnings;
+
+  int get totalAvailable =>
+      available.values.fold<int>(0, (sum, count) => sum + count);
+
+  bool get isComplete =>
+      warnings.isEmpty && totalAvailable == JambQuotas.total;
+
+  /// Actual paper size if we start with these subjects (capped at quotas).
+  int get paperSize {
+    var total = 0;
+    for (final entry in requested.entries) {
+      final have = available[entry.key] ?? 0;
+      total += have < entry.value ? have : entry.value;
+    }
+    return total;
+  }
+}
 
 enum PomodoroPreset { shortStudy, longStudy }
 
@@ -146,6 +191,8 @@ class SessionSnapshot {
       pomodoroFocusSeconds != null &&
       pomodoroBreakSeconds != null &&
       pomodoroPhase != null;
+
+  bool get isJamb => mode == SessionMode.jamb;
 }
 
 class StudyScore {
