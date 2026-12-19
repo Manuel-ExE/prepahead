@@ -39,6 +39,37 @@ jobs:
         working-directory: apps/mobile
     steps:
       - uses: actions/checkout@v4
+      # Pin one debug keystore across runs (cached) so the SHA-1/SHA-256
+      # fingerprints registered in Firebase stay valid for every debug APK.
+      - uses: actions/cache@v4
+        id: debug-keystore
+        with:
+          path: ${{ runner.temp }}/prepahead-debug.jks
+          key: prepahead-debug-keystore-v1
+      - name: Generate stable debug keystore
+        if: steps.debug-keystore.outputs.cache-hit != 'true'
+        run: |
+          set -euo pipefail
+          keytool -genkeypair -v \
+            -keystore "$RUNNER_TEMP/prepahead-debug.jks" \
+            -storetype PKCS12 \
+            -alias prepahead-debug \
+            -keyalg RSA -keysize 2048 -validity 10000 \
+            -storepass prepahead-debug -keypass prepahead-debug \
+            -dname "CN=PrepAhead Debug, OU=Mobile, O=PrepAhead, L=Lagos, ST=Lagos, C=NG"
+          chmod 600 "$RUNNER_TEMP/prepahead-debug.jks"
+      - name: Export debug signing environment
+        run: |
+          set -euo pipefail
+          printf 'PREPAHEAD_DEBUG_KEYSTORE_FILE=%s/prepahead-debug.jks\n' "$RUNNER_TEMP" >> "$GITHUB_ENV"
+          printf 'PREPAHEAD_DEBUG_KEYSTORE_PASSWORD=prepahead-debug\n' >> "$GITHUB_ENV"
+          printf 'PREPAHEAD_DEBUG_KEY_ALIAS=prepahead-debug\n' >> "$GITHUB_ENV"
+          printf 'PREPAHEAD_DEBUG_KEY_PASSWORD=prepahead-debug\n' >> "$GITHUB_ENV"
+      - name: Print debug certificate fingerprints
+        run: |
+          set -euo pipefail
+          echo "Register these fingerprints in Firebase (Project settings > Your apps > Android):"
+          keytool -list -v -keystore "$PREPAHEAD_DEBUG_KEYSTORE_FILE" -storepass "$PREPAHEAD_DEBUG_KEYSTORE_PASSWORD" | grep -E 'SHA1:|SHA256:'
       - uses: subosito/flutter-action@v2
         with:
           flutter-version: 3.47.9
@@ -90,6 +121,11 @@ jobs:
           printf '%s' "$KEYSTORE_B64" | base64 --decode > "$RUNNER_TEMP/prepahead-release.jks"
           chmod 600 "$RUNNER_TEMP/prepahead-release.jks"
           test -s "$RUNNER_TEMP/prepahead-release.jks"
+      - name: Print release certificate fingerprints
+        run: |
+          set -euo pipefail
+          echo "Register these in Firebase for Play Integrity / release:"
+          keytool -list -v -keystore "$RUNNER_TEMP/prepahead-release.jks" -storepass "${{ secrets.PREPAHEAD_KEYSTORE_PASSWORD }}" | grep -E 'SHA1:|SHA256:'
       - name: Build signed release APK
         working-directory: apps/mobile
         env:

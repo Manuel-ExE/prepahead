@@ -40,6 +40,19 @@ android {
         keyPassword,
     ).all { !it.isNullOrBlank() }
 
+    // CI signs debug APKs with a cached, stable debug keystore so the SHA-1 and
+    // SHA-256 fingerprints registered in the Firebase console stay valid.
+    val debugKeystoreFile = System.getenv("PREPAHEAD_DEBUG_KEYSTORE_FILE")
+    val debugKeystorePassword = System.getenv("PREPAHEAD_DEBUG_KEYSTORE_PASSWORD")
+    val debugKeyAlias = System.getenv("PREPAHEAD_DEBUG_KEY_ALIAS")
+    val debugKeyPassword = System.getenv("PREPAHEAD_DEBUG_KEY_PASSWORD")
+    val hasDebugSigning = listOf(
+        debugKeystoreFile,
+        debugKeystorePassword,
+        debugKeyAlias,
+        debugKeyPassword,
+    ).all { !it.isNullOrBlank() }
+
     if (hasReleaseSigning) {
         signingConfigs {
             create("prepaheadRelease") {
@@ -51,7 +64,25 @@ android {
         }
     }
 
+    if (hasDebugSigning) {
+        signingConfigs {
+            create("prepaheadDebug") {
+                storeFile = file(debugKeystoreFile!!)
+                storePassword = debugKeystorePassword!!
+                this.keyAlias = debugKeyAlias!!
+                this.keyPassword = debugKeyPassword!!
+            }
+        }
+    }
+
     buildTypes {
+        debug {
+            // Keep CI debug APKs on the stable keystore when one is supplied;
+            // otherwise Gradle falls back to the per-machine debug key.
+            if (hasDebugSigning) {
+                signingConfig = signingConfigs.getByName("prepaheadDebug")
+            }
+        }
         release {
             // Release artifacts are unsigned until all production credentials are supplied.
             // Never silently ship a release build signed with the debug key.
