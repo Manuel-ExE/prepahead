@@ -105,6 +105,34 @@ class StudyRepository {
     return await questionCount() >= minimumQuestionCount;
   }
 
+  /// Stores metadata about the last successfully imported remote pack.
+  Future<void> saveRemotePackMetadata({
+    required String packId,
+    required String packVersion,
+    required int lastCheckedMs,
+  }) async {
+    await database.transaction(() async {
+      await database.into(database.appSettings).insertOnConflictUpdate(
+            AppSettingsCompanion.insert(
+              key: 'remote_pack_id',
+              value: packId,
+            ),
+          );
+      await database.into(database.appSettings).insertOnConflictUpdate(
+            AppSettingsCompanion.insert(
+              key: 'bundled_questions_pack_version',
+              value: packVersion,
+            ),
+          );
+      await database.into(database.appSettings).insertOnConflictUpdate(
+            AppSettingsCompanion.insert(
+              key: 'remote_pack_last_checked_ms',
+              value: lastCheckedMs.toString(),
+            ),
+          );
+    });
+  }
+
   Future<void> _removeLegacyDemoContent() async {
     final legacyRows =
         await (database.select(database.questions)..where(
@@ -561,7 +589,7 @@ class StudyRepository {
       throw ArgumentError.value(
         alias,
         'displayName',
-        'Use 3–24 letters, numbers, spaces, dots, underscores or hyphens; '
+        'Use 3-24 letters, numbers, spaces, dots, underscores or hyphens; '
             'start and end with a letter or number.',
       );
     }

@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import '../app_palette.dart';
 import '../data/cloud_sync_service.dart';
 import '../data/firestore_leaderboard_service.dart';
+import '../data/question_pack_service.dart';
 import '../data/study_repository.dart';
 import '../models/onboarding.dart';
 import '../models/student_progress.dart';
@@ -35,6 +36,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   final _schoolController = TextEditingController();
   bool _saving = false;
   bool _accountBusy = false;
+  bool _checkingPacks = false;
 
   @override
   void initState() {
@@ -100,6 +102,30 @@ class _SettingsScreenState extends State<SettingsScreen> {
             ),
       ),
     );
+  }
+
+  Future<void> _checkForNewQuestions() async {
+    setState(() => _checkingPacks = true);
+    try {
+      final service = QuestionPackService(widget.repository);
+      final updated = await service.checkAndDownloadLatest();
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            updated
+                ? 'New questions downloaded and ready offline.'
+                : 'You already have the latest question pack.',
+          ),
+        ),
+      );
+    } catch (error) {
+      _showError(
+        'Could not check for updates. You can keep practising offline.\n$error',
+      );
+    } finally {
+      if (mounted) setState(() => _checkingPacks = false);
+    }
   }
 
   Future<Map<String, dynamic>> _prepareAccountChange() async {
@@ -487,6 +513,41 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   ),
                 );
               },
+            ),
+            const SizedBox(height: 28),
+            const Text(
+              'Question packs',
+              style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
+            ),
+            const SizedBox(height: 6),
+            const Text(
+              'Download newer practice questions when you are online. The app still works fully offline with the questions already on this device.',
+              style: TextStyle(color: AppPalette.mutedInk),
+            ),
+            const SizedBox(height: 12),
+            GlassPanel(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  OutlinedButton.icon(
+                    onPressed: _checkingPacks ? null : _checkForNewQuestions,
+                    icon:
+                        _checkingPacks
+                            ? const SizedBox(
+                              width: 18,
+                              height: 18,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            )
+                            : const Icon(Icons.cloud_download_outlined),
+                    label: Text(
+                      _checkingPacks
+                          ? 'Checking…'
+                          : 'Check for new questions',
+                    ),
+                  ),
+                ],
+              ),
             ),
             const SizedBox(height: 28),
             const Text(
