@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:drift/drift.dart';
 import 'package:uuid/uuid.dart';
 
+import '../models/onboarding.dart';
 import '../models/study_models.dart';
 import '../models/student_progress.dart';
 import 'database.dart';
@@ -48,6 +49,7 @@ class StudyRepository {
   Future<void> syncBundledQuestionsIfChanged({
     required String packSource,
     required List<StudyQuestion> questions,
+    String? packVersion,
   }) async {
     const settingKey = 'bundled_questions_fingerprint';
     final fingerprint = _questionPackFingerprint(packSource);
@@ -56,15 +58,127 @@ class StudyRepository {
           ..where((table) => table.key.equals(settingKey))).getSingleOrNull();
     if (setting?.value == fingerprint &&
         await _containsAllQuestionIds(questions)) {
+      await _removeLegacyDemoContent();
+      if (packVersion != null) {
+        await database
+            .into(database.appSettings)
+            .insertOnConflictUpdate(
+              AppSettingsCompanion.insert(
+                key: 'bundled_questions_pack_version',
+                value: packVersion,
+              ),
+            );
+      }
       return;
     }
 
     await syncBundledQuestions(questions);
+    await _removeLegacyDemoContent();
     await database
         .into(database.appSettings)
         .insertOnConflictUpdate(
           AppSettingsCompanion.insert(key: settingKey, value: fingerprint),
         );
+    if (packVersion != null) {
+      await database
+          .into(database.appSettings)
+          .insertOnConflictUpdate(
+            AppSettingsCompanion.insert(
+              key: 'bundled_questions_pack_version',
+              value: packVersion,
+            ),
+          );
+    }
+  }
+
+  /// Avoids reparsing the full bundled JSON on every warm launch. The count
+  /// check still lets an interrupted first import recover on the next launch.
+  Future<bool> isBundledPackVersionSynced({
+    required String packVersion,
+    required int minimumQuestionCount,
+  }) async {
+    final setting =
+        await (database.select(database.appSettings)..where(
+          (table) => table.key.equals('bundled_questions_pack_version'),
+        )).getSingleOrNull();
+    if (setting?.value != packVersion) return false;
+    return await questionCount() >= minimumQuestionCount;
+  }
+
+  /// Stores metadata about the last successfully imported remote pack.
+  Future<void> saveRemotePackMetadata({
+    required String packId,
+    required String packVersion,
+    required int lastCheckedMs,
+  }) async {
+    await database.transaction(() async {
+      await database.into(database.appSettings).insertOnConflictUpdate(
+            AppSettingsCompanion.insert(
+              key: 'remote_pack_id',
+              value: packId,
+            ),
+          );
+      await database.into(database.appSettings).insertOnConflictUpdate(
+            AppSettingsCompanion.insert(
+              key: 'bundled_questions_pack_version',
+              value: packVersion,
+            ),
+          );
+      await database.into(database.appSettings).insertOnConflictUpdate(
+            AppSettingsCompanion.insert(
+              key: 'remote_pack_last_checked_ms',
+              value: lastCheckedMs.toString(),
+            ),
+          );
+    });
+  }
+
+  Future<void> _removeLegacyDemoContent() async {
+    final legacyRows =
+        await (database.select(database.questions)..where(
+          (table) => table.id.like('demo-%') | table.id.like('pa-%'),
+        )).get();
+    if (legacyRows.isEmpty) {
+      await _removeEmptyInProgressSessions();
+      return;
+    }
+
+    final legacyIds = legacyRows.map((row) => row.id).toSet();
+    final links =
+        await (database.select(database.sessionQuestions)
+          ..where((table) => table.questionId.isIn(legacyIds))).get();
+    final referencedIds = links.map((link) => link.questionId).toSet();
+    final staleSessionIds = links.map((link) => link.sessionId).toSet();
+
+    await database.transaction(() async {
+      if (staleSessionIds.isNotEmpty) {
+        await (database.delete(database.studySessions)
+          ..where((table) => table.id.isIn(staleSessionIds))).go();
+      }
+      final removableIds = legacyIds.difference(referencedIds);
+      if (removableIds.isNotEmpty) {
+        await (database.delete(database.questions)
+          ..where((table) => table.id.isIn(removableIds))).go();
+      }
+    });
+    await _removeEmptyInProgressSessions();
+  }
+
+  Future<void> _removeEmptyInProgressSessions() async {
+    final active =
+        await (database.select(database.studySessions)
+          ..where((table) => table.status.equals('in_progress'))).get();
+    for (final session in active) {
+      final hasQuestion =
+          await (database.select(database.sessionQuestions)
+                ..where((table) => table.sessionId.equals(session.id))
+                ..limit(1))
+              .getSingleOrNull();
+      if (hasQuestion == null) {
+        await (database.delete(database.studySessions)
+          ..where((table) => table.id.equals(session.id))).go();
+      }
+    }
   }
 
   /// True when the bundled pack fingerprint matches the last import, so warm
@@ -475,7 +589,7 @@ class StudyRepository {
       throw ArgumentError.value(
         alias,
         'displayName',
-        'Use 3–24 letters, numbers, spaces, dots, underscores or hyphens; '
+        'Use 3-24 letters, numbers, spaces, dots, underscores or hyphens; '
             'start and end with a letter or number.',
       );
     }
@@ -1568,6 +1682,51 @@ class StudyRepository {
         updatedAtMs: Value(DateTime.now().millisecondsSinceEpoch),
       ),
     );
+    await _markCloudDataChanged();
+  }
+
+  Future<bool> hasCompletedOnboarding() async {
+    final setting =
+        await (database.select(database.appSettings)..where(
+          (table) => table.key.equals('onboarding_completed'),
+        )).getSingleOrNull();
+    return setting?.value == 'true';
+  }
+
+  Future<OnboardingPreferences?> loadOnboardingPreferences() async {
+    final setting =
+        await (database.select(database.appSettings)..where(
+          (table) => table.key.equals('onboarding_preferences'),
+        )).getSingleOrNull();
+    if (setting == null) return null;
+    try {
+      final decoded = jsonDecode(setting.value);
+      if (decoded is! Map<String, dynamic>) return null;
+      return OnboardingPreferences.fromJson(decoded);
+    } on FormatException {
+      return null;
+    }
+  }
+
+  Future<void> saveOnboardingPreferences(OnboardingPreferences prefs) async {
+    await database.transaction(() async {
+      await database
+          .into(database.appSettings)
+          .insertOnConflictUpdate(
+            AppSettingsCompanion.insert(
+              key: 'onboarding_preferences',
+              value: jsonEncode(prefs.toJson()),
+            ),
+          );
+      await database
+          .into(database.appSettings)
+          .insertOnConflictUpdate(
+            AppSettingsCompanion.insert(
+              key: 'onboarding_completed',
+              value: 'true',
+            ),
+          );
+    });
     await _markCloudDataChanged();
   }
 }

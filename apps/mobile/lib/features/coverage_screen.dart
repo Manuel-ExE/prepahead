@@ -5,7 +5,10 @@ import '../app_palette.dart';
 import '../data/study_repository.dart';
 import '../data/syllabus.dart';
 import '../models/student_progress.dart';
+import 'analytics_screen.dart';
+import 'history_screen.dart';
 import 'practice_session_screen.dart';
+import 'weak_areas_screen.dart';
 
 /// Shows how much of the JAMB syllabus the local question pack covers
 /// and how much of it the student has practised.
@@ -79,10 +82,11 @@ class _CoverageScreenState extends State<CoverageScreen> {
       if (!mounted) return;
       await Navigator.of(context).push(
         MaterialPageRoute<void>(
-          builder: (_) => PracticeSessionScreen(
-            repository: widget.repository,
-            sessionId: session.id,
-          ),
+          builder:
+              (_) => PracticeSessionScreen(
+                repository: widget.repository,
+                sessionId: session.id,
+              ),
         ),
       );
       if (mounted) {
@@ -100,9 +104,55 @@ class _CoverageScreenState extends State<CoverageScreen> {
     }
   }
 
+  Future<void> _openWeakAreas() async {
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder:
+            (_) => WeakAreasScreen(
+              repository: widget.repository,
+              canStartSession: widget.canStartSession,
+            ),
+      ),
+    );
+    if (mounted) setState(() => _load());
+  }
+
+  Future<void> _openAnalytics() async {
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => AnalyticsScreen(repository: widget.repository),
+      ),
+    );
+    if (mounted) setState(() => _load());
+  }
+
+  Future<void> _openHistory() async {
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => HistoryScreen(repository: widget.repository),
+      ),
+    );
+    if (mounted) setState(() => _load());
+  }
+
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('Syllabus coverage')),
+    appBar: AppBar(
+      title: const Text('Syllabus coverage'),
+      actions: [
+        IconButton(
+          tooltip: 'Analytics',
+          onPressed: _openAnalytics,
+          icon: const Icon(Icons.insights_outlined),
+        ),
+        IconButton(
+          tooltip: 'History',
+          onPressed: _openHistory,
+          icon: const Icon(Icons.history_rounded),
+        ),
+        TextButton(onPressed: _openWeakAreas, child: const Text('Weak areas')),
+      ],
+    ),
     body: SafeArea(
       child: FutureBuilder<_CoveragePageData>(
         future: _coverage,
@@ -149,13 +199,66 @@ class _CoverageScreenState extends State<CoverageScreen> {
               });
               try {
                 await _coverage;
-              } catch (_) {
-                // FutureBuilder renders the refresh error in the page.
-              }
+              } catch (_) {}
             },
             child: ListView(
               padding: const EdgeInsets.fromLTRB(16, 12, 16, 28),
               children: [
+                Card(
+                  color: AppPalette.blueTint,
+                  child: Column(
+                    children: [
+                      ListTile(
+                        leading: const Icon(
+                          Icons.insights_outlined,
+                          color: AppPalette.oliveInk,
+                        ),
+                        title: const Text(
+                          'Analytics',
+                          style: TextStyle(fontWeight: FontWeight.w700),
+                        ),
+                        subtitle: const Text(
+                          'Accuracy, streaks and subject performance',
+                        ),
+                        trailing: const Icon(Icons.chevron_right_rounded),
+                        onTap: _openAnalytics,
+                      ),
+                      const Divider(height: 1),
+                      ListTile(
+                        leading: const Icon(
+                          Icons.history_rounded,
+                          color: AppPalette.oliveInk,
+                        ),
+                        title: const Text(
+                          'History',
+                          style: TextStyle(fontWeight: FontWeight.w700),
+                        ),
+                        subtitle: const Text(
+                          'Past practice, mocks and Pomodoro sessions',
+                        ),
+                        trailing: const Icon(Icons.chevron_right_rounded),
+                        onTap: _openHistory,
+                      ),
+                      const Divider(height: 1),
+                      ListTile(
+                        leading: const Icon(
+                          Icons.trending_down_rounded,
+                          color: AppPalette.orangeInk,
+                        ),
+                        title: const Text(
+                          'Weak areas',
+                          style: TextStyle(fontWeight: FontWeight.w700),
+                        ),
+                        subtitle: const Text(
+                          'Topics ranked by your real accuracy',
+                        ),
+                        trailing: const Icon(Icons.chevron_right_rounded),
+                        onTap: _openWeakAreas,
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 14),
                 const Text(
                   'Track what feels solid and what still needs a little '
                   'work. Your checklist stays on this device.',
@@ -210,9 +313,10 @@ class _CoverageScreenState extends State<CoverageScreen> {
                   _UntouchedCard(
                     topics: untouched,
                     busy: _starting,
-                    onTap: _starting || !widget.canStartSession
-                        ? null
-                        : () => _practiseUntouched(untouched),
+                    onTap:
+                        _starting || !widget.canStartSession
+                            ? null
+                            : () => _practiseUntouched(untouched),
                   ),
                   const SizedBox(height: 12),
                 ],
@@ -406,8 +510,8 @@ class _SubjectCard extends StatelessWidget {
               _TopicRow(
                 topic: topic,
                 confidence: confidence[topicKey(topic)],
-                onConfidenceChanged: (value) =>
-                    onConfidenceChanged(topic, value),
+                onConfidenceChanged:
+                    (value) => onConfidenceChanged(topic, value),
               ),
               if (topic != topics.last) const SizedBox(height: 11),
             ],
@@ -431,19 +535,21 @@ class _TopicRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final barColor = !topic.hasQuestions
-        ? AppPalette.blueTint
-        : topic.isAttempted
-        ? AppPalette.oliveInk
-        : AppPalette.asparagus;
-    final status = !topic.hasQuestions
-        ? 'No questions yet'
-        : topic.isAttempted
-        ? '${topic.attempted}/${topic.available} practised · '
-              '${topic.correct}/${topic.attempted} correct '
-              '(${topic.accuracy.round()}%)'
-        : '${topic.available} question${topic.available == 1 ? '' : 's'} '
-              'available';
+    final barColor =
+        !topic.hasQuestions
+            ? AppPalette.blueTint
+            : topic.isAttempted
+            ? AppPalette.oliveInk
+            : AppPalette.asparagus;
+    final status =
+        !topic.hasQuestions
+            ? 'No questions yet'
+            : topic.isAttempted
+            ? '${topic.attempted}/${topic.available} practised · '
+                '${topic.correct}/${topic.attempted} correct '
+                '(${topic.accuracy.round()}%)'
+            : '${topic.available} question${topic.available == 1 ? '' : 's'} '
+                'available';
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -453,24 +559,29 @@ class _TopicRow extends StatelessWidget {
               tooltip: 'Update your topic checklist',
               padding: EdgeInsets.zero,
               constraints: const BoxConstraints(minWidth: 190),
-              onSelected: (value) => onConfidenceChanged(
-                value == 'confident'
-                    ? TopicConfidence.confident
-                    : value == 'needsWork'
-                    ? TopicConfidence.needsWork
-                    : null,
-              ),
-              itemBuilder: (context) => const [
-                PopupMenuItem(
-                  value: 'confident',
-                  child: Text('I understand this'),
-                ),
-                PopupMenuItem(
-                  value: 'needsWork',
-                  child: Text('Needs more practice'),
-                ),
-                PopupMenuItem(value: 'clear', child: Text('Clear my status')),
-              ],
+              onSelected:
+                  (value) => onConfidenceChanged(
+                    value == 'confident'
+                        ? TopicConfidence.confident
+                        : value == 'needsWork'
+                        ? TopicConfidence.needsWork
+                        : null,
+                  ),
+              itemBuilder:
+                  (context) => const [
+                    PopupMenuItem(
+                      value: 'confident',
+                      child: Text('I understand this'),
+                    ),
+                    PopupMenuItem(
+                      value: 'needsWork',
+                      child: Text('Needs more practice'),
+                    ),
+                    PopupMenuItem(
+                      value: 'clear',
+                      child: Text('Clear my status'),
+                    ),
+                  ],
               child: SizedBox(
                 width: 48,
                 height: 48,
@@ -481,11 +592,12 @@ class _TopicRow extends StatelessWidget {
                         : confidence == TopicConfidence.needsWork
                         ? Icons.refresh_rounded
                         : Icons.radio_button_unchecked_rounded,
-                    color: confidence == TopicConfidence.confident
-                        ? AppPalette.oliveInk
-                        : confidence == TopicConfidence.needsWork
-                        ? AppPalette.orangeInk
-                        : AppPalette.mutedInk,
+                    color:
+                        confidence == TopicConfidence.confident
+                            ? AppPalette.oliveInk
+                            : confidence == TopicConfidence.needsWork
+                            ? AppPalette.orangeInk
+                            : AppPalette.mutedInk,
                     size: 20,
                   ),
                 ),
@@ -513,9 +625,8 @@ class _TopicRow extends StatelessWidget {
         ClipRRect(
           borderRadius: BorderRadius.circular(6),
           child: LinearProgressIndicator(
-            value: topic.hasQuestions
-                ? topic.practisedRatio.clamp(0.0, 1.0)
-                : 0,
+            value:
+                topic.hasQuestions ? topic.practisedRatio.clamp(0.0, 1.0) : 0,
             minHeight: 6,
             backgroundColor: AppPalette.outline,
             valueColor: AlwaysStoppedAnimation<Color>(barColor),

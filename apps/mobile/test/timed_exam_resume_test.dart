@@ -215,7 +215,10 @@ void main() {
       startup.complete();
       await _pumpUntil(tester, find.text('Start learning'));
       await tester.tap(find.text('Start learning'));
-      await _pumpUntil(tester, find.text('Ready for your next study session?'));
+      await _pumpUntil(
+        tester,
+        find.text("Welcome! Let's personalise your learning."),
+      );
       expect(tester.takeException(), isNull);
       await tester.pumpWidget(const SizedBox.shrink());
     },
@@ -329,6 +332,7 @@ void main() {
         home: MockExamScreen(
           repository: repository,
           sessionId: 'timed-session',
+          durationSeconds: 1200,
         ),
       ),
     );
@@ -373,6 +377,7 @@ void main() {
                               (_) => MockExamScreen(
                                 repository: repository,
                                 sessionId: 'timed-session',
+                                durationSeconds: 1200,
                               ),
                         ),
                       ),

@@ -211,7 +211,11 @@ void main() {
 
     await tester.pumpWidget(
       MaterialApp(
-        home: MockExamScreen(repository: repository, sessionId: session.id),
+        home: MockExamScreen(
+          repository: repository,
+          sessionId: session.id,
+          durationSeconds: 1200,
+        ),
       ),
     );
     await tester.pump();

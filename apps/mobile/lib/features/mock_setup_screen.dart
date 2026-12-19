@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../app_palette.dart';
 import '../data/study_repository.dart';
 import '../models/study_models.dart';
 import 'mock_exam_screen.dart';
@@ -33,16 +32,16 @@ class _MockSetupScreenState extends State<MockSetupScreen> {
       final session = await widget.repository.startSession(
         questionLimit: _questionCount,
         subjectId: _subjectId,
-        mode: SessionMode.timedMock,
-        timeLimit: Duration(minutes: _durationMinutes),
       );
       if (!mounted) return;
       await Navigator.of(context).push(
         MaterialPageRoute<void>(
-          builder: (_) => MockExamScreen(
-            repository: widget.repository,
-            sessionId: session.id,
-          ),
+          builder:
+              (_) => MockExamScreen(
+                repository: widget.repository,
+                sessionId: session.id,
+                durationSeconds: _durationMinutes * 60,
+              ),
         ),
       );
       if (mounted) Navigator.of(context).pop();
@@ -77,19 +76,20 @@ class _MockSetupScreenState extends State<MockSetupScreen> {
             children: [
               Text(
                 'Practise under exam conditions.',
-                style: Theme.of(context).textTheme.headlineMedium
-                    ?.copyWith(fontSize: 24),
+                style: Theme.of(
+                  context,
+                ).textTheme.headlineMedium?.copyWith(fontSize: 24),
               ),
               const SizedBox(height: 6),
               const Text(
                 'A countdown timer, a question navigator, and your score at the end — like the real CBT.',
-                style: TextStyle(color: AppPalette.mutedInk, height: 1.4),
+                style: TextStyle(color: Color(0xFF62717B), height: 1.4),
               ),
               const SizedBox(height: 22),
               const _SectionLabel('Subject'),
               const SizedBox(height: 8),
               DropdownButtonFormField<String?>(
-                initialValue: _subjectId,
+                value: _subjectId,
                 decoration: _fieldDecoration,
                 items: [
                   const DropdownMenuItem<String?>(
@@ -113,8 +113,9 @@ class _MockSetupScreenState extends State<MockSetupScreen> {
                     ButtonSegment(value: count, label: Text('$count')),
                 ],
                 selected: {_questionCount},
-                onSelectionChanged: (selection) =>
-                    setState(() => _questionCount = selection.first),
+                onSelectionChanged:
+                    (selection) =>
+                        setState(() => _questionCount = selection.first),
               ),
               const SizedBox(height: 18),
               const _SectionLabel('Time limit'),
@@ -125,8 +126,9 @@ class _MockSetupScreenState extends State<MockSetupScreen> {
                     ButtonSegment(value: minutes, label: Text('$minutes min')),
                 ],
                 selected: {_durationMinutes},
-                onSelectionChanged: (selection) =>
-                    setState(() => _durationMinutes = selection.first),
+                onSelectionChanged:
+                    (selection) =>
+                        setState(() => _durationMinutes = selection.first),
               ),
               const SizedBox(height: 28),
               FilledButton.icon(
@@ -153,7 +155,7 @@ class _SectionLabel extends StatelessWidget {
     style: const TextStyle(
       fontWeight: FontWeight.w700,
       fontSize: 13,
-      color: AppPalette.ink,
+      color: Color(0xFF172A3A),
     ),
   );
 }
@@ -164,10 +166,10 @@ final _fieldDecoration = InputDecoration(
   contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
   border: OutlineInputBorder(
     borderRadius: BorderRadius.circular(14),
-    borderSide: const BorderSide(color: AppPalette.controlBorder),
+    borderSide: const BorderSide(color: Color(0xFFE3E9E7)),
   ),
   enabledBorder: OutlineInputBorder(
     borderRadius: BorderRadius.circular(14),
-    borderSide: const BorderSide(color: AppPalette.controlBorder),
+    borderSide: const BorderSide(color: Color(0xFFE3E9E7)),
   ),
 );
