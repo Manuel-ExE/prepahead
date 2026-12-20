@@ -27,9 +27,9 @@ class GlassPanel extends StatelessWidget {
       borderRadius: BorderRadius.circular(borderRadius),
       boxShadow: [
         BoxShadow(
-          color: AppPalette.ink.withValues(alpha: 0.08),
-          blurRadius: 22,
-          offset: const Offset(0, 10),
+          color: AppPalette.ink.withValues(alpha: 0.055),
+          blurRadius: 18,
+          offset: const Offset(0, 8),
         ),
       ],
     ),
@@ -43,8 +43,8 @@ class GlassPanel extends StatelessWidget {
             color: color ?? AppPalette.surface.withValues(alpha: 0.94),
             borderRadius: BorderRadius.circular(borderRadius),
             border: Border.all(
-              color: AppPalette.controlBorder.withValues(alpha: 0.55),
-              width: 1.2,
+              color: AppPalette.outline.withValues(alpha: 0.9),
+              width: 1,
             ),
           ),
           child: child,
@@ -68,24 +68,24 @@ class PlayfulBackground extends StatelessWidget {
           gradient: LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
-            colors: [AppPalette.paper, Color(0xFFFFF8EC)],
+            colors: [AppPalette.paper, Color(0xFFF6F4EE)],
           ),
         ),
       ),
       Positioned(
         top: -80,
         right: -46,
-        child: _Blob(color: AppPalette.pinkTint.withValues(alpha: 0.55)),
+        child: _Blob(color: AppPalette.peach.withValues(alpha: 0.38)),
       ),
       Positioned(
         top: 250,
         left: -100,
-        child: _Blob(color: AppPalette.blueTint.withValues(alpha: 0.72)),
+        child: _Blob(color: AppPalette.sky.withValues(alpha: 0.42)),
       ),
       Positioned(
         bottom: -120,
         right: -40,
-        child: _Blob(color: AppPalette.oliveTint.withValues(alpha: 0.9)),
+        child: _Blob(color: AppPalette.forestSoft.withValues(alpha: 0.48)),
       ),
       child,
     ],

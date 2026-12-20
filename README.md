@@ -22,6 +22,7 @@ PrepAhead is an offline-first examination-preparation platform for Nigerian stud
 - Settings with editable profile, two-account device slots, logout, account deletion, and safe account switching.
 - Practice feedback that shows the correct option, explains the reasoning, and prompts students to recall the concept in their own words.
 - Playful pastel/glassmorphism visual system with rounded cards, animated entrances, progress feedback, and animated page transitions.
+- Refined editorial visual system inspired by the latest PrepAhead UI reference: paper-toned surfaces, deep ink, forest accents, Fraunces display typography, a calligraphic wordmark, and quieter pastel study cards.
 - Data-backed, searchable subject picker that starts a session using the chosen subject's questions.
 - Score derived only from saved answers, clearly labeled as a practice result rather than an official JAMB score.
 - Timed mock exams with persisted deadlines, restart recovery, and answer review.
@@ -38,6 +39,8 @@ The board is a casual, self-reported ranking rather than an anti-cheat verified 
 ```text
 apps/mobile/                 Flutter Android student app
   assets/questions.json      Bundled copy of the validated imported JAMB pack
+  assets/fonts/              Fraunces display and Great Vibes wordmark fonts
+  assets/images/             Bundled hero imagery for future editorial study surfaces
   lib/data/                  Drift database, repository, pack validation
   lib/features/              Welcome, home, goals, syllabus, practice, results
   lib/models/                 Question/session/score/student-progress models

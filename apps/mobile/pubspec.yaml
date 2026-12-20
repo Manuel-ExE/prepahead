@@ -32,3 +32,11 @@ flutter:
     - assets/questions.json
     - assets/syllabus.json
     - assets/institutions_dataset.json
+    - assets/images/
+  fonts:
+    - family: Fraunces
+      fonts:
+        - asset: assets/fonts/Fraunces.ttf
+    - family: GreatVibes
+      fonts:
+        - asset: assets/fonts/GreatVibes-Regular.ttf

@@ -401,27 +401,25 @@ class _PrepAheadHomeState extends State<PrepAheadHome> {
                         Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            Container(
-                              width: 40,
-                              height: 40,
-                              decoration: BoxDecoration(
-                                color: AppPalette.blueTint,
-                                borderRadius: BorderRadius.circular(13),
-                              ),
-                              child: const Icon(
-                                Icons.menu_book_rounded,
-                                color: AppPalette.oliveInk,
-                              ),
-                            ),
-                            const SizedBox(width: 11),
                             const Flexible(
-                              child: Text(
-                                'PrepAhead',
-                                style: TextStyle(
-                                  fontWeight: FontWeight.w800,
-                                  fontSize: 20,
-                                  letterSpacing: -0.5,
-                                ),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    'PrepAhead',
+                                    style: TextStyle(
+                                      fontFamily: 'GreatVibes',
+                                      fontSize: 31,
+                                      height: 1,
+                                      color: AppPalette.ink,
+                                    ),
+                                  ),
+                                  SizedBox(height: 5),
+                                  Text(
+                                    'JAMB UTME PREP · OFFLINE',
+                                    style: AppType.overline,
+                                  ),
+                                ],
                               ),
                             ),
                           ],

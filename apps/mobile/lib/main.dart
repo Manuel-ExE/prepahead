@@ -109,21 +109,26 @@ class _PrepAheadAppState extends State<PrepAheadApp> {
       theme: ThemeData(
         useMaterial3: true,
         colorScheme: ColorScheme.fromSeed(
-          seedColor: AppPalette.spruce,
-          primary: AppPalette.spruce,
-          secondary: AppPalette.asparagus,
-          tertiary: AppPalette.spruce,
+          seedColor: AppPalette.forest,
+          primary: AppPalette.forest,
+          secondary: AppPalette.terracotta,
+          tertiary: AppPalette.forest,
           surface: AppPalette.surface,
         ),
         scaffoldBackgroundColor: AppPalette.paper,
         textTheme: const TextTheme(
           headlineMedium: TextStyle(
-            fontWeight: FontWeight.w900,
+            fontFamily: 'Fraunces',
+            fontWeight: FontWeight.w700,
+            fontSize: 30,
+            height: 1.08,
             color: AppPalette.ink,
-            letterSpacing: -1.1,
+            letterSpacing: -0.5,
           ),
           titleLarge: TextStyle(
-            fontWeight: FontWeight.w800,
+            fontFamily: 'Fraunces',
+            fontWeight: FontWeight.w700,
+            fontSize: 22,
             color: AppPalette.ink,
           ),
           bodyLarge: TextStyle(color: AppPalette.ink, height: 1.45),
@@ -134,9 +139,7 @@ class _PrepAheadAppState extends State<PrepAheadApp> {
         cardTheme: CardThemeData(
           color: AppPalette.surface,
           elevation: 0,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(26),
-          ),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
           margin: EdgeInsets.zero,
           shadowColor: AppPalette.ink,
           surfaceTintColor: Colors.transparent,
@@ -145,7 +148,7 @@ class _PrepAheadAppState extends State<PrepAheadApp> {
           style: FilledButton.styleFrom(
             minimumSize: const Size.fromHeight(54),
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(18),
+              borderRadius: BorderRadius.circular(14),
             ),
             textStyle: const TextStyle(fontWeight: FontWeight.w800),
           ),
@@ -153,9 +156,9 @@ class _PrepAheadAppState extends State<PrepAheadApp> {
         outlinedButtonTheme: OutlinedButtonThemeData(
           style: OutlinedButton.styleFrom(
             minimumSize: const Size.fromHeight(54),
-            side: const BorderSide(color: AppPalette.oliveInk, width: 1.4),
+            side: const BorderSide(color: AppPalette.controlBorder, width: 1.2),
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(18),
+              borderRadius: BorderRadius.circular(14),
             ),
             textStyle: const TextStyle(fontWeight: FontWeight.w800),
           ),
@@ -170,17 +173,17 @@ class _PrepAheadAppState extends State<PrepAheadApp> {
           filled: true,
           fillColor: AppPalette.surface,
           border: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(18),
+            borderRadius: BorderRadius.circular(14),
             borderSide: const BorderSide(color: AppPalette.controlBorder),
           ),
           enabledBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(18),
+            borderRadius: BorderRadius.circular(14),
             borderSide: const BorderSide(color: AppPalette.controlBorder),
           ),
           focusedBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(18),
+            borderRadius: BorderRadius.circular(14),
             borderSide: const BorderSide(
-              color: AppPalette.orangeInk,
+              color: AppPalette.forest,
               width: 1.7,
             ),
           ),
