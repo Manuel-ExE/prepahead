@@ -1,21 +1,16 @@
 import 'app_palette.dart';
 
-import 'dart:async';
 import 'dart:isolate';
 
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import 'data/database.dart';
-import 'data/firebase_backend_config.dart';
-import 'data/firestore_leaderboard_service.dart';
 import 'data/question_pack_validator.dart';
 import 'data/study_repository.dart';
 import 'models/onboarding.dart';
 import 'models/student_progress.dart';
-import 'features/auth_screen.dart';
 import 'features/home_screen.dart';
 import 'features/onboarding_screen.dart';
 import 'features/welcome_screen.dart';
@@ -62,12 +57,10 @@ class PrepAheadApp extends StatefulWidget {
   const PrepAheadApp({
     super.key,
     required this.repository,
-    this.leaderboardService,
     this.questionPackStartup,
   });
 
   final StudyRepository repository;
-  final FirestoreLeaderboardService? leaderboardService;
   final Future<void>? questionPackStartup;
 
   @override
@@ -75,31 +68,6 @@ class PrepAheadApp extends StatefulWidget {
 }
 
 class _PrepAheadAppState extends State<PrepAheadApp> {
-  FirestoreLeaderboardService? _leaderboardService;
-
-  @override
-  void initState() {
-    super.initState();
-    _leaderboardService = widget.leaderboardService;
-    if (_leaderboardService == null) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) unawaited(_initializeLeaderboard());
-      });
-    }
-  }
-
-  Future<void> _initializeLeaderboard() async {
-    try {
-      if (await FirebaseBackendConfig.initializeIfConfigured() == null) return;
-      if (mounted) {
-        setState(() => _leaderboardService = FirestoreLeaderboardService());
-      }
-    } catch (error) {
-      debugPrint(
-        'Firebase leaderboard unavailable; continuing offline: $error',
-      );
-    }
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -191,7 +159,6 @@ class _PrepAheadAppState extends State<PrepAheadApp> {
       ),
       home: PrepAheadRoot(
         repository: widget.repository,
-        leaderboardService: _leaderboardService,
         questionPackStartup: widget.questionPackStartup,
       ),
     );
@@ -202,12 +169,10 @@ class PrepAheadRoot extends StatefulWidget {
   const PrepAheadRoot({
     super.key,
     required this.repository,
-    this.leaderboardService,
     this.questionPackStartup,
   });
 
   final StudyRepository repository;
-  final FirestoreLeaderboardService? leaderboardService;
   final Future<void>? questionPackStartup;
 
   @override
@@ -218,14 +183,12 @@ class _PrepAheadRootState extends State<PrepAheadRoot> {
   late Future<void> _questionPackStartup;
   late Future<({bool welcome, bool onboarding})> _gates;
   bool _saving = false;
-  StreamSubscription<User?>? _authSubscription;
 
   @override
   void initState() {
     super.initState();
     _questionPackStartup = widget.questionPackStartup ?? Future<void>.value();
     _gates = _loadGates();
-    _watchAuthentication(widget.leaderboardService);
   }
 
   Future<({bool welcome, bool onboarding})> _loadGates() async {
@@ -235,24 +198,9 @@ class _PrepAheadRootState extends State<PrepAheadRoot> {
     return (welcome: results[0], onboarding: results[1]);
   }
 
-  @override
-  void didUpdateWidget(covariant PrepAheadRoot oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (oldWidget.leaderboardService != widget.leaderboardService) {
-      _watchAuthentication(widget.leaderboardService);
-    }
-  }
-
-  void _watchAuthentication(FirestoreLeaderboardService? service) {
-    unawaited(_authSubscription?.cancel());
-    _authSubscription = service?.authStateChanges.listen((_) {
-      if (mounted) setState(() {});
-    });
-  }
 
   @override
   void dispose() {
-    unawaited(_authSubscription?.cancel());
     super.dispose();
   }
 
@@ -305,11 +253,6 @@ class _PrepAheadRootState extends State<PrepAheadRoot> {
 
   @override
   Widget build(BuildContext context) {
-    final service = widget.leaderboardService;
-    if (service != null && service.currentUser == null) {
-      return AuthScreen(service: service);
-    }
-
     // First paint: welcome / onboarding immediately. Pack sync runs in parallel.
     return FutureBuilder<({bool welcome, bool onboarding})>(
       future: _gates,
@@ -345,7 +288,6 @@ class _PrepAheadRootState extends State<PrepAheadRoot> {
             }
             return PrepAheadHome(
               repository: widget.repository,
-              leaderboardService: widget.leaderboardService,
             );
           },
         );
