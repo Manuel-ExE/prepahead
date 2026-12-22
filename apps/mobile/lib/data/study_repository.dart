@@ -1152,7 +1152,7 @@ class StudyRepository {
           topic: row.read<String>('topic'),
           subjectId: row.read<String>('subjectId'),
           attempted: row.read<int>('attempted'),
-          correct: row.read<int>('correct'),
+          correct: row.readNullable<int>('correct') ?? 0,
         ),
     ]..sort((a, b) => a.accuracy.compareTo(b.accuracy));
     return stats;

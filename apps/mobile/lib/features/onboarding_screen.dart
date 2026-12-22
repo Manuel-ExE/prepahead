@@ -236,23 +236,42 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         style: TextStyle(color: AppPalette.mutedInk),
       ),
       const SizedBox(height: 18),
-      ListTile(
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(18),
-          side: const BorderSide(color: AppPalette.controlBorder),
-        ),
-        tileColor: AppPalette.surface,
-        leading: const Icon(Icons.school_rounded, color: AppPalette.spruce),
-        title: Text(
-          _institution ?? 'Select school of choice',
-          style: TextStyle(
-            fontWeight: FontWeight.w700,
-            color: _institution == null ? AppPalette.mutedInk : AppPalette.ink,
+      InkWell(
+        onTap: _pickInstitution,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 16),
+          child: Row(
+            children: [
+              const Icon(Icons.school_rounded, color: AppPalette.spruce),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      _institution ?? 'Select school of choice',
+                      style: TextStyle(
+                        fontWeight: FontWeight.w700,
+                        color: _institution == null
+                            ? AppPalette.mutedInk
+                            : AppPalette.ink,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    const Text(
+                      'Tap to search universities and polytechnics',
+                      style: TextStyle(
+                        color: AppPalette.mutedInk,
+                        fontSize: 12,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const Icon(Icons.search_rounded),
+            ],
           ),
         ),
-        subtitle: const Text('Tap to search universities and polytechnics'),
-        trailing: const Icon(Icons.search_rounded),
-        onTap: _pickInstitution,
       ),
     ],
   );

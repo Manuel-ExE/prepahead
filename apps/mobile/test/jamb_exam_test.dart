@@ -234,9 +234,33 @@ class _FlagFakeRepository extends StudyRepository {
 
   final SessionSnapshot session;
   int flagCount = 0;
+  bool _completed = false;
+  final Set<String> _flaggedQuestions = {};
 
   @override
-  Future<SessionSnapshot?> loadSession(String sessionId) async => session;
+  Future<SessionSnapshot?> loadSession(String sessionId) async {
+    if (sessionId != session.id) return null;
+    return SessionSnapshot(
+      id: session.id,
+      questions: session.questions,
+      currentIndex: session.currentIndex,
+      answers: session.answers,
+      status: session.status,
+      startedAt: session.startedAt,
+      mode: session.mode,
+      deadlineAt: session.deadlineAt,
+      flaggedQuestions: Set<String>.from(_flaggedQuestions),
+      pomodoroFocusSeconds: session.pomodoroFocusSeconds,
+      pomodoroBreakSeconds: session.pomodoroBreakSeconds,
+      pomodoroPhase: session.pomodoroPhase,
+      pomodoroCyclesCompleted: session.pomodoroCyclesCompleted,
+    );
+  }
+
+  @override
+  Future<void> completeSession(String sessionId) async {
+    _completed = true;
+  }
 
   @override
   Future<void> setFlagged({
@@ -244,6 +268,17 @@ class _FlagFakeRepository extends StudyRepository {
     required String questionId,
     required bool flagged,
   }) async {
+    if (_completed) {
+      throw StateError('This study session has already been completed.');
+    }
+    if (!session.questions.any((q) => q.id == questionId)) {
+      throw StateError('This question is not part of the study session.');
+    }
+    if (flagged) {
+      _flaggedQuestions.add(questionId);
+    } else {
+      _flaggedQuestions.remove(questionId);
+    }
     flagCount++;
   }
 }
