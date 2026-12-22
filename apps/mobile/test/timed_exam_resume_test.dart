@@ -85,6 +85,8 @@ class _FakeStudyRepository extends StudyRepository {
   bool welcomeCompleted = false;
   int completionCount = 0;
   int savedAnswerCount = 0;
+  final Map<String, String?> _answers = {};
+  final Set<String> _flags = {};
 
   @override
   Future<bool> hasCompletedWelcome() async => welcomeCompleted;
@@ -106,7 +108,11 @@ class _FakeStudyRepository extends StudyRepository {
       _completed ? const [] : [session, ...otherSessions];
 
   @override
-  Future<List<SubjectInfo>> availableSubjects() async => const [];
+  Future<List<SubjectInfo>> availableSubjects() async =>
+      session.questions
+          .map((q) => SubjectInfo(id: q.subjectId, name: q.subjectId, questionCount: 1))
+          .toSet()
+          .toList();
 
   @override
   Future<List<TopicStat>> topicPerformance() async => const [];
@@ -145,6 +151,9 @@ class _FakeStudyRepository extends StudyRepository {
     savedAnswerCount++;
     final pending = pendingAnswerSave;
     if (pending != null) await pending;
+    if (sessionId == session.id) {
+      _answers[questionId] = optionId;
+    }
   }
 
   @override

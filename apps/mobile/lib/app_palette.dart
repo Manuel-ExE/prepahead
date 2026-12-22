@@ -8,9 +8,9 @@ abstract final class AppPalette {
   static const Color paper = Color(0xFFFAFAF8);
   static const Color surface = Color(0xFFFFFFFF);
   static const Color ink = Color(0xFF1C1C1A);
-  static const Color mutedInk = Color(0xFF8F8F88);
+  static const Color mutedInk = Color(0xFF595959);
   static const Color outline = Color(0xFFECECE8);
-  static const Color controlBorder = Color(0xFFD8D8D1);
+  static const Color controlBorder = Color(0xFF808080);
 
   static const Color forest = Color(0xFF3A5A4A);
   static const Color forestDeep = Color(0xFF1F3D2C);
@@ -43,7 +43,7 @@ abstract final class AppPalette {
   static const Color oliveTint = forestSoft;
   static const Color orangeTint = terracottaSoft;
   static const Color pinkTint = blush;
-  static const Color pinkInk = terracotta;
+  static const Color pinkInk = Color(0xFFA63A26);
   static const Color softSlate = mint;
   static const Color deepBlue = ink;
   static const Color deepBlueAlt = forest;
