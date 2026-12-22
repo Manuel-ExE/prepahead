@@ -3,13 +3,10 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../app_palette.dart';
-import '../data/cloud_sync_service.dart';
-import '../data/firestore_leaderboard_service.dart';
 import '../data/study_repository.dart';
 import '../models/study_models.dart';
 import '../models/student_progress.dart';
 import 'coverage_screen.dart';
-import 'leaderboard_screen.dart';
 import 'mock_exam_screen.dart';
 import 'mock_setup_screen.dart';
 import 'practice_session_screen.dart';
@@ -23,10 +20,8 @@ class PrepAheadHome extends StatefulWidget {
   const PrepAheadHome({
     super.key,
     required this.repository,
-    this.leaderboardService,
   });
   final StudyRepository repository;
-  final FirestoreLeaderboardService? leaderboardService;
 
   @override
   State<PrepAheadHome> createState() => _PrepAheadHomeState();
@@ -49,24 +44,12 @@ class _PrepAheadHomeState extends State<PrepAheadHome> {
     super.dispose();
   }
 
-  @override
-  void didUpdateWidget(covariant PrepAheadHome oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (oldWidget.leaderboardService != widget.leaderboardService) _refresh();
-  }
 
   void _refresh() {
     _state = _loadHomeState();
   }
 
   Future<_HomeState> _loadHomeState() async {
-    if (widget.leaderboardService != null) {
-      try {
-        await CloudSyncService().sync(widget.repository);
-      } catch (error) {
-        debugPrint('Cloud sync will retry later: $error');
-      }
-    }
     final values = await Future.wait<Object?>([
       widget.repository.questionCount(),
       widget.repository.findActiveSessions(),
@@ -76,7 +59,6 @@ class _PrepAheadHomeState extends State<PrepAheadHome> {
     ]);
     final progress = widget.repository.loadStudyProgress();
     final weakTopics = widget.repository.topicPerformance();
-    unawaited(_syncLeaderboardWhenReady(progress));
     return _HomeState(
       questionCount: values[0] as int,
       activeSessions: values[1] as List<SessionSnapshot>,
@@ -93,51 +75,6 @@ class _PrepAheadHomeState extends State<PrepAheadHome> {
               .where((status) => status == TopicConfidence.needsWork)
               .length,
     );
-  }
-
-  Future<void> _syncLeaderboardWhenReady(
-    Future<StudyProgress> progressFuture,
-  ) async {
-    try {
-      await _syncLeaderboard(await progressFuture);
-    } catch (error) {
-      debugPrint('Could not load study progress: $error');
-    }
-  }
-
-  Future<void> _syncLeaderboard(StudyProgress progress) async {
-    final service = widget.leaderboardService;
-    if (service == null) return;
-    try {
-      final preferences = await widget.repository.loadLeaderboardPreferences();
-      if (preferences.optOutPending) {
-        await service.deleteMyEntry(publicEntryId: preferences.publicEntryId);
-        await widget.repository.clearLeaderboardOptOutPending();
-        return;
-      }
-      if (!preferences.optedIn) return;
-      final current = await widget.repository.loadLeaderboardPreferences();
-      if (current.optOutPending) {
-        await service.deleteMyEntry(publicEntryId: current.publicEntryId);
-        await widget.repository.clearLeaderboardOptOutPending();
-        return;
-      }
-      final alias = current.displayName;
-      if (!current.optedIn || alias == null || alias.isEmpty) return;
-      await service.publishOptInEntry(
-        publicEntryId: current.publicEntryId,
-        displayName: alias,
-        weeklyXp: progress.weeklyXp,
-        currentStreak: progress.streakDays,
-      );
-      final latest = await widget.repository.loadLeaderboardPreferences();
-      if (!latest.optedIn || latest.optOutPending) {
-        await service.deleteMyEntry(publicEntryId: latest.publicEntryId);
-        await widget.repository.clearLeaderboardOptOutPending();
-      }
-    } catch (error) {
-      debugPrint('Leaderboard sync will retry later: $error');
-    }
   }
 
   Future<void> _start({
@@ -234,28 +171,10 @@ class _PrepAheadHomeState extends State<PrepAheadHome> {
     }
   }
 
-  Future<void> _openLeaderboard() async {
-    await Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder:
-            (_) => LeaderboardScreen(
-              repository: widget.repository,
-              service: widget.leaderboardService,
-            ),
-      ),
-    );
-    if (mounted) {
-      setState(() {
-        _refresh();
-      });
-    }
-  }
-
   Future<void> _openSettings() async {
     await _pushMenuPage<void>(
       SettingsScreen(
         repository: widget.repository,
-        service: widget.leaderboardService,
       ),
     );
     if (mounted) {
@@ -428,11 +347,6 @@ class _PrepAheadHomeState extends State<PrepAheadHome> {
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             IconButton(
-                              tooltip: 'Weekly leaderboard',
-                              onPressed: _openLeaderboard,
-                              icon: const Icon(Icons.emoji_events_outlined),
-                            ),
-                            IconButton(
                               tooltip: 'My JAMB goals',
                               onPressed: _openGoals,
                               icon: const Icon(Icons.person_outline_rounded),
@@ -511,11 +425,6 @@ class _PrepAheadHomeState extends State<PrepAheadHome> {
                                 : 'Loading your study progress…',
                       );
                     },
-                  ),
-                  const SizedBox(height: 11),
-                  _LeaderboardShortcutCard(
-                    onlineReady: widget.leaderboardService != null,
-                    onTap: _openLeaderboard,
                   ),
                   const SizedBox(height: 11),
                   _TopicChecklistPreviewCard(
@@ -1126,61 +1035,6 @@ class _StudyMomentumCard extends StatelessWidget {
   }
 }
 
-class _LeaderboardShortcutCard extends StatelessWidget {
-  const _LeaderboardShortcutCard({
-    required this.onlineReady,
-    required this.onTap,
-  });
-
-  final bool onlineReady;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) => Card(
-    color: AppPalette.pinkTint,
-    child: InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(20),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-        child: Row(
-          children: [
-            const CircleAvatar(
-              backgroundColor: AppPalette.surface,
-              child: Icon(
-                Icons.emoji_events_rounded,
-                color: AppPalette.pinkInk,
-              ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Text(
-                    'Weekly leaderboard',
-                    style: TextStyle(fontWeight: FontWeight.w800),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    onlineReady
-                        ? 'See student standings · join only if you choose'
-                        : 'Firebase setup needed to compare scores online',
-                    style: const TextStyle(
-                      fontSize: 12,
-                      color: AppPalette.mutedInk,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const Icon(Icons.chevron_right_rounded),
-          ],
-        ),
-      ),
-    ),
-  );
-}
 
 class _MomentumMetric extends StatelessWidget {
   const _MomentumMetric({required this.icon, required this.label});

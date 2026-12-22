@@ -9,20 +9,6 @@ permissions:
   contents: read
 
 jobs:
-  firestore-rules:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
-          cache-dependency-path: firebase-rules-tests/package-lock.json
-      - run: npm ci
-        working-directory: firebase-rules-tests
-      - run: npm run test:rules
-        working-directory: firebase-rules-tests
-
   content:
     runs-on: ubuntu-latest
     steps:
@@ -67,7 +53,7 @@ jobs:
   release:
     name: Signed release APK
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    needs: [firestore-rules, content, mobile]
+    needs: [content, mobile]
     runs-on: ubuntu-latest
     environment:
       name: release
