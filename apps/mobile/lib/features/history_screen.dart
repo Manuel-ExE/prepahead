@@ -26,7 +26,10 @@ class _HistoryScreenState extends State<HistoryScreen> {
   @override
   void initState() {
     super.initState();
-    _analytics = AnalyticsRepository(widget.repository.database, widget.repository);
+    _analytics = AnalyticsRepository(
+      widget.repository.database,
+      widget.repository,
+    );
     _load();
   }
 
@@ -46,8 +49,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
   }
 
   Future<void> _openSession(HistorySessionSummary summary) async {
-    final duration =
-        summary.durationSeconds > 0 ? summary.durationSeconds : 1;
+    final duration = summary.durationSeconds > 0 ? summary.durationSeconds : 1;
     if (summary.mode == SessionMode.timedMock) {
       await Navigator.of(context).push(
         MaterialPageRoute<void>(

@@ -284,9 +284,10 @@ class _PrepAheadHomeState extends State<PrepAheadHome> {
   Future<void> _openFlashcards() async {
     await Navigator.of(context).push<void>(
       MaterialPageRoute<void>(
-        builder: (_) => FlashcardReviewScreen(
-          tools: StudyToolsRepository(widget.repository.database),
-        ),
+        builder:
+            (_) => FlashcardReviewScreen(
+              tools: StudyToolsRepository(widget.repository.database),
+            ),
       ),
     );
     if (mounted) {

@@ -112,19 +112,22 @@ class StudyRepository {
     required int lastCheckedMs,
   }) async {
     await database.transaction(() async {
-      await database.into(database.appSettings).insertOnConflictUpdate(
-            AppSettingsCompanion.insert(
-              key: 'remote_pack_id',
-              value: packId,
-            ),
+      await database
+          .into(database.appSettings)
+          .insertOnConflictUpdate(
+            AppSettingsCompanion.insert(key: 'remote_pack_id', value: packId),
           );
-      await database.into(database.appSettings).insertOnConflictUpdate(
+      await database
+          .into(database.appSettings)
+          .insertOnConflictUpdate(
             AppSettingsCompanion.insert(
               key: 'bundled_questions_pack_version',
               value: packVersion,
             ),
           );
-      await database.into(database.appSettings).insertOnConflictUpdate(
+      await database
+          .into(database.appSettings)
+          .insertOnConflictUpdate(
             AppSettingsCompanion.insert(
               key: 'remote_pack_last_checked_ms',
               value: lastCheckedMs.toString(),
@@ -1392,43 +1395,44 @@ class StudyRepository {
   Future<void> toggleBookmark(String questionId) async {
     await database.transaction(() async {
       final existing =
-          await (database.select(database.bookmarks)
-            ..where((table) => table.questionId.equals(questionId)))
-              .getSingleOrNull();
+          await (database.select(database.bookmarks)..where(
+            (table) => table.questionId.equals(questionId),
+          )).getSingleOrNull();
       if (existing != null) {
         await (database.delete(database.bookmarks)
-              ..where((table) => table.questionId.equals(questionId)))
-            .go();
+          ..where((table) => table.questionId.equals(questionId))).go();
       } else {
-        await database.into(database.bookmarks).insert(
-          BookmarksCompanion.insert(
-            questionId: questionId,
-            createdAtMs: DateTime.now().millisecondsSinceEpoch,
-          ),
-        );
+        await database
+            .into(database.bookmarks)
+            .insert(
+              BookmarksCompanion.insert(
+                questionId: questionId,
+                createdAtMs: DateTime.now().millisecondsSinceEpoch,
+              ),
+            );
       }
     });
     await _markCloudDataChanged();
   }
 
   Future<bool> isBookmarked(String questionId) async {
-    final entry = await (database.select(database.bookmarks)
-          ..where((table) => table.questionId.equals(questionId)))
-        .getSingleOrNull();
+    final entry =
+        await (database.select(database.bookmarks)..where(
+          (table) => table.questionId.equals(questionId),
+        )).getSingleOrNull();
     return entry != null;
   }
 
   /// Returns bookmarked questions newest-first. Pass [subjectId] to restrict
   /// the results to one subject.
   Future<List<BookmarkEntry>> loadBookmarks({String? subjectId}) async {
-    final saved = await (database.select(database.bookmarks)
-          ..orderBy([(table) => OrderingTerm.desc(table.createdAtMs)]))
-        .get();
+    final saved =
+        await (database.select(database.bookmarks)
+          ..orderBy([(table) => OrderingTerm.desc(table.createdAtMs)])).get();
     if (saved.isEmpty) return const [];
     final ids = saved.map((entry) => entry.questionId).toList();
-    final query = database.select(database.questions)..where(
-      (table) => table.id.isIn(ids),
-    );
+    final query = database.select(database.questions)
+      ..where((table) => table.id.isIn(ids));
     if (subjectId != null) {
       query.where((table) => table.subjectId.equals(subjectId));
     }
@@ -1450,10 +1454,7 @@ class StudyRepository {
   /// subject filter chips on the Bookmarks screen.
   Future<List<String>> bookmarkSubjectIds() async {
     final entries = await loadBookmarks();
-    return entries
-        .map((entry) => entry.question.subjectId)
-        .toSet()
-        .toList()
+    return entries.map((entry) => entry.question.subjectId).toSet().toList()
       ..sort();
   }
 
@@ -1488,7 +1489,9 @@ class StudyRepository {
         await (database.select(database.questions)
           ..where((table) => table.id.isIn(questionIds))).get();
     final rowById = {for (final row in selectedRows) row.id: row};
-    final missing = questionIds.where((questionId) => !rowById.containsKey(questionId));
+    final missing = questionIds.where(
+      (questionId) => !rowById.containsKey(questionId),
+    );
     if (missing.isNotEmpty) {
       throw StateError(
         'Some bookmarked questions are no longer available: $missing',
@@ -1505,15 +1508,17 @@ class StudyRepository {
           'Resume or finish your existing session before starting another.',
         );
       }
-      await database.into(database.studySessions).insert(
-        StudySessionsCompanion.insert(
-          id: id,
-          startedAtMs: now,
-          updatedAtMs: now,
-          mode: Value(mode.name),
-          deadlineAtMs: Value(null),
-        ),
-      );
+      await database
+          .into(database.studySessions)
+          .insert(
+            StudySessionsCompanion.insert(
+              id: id,
+              startedAtMs: now,
+              updatedAtMs: now,
+              mode: Value(mode.name),
+              deadlineAtMs: Value(null),
+            ),
+          );
       await database.batch((batch) {
         batch.insertAll(database.sessionQuestions, [
           for (var index = 0; index < questionIds.length; index++)

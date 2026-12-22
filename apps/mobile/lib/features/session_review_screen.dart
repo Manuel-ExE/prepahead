@@ -120,9 +120,9 @@ class _SessionReviewScreenState extends State<SessionReviewScreen> {
       );
     } catch (error) {
       if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text('Could not start retry: $error')));
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Could not start retry: $error')),
+        );
       }
     } finally {
       if (mounted) setState(() => _retrying = false);
@@ -137,7 +137,9 @@ class _SessionReviewScreenState extends State<SessionReviewScreen> {
         future: _future,
         builder: (context, snapshot) {
           if (snapshot.hasError) {
-            return Center(child: Text('Could not load session. ${snapshot.error}'));
+            return Center(
+              child: Text('Could not load session. ${snapshot.error}'),
+            );
           }
           if (!snapshot.hasData) {
             return const Center(child: CircularProgressIndicator());
@@ -193,9 +195,7 @@ class _SessionReviewScreenState extends State<SessionReviewScreen> {
                           )
                           : const Icon(Icons.refresh_rounded),
                   label: Text(
-                    _retrying
-                        ? 'Starting…'
-                        : 'Retry $incorrectCount incorrect',
+                    _retrying ? 'Starting…' : 'Retry $incorrectCount incorrect',
                   ),
                 ),
               ],
@@ -252,12 +252,11 @@ class _AnswerCard extends StatelessWidget {
                 .map((o) => o.text)
                 .cast<String?>()
                 .firstWhere((_) => true, orElse: () => selected);
-    final correctText =
-        question.options
-            .where((o) => o.id == question.correctOptionId)
-            .map((o) => o.text)
-            .cast<String?>()
-            .firstWhere((_) => true, orElse: () => question.correctOptionId);
+    final correctText = question.options
+        .where((o) => o.id == question.correctOptionId)
+        .map((o) => o.text)
+        .cast<String?>()
+        .firstWhere((_) => true, orElse: () => question.correctOptionId);
 
     return Card(
       margin: const EdgeInsets.only(bottom: 8),
@@ -270,22 +269,31 @@ class _AnswerCard extends StatelessWidget {
               children: [
                 Text(
                   '$index.',
-                  style: const TextStyle(fontWeight: FontWeight.w600, height: 1.35),
+                  style: const TextStyle(
+                    fontWeight: FontWeight.w600,
+                    height: 1.35,
+                  ),
                 ),
                 const SizedBox(width: 6),
                 Expanded(
                   child: Text(
                     question.prompt,
-                    style: const TextStyle(fontWeight: FontWeight.w600, height: 1.35),
+                    style: const TextStyle(
+                      fontWeight: FontWeight.w600,
+                      height: 1.35,
+                    ),
                   ),
                 ),
                 IconButton(
                   icon: Icon(
-                    isBookmarked ? Icons.bookmark_rounded : Icons.bookmark_border_rounded,
+                    isBookmarked
+                        ? Icons.bookmark_rounded
+                        : Icons.bookmark_border_rounded,
                     color: isBookmarked ? AppPalette.oliveInk : null,
                     size: 20,
                   ),
-                  tooltip: isBookmarked ? 'Remove bookmark' : 'Bookmark question',
+                  tooltip:
+                      isBookmarked ? 'Remove bookmark' : 'Bookmark question',
                   onPressed: busy ? null : () => onToggleBookmark(question.id),
                   constraints: const BoxConstraints(),
                   padding: EdgeInsets.zero,

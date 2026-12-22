@@ -36,9 +36,10 @@ class SpacedRepetitionSchedule {
       intervalDays: _asInt(json['intervalDays'], fallback: 0),
       easeFactor: _asDouble(json['easeFactor'], fallback: 2.5),
       repetitions: _asInt(json['repetitions'], fallback: 0),
-      reviewedAtMs: json['reviewedAtMs'] == null
-          ? null
-          : _asInt(json['reviewedAtMs'], fallback: 0),
+      reviewedAtMs:
+          json['reviewedAtMs'] == null
+              ? null
+              : _asInt(json['reviewedAtMs'], fallback: 0),
     );
   }
 
@@ -53,10 +54,7 @@ class SpacedRepetitionSchedule {
   bool isDue({int? nowMs}) =>
       dueAtMs <= (nowMs ?? DateTime.now().millisecondsSinceEpoch);
 
-  SpacedRepetitionSchedule review(
-    RecallRating rating, {
-    int? nowMs,
-  }) {
+  SpacedRepetitionSchedule review(RecallRating rating, {int? nowMs}) {
     final now = nowMs ?? DateTime.now().millisecondsSinceEpoch;
     var nextEase = easeFactor;
     var nextInterval = intervalDays;
@@ -69,9 +67,8 @@ class SpacedRepetitionSchedule {
         nextEase = _clampEase(easeFactor - 0.20);
         break;
       case RecallRating.hard:
-        nextInterval = repetitions == 0
-            ? 1
-            : _boundedDays((intervalDays * 1.2).round());
+        nextInterval =
+            repetitions == 0 ? 1 : _boundedDays((intervalDays * 1.2).round());
         nextEase = _clampEase(easeFactor - 0.15);
         nextRepetitions = repetitions + 1;
         break;
@@ -95,9 +92,10 @@ class SpacedRepetitionSchedule {
     }
 
     nextInterval = _boundedDays(nextInterval);
-    final dueAt = rating == RecallRating.again
-        ? now + const Duration(minutes: 10).inMilliseconds
-        : now + Duration(days: nextInterval).inMilliseconds;
+    final dueAt =
+        rating == RecallRating.again
+            ? now + const Duration(minutes: 10).inMilliseconds
+            : now + Duration(days: nextInterval).inMilliseconds;
     return SpacedRepetitionSchedule(
       dueAtMs: dueAt,
       intervalDays: nextInterval,
