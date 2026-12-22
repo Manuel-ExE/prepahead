@@ -12,22 +12,21 @@ StudyQuestion _sampleQuestion({
   String id = 'math-fractions-001',
   String subjectId = 'mathematics',
   String topic = 'Fractions',
-}) =>
-    StudyQuestion(
-      id: id,
-      subjectId: subjectId,
-      topic: topic,
-      prompt: 'Which fraction is equivalent to one half?',
-      options: const [
-        QuestionOption(id: 'A', text: '2/4'),
-        QuestionOption(id: 'B', text: '1/3'),
-        QuestionOption(id: 'C', text: '3/4'),
-        QuestionOption(id: 'D', text: '2/3'),
-      ],
-      correctOptionId: 'A',
-      explanation: 'Two quarters simplify to one half.',
-      sourceLabel: 'PrepAhead test fixture',
-    );
+}) => StudyQuestion(
+  id: id,
+  subjectId: subjectId,
+  topic: topic,
+  prompt: 'Which fraction is equivalent to one half?',
+  options: const [
+    QuestionOption(id: 'A', text: '2/4'),
+    QuestionOption(id: 'B', text: '1/3'),
+    QuestionOption(id: 'C', text: '3/4'),
+    QuestionOption(id: 'D', text: '2/3'),
+  ],
+  correctOptionId: 'A',
+  explanation: 'Two quarters simplify to one half.',
+  sourceLabel: 'PrepAhead test fixture',
+);
 
 void main() {
   group('StudyToolsRepository', () {
@@ -65,7 +64,10 @@ void main() {
 
     test('flashcards become due again according to recall rating', () async {
       const now = 1000000;
-      expect(await tools.addFlashcard('math-fractions-001', nowMs: now), isTrue);
+      expect(
+        await tools.addFlashcard('math-fractions-001', nowMs: now),
+        isTrue,
+      );
 
       final firstDue = await tools.loadDueFlashcards(nowMs: now);
       expect(firstDue, hasLength(1));
@@ -89,27 +91,30 @@ void main() {
       );
     });
 
-    test('Again returns a card to the review queue after ten minutes', () async {
-      const now = 2000000;
-      await tools.addFlashcard('math-fractions-001', nowMs: now);
-      await tools.rateFlashcard(
-        'math-fractions-001',
-        RecallRating.again,
-        nowMs: now,
-      );
-      expect(
-        await tools.loadDueFlashcards(
-          nowMs: now + const Duration(minutes: 9).inMilliseconds,
-        ),
-        isEmpty,
-      );
-      expect(
-        await tools.loadDueFlashcards(
-          nowMs: now + const Duration(minutes: 10).inMilliseconds,
-        ),
-        hasLength(1),
-      );
-    });
+    test(
+      'Again returns a card to the review queue after ten minutes',
+      () async {
+        const now = 2000000;
+        await tools.addFlashcard('math-fractions-001', nowMs: now);
+        await tools.rateFlashcard(
+          'math-fractions-001',
+          RecallRating.again,
+          nowMs: now,
+        );
+        expect(
+          await tools.loadDueFlashcards(
+            nowMs: now + const Duration(minutes: 9).inMilliseconds,
+          ),
+          isEmpty,
+        );
+        expect(
+          await tools.loadDueFlashcards(
+            nowMs: now + const Duration(minutes: 10).inMilliseconds,
+          ),
+          hasLength(1),
+        );
+      },
+    );
 
     test('loadDueFlashcards filters by subject', () async {
       const now = 3000000;
@@ -159,31 +164,37 @@ void main() {
       expect(await tools.hasFlashcard('math-fractions-001'), isFalse);
     });
 
-    test('flashcardSubjectIds and flashcardTopicIds list available filters', () async {
-      await tools.addFlashcard('math-fractions-001');
-      await tools.addFlashcard('physics-force-001');
+    test(
+      'flashcardSubjectIds and flashcardTopicIds list available filters',
+      () async {
+        await tools.addFlashcard('math-fractions-001');
+        await tools.addFlashcard('physics-force-001');
 
-      final subjects = await tools.flashcardSubjectIds();
-      expect(subjects, contains('mathematics'));
-      expect(subjects, contains('physics'));
+        final subjects = await tools.flashcardSubjectIds();
+        expect(subjects, contains('mathematics'));
+        expect(subjects, contains('physics'));
 
-      final topics = await tools.flashcardTopicIds(subjectId: 'mathematics');
-      expect(topics, contains('Fractions'));
-    });
+        final topics = await tools.flashcardTopicIds(subjectId: 'mathematics');
+        expect(topics, contains('Fractions'));
+      },
+    );
 
-    test('loadDueFlashcards filters by subject before applying limit', () async {
-      const now = 4500000;
-      await tools.addFlashcard('math-fractions-001', nowMs: now - 1000);
-      await tools.addFlashcard('physics-force-001', nowMs: now);
+    test(
+      'loadDueFlashcards filters by subject before applying limit',
+      () async {
+        const now = 4500000;
+        await tools.addFlashcard('math-fractions-001', nowMs: now - 1000);
+        await tools.addFlashcard('physics-force-001', nowMs: now);
 
-      final physics = await tools.loadDueFlashcards(
-        limit: 1,
-        nowMs: now,
-        subjectId: 'physics',
-      );
-      expect(physics, hasLength(1));
-      expect(physics.first.question.id, 'physics-force-001');
-    });
+        final physics = await tools.loadDueFlashcards(
+          limit: 1,
+          nowMs: now,
+          subjectId: 'physics',
+        );
+        expect(physics, hasLength(1));
+        expect(physics.first.question.id, 'physics-force-001');
+      },
+    );
 
     test('rating persists across a fresh database instance', () async {
       const now = 5000000;
@@ -204,10 +215,7 @@ void main() {
         repo = StudyToolsRepository(db);
         try {
           expect(await repo.hasFlashcard('math-fractions-001'), isTrue);
-          expect(
-            await repo.loadDueFlashcards(nowMs: now),
-            isEmpty,
-          );
+          expect(await repo.loadDueFlashcards(nowMs: now), isEmpty);
           expect(
             await repo.loadDueFlashcards(
               nowMs: now + const Duration(days: 1).inMilliseconds,

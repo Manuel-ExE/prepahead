@@ -11,10 +11,7 @@ import 'practice_session_screen.dart';
 /// question in a new practice session. Bookmarks live in local SQLite so they
 /// work offline and survive app restarts.
 class BookmarksScreen extends StatefulWidget {
-  const BookmarksScreen({
-    super.key,
-    required this.repository,
-  });
+  const BookmarksScreen({super.key, required this.repository});
 
   final StudyRepository repository;
 
@@ -81,10 +78,11 @@ class _BookmarksScreenState extends State<BookmarksScreen> {
       if (!mounted) return;
       await Navigator.of(context).push<void>(
         MaterialPageRoute<void>(
-          builder: (_) => PracticeSessionScreen(
-            repository: widget.repository,
-            sessionId: session.id,
-          ),
+          builder:
+              (_) => PracticeSessionScreen(
+                repository: widget.repository,
+                sessionId: session.id,
+              ),
         ),
       );
       if (mounted) _refresh();
@@ -101,10 +99,7 @@ class _BookmarksScreenState extends State<BookmarksScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Bookmarks'),
-        centerTitle: false,
-      ),
+      appBar: AppBar(title: const Text('Bookmarks'), centerTitle: false),
       body: FutureBuilder<_BookmarksData>(
         future: _bookmarks,
         builder: (context, snapshot) {
@@ -144,10 +139,13 @@ class _BookmarksScreenState extends State<BookmarksScreen> {
                         const Spacer(),
                         if (_selectedSubjectId != null)
                           TextButton(
-                            onPressed: _busy ? null : () {
-                              _selectedSubjectId = null;
-                              _refresh();
-                            },
+                            onPressed:
+                                _busy
+                                    ? null
+                                    : () {
+                                      _selectedSubjectId = null;
+                                      _refresh();
+                                    },
                             child: const Text('Clear'),
                           ),
                       ],
@@ -161,23 +159,25 @@ class _BookmarksScreenState extends State<BookmarksScreen> {
                           _SubjectChip(
                             label: 'All',
                             selected: _selectedSubjectId == null,
-                            onPressed: _busy
-                                ? null
-                                : () {
-                                    _selectedSubjectId = null;
-                                    _refresh();
-                                  },
+                            onPressed:
+                                _busy
+                                    ? null
+                                    : () {
+                                      _selectedSubjectId = null;
+                                      _refresh();
+                                    },
                           ),
                           ...subjectIds.map(
                             (subjectId) => _SubjectChip(
                               label: _subjectName(subjectId),
                               selected: _selectedSubjectId == subjectId,
-                              onPressed: _busy
-                                  ? null
-                                  : () {
-                                      _selectedSubjectId = subjectId;
-                                      _refresh();
-                                    },
+                              onPressed:
+                                  _busy
+                                      ? null
+                                      : () {
+                                        _selectedSubjectId = subjectId;
+                                        _refresh();
+                                      },
                             ),
                           ),
                         ],
@@ -187,23 +187,25 @@ class _BookmarksScreenState extends State<BookmarksScreen> {
                 ),
               ),
               Expanded(
-                child: entries.isEmpty
-                    ? const _EmptyBookmarks()
-                    : ListView.separated(
-                        padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
-                        itemCount: entries.length,
-                        separatorBuilder: (_, __) => const SizedBox(height: 10),
-                        itemBuilder: (context, index) {
-                          final entry = entries[index];
-                          return _BookmarkCard(
-                            entry: entry,
-                            repository: widget.repository,
-                            onToggle: _toggleBookmark,
-                            onReopen: _reopenQuestion,
-                            busy: _busy,
-                          );
-                        },
-                      ),
+                child:
+                    entries.isEmpty
+                        ? const _EmptyBookmarks()
+                        : ListView.separated(
+                          padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+                          itemCount: entries.length,
+                          separatorBuilder:
+                              (_, __) => const SizedBox(height: 10),
+                          itemBuilder: (context, index) {
+                            final entry = entries[index];
+                            return _BookmarkCard(
+                              entry: entry,
+                              repository: widget.repository,
+                              onToggle: _toggleBookmark,
+                              onReopen: _reopenQuestion,
+                              busy: _busy,
+                            );
+                          },
+                        ),
               ),
             ],
           );
@@ -424,9 +426,8 @@ class _BookmarkCard extends StatelessWidget {
   }
 
   String _ago(int createdAtMs) {
-    final minutes = ((DateTime.now().millisecondsSinceEpoch - createdAtMs) /
-            60000)
-        .round();
+    final minutes =
+        ((DateTime.now().millisecondsSinceEpoch - createdAtMs) / 60000).round();
     if (minutes < 1) return 'just now';
     if (minutes < 60) return '$minutes minutes ago';
     final hours = (minutes / 60).round();

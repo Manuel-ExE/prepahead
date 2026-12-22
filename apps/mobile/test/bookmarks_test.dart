@@ -11,22 +11,21 @@ void main() {
     required String id,
     required String subjectId,
     String topic = 'Algebra',
-  }) =>
-      StudyQuestion(
-        id: id,
-        subjectId: subjectId,
-        topic: topic,
-        prompt: 'What is $id?',
-        options: const [
-          QuestionOption(id: 'A', text: 'One'),
-          QuestionOption(id: 'B', text: 'Two'),
-          QuestionOption(id: 'C', text: 'Three'),
-          QuestionOption(id: 'D', text: 'Four'),
-        ],
-        correctOptionId: 'B',
-        explanation: 'Explanation for $id.',
-        sourceLabel: 'Original demonstration content',
-      );
+  }) => StudyQuestion(
+    id: id,
+    subjectId: subjectId,
+    topic: topic,
+    prompt: 'What is $id?',
+    options: const [
+      QuestionOption(id: 'A', text: 'One'),
+      QuestionOption(id: 'B', text: 'Two'),
+      QuestionOption(id: 'C', text: 'Three'),
+      QuestionOption(id: 'D', text: 'Four'),
+    ],
+    correctOptionId: 'B',
+    explanation: 'Explanation for $id.',
+    sourceLabel: 'Original demonstration content',
+  );
 
   test('toggleBookmark saves and removes a question bookmark', () async {
     final directory = await Directory.systemTemp.createTemp(
@@ -60,7 +59,9 @@ void main() {
       expect(byMath, hasLength(1));
       expect(byMath.first.question.id, 'b1');
 
-      final byEnglish = await repository.loadBookmarks(subjectId: 'use-of-english');
+      final byEnglish = await repository.loadBookmarks(
+        subjectId: 'use-of-english',
+      );
       expect(byEnglish, hasLength(1));
       expect(byEnglish.first.question.id, 'b2');
 
@@ -69,7 +70,9 @@ void main() {
       expect(await repository.bookmarkCount(), 1);
       expect(
         await repository.loadBookmarks(),
-        everyElement(predicate<BookmarkEntry>((entry) => entry.question.id != 'b1')),
+        everyElement(
+          predicate<BookmarkEntry>((entry) => entry.question.id != 'b1'),
+        ),
       );
 
       final subjects = await repository.bookmarkSubjectIds();

@@ -264,10 +264,12 @@ class _PracticeSessionScreenState extends State<PracticeSessionScreen>
             color: _bookmarked == true ? AppPalette.oliveInk : null,
             size: 22,
           ),
-          tooltip: _bookmarked == true ? 'Remove bookmark' : 'Bookmark question',
-          onPressed: _loadedSession == null || _busy || _bookmarkBusy
-              ? null
-              : () => _toggleBookmark(_loadedSession!),
+          tooltip:
+              _bookmarked == true ? 'Remove bookmark' : 'Bookmark question',
+          onPressed:
+              _loadedSession == null || _busy || _bookmarkBusy
+                  ? null
+                  : () => _toggleBookmark(_loadedSession!),
         ),
         TextButton.icon(
           onPressed: () => Navigator.of(context).pop(),

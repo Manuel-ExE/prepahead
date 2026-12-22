@@ -13,8 +13,9 @@ void main() {
     });
 
     test('Good schedules the first and second successful reviews', () {
-      final first = SpacedRepetitionSchedule.newCard(nowMs: now)
-          .review(RecallRating.good, nowMs: now);
+      final first = SpacedRepetitionSchedule.newCard(
+        nowMs: now,
+      ).review(RecallRating.good, nowMs: now);
       expect(first.intervalDays, 1);
       expect(first.dueAtMs, now + dayMs);
 
@@ -36,15 +37,17 @@ void main() {
     });
 
     test('Hard lowers ease and spaces the next review', () {
-      final card = SpacedRepetitionSchedule.newCard(nowMs: now)
-          .review(RecallRating.hard, nowMs: now);
+      final card = SpacedRepetitionSchedule.newCard(
+        nowMs: now,
+      ).review(RecallRating.hard, nowMs: now);
       expect(card.intervalDays, 1);
       expect(card.easeFactor, lessThan(2.5));
     });
 
     test('Easy increases ease and spaces the next review further', () {
-      final card = SpacedRepetitionSchedule.newCard(nowMs: now)
-          .review(RecallRating.easy, nowMs: now);
+      final card = SpacedRepetitionSchedule.newCard(
+        nowMs: now,
+      ).review(RecallRating.easy, nowMs: now);
       expect(card.intervalDays, 4);
       expect(card.easeFactor, greaterThan(2.5));
     });
@@ -61,8 +64,9 @@ void main() {
     });
 
     test('schedule survives JSON round-trip', () {
-      final card = SpacedRepetitionSchedule.newCard(nowMs: now)
-          .review(RecallRating.hard, nowMs: now);
+      final card = SpacedRepetitionSchedule.newCard(
+        nowMs: now,
+      ).review(RecallRating.hard, nowMs: now);
       final restored = SpacedRepetitionSchedule.fromJson(card.toJson());
       expect(restored.toJson(), card.toJson());
     });

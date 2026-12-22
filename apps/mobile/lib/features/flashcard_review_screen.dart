@@ -11,10 +11,7 @@ import '../models/study_models.dart';
 /// student rate recall as Again / Hard / Good / Easy. Each rating reschedules
 /// the next review using an SM-2-inspired schedule persisted locally.
 class FlashcardReviewScreen extends StatefulWidget {
-  const FlashcardReviewScreen({
-    super.key,
-    required this.tools,
-  });
+  const FlashcardReviewScreen({super.key, required this.tools});
 
   final StudyToolsRepository tools;
 
@@ -150,9 +147,9 @@ class _FlashcardReviewScreenState extends State<FlashcardReviewScreen> {
       }
     } catch (error) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Could not save rating: $error')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('Could not save rating: $error')));
     } finally {
       if (mounted && !shouldReload) setState(() => _busy = false);
     }
@@ -166,23 +163,24 @@ class _FlashcardReviewScreenState extends State<FlashcardReviewScreen> {
     if (card == null || _busy) return;
     final confirmed = await showDialog<bool>(
       context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Remove flashcard?'),
-        content: const Text(
-          'This clears the review schedule for this question. It will no '
-          'longer appear in due reviews until you generate it again.',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancel'),
+      builder:
+          (context) => AlertDialog(
+            title: const Text('Remove flashcard?'),
+            content: const Text(
+              'This clears the review schedule for this question. It will no '
+              'longer appear in due reviews until you generate it again.',
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(context, false),
+                child: const Text('Cancel'),
+              ),
+              FilledButton(
+                onPressed: () => Navigator.pop(context, true),
+                child: const Text('Remove'),
+              ),
+            ],
           ),
-          FilledButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: const Text('Remove'),
-          ),
-        ],
-      ),
     );
     if (confirmed != true || !mounted) return;
     setState(() => _busy = true);
@@ -209,19 +207,69 @@ class _FlashcardReviewScreenState extends State<FlashcardReviewScreen> {
     final card = _currentCard();
     final progress = _cards.isEmpty ? 0.0 : (_currentIndex + 1) / _cards.length;
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Flashcards'),
-        centerTitle: false,
-      ),
-      body: _busy || !_loaded
-          ? const Center(child: CircularProgressIndicator())
-          : card == null
+      appBar: AppBar(title: const Text('Flashcards'), centerTitle: false),
+      body:
+          _busy || !_loaded
+              ? const Center(child: CircularProgressIndicator())
+              : card == null
               ? Column(
-                  children: [
-                    if (_subjectIds.isNotEmpty || _topicIds.isNotEmpty)
-                      Padding(
-                        padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
-                        child: _FilterBar(
+                children: [
+                  if (_subjectIds.isNotEmpty || _topicIds.isNotEmpty)
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
+                      child: _FilterBar(
+                        subjectIds: _subjectIds,
+                        topicIds: _topicIds,
+                        selectedSubjectId: _selectedSubjectId,
+                        selectedTopicId: _selectedTopicId,
+                        busy: _busy,
+                        onSubjectChanged: _selectSubject,
+                        onTopicChanged: _selectTopic,
+                        onClear: _clearFilters,
+                      ),
+                    ),
+                  Expanded(
+                    child: _EmptyState(
+                      onGenerate: _busy ? null : _generateFromAvailable,
+                      busy: _busy,
+                    ),
+                  ),
+                ],
+              )
+              : Column(
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(20, 12, 20, 8),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            Expanded(
+                              child: Text(
+                                '${_cards.length} due',
+                                style: const TextStyle(
+                                  fontSize: 20,
+                                  fontWeight: FontWeight.w800,
+                                  color: AppPalette.ink,
+                                ),
+                              ),
+                            ),
+                            if (_selectedSubjectId == null &&
+                                _selectedTopicId == null)
+                              TextButton.icon(
+                                onPressed:
+                                    _busy ? null : _generateFromAvailable,
+                                icon: const Icon(
+                                  Icons.add_circle_outline_rounded,
+                                  size: 18,
+                                ),
+                                label: const Text('Generate more'),
+                              ),
+                          ],
+                        ),
+                        const SizedBox(height: 10),
+                        _FilterBar(
                           subjectIds: _subjectIds,
                           topicIds: _topicIds,
                           selectedSubjectId: _selectedSubjectId,
@@ -231,168 +279,113 @@ class _FlashcardReviewScreenState extends State<FlashcardReviewScreen> {
                           onTopicChanged: _selectTopic,
                           onClear: _clearFilters,
                         ),
-                      ),
-                    Expanded(
-                      child: _EmptyState(
-                        onGenerate: _busy ? null : _generateFromAvailable,
-                        busy: _busy,
-                      ),
+                        const SizedBox(height: 14),
+                        LinearProgressIndicator(
+                          value: progress,
+                          minHeight: 6,
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          '${_currentIndex + 1} of ${_cards.length}',
+                          style: const TextStyle(
+                            fontSize: 12,
+                            color: AppPalette.mutedInk,
+                          ),
+                        ),
+                      ],
                     ),
-                  ],
-                )
-              : Column(
-                  children: [
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(20, 12, 20, 8),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
-                            children: [
-                              Expanded(
-                                child: Text(
-                                  '${_cards.length} due',
-                                  style: const TextStyle(
-                                    fontSize: 20,
-                                    fontWeight: FontWeight.w800,
-                                    color: AppPalette.ink,
-                                  ),
-                                ),
-                              ),
-                              if (_selectedSubjectId == null &&
-                                  _selectedTopicId == null)
-                                TextButton.icon(
-                                  onPressed:
-                                      _busy ? null : _generateFromAvailable,
-                                  icon: const Icon(
-                                    Icons.add_circle_outline_rounded,
-                                    size: 18,
-                                  ),
-                                  label: const Text('Generate more'),
-                                ),
-                            ],
-                          ),
-                          const SizedBox(height: 10),
-                          _FilterBar(
-                            subjectIds: _subjectIds,
-                            topicIds: _topicIds,
-                            selectedSubjectId: _selectedSubjectId,
-                            selectedTopicId: _selectedTopicId,
-                            busy: _busy,
-                            onSubjectChanged: _selectSubject,
-                            onTopicChanged: _selectTopic,
-                            onClear: _clearFilters,
-                          ),
-                          const SizedBox(height: 14),
-                          LinearProgressIndicator(
-                            value: progress,
-                            minHeight: 6,
-                            borderRadius: BorderRadius.circular(10),
-                          ),
-                          const SizedBox(height: 4),
-                          Text(
-                            '${_currentIndex + 1} of ${_cards.length}',
-                            style: const TextStyle(
-                              fontSize: 12,
-                              color: AppPalette.mutedInk,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    Expanded(
-                      child: SingleChildScrollView(
-                        padding: const EdgeInsets.all(20),
-                        child: Center(
-                          child: ConstrainedBox(
-                            constraints: const BoxConstraints(maxWidth: 640),
-                            child: Card(
-                              child: Padding(
-                                padding: const EdgeInsets.all(24),
-                                child: Column(
-                                  mainAxisSize: MainAxisSize.min,
-                                  crossAxisAlignment:
-                                      CrossAxisAlignment.stretch,
-                                  children: [
-                                    Text(
-                                      card.question.prompt,
-                                      style: const TextStyle(
-                                        fontSize: 21,
-                                        fontWeight: FontWeight.w700,
-                                        height: 1.35,
-                                        color: AppPalette.ink,
-                                      ),
-                                      textAlign: TextAlign.center,
+                  ),
+                  Expanded(
+                    child: SingleChildScrollView(
+                      padding: const EdgeInsets.all(20),
+                      child: Center(
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(maxWidth: 640),
+                          child: Card(
+                            child: Padding(
+                              padding: const EdgeInsets.all(24),
+                              child: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
+                                  Text(
+                                    card.question.prompt,
+                                    style: const TextStyle(
+                                      fontSize: 21,
+                                      fontWeight: FontWeight.w700,
+                                      height: 1.35,
+                                      color: AppPalette.ink,
                                     ),
-                                    const SizedBox(height: 20),
-                                    Text(
-                                      '${displaySubjectName(card.question.subjectId)} · ${card.question.topic}',
-                                      style: const TextStyle(
-                                        fontSize: 11,
-                                        fontWeight: FontWeight.w700,
-                                        color: AppPalette.oliveInk,
-                                        letterSpacing: 0.6,
-                                      ),
-                                      textAlign: TextAlign.center,
+                                    textAlign: TextAlign.center,
+                                  ),
+                                  const SizedBox(height: 20),
+                                  Text(
+                                    '${displaySubjectName(card.question.subjectId)} · ${card.question.topic}',
+                                    style: const TextStyle(
+                                      fontSize: 11,
+                                      fontWeight: FontWeight.w700,
+                                      color: AppPalette.oliveInk,
+                                      letterSpacing: 0.6,
                                     ),
-                                    const SizedBox(height: 16),
-                                    if (!_answerRevealed)
-                                      FilledButton.icon(
-                                        onPressed: _busy
-                                            ? null
-                                            : () => setState(
+                                    textAlign: TextAlign.center,
+                                  ),
+                                  const SizedBox(height: 16),
+                                  if (!_answerRevealed)
+                                    FilledButton.icon(
+                                      onPressed:
+                                          _busy
+                                              ? null
+                                              : () => setState(
                                                 () => _answerRevealed = true,
                                               ),
-                                        icon: const Icon(
-                                          Icons.visibility_rounded,
-                                        ),
-                                        label: const Text('Show answer'),
-                                      )
-                                    else ...[
-                                      _AnswerRevealPanel(
-                                        question: card.question,
+                                      icon: const Icon(
+                                        Icons.visibility_rounded,
                                       ),
-                                      const SizedBox(height: 16),
-                                      const Text(
-                                        'How well do you remember this?',
-                                        style: TextStyle(
-                                          fontSize: 13,
-                                          fontWeight: FontWeight.w700,
-                                          color: AppPalette.mutedInk,
-                                        ),
-                                        textAlign: TextAlign.center,
+                                      label: const Text('Show answer'),
+                                    )
+                                  else ...[
+                                    _AnswerRevealPanel(question: card.question),
+                                    const SizedBox(height: 16),
+                                    const Text(
+                                      'How well do you remember this?',
+                                      style: TextStyle(
+                                        fontSize: 13,
+                                        fontWeight: FontWeight.w700,
+                                        color: AppPalette.mutedInk,
                                       ),
-                                      const SizedBox(height: 10),
-                                      _RatingRow(
-                                        busy: _busy,
-                                        onAgain: () =>
-                                            _rate(RecallRating.again),
-                                        onHard: () => _rate(RecallRating.hard),
-                                        onGood: () => _rate(RecallRating.good),
-                                        onEasy: () => _rate(RecallRating.easy),
+                                      textAlign: TextAlign.center,
+                                    ),
+                                    const SizedBox(height: 10),
+                                    _RatingRow(
+                                      busy: _busy,
+                                      onAgain: () => _rate(RecallRating.again),
+                                      onHard: () => _rate(RecallRating.hard),
+                                      onGood: () => _rate(RecallRating.good),
+                                      onEasy: () => _rate(RecallRating.easy),
+                                    ),
+                                    const SizedBox(height: 10),
+                                    OutlinedButton.icon(
+                                      onPressed: _busy ? null : _removeCard,
+                                      icon: const Icon(
+                                        Icons.delete_outline_rounded,
+                                        size: 18,
                                       ),
-                                      const SizedBox(height: 10),
-                                      OutlinedButton.icon(
-                                        onPressed: _busy ? null : _removeCard,
-                                        icon: const Icon(
-                                          Icons.delete_outline_rounded,
-                                          size: 18,
-                                        ),
-                                        label: const Text(
-                                          'Remove from flashcards',
-                                        ),
+                                      label: const Text(
+                                        'Remove from flashcards',
                                       ),
-                                    ],
+                                    ),
                                   ],
-                                ),
+                                ],
                               ),
                             ),
                           ),
                         ),
                       ),
                     ),
-                  ],
-                ),
+                  ),
+                ],
+              ),
     );
   }
 
@@ -457,9 +450,10 @@ class _AnswerRevealPanel extends StatelessWidget {
                             ? Icons.check_circle_rounded
                             : Icons.radio_button_unchecked_rounded,
                         size: 18,
-                        color: isCorrect
-                            ? AppPalette.oliveInk
-                            : AppPalette.mutedInk,
+                        color:
+                            isCorrect
+                                ? AppPalette.oliveInk
+                                : AppPalette.mutedInk,
                       ),
                       const SizedBox(width: 8),
                       Expanded(
@@ -467,12 +461,12 @@ class _AnswerRevealPanel extends StatelessWidget {
                           '${option.id}. ${option.text}',
                           style: TextStyle(
                             fontSize: 14,
-                            fontWeight: isCorrect
-                                ? FontWeight.w700
-                                : FontWeight.normal,
-                            color: isCorrect
-                                ? AppPalette.forestDeep
-                                : AppPalette.ink,
+                            fontWeight:
+                                isCorrect ? FontWeight.w700 : FontWeight.normal,
+                            color:
+                                isCorrect
+                                    ? AppPalette.forestDeep
+                                    : AppPalette.ink,
                           ),
                         ),
                       ),
@@ -551,9 +545,7 @@ class _FilterBar extends StatelessWidget {
                 (subjectId) => FilterChip(
                   selected: selectedSubjectId == subjectId,
                   label: Text(displaySubjectName(subjectId)),
-                  onSelected: busy
-                      ? null
-                      : (_) => onSubjectChanged(subjectId),
+                  onSelected: busy ? null : (_) => onSubjectChanged(subjectId),
                 ),
               ),
               ...topicIds.map(
@@ -651,10 +643,7 @@ class _RatingRow extends StatelessWidget {
 }
 
 class _EmptyState extends StatelessWidget {
-  const _EmptyState({
-    required this.onGenerate,
-    required this.busy,
-  });
+  const _EmptyState({required this.onGenerate, required this.busy});
 
   final VoidCallback? onGenerate;
   final bool busy;

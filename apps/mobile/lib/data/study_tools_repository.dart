@@ -8,10 +8,7 @@ import 'database.dart';
 
 /// A question paired with its spaced-repetition schedule.
 class ScheduledStudyCard {
-  const ScheduledStudyCard({
-    required this.question,
-    required this.schedule,
-  });
+  const ScheduledStudyCard({required this.question, required this.schedule});
 
   final StudyQuestion question;
   final SpacedRepetitionSchedule schedule;
@@ -43,9 +40,8 @@ class StudyToolsRepository {
     await database.transaction(() async {
       final schedules = await _readScheduleMap();
       if (!schedules.containsKey(questionId)) {
-        schedules[questionId] = SpacedRepetitionSchedule.newCard(
-          nowMs: nowMs,
-        ).toJson();
+        schedules[questionId] =
+            SpacedRepetitionSchedule.newCard(nowMs: nowMs).toJson();
         await _writeJson(_flashcardsKey, schedules);
         added = true;
       }
@@ -74,9 +70,10 @@ class StudyToolsRepository {
     final now = nowMs ?? DateTime.now().millisecondsSinceEpoch;
     return database.transaction(() async {
       final schedules = await _readScheduleMap();
-      final current = schedules.containsKey(questionId)
-          ? SpacedRepetitionSchedule.fromJson(schedules[questionId]!)
-          : SpacedRepetitionSchedule.newCard(nowMs: now);
+      final current =
+          schedules.containsKey(questionId)
+              ? SpacedRepetitionSchedule.fromJson(schedules[questionId]!)
+              : SpacedRepetitionSchedule.newCard(nowMs: now);
       final next = current.review(rating, nowMs: now);
       schedules[questionId] = next.toJson();
       await _writeJson(_flashcardsKey, schedules);
@@ -137,9 +134,9 @@ class StudyToolsRepository {
     final schedules = await _readScheduleMap();
     if (schedules.isEmpty) return const [];
     final ids = schedules.keys.toSet();
-    final rows = await (database.select(database.questions)
-          ..where((table) => table.id.isIn(ids)))
-        .get();
+    final rows =
+        await (database.select(database.questions)
+          ..where((table) => table.id.isIn(ids))).get();
     final byId = {for (final row in rows) row.id: row};
 
     return schedules.entries
@@ -166,10 +163,7 @@ class StudyToolsRepository {
   /// Distinct subject IDs that currently have at least one flashcard.
   Future<List<String>> flashcardSubjectIds() async {
     final cards = await loadAllFlashcards();
-    return cards
-        .map((card) => card.question.subjectId)
-        .toSet()
-        .toList()
+    return cards.map((card) => card.question.subjectId).toSet().toList()
       ..sort();
   }
 
@@ -177,11 +171,7 @@ class StudyToolsRepository {
   /// [subjectId] is null, returns topics across all flashcards.
   Future<List<String>> flashcardTopicIds({String? subjectId}) async {
     final cards = await loadAllFlashcards(subjectId: subjectId);
-    return cards
-        .map((card) => card.question.topic)
-        .toSet()
-        .toList()
-      ..sort();
+    return cards.map((card) => card.question.topic).toSet().toList()..sort();
   }
 
   Future<Question?> _findQuestion(String id) =>
@@ -189,9 +179,10 @@ class StudyToolsRepository {
         ..where((table) => table.id.equals(id))).getSingleOrNull();
 
   Future<Map<String, Map<String, dynamic>>> _readScheduleMap() async {
-    final row = await (database.select(database.appSettings)
-          ..where((table) => table.key.equals(_flashcardsKey)))
-        .getSingleOrNull();
+    final row =
+        await (database.select(database.appSettings)..where(
+          (table) => table.key.equals(_flashcardsKey),
+        )).getSingleOrNull();
     if (row == null) return {};
     try {
       final decoded = jsonDecode(row.value);
@@ -213,8 +204,10 @@ class StudyToolsRepository {
   }
 
   Future<void> _writeJson(String key, Object value) async {
-    await database.into(database.appSettings).insertOnConflictUpdate(
-      AppSettingsCompanion.insert(key: key, value: jsonEncode(value)),
-    );
+    await database
+        .into(database.appSettings)
+        .insertOnConflictUpdate(
+          AppSettingsCompanion.insert(key: key, value: jsonEncode(value)),
+        );
   }
 }

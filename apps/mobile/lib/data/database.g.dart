@@ -2585,18 +2585,16 @@ class Bookmark extends DataClass implements Insertable<Bookmark> {
     };
   }
 
-  Bookmark copyWith({String? questionId, int? createdAtMs}) =>
-      Bookmark(
-        questionId: questionId ?? this.questionId,
-        createdAtMs: createdAtMs ?? this.createdAtMs,
-      );
+  Bookmark copyWith({String? questionId, int? createdAtMs}) => Bookmark(
+    questionId: questionId ?? this.questionId,
+    createdAtMs: createdAtMs ?? this.createdAtMs,
+  );
   Bookmark copyWithCompanion(BookmarksCompanion data) {
     return Bookmark(
       questionId:
           data.questionId.present ? data.questionId.value : this.questionId,
-      createdAtMs: data.createdAtMs.present
-          ? data.createdAtMs.value
-          : this.createdAtMs,
+      createdAtMs:
+          data.createdAtMs.present ? data.createdAtMs.value : this.createdAtMs,
     );
   }
 
