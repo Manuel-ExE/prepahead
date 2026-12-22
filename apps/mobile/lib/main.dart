@@ -18,7 +18,6 @@ import 'models/student_progress.dart';
 import 'features/auth_screen.dart';
 import 'features/home_screen.dart';
 import 'features/onboarding_screen.dart';
-import 'features/welcome_screen.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -216,7 +215,6 @@ class PrepAheadRoot extends StatefulWidget {
 class _PrepAheadRootState extends State<PrepAheadRoot> {
   late Future<void> _questionPackStartup;
   late Future<({bool welcome, bool onboarding})> _gates;
-  bool _saving = false;
   StreamSubscription<User?>? _authSubscription;
 
   @override
@@ -255,28 +253,7 @@ class _PrepAheadRootState extends State<PrepAheadRoot> {
     super.dispose();
   }
 
-  Future<void> _continueWelcome() async {
-    setState(() => _saving = true);
-    try {
-      await widget.repository.completeWelcome();
-      if (mounted) {
-        setState(() {
-          _gates = _loadGates();
-        });
-      }
-    } catch (error) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Could not save this setting: $error')),
-        );
-      }
-    } finally {
-      if (mounted) setState(() => _saving = false);
-    }
-  }
-
   Future<void> _completeOnboarding(OnboardingPreferences prefs) async {
-    setState(() => _saving = true);
     try {
       await widget.repository.completeWelcome();
       await widget.repository.saveOnboardingPreferences(prefs);
@@ -297,8 +274,6 @@ class _PrepAheadRootState extends State<PrepAheadRoot> {
           SnackBar(content: Text('Could not save your choices: $error')),
         );
       }
-    } finally {
-      if (mounted) setState(() => _saving = false);
     }
   }
 
