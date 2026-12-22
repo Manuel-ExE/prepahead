@@ -1390,15 +1390,18 @@ class StudyRepository {
   /// Saves or removes a question bookmark. Bookmarks are global, not tied to
   /// a single session, and survive app restarts.
   Future<void> toggleBookmark(String questionId) async {
-    final exists = await isBookmarked(questionId);
     await database.transaction(() async {
-      if (exists) {
+      final existing =
+          await (database.select(database.bookmarks)
+            ..where((table) => table.questionId.equals(questionId)))
+              .getSingleOrNull();
+      if (existing != null) {
         await (database.delete(database.bookmarks)
               ..where((table) => table.questionId.equals(questionId)))
             .go();
       } else {
         await database.into(database.bookmarks).insert(
-          BookmarkCompanion.insert(
+          BookmarksCompanion.insert(
             questionId: questionId,
             createdAtMs: DateTime.now().millisecondsSinceEpoch,
           ),
@@ -1427,7 +1430,7 @@ class StudyRepository {
       (table) => table.id.isIn(ids),
     );
     if (subjectId != null) {
-      query..where((table) => table.subjectId.equals(subjectId));
+      query.where((table) => table.subjectId.equals(subjectId));
     }
     final rows = await query.get();
     final rowById = {for (final row in rows) row.id: row};

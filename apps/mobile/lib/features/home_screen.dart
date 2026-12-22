@@ -389,6 +389,8 @@ class _PrepAheadHomeState extends State<PrepAheadHome> {
       onMockExam: _openMockSetup,
       onCoverage: _openCoverageFromMenu,
       onGoals: _openGoals,
+      onBookmarks: widget.onBookmarks ?? _openBookmarks,
+      onFlashcards: widget.onFlashcards ?? _openFlashcards,
       onSettings: _openSettings,
     ),
     body: PlayfulBackground(
@@ -647,6 +649,8 @@ class _HomeBottomMenu extends StatefulWidget {
     required this.onMockExam,
     required this.onCoverage,
     required this.onGoals,
+    required this.onBookmarks,
+    required this.onFlashcards,
     required this.onSettings,
   });
 
@@ -655,6 +659,8 @@ class _HomeBottomMenu extends StatefulWidget {
   final Future<void> Function() onMockExam;
   final Future<void> Function() onCoverage;
   final Future<void> Function() onGoals;
+  final Future<void> Function() onBookmarks;
+  final Future<void> Function() onFlashcards;
   final Future<void> Function() onSettings;
 
   @override
@@ -727,17 +733,13 @@ class _HomeBottomMenuState extends State<_HomeBottomMenu> {
               tooltip: 'Bookmarks',
               icon: Icons.bookmark_border_rounded,
               selected: _selectedIndex == 5,
-              onPressed: () => unawaited(
-                _activate(5, widget.onBookmarks ?? _openBookmarks),
-              ),
+              onPressed: () => unawaited(_activate(5, widget.onBookmarks)),
             ),
             _MenuIconButton(
               tooltip: 'Flashcards',
-              icon: Icons.card_tail_rounded,
+              icon: Icons.style_rounded,
               selected: _selectedIndex == 6,
-              onPressed: () => unawaited(
-                _activate(6, widget.onFlashcards ?? _openFlashcards),
-              ),
+              onPressed: () => unawaited(_activate(6, widget.onFlashcards)),
             ),
             _MenuIconButton(
               tooltip: 'Settings',

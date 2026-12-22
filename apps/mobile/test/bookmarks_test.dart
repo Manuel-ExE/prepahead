@@ -1,13 +1,13 @@
 import 'dart:io';
 
+import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:prepahead_mobile/data/database.dart';
 import 'package:prepahead_mobile/data/study_repository.dart';
 import 'package:prepahead_mobile/models/study_models.dart';
-import 'package:sqlite3/sqlite3.dart' as sqlite;
 
 void main() {
-  StudyQuestion _question({
+  StudyQuestion question({
     required String id,
     required String subjectId,
     String topic = 'Algebra',
@@ -33,12 +33,12 @@ void main() {
       'prepahead-bookmark-test-',
     );
     final file = File('${directory.path}/bookmarks.sqlite');
-    var database = AppDatabase.forTesting(NativeDatabase(file));
+    final database = AppDatabase.forTesting(NativeDatabase(file));
     try {
-      var repository = StudyRepository(database);
+      final repository = StudyRepository(database);
       await repository.syncBundledQuestions([
-        _question(id: 'b1', subjectId: 'mathematics'),
-        _question(id: 'b2', subjectId: 'use-of-english'),
+        question(id: 'b1', subjectId: 'mathematics'),
+        question(id: 'b2', subjectId: 'use-of-english'),
       ]);
 
       expect(await repository.isBookmarked('b1'), isFalse);
@@ -69,7 +69,7 @@ void main() {
       expect(await repository.bookmarkCount(), 1);
       expect(
         await repository.loadBookmarks(),
-        allMatch((entry) => entry.question.id != 'b1'),
+        everyElement(predicate<BookmarkEntry>((entry) => entry.question.id != 'b1')),
       );
 
       final subjects = await repository.bookmarkSubjectIds();
@@ -86,16 +86,16 @@ void main() {
       'prepahead-bookmark-order-test-',
     );
     final file = File('${directory.path}/bookmark-order.sqlite');
-    var database = AppDatabase.forTesting(NativeDatabase(file));
+    final database = AppDatabase.forTesting(NativeDatabase(file));
     try {
-      var repository = StudyRepository(database);
+      final repository = StudyRepository(database);
       await repository.syncBundledQuestions([
-        _question(id: 'older', subjectId: 'mathematics'),
-        _question(id: 'newer', subjectId: 'mathematics'),
+        question(id: 'older', subjectId: 'mathematics'),
+        question(id: 'newer', subjectId: 'mathematics'),
       ]);
 
       await repository.toggleBookmark('older');
-      await Future.delayed(const Duration(milliseconds: 20));
+      await Future<void>.delayed(const Duration(milliseconds: 20));
       await repository.toggleBookmark('newer');
 
       final entries = await repository.loadBookmarks();
@@ -120,7 +120,7 @@ void main() {
       var database = AppDatabase.forTesting(NativeDatabase(file));
       var repository = StudyRepository(database);
       await repository.syncBundledQuestions([
-        _question(id: 'persist-q', subjectId: 'chemistry'),
+        question(id: 'persist-q', subjectId: 'chemistry'),
       ]);
       await repository.toggleBookmark('persist-q');
       await database.close();
@@ -145,11 +145,11 @@ void main() {
       'prepahead-bookmark-reopen-test-',
     );
     final file = File('${directory.path}/bookmark-reopen.sqlite');
-    var database = AppDatabase.forTesting(NativeDatabase(file));
+    final database = AppDatabase.forTesting(NativeDatabase(file));
     try {
-      var repository = StudyRepository(database);
+      final repository = StudyRepository(database);
       await repository.syncBundledQuestions([
-        _question(id: 'reopen-q', subjectId: 'physics'),
+        question(id: 'reopen-q', subjectId: 'physics'),
       ]);
       await repository.toggleBookmark('reopen-q');
 

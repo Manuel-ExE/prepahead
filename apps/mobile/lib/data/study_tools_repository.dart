@@ -72,17 +72,16 @@ class StudyToolsRepository {
       throw StateError('That question is not available on this device.');
     }
     final now = nowMs ?? DateTime.now().millisecondsSinceEpoch;
-    SpacedRepetitionSchedule next;
-    await database.transaction(() async {
+    return database.transaction(() async {
       final schedules = await _readScheduleMap();
       final current = schedules.containsKey(questionId)
-          ? SpacedRepetitionSchedule.fromJson(schedules[questionId])
+          ? SpacedRepetitionSchedule.fromJson(schedules[questionId]!)
           : SpacedRepetitionSchedule.newCard(nowMs: now);
-      next = current.review(rating, nowMs: now);
+      final next = current.review(rating, nowMs: now);
       schedules[questionId] = next.toJson();
       await _writeJson(_flashcardsKey, schedules);
+      return next;
     });
-    return next;
   }
 
   /// Returns flashcards due for review, optionally filtered by subject and/or
@@ -105,21 +104,22 @@ class StudyToolsRepository {
     dueEntries.sort((a, b) => a.value.dueAtMs.compareTo(b.value.dueAtMs));
     if (dueEntries.isEmpty) return const [];
 
-    final selected = dueEntries.take(limit.clamp(1, 100).toInt()).toList();
-    final ids = selected.map((entry) => entry.key).toSet();
-    final rows = await (database.select(database.questions)
-          ..where((table) => table.id.isIn(ids)))
-        .get();
+    final ids = dueEntries.map((entry) => entry.key).toSet();
+    final query = database.select(database.questions)
+      ..where((table) => table.id.isIn(ids));
+    if (subjectId != null) {
+      query.where((table) => table.subjectId.equals(subjectId));
+    }
+    if (topic != null) {
+      query.where((table) => table.topic.equals(topic));
+    }
+    final rows = await query.get();
     final byId = {for (final row in rows) row.id: row};
 
-    return selected
-        .where((entry) {
-          final row = byId[entry.key];
-          if (row == null) return false;
-          if (subjectId != null && row.subjectId != subjectId) return false;
-          if (topic != null && row.topic != topic) return false;
-          return true;
-        })
+    final maxCards = limit.clamp(1, 100).toInt();
+    return dueEntries
+        .where((entry) => byId.containsKey(entry.key))
+        .take(maxCards)
         .map(
           (entry) => ScheduledStudyCard(
             question: StudyQuestion.fromRow(byId[entry.key]!),
@@ -153,7 +153,7 @@ class StudyToolsRepository {
         .map(
           (entry) => ScheduledStudyCard(
             question: StudyQuestion.fromRow(byId[entry.key]!),
-            schedule: entry.value,
+            schedule: SpacedRepetitionSchedule.fromJson(entry.value),
           ),
         )
         .toList()
@@ -184,24 +184,9 @@ class StudyToolsRepository {
       ..sort();
   }
 
-  Future<StudyQuestion?> _findQuestion(String id) => (database.select(
-        database.questions,
-      )..where((table) => table.id.equals(id)))
-      .getSingleOrNull();
-
-  Future<List<String>> _readStringList(String key) async {
-    final row = await (database.select(database.appSettings)
-          ..where((table) => table.key.equals(key)))
-        .getSingleOrNull();
-    if (row == null) return [];
-    try {
-      final decoded = jsonDecode(row.value);
-      if (decoded is! List) return [];
-      return decoded.whereType<String>().toSet().toList();
-    } on FormatException {
-      return [];
-    }
-  }
+  Future<Question?> _findQuestion(String id) =>
+      (database.select(database.questions)
+        ..where((table) => table.id.equals(id))).getSingleOrNull();
 
   Future<Map<String, Map<String, dynamic>>> _readScheduleMap() async {
     final row = await (database.select(database.appSettings)

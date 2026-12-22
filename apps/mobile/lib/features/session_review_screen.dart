@@ -38,25 +38,46 @@ class _SessionReviewScreenState extends State<SessionReviewScreen> {
 
   Future<void> _loadReviewBookmarks(SessionSnapshot? session) async {
     if (session == null) return;
-    final ids = session.questions.map((q) => q.id).toList();
-    for (final id in ids) {
-      final bookmarked = await widget.repository.isBookmarked(id);
+    try {
+      final loaded = <String>{};
+      for (final question in session.questions) {
+        final bookmarked = await widget.repository.isBookmarked(question.id);
+        if (!mounted) return;
+        if (bookmarked) loaded.add(question.id);
+      }
       if (!mounted) return;
-      if (bookmarked) _bookmarkedInReview.add(id);
+      setState(() {
+        _bookmarkedInReview
+          ..clear()
+          ..addAll(loaded);
+      });
+    } catch (_) {
+      // Keep review screen readable even if bookmark status cannot be read.
     }
-    if (mounted) setState(() {});
   }
 
   Future<void> _toggleBookmarkInReview(String questionId) async {
-    await widget.repository.toggleBookmark(questionId);
-    if (!mounted) return;
-    setState(() {
-      if (_bookmarkedInReview.contains(questionId)) {
-        _bookmarkedInReview.remove(questionId);
-      } else {
-        _bookmarkedInReview.add(questionId);
-      }
-    });
+    if (_bookmarkBusy) return;
+    setState(() => _bookmarkBusy = true);
+    try {
+      await widget.repository.toggleBookmark(questionId);
+      final bookmarked = await widget.repository.isBookmarked(questionId);
+      if (!mounted) return;
+      setState(() {
+        if (bookmarked) {
+          _bookmarkedInReview.add(questionId);
+        } else {
+          _bookmarkedInReview.remove(questionId);
+        }
+      });
+    } catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Could not update bookmark: $error')),
+      );
+    } finally {
+      if (mounted) setState(() => _bookmarkBusy = false);
+    }
   }
 
   Future<void> _retryIncorrect(SessionSnapshot session) async {
