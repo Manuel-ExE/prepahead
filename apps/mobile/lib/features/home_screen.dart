@@ -432,10 +432,10 @@ class _PrepAheadHomeState extends State<PrepAheadHome> {
                       crossAxisAlignment: WrapCrossAlignment.center,
                       runSpacing: 4,
                       children: [
-                        Row(
+                        const Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            const Flexible(
+                            Flexible(
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [

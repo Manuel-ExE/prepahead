@@ -1516,7 +1516,7 @@ class StudyRepository {
               startedAtMs: now,
               updatedAtMs: now,
               mode: Value(mode.name),
-              deadlineAtMs: Value(null),
+              deadlineAtMs: const Value(null),
             ),
           );
       await database.batch((batch) {

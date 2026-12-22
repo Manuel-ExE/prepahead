@@ -2,7 +2,6 @@ import 'package:drift/drift.dart';
 
 import '../models/history_models.dart';
 import '../models/study_models.dart';
-import '../models/student_progress.dart';
 import 'database.dart';
 import 'study_repository.dart';
 
@@ -125,7 +124,7 @@ class AnalyticsRepository {
             )
             .getSingle();
     final totalAttempted = overall.read<int>('attempted');
-    final correct = overall.read<int>('correct') ?? 0;
+    final correct = overall.readNullable<int>('correct') ?? 0;
     final incorrect = totalAttempted - correct;
 
     final subjectRows =
@@ -145,7 +144,7 @@ class AnalyticsRepository {
         SubjectPerformance(
           subjectId: row.read<String>('subjectId'),
           attempted: row.read<int>('attempted'),
-          correct: row.read<int>('correct') ?? 0,
+          correct: row.readNullable<int>('correct') ?? 0,
         ),
     ]..sort((a, b) => a.accuracy.compareTo(b.accuracy));
 
@@ -222,7 +221,7 @@ class AnalyticsRepository {
             .getSingle();
     final attempted = row.read<int>('attempted');
     if (attempted == 0) return 0;
-    final correct = row.read<int>('correct') ?? 0;
+    final correct = row.readNullable<int>('correct') ?? 0;
     return correct * 100 / attempted;
   }
 }

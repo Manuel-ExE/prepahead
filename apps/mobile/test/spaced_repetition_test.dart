@@ -53,7 +53,7 @@ void main() {
     });
 
     test('intervals are capped at ninety days', () {
-      final longInterval = SpacedRepetitionSchedule(
+      final longInterval = const SpacedRepetitionSchedule(
         dueAtMs: now,
         intervalDays: 89,
         easeFactor: 3.0,
