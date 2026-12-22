@@ -1387,6 +1387,145 @@ class StudyRepository {
     return (await loadSession(id))!;
   }
 
+  /// Saves or removes a question bookmark. Bookmarks are global, not tied to
+  /// a single session, and survive app restarts.
+  Future<void> toggleBookmark(String questionId) async {
+    final exists = await isBookmarked(questionId);
+    await database.transaction(() async {
+      if (exists) {
+        await (database.delete(database.bookmarks)
+              ..where((table) => table.questionId.equals(questionId)))
+            .go();
+      } else {
+        await database.into(database.bookmarks).insert(
+          BookmarkCompanion.insert(
+            questionId: questionId,
+            createdAtMs: DateTime.now().millisecondsSinceEpoch,
+          ),
+        );
+      }
+    });
+    await _markCloudDataChanged();
+  }
+
+  Future<bool> isBookmarked(String questionId) async {
+    final entry = await (database.select(database.bookmarks)
+          ..where((table) => table.questionId.equals(questionId)))
+        .getSingleOrNull();
+    return entry != null;
+  }
+
+  /// Returns bookmarked questions newest-first. Pass [subjectId] to restrict
+  /// the results to one subject.
+  Future<List<BookmarkEntry>> loadBookmarks({String? subjectId}) async {
+    final saved = await (database.select(database.bookmarks)
+          ..orderBy([(table) => OrderingTerm.desc(table.createdAtMs)]))
+        .get();
+    if (saved.isEmpty) return const [];
+    final ids = saved.map((entry) => entry.questionId).toList();
+    final query = database.select(database.questions)..where(
+      (table) => table.id.isIn(ids),
+    );
+    if (subjectId != null) {
+      query..where((table) => table.subjectId.equals(subjectId));
+    }
+    final rows = await query.get();
+    final rowById = {for (final row in rows) row.id: row};
+    return saved
+        .where((entry) => rowById.containsKey(entry.questionId))
+        .map(
+          (entry) => BookmarkEntry(
+            question: StudyQuestion.fromRow(rowById[entry.questionId]!),
+            createdAtMs: entry.createdAtMs,
+          ),
+        )
+        .toList()
+      ..sort((a, b) => b.createdAtMs.compareTo(a.createdAtMs));
+  }
+
+  /// Distinct subject IDs that currently have at least one bookmark, for the
+  /// subject filter chips on the Bookmarks screen.
+  Future<List<String>> bookmarkSubjectIds() async {
+    final entries = await loadBookmarks();
+    return entries
+        .map((entry) => entry.question.subjectId)
+        .toSet()
+        .toList()
+      ..sort();
+  }
+
+  Future<int> bookmarkCount() async {
+    final rows = await database.select(database.bookmarks).get();
+    return rows.length;
+  }
+
+  /// Starts a new practice session containing exactly [questionIds], in the
+  /// given order. Used to "reopen" a saved bookmark.
+  Future<SessionSnapshot> startSessionForQuestions({
+    required List<String> questionIds,
+    SessionMode mode = SessionMode.practice,
+  }) async {
+    if (questionIds.isEmpty) {
+      throw ArgumentError.value(
+        questionIds,
+        'questionIds',
+        'Provide at least one question to reopen.',
+      );
+    }
+    if (mode == SessionMode.timedMock) {
+      throw ArgumentError.value(
+        mode,
+        'mode',
+        'Reopening bookmarks starts a practice session, not a timed mock.',
+      );
+    }
+    final id = _uuid.v4();
+    final now = DateTime.now().millisecondsSinceEpoch;
+    final selectedRows =
+        await (database.select(database.questions)
+          ..where((table) => table.id.isIn(questionIds))).get();
+    final rowById = {for (final row in selectedRows) row.id: row};
+    final missing = questionIds.where((questionId) => !rowById.containsKey(questionId));
+    if (missing.isNotEmpty) {
+      throw StateError(
+        'Some bookmarked questions are no longer available: $missing',
+      );
+    }
+    await database.transaction(() async {
+      final activeSession =
+          await (database.select(database.studySessions)
+                ..where((table) => table.status.equals('in_progress'))
+                ..limit(1))
+              .getSingleOrNull();
+      if (activeSession != null) {
+        throw StateError(
+          'Resume or finish your existing session before starting another.',
+        );
+      }
+      await database.into(database.studySessions).insert(
+        StudySessionsCompanion.insert(
+          id: id,
+          startedAtMs: now,
+          updatedAtMs: now,
+          mode: Value(mode.name),
+          deadlineAtMs: Value(null),
+        ),
+      );
+      await database.batch((batch) {
+        batch.insertAll(database.sessionQuestions, [
+          for (var index = 0; index < questionIds.length; index++)
+            SessionQuestionsCompanion.insert(
+              sessionId: id,
+              questionId: questionIds[index],
+              position: index,
+            ),
+        ]);
+      });
+    });
+    await _markCloudDataChanged();
+    return (await loadSession(id))!;
+  }
+
   /// Advances an expired Pomodoro phase, or skips the current break early.
   /// Completing a focus phase increments the number of finished focus blocks.
   Future<void> advancePomodoroPhase({

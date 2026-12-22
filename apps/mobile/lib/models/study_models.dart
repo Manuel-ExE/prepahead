@@ -148,6 +148,17 @@ class SessionSnapshot {
       pomodoroPhase != null;
 }
 
+/// A question saved by the student for later review, together with when it
+/// was bookmarked. Entries are newest-first.
+class BookmarkEntry {
+  const BookmarkEntry({required this.question, required this.createdAtMs});
+
+  final StudyQuestion question;
+  final int createdAtMs;
+
+  DateTime get createdAt => DateTime.fromMillisecondsSinceEpoch(createdAtMs);
+}
+
 class StudyScore {
   const StudyScore({
     required this.correct,

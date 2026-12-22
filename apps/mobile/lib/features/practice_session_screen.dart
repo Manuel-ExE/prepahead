@@ -28,6 +28,7 @@ class _PracticeSessionScreenState extends State<PracticeSessionScreen>
   int _pomodoroRemaining = 0;
   bool _busy = false;
   bool _changingPomodoroPhase = false;
+  bool? _bookmarked;
   String? _pomodoroError;
 
   @override
@@ -54,6 +55,7 @@ class _PracticeSessionScreenState extends State<PracticeSessionScreen>
   }
 
   void _reload() {
+    _bookmarked = null;
     final future = widget.repository.loadSession(widget.sessionId);
     _future = future;
     unawaited(
@@ -62,9 +64,27 @@ class _PracticeSessionScreenState extends State<PracticeSessionScreen>
             if (!mounted || session == null) return;
             _loadedSession = session;
             _refreshPomodoroCountdown();
+            _loadBookmarkStatus(session);
           })
           .catchError((Object _) {}),
     );
+  }
+
+  Future<void> _loadBookmarkStatus(SessionSnapshot session) async {
+    final index = session.currentIndex;
+    if (index < 0 || index >= session.questions.length) return;
+    final questionId = session.questions[index].id;
+    final bookmarked = await widget.repository.isBookmarked(questionId);
+    if (mounted) setState(() => _bookmarked = bookmarked);
+  }
+
+  Future<void> _toggleBookmark(SessionSnapshot session) async {
+    final index = session.currentIndex;
+    if (index < 0 || index >= session.questions.length) return;
+    final questionId = session.questions[index].id;
+    await widget.repository.toggleBookmark(questionId);
+    if (!mounted) return;
+    setState(() => _bookmarked = !(_bookmarked ?? false));
   }
 
   bool _isOnPomodoroBreak(SessionSnapshot session) =>
@@ -211,6 +231,19 @@ class _PracticeSessionScreenState extends State<PracticeSessionScreen>
     appBar: AppBar(
       title: const Text('Practice'),
       actions: [
+        IconButton(
+          icon: Icon(
+            _bookmarked == true
+                ? Icons.bookmark_rounded
+                : Icons.bookmark_border_rounded,
+            color: _bookmarked == true ? AppPalette.oliveInk : null,
+            size: 22,
+          ),
+          tooltip: _bookmarked == true ? 'Remove bookmark' : 'Bookmark question',
+          onPressed: _loadedSession == null || _busy
+              ? null
+              : () => _toggleBookmark(_loadedSession!),
+        ),
         TextButton.icon(
           onPressed: () => Navigator.of(context).pop(),
           icon: const Icon(Icons.bookmark_border_rounded, size: 18),
