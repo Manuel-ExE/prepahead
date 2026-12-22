@@ -30,7 +30,7 @@ void main() {
       expect(reviewed.intervalDays, 1);
       expect(
         reviewed.dueAtMs,
-        now + const Duration(minutes: 10).inMilliseconds,
+        now + dayMs + const Duration(minutes: 10).inMilliseconds,
       );
       expect(reviewed.easeFactor, lessThan(2.5));
     });

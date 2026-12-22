@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 
 import '../app_palette.dart';
@@ -24,37 +22,57 @@ class BookmarksScreen extends StatefulWidget {
   State<BookmarksScreen> createState() => _BookmarksScreenState();
 }
 
+typedef _BookmarksData =
+    ({List<BookmarkEntry> entries, List<String> subjectIds});
+
 class _BookmarksScreenState extends State<BookmarksScreen> {
-  late final Future<List<BookmarkEntry>> _bookmarks;
+  late Future<_BookmarksData> _bookmarks;
   String? _selectedSubjectId;
   bool _busy = false;
 
   @override
   void initState() {
     super.initState();
-    _bookmarks = widget.repository.loadBookmarks();
+    _bookmarks = _loadBookmarks();
   }
 
-  Future<void> _refresh() async {
+  Future<_BookmarksData> _loadBookmarks() async {
+    final results = await Future.wait<Object>([
+      widget.repository.loadBookmarks(subjectId: _selectedSubjectId),
+      widget.repository.bookmarkSubjectIds(),
+    ]);
+    return (
+      entries: results[0] as List<BookmarkEntry>,
+      subjectIds: results[1] as List<String>,
+    );
+  }
+
+  void _refresh() {
+    if (!mounted) return;
     setState(() {
-      _bookmarks = widget.repository.loadBookmarks(
-        subjectId: _selectedSubjectId,
-      );
+      _bookmarks = _loadBookmarks();
     });
   }
 
   Future<void> _toggleBookmark(String questionId) async {
+    if (_busy) return;
     setState(() => _busy = true);
     try {
       await widget.repository.toggleBookmark(questionId);
       if (!mounted) return;
-      await _refresh();
+      _refresh();
+    } catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Could not update bookmark: $error')),
+      );
     } finally {
       if (mounted) setState(() => _busy = false);
     }
   }
 
   Future<void> _reopenQuestion(StudyQuestion question) async {
+    if (_busy) return;
     setState(() => _busy = true);
     try {
       final session = await widget.repository.startSessionForQuestions(
@@ -69,7 +87,7 @@ class _BookmarksScreenState extends State<BookmarksScreen> {
           ),
         ),
       );
-      if (mounted) setState(() => _refresh());
+      if (mounted) _refresh();
     } catch (error) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
@@ -87,7 +105,7 @@ class _BookmarksScreenState extends State<BookmarksScreen> {
         title: const Text('Bookmarks'),
         centerTitle: false,
       ),
-      body: FutureBuilder<List<BookmarkEntry>>(
+      body: FutureBuilder<_BookmarksData>(
         future: _bookmarks,
         builder: (context, snapshot) {
           if (snapshot.hasError) {
@@ -98,16 +116,11 @@ class _BookmarksScreenState extends State<BookmarksScreen> {
           if (!snapshot.hasData) {
             return const Center(child: CircularProgressIndicator());
           }
-          final entries = snapshot.data!;
-          if (entries.isEmpty) {
-            return _EmptyBookmarks();
-          }
-
-          final subjectIds = <String>[];
-          for (final entry in entries) {
-            if (!subjectIds.contains(entry.question.subjectId)) {
-              subjectIds.add(entry.question.subjectId);
-            }
+          final data = snapshot.data!;
+          final entries = data.entries;
+          final subjectIds = data.subjectIds;
+          if (entries.isEmpty && subjectIds.isEmpty) {
+            return const _EmptyBookmarks();
           }
 
           return Column(
@@ -132,7 +145,7 @@ class _BookmarksScreenState extends State<BookmarksScreen> {
                         if (_selectedSubjectId != null)
                           TextButton(
                             onPressed: _busy ? null : () {
-                              setState(() => _selectedSubjectId = null);
+                              _selectedSubjectId = null;
                               _refresh();
                             },
                             child: const Text('Clear'),
@@ -151,7 +164,7 @@ class _BookmarksScreenState extends State<BookmarksScreen> {
                             onPressed: _busy
                                 ? null
                                 : () {
-                                    setState(() => _selectedSubjectId = null);
+                                    _selectedSubjectId = null;
                                     _refresh();
                                   },
                           ),
@@ -162,8 +175,7 @@ class _BookmarksScreenState extends State<BookmarksScreen> {
                               onPressed: _busy
                                   ? null
                                   : () {
-                                      setState(() =>
-                                          _selectedSubjectId = subjectId);
+                                      _selectedSubjectId = subjectId;
                                       _refresh();
                                     },
                             ),
@@ -175,21 +187,23 @@ class _BookmarksScreenState extends State<BookmarksScreen> {
                 ),
               ),
               Expanded(
-                child: ListView.separated(
-                  padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
-                  itemCount: entries.length,
-                  separatorBuilder: (_, __) => const SizedBox(height: 10),
-                  itemBuilder: (context, index) {
-                    final entry = entries[index];
-                    return _BookmarkCard(
-                      entry: entry,
-                      repository: widget.repository,
-                      onToggle: _toggleBookmark,
-                      onReopen: _reopenQuestion,
-                      busy: _busy,
-                    );
-                  },
-                ),
+                child: entries.isEmpty
+                    ? const _EmptyBookmarks()
+                    : ListView.separated(
+                        padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+                        itemCount: entries.length,
+                        separatorBuilder: (_, __) => const SizedBox(height: 10),
+                        itemBuilder: (context, index) {
+                          final entry = entries[index];
+                          return _BookmarkCard(
+                            entry: entry,
+                            repository: widget.repository,
+                            onToggle: _toggleBookmark,
+                            onReopen: _reopenQuestion,
+                            busy: _busy,
+                          );
+                        },
+                      ),
               ),
             ],
           );
@@ -353,7 +367,7 @@ class _BookmarkCard extends StatelessWidget {
                 Column(
                   children: [
                     IconButton(
-                      icon: Icon(
+                      icon: const Icon(
                         Icons.bookmark_rounded,
                         color: AppPalette.oliveInk,
                       ),
@@ -423,21 +437,23 @@ class _BookmarkCard extends StatelessWidget {
 }
 
 class _EmptyBookmarks extends StatelessWidget {
+  const _EmptyBookmarks();
+
   @override
   Widget build(BuildContext context) {
-    return Center(
+    return const Center(
       child: Padding(
-        padding: const EdgeInsets.all(32),
+        padding: EdgeInsets.all(32),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(
+            Icon(
               Icons.bookmark_border_rounded,
               size: 80,
               color: AppPalette.mutedInk,
             ),
-            const SizedBox(height: 16),
-            const Text(
+            SizedBox(height: 16),
+            Text(
               'No bookmarks yet',
               style: TextStyle(
                 fontSize: 20,
@@ -445,7 +461,7 @@ class _EmptyBookmarks extends StatelessWidget {
                 color: AppPalette.ink,
               ),
             ),
-            const SizedBox(height: 8),
+            SizedBox(height: 8),
             Text(
               'Save questions you want to revisit while practising or reviewing answers.',
               style: TextStyle(

@@ -67,9 +67,11 @@ void main() {
 
     final database = AppDatabase.forTesting(NativeDatabase(file));
 
-    expect(database.schemaVersion, 5);
+    expect(database.schemaVersion, 6);
     final flags = await database.select(database.sessionFlags).get();
     expect(flags, isEmpty);
+    final bookmarks = await database.select(database.bookmarks).get();
+    expect(bookmarks, isEmpty);
 
     await database.close();
     await directory.delete(recursive: true);

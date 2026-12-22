@@ -171,15 +171,33 @@ void main() {
       expect(topics, contains('Fractions'));
     });
 
+    test('loadDueFlashcards filters by subject before applying limit', () async {
+      const now = 4500000;
+      await tools.addFlashcard('math-fractions-001', nowMs: now - 1000);
+      await tools.addFlashcard('physics-force-001', nowMs: now);
+
+      final physics = await tools.loadDueFlashcards(
+        limit: 1,
+        nowMs: now,
+        subjectId: 'physics',
+      );
+      expect(physics, hasLength(1));
+      expect(physics.first.question.id, 'physics-force-001');
+    });
+
     test('rating persists across a fresh database instance', () async {
       const now = 5000000;
-      final file = '${await _tempDir()}/flashcard-persist.sqlite';
+      final file = File('${await _tempDir()}/flashcard-persist.sqlite');
       var db = AppDatabase.forTesting(NativeDatabase(file));
       try {
         var repo = StudyToolsRepository(db);
         await StudyRepository(db).syncBundledQuestions([_sampleQuestion()]);
         await repo.addFlashcard('math-fractions-001', nowMs: now);
-        await repo.rateFlashcard('math-fractions-001', RecallRating.good);
+        await repo.rateFlashcard(
+          'math-fractions-001',
+          RecallRating.good,
+          nowMs: now,
+        );
         await db.close();
 
         db = AppDatabase.forTesting(NativeDatabase(file));
@@ -200,7 +218,7 @@ void main() {
           await db.close();
         }
       } finally {
-        await Directory(file).parent.delete(recursive: true);
+        await file.parent.delete(recursive: true);
       }
     });
   });

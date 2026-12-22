@@ -27,6 +27,7 @@ class _PracticeSessionScreenState extends State<PracticeSessionScreen>
   SessionSnapshot? _loadedSession;
   int _pomodoroRemaining = 0;
   bool _busy = false;
+  bool _bookmarkBusy = false;
   bool _changingPomodoroPhase = false;
   bool? _bookmarked;
   String? _pomodoroError;
@@ -74,17 +75,41 @@ class _PracticeSessionScreenState extends State<PracticeSessionScreen>
     final index = session.currentIndex;
     if (index < 0 || index >= session.questions.length) return;
     final questionId = session.questions[index].id;
-    final bookmarked = await widget.repository.isBookmarked(questionId);
-    if (mounted) setState(() => _bookmarked = bookmarked);
+    try {
+      final bookmarked = await widget.repository.isBookmarked(questionId);
+      if (!mounted) return;
+      final current = _loadedSession;
+      if (current == null ||
+          current.currentIndex < 0 ||
+          current.currentIndex >= current.questions.length ||
+          current.questions[current.currentIndex].id != questionId) {
+        return;
+      }
+      setState(() => _bookmarked = bookmarked);
+    } catch (_) {
+      // Keep the bookmark button usable if the initial status read fails.
+    }
   }
 
   Future<void> _toggleBookmark(SessionSnapshot session) async {
+    if (_bookmarkBusy) return;
     final index = session.currentIndex;
     if (index < 0 || index >= session.questions.length) return;
     final questionId = session.questions[index].id;
-    await widget.repository.toggleBookmark(questionId);
-    if (!mounted) return;
-    setState(() => _bookmarked = !(_bookmarked ?? false));
+    setState(() => _bookmarkBusy = true);
+    try {
+      await widget.repository.toggleBookmark(questionId);
+      final bookmarked = await widget.repository.isBookmarked(questionId);
+      if (!mounted) return;
+      setState(() => _bookmarked = bookmarked);
+    } catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Could not update bookmark: $error')),
+      );
+    } finally {
+      if (mounted) setState(() => _bookmarkBusy = false);
+    }
   }
 
   bool _isOnPomodoroBreak(SessionSnapshot session) =>
@@ -240,7 +265,7 @@ class _PracticeSessionScreenState extends State<PracticeSessionScreen>
             size: 22,
           ),
           tooltip: _bookmarked == true ? 'Remove bookmark' : 'Bookmark question',
-          onPressed: _loadedSession == null || _busy
+          onPressed: _loadedSession == null || _busy || _bookmarkBusy
               ? null
               : () => _toggleBookmark(_loadedSession!),
         ),

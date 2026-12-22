@@ -2559,8 +2559,8 @@ class Bookmark extends DataClass implements Insertable<Bookmark> {
     return map;
   }
 
-  BookmarkCompanion toCompanion(bool nullToAbsent) {
-    return BookmarkCompanion(
+  BookmarksCompanion toCompanion(bool nullToAbsent) {
+    return BookmarksCompanion(
       questionId: Value(questionId),
       createdAtMs: Value(createdAtMs),
     );
@@ -2590,7 +2590,7 @@ class Bookmark extends DataClass implements Insertable<Bookmark> {
         questionId: questionId ?? this.questionId,
         createdAtMs: createdAtMs ?? this.createdAtMs,
       );
-  Bookmark copyWithCompanion(BookmarkCompanion data) {
+  Bookmark copyWithCompanion(BookmarksCompanion data) {
     return Bookmark(
       questionId:
           data.questionId.present ? data.questionId.value : this.questionId,
@@ -2619,16 +2619,16 @@ class Bookmark extends DataClass implements Insertable<Bookmark> {
           other.createdAtMs == this.createdAtMs);
 }
 
-class BookmarkCompanion extends UpdateCompanion<Bookmark> {
+class BookmarksCompanion extends UpdateCompanion<Bookmark> {
   final Value<String> questionId;
   final Value<int> createdAtMs;
   final Value<int> rowid;
-  const BookmarkCompanion({
+  const BookmarksCompanion({
     this.questionId = const Value.absent(),
     this.createdAtMs = const Value.absent(),
     this.rowid = const Value.absent(),
   });
-  BookmarkCompanion.insert({
+  BookmarksCompanion.insert({
     required String questionId,
     required int createdAtMs,
     this.rowid = const Value.absent(),
@@ -2646,12 +2646,12 @@ class BookmarkCompanion extends UpdateCompanion<Bookmark> {
     });
   }
 
-  BookmarkCompanion copyWith({
+  BookmarksCompanion copyWith({
     Value<String>? questionId,
     Value<int>? createdAtMs,
     Value<int>? rowid,
   }) {
-    return BookmarkCompanion(
+    return BookmarksCompanion(
       questionId: questionId ?? this.questionId,
       createdAtMs: createdAtMs ?? this.createdAtMs,
       rowid: rowid ?? this.rowid,
@@ -2675,7 +2675,7 @@ class BookmarkCompanion extends UpdateCompanion<Bookmark> {
 
   @override
   String toString() {
-    return (StringBuffer('BookmarkCompanion(')
+    return (StringBuffer('BookmarksCompanion(')
           ..write('questionId: $questionId, ')
           ..write('createdAtMs: $createdAtMs, ')
           ..write('rowid: $rowid')
