@@ -39,15 +39,13 @@ class AnalyticsRepository {
 
       final links =
           await (database.select(database.sessionQuestions)
-                ..where((t) => t.sessionId.equals(session.id)))
-              .get();
+            ..where((t) => t.sessionId.equals(session.id))).get();
       if (links.isEmpty) continue;
 
       final questionIds = links.map((l) => l.questionId).toList();
       final questions =
           await (database.select(database.questions)
-                ..where((t) => t.id.isIn(questionIds)))
-              .get();
+            ..where((t) => t.id.isIn(questionIds))).get();
       if (subjectId != null &&
           !questions.any((q) => q.subjectId == subjectId)) {
         continue;
@@ -55,8 +53,7 @@ class AnalyticsRepository {
 
       final answers =
           await (database.select(database.sessionAnswers)
-                ..where((t) => t.sessionId.equals(session.id)))
-              .get();
+            ..where((t) => t.sessionId.equals(session.id))).get();
       final answerMap = {
         for (final a in answers) a.questionId: a.selectedOptionId,
       };
@@ -79,10 +76,10 @@ class AnalyticsRepository {
         }
       }
 
-      final durationSeconds =
-          ((session.updatedAtMs - session.startedAtMs) / 1000)
-              .round()
-              .clamp(0, 86400 * 7);
+      final durationSeconds = ((session.updatedAtMs - session.startedAtMs) /
+              1000)
+          .round()
+          .clamp(0, 86400 * 7);
 
       summaries.add(
         HistorySessionSummary(
@@ -143,21 +140,19 @@ class AnalyticsRepository {
               'GROUP BY q.subject_id',
             )
             .get();
-    final subjectStats =
-        [
-          for (final row in subjectRows)
-            SubjectPerformance(
-              subjectId: row.read<String>('subjectId'),
-              attempted: row.read<int>('attempted'),
-              correct: row.read<int>('correct') ?? 0,
-            ),
-        ]..sort((a, b) => a.accuracy.compareTo(b.accuracy));
+    final subjectStats = [
+      for (final row in subjectRows)
+        SubjectPerformance(
+          subjectId: row.read<String>('subjectId'),
+          attempted: row.read<int>('attempted'),
+          correct: row.read<int>('correct') ?? 0,
+        ),
+    ]..sort((a, b) => a.accuracy.compareTo(b.accuracy));
 
     // Study time from completed sessions only.
     final sessionRows =
         await (database.select(database.studySessions)
-              ..where((t) => t.status.equals('completed')))
-            .get();
+          ..where((t) => t.status.equals('completed'))).get();
     var totalStudySeconds = 0;
     for (final s in sessionRows) {
       final secs = ((s.updatedAtMs - s.startedAtMs) / 1000).round();

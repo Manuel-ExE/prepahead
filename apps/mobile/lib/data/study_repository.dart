@@ -112,19 +112,22 @@ class StudyRepository {
     required int lastCheckedMs,
   }) async {
     await database.transaction(() async {
-      await database.into(database.appSettings).insertOnConflictUpdate(
-            AppSettingsCompanion.insert(
-              key: 'remote_pack_id',
-              value: packId,
-            ),
+      await database
+          .into(database.appSettings)
+          .insertOnConflictUpdate(
+            AppSettingsCompanion.insert(key: 'remote_pack_id', value: packId),
           );
-      await database.into(database.appSettings).insertOnConflictUpdate(
+      await database
+          .into(database.appSettings)
+          .insertOnConflictUpdate(
             AppSettingsCompanion.insert(
               key: 'bundled_questions_pack_version',
               value: packVersion,
             ),
           );
-      await database.into(database.appSettings).insertOnConflictUpdate(
+      await database
+          .into(database.appSettings)
+          .insertOnConflictUpdate(
             AppSettingsCompanion.insert(
               key: 'remote_pack_last_checked_ms',
               value: lastCheckedMs.toString(),

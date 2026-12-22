@@ -98,9 +98,7 @@ class _WeakAreasScreenState extends State<WeakAreasScreen> {
               all.where((s) => s.strength.isPriority).toList()
                 ..sort((a, b) => a.accuracy.compareTo(b.accuracy));
           final developing =
-              all
-                  .where((s) => s.strength == TopicStrength.developing)
-                  .toList()
+              all.where((s) => s.strength == TopicStrength.developing).toList()
                 ..sort((a, b) => a.accuracy.compareTo(b.accuracy));
           final strong =
               all

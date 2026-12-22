@@ -71,9 +71,9 @@ class _SessionReviewScreenState extends State<SessionReviewScreen> {
       );
     } catch (error) {
       if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text('Could not start retry: $error')));
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Could not start retry: $error')),
+        );
       }
     } finally {
       if (mounted) setState(() => _retrying = false);
@@ -88,7 +88,9 @@ class _SessionReviewScreenState extends State<SessionReviewScreen> {
         future: _future,
         builder: (context, snapshot) {
           if (snapshot.hasError) {
-            return Center(child: Text('Could not load session. ${snapshot.error}'));
+            return Center(
+              child: Text('Could not load session. ${snapshot.error}'),
+            );
           }
           if (!snapshot.hasData) {
             return const Center(child: CircularProgressIndicator());
@@ -144,9 +146,7 @@ class _SessionReviewScreenState extends State<SessionReviewScreen> {
                           )
                           : const Icon(Icons.refresh_rounded),
                   label: Text(
-                    _retrying
-                        ? 'Starting…'
-                        : 'Retry $incorrectCount incorrect',
+                    _retrying ? 'Starting…' : 'Retry $incorrectCount incorrect',
                   ),
                 ),
               ],
@@ -192,12 +192,11 @@ class _AnswerCard extends StatelessWidget {
                 .map((o) => o.text)
                 .cast<String?>()
                 .firstWhere((_) => true, orElse: () => selected);
-    final correctText =
-        question.options
-            .where((o) => o.id == question.correctOptionId)
-            .map((o) => o.text)
-            .cast<String?>()
-            .firstWhere((_) => true, orElse: () => question.correctOptionId);
+    final correctText = question.options
+        .where((o) => o.id == question.correctOptionId)
+        .map((o) => o.text)
+        .cast<String?>()
+        .firstWhere((_) => true, orElse: () => question.correctOptionId);
 
     return Card(
       margin: const EdgeInsets.only(bottom: 8),

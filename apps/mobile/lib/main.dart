@@ -139,7 +139,9 @@ class _PrepAheadAppState extends State<PrepAheadApp> {
         cardTheme: CardThemeData(
           color: AppPalette.surface,
           elevation: 0,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
           margin: EdgeInsets.zero,
           shadowColor: AppPalette.ink,
           surfaceTintColor: Colors.transparent,
@@ -182,10 +184,7 @@ class _PrepAheadAppState extends State<PrepAheadApp> {
           ),
           focusedBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(14),
-            borderSide: const BorderSide(
-              color: AppPalette.forest,
-              width: 1.7,
-            ),
+            borderSide: const BorderSide(color: AppPalette.forest, width: 1.7),
           ),
         ),
       ),
