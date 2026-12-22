@@ -6,6 +6,7 @@ import '../app_palette.dart';
 import '../data/cloud_sync_service.dart';
 import '../data/firestore_leaderboard_service.dart';
 import '../data/study_repository.dart';
+import '../data/study_tools_repository.dart';
 import '../models/study_models.dart';
 import '../models/student_progress.dart';
 import 'coverage_screen.dart';
@@ -18,6 +19,7 @@ import 'study_session_setup_screen.dart';
 import 'subject_picker_screen.dart';
 import 'settings_screen.dart';
 import 'bookmarks_screen.dart';
+import 'flashcard_review_screen.dart';
 import '../widgets/playful_ui.dart';
 
 class PrepAheadHome extends StatefulWidget {
@@ -26,10 +28,12 @@ class PrepAheadHome extends StatefulWidget {
     required this.repository,
     this.leaderboardService,
     this.onBookmarks,
+    this.onFlashcards,
   });
   final StudyRepository repository;
   final FirestoreLeaderboardService? leaderboardService;
   final Future<void> Function()? onBookmarks;
+  final Future<void> Function()? onFlashcards;
 
   @override
   State<PrepAheadHome> createState() => _PrepAheadHomeState();
@@ -270,6 +274,19 @@ class _PrepAheadHomeState extends State<PrepAheadHome> {
     await Navigator.of(context).push<void>(
       MaterialPageRoute<void>(
         builder: (_) => BookmarksScreen(repository: widget.repository),
+      ),
+    );
+    if (mounted) {
+      setState(_refresh);
+    }
+  }
+
+  Future<void> _openFlashcards() async {
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute<void>(
+        builder: (_) => FlashcardReviewScreen(
+          tools: StudyToolsRepository(widget.repository.database),
+        ),
       ),
     );
     if (mounted) {
@@ -715,10 +732,18 @@ class _HomeBottomMenuState extends State<_HomeBottomMenu> {
               ),
             ),
             _MenuIconButton(
+              tooltip: 'Flashcards',
+              icon: Icons.card_tail_rounded,
+              selected: _selectedIndex == 6,
+              onPressed: () => unawaited(
+                _activate(6, widget.onFlashcards ?? _openFlashcards),
+              ),
+            ),
+            _MenuIconButton(
               tooltip: 'Settings',
               icon: Icons.settings_outlined,
-              selected: _selectedIndex == 6,
-              onPressed: () => unawaited(_activate(6, widget.onSettings)),
+              selected: _selectedIndex == 7,
+              onPressed: () => unawaited(_activate(7, widget.onSettings)),
             ),
           ];
           if (constraints.maxWidth < menuButtons.length * 48) {
