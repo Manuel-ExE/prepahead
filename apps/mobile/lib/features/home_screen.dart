@@ -17,6 +17,7 @@ import 'student_goals_screen.dart';
 import 'study_session_setup_screen.dart';
 import 'subject_picker_screen.dart';
 import 'settings_screen.dart';
+import 'bookmarks_screen.dart';
 import '../widgets/playful_ui.dart';
 
 class PrepAheadHome extends StatefulWidget {
@@ -24,9 +25,11 @@ class PrepAheadHome extends StatefulWidget {
     super.key,
     required this.repository,
     this.leaderboardService,
+    this.onBookmarks,
   });
   final StudyRepository repository;
   final FirestoreLeaderboardService? leaderboardService;
+  final Future<void> Function()? onBookmarks;
 
   @override
   State<PrepAheadHome> createState() => _PrepAheadHomeState();
@@ -256,6 +259,17 @@ class _PrepAheadHomeState extends State<PrepAheadHome> {
       SettingsScreen(
         repository: widget.repository,
         service: widget.leaderboardService,
+      ),
+    );
+    if (mounted) {
+      setState(_refresh);
+    }
+  }
+
+  Future<void> _openBookmarks() async {
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute<void>(
+        builder: (_) => BookmarksScreen(repository: widget.repository),
       ),
     );
     if (mounted) {
@@ -693,10 +707,18 @@ class _HomeBottomMenuState extends State<_HomeBottomMenu> {
               onPressed: () => unawaited(_activate(4, widget.onGoals)),
             ),
             _MenuIconButton(
+              tooltip: 'Bookmarks',
+              icon: Icons.bookmark_border_rounded,
+              selected: _selectedIndex == 5,
+              onPressed: () => unawaited(
+                _activate(5, widget.onBookmarks ?? _openBookmarks),
+              ),
+            ),
+            _MenuIconButton(
               tooltip: 'Settings',
               icon: Icons.settings_outlined,
-              selected: _selectedIndex == 5,
-              onPressed: () => unawaited(_activate(5, widget.onSettings)),
+              selected: _selectedIndex == 6,
+              onPressed: () => unawaited(_activate(6, widget.onSettings)),
             ),
           ];
           if (constraints.maxWidth < menuButtons.length * 48) {

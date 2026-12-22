@@ -24,11 +24,39 @@ class SessionReviewScreen extends StatefulWidget {
 class _SessionReviewScreenState extends State<SessionReviewScreen> {
   late final Future<SessionSnapshot?> _future;
   bool _retrying = false;
+  final Set<String> _bookmarkedInReview = <String>{};
+  bool _bookmarkBusy = false;
 
   @override
   void initState() {
     super.initState();
-    _future = widget.repository.loadSession(widget.sessionId);
+    _future = widget.repository.loadSession(widget.sessionId).then((session) {
+      _loadReviewBookmarks(session);
+      return session;
+    });
+  }
+
+  Future<void> _loadReviewBookmarks(SessionSnapshot? session) async {
+    if (session == null) return;
+    final ids = session.questions.map((q) => q.id).toList();
+    for (final id in ids) {
+      final bookmarked = await widget.repository.isBookmarked(id);
+      if (!mounted) return;
+      if (bookmarked) _bookmarkedInReview.add(id);
+    }
+    if (mounted) setState(() {});
+  }
+
+  Future<void> _toggleBookmarkInReview(String questionId) async {
+    await widget.repository.toggleBookmark(questionId);
+    if (!mounted) return;
+    setState(() {
+      if (_bookmarkedInReview.contains(questionId)) {
+        _bookmarkedInReview.remove(questionId);
+      } else {
+        _bookmarkedInReview.add(questionId);
+      }
+    });
   }
 
   Future<void> _retryIncorrect(SessionSnapshot session) async {
@@ -161,6 +189,11 @@ class _SessionReviewScreenState extends State<SessionReviewScreen> {
                   index: i + 1,
                   question: session.questions[i],
                   selected: session.answers[session.questions[i].id],
+                  isBookmarked: _bookmarkedInReview.contains(
+                    session.questions[i].id,
+                  ),
+                  onToggleBookmark: _toggleBookmarkInReview,
+                  busy: _bookmarkBusy,
                 ),
             ],
           );
@@ -175,11 +208,17 @@ class _AnswerCard extends StatelessWidget {
     required this.index,
     required this.question,
     required this.selected,
+    required this.isBookmarked,
+    required this.onToggleBookmark,
+    required this.busy,
   });
 
   final int index;
   final StudyQuestion question;
   final String? selected;
+  final bool isBookmarked;
+  final Future<void> Function(String questionId) onToggleBookmark;
+  final bool busy;
 
   @override
   Widget build(BuildContext context) {
@@ -205,9 +244,31 @@ class _AnswerCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              '$index. ${question.prompt}',
-              style: const TextStyle(fontWeight: FontWeight.w600, height: 1.35),
+            Row(
+              children: [
+                Text(
+                  '$index.',
+                  style: const TextStyle(fontWeight: FontWeight.w600, height: 1.35),
+                ),
+                const SizedBox(width: 6),
+                Expanded(
+                  child: Text(
+                    question.prompt,
+                    style: const TextStyle(fontWeight: FontWeight.w600, height: 1.35),
+                  ),
+                ),
+                IconButton(
+                  icon: Icon(
+                    isBookmarked ? Icons.bookmark_rounded : Icons.bookmark_border_rounded,
+                    color: isBookmarked ? AppPalette.oliveInk : null,
+                    size: 20,
+                  ),
+                  tooltip: isBookmarked ? 'Remove bookmark' : 'Bookmark question',
+                  onPressed: busy ? null : () => onToggleBookmark(question.id),
+                  constraints: const BoxConstraints(),
+                  padding: EdgeInsets.zero,
+                ),
+              ],
             ),
             const SizedBox(height: 6),
             Text(

@@ -76,6 +76,16 @@ class AppSettings extends Table {
   Set<Column<Object>> get primaryKey => {key};
 }
 
+/// A question a student has chosen to save for later review. Bookmarks are
+/// global (not tied to a single session) and survive app restarts.
+class Bookmarks extends Table {
+  TextColumn get questionId => text()();
+  IntColumn get createdAtMs => integer()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {questionId};
+}
+
 @DriftDatabase(
   tables: [
     Questions,
@@ -84,6 +94,7 @@ class AppSettings extends Table {
     SessionAnswers,
     SessionFlags,
     AppSettings,
+    Bookmarks,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -103,7 +114,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting(super.executor);
 
   @override
-  int get schemaVersion => 5;
+  int get schemaVersion => 6;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -124,6 +135,9 @@ class AppDatabase extends _$AppDatabase {
       }
       if (from < 5) {
         await m.createTable(sessionFlags);
+      }
+      if (from < 6) {
+        await m.createTable(bookmarks);
       }
     },
   );
