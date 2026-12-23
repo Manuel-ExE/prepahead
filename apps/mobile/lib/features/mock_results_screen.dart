@@ -115,12 +115,10 @@ class _MockResultsScreenState extends State<MockResultsScreen> {
                   ],
                 ),
               ),
-              if (topics.isNotEmpty) ...[
-                AssessmentAnalyticsPanel(
-                  questions: session.questions,
-                  answers: session.answers,
-                ),
-              ],
+              AssessmentAnalyticsPanel(
+                questions: session.questions,
+                answers: session.answers,
+              ),
               const SizedBox(height: 22),
               Text(
                 'Review your answers',

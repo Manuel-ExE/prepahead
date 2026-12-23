@@ -28,6 +28,7 @@ class _MockExamScreenState extends State<MockExamScreen> {
   int _remaining = 0;
   bool _busy = false;
   bool _submitting = false;
+  int _pendingSaves = 0;
 
   @override
   void initState() {
@@ -70,7 +71,10 @@ class _MockExamScreenState extends State<MockExamScreen> {
     StudyQuestion question,
     String optionId,
   ) async {
-    setState(() => _busy = true);
+    setState(() {
+      _busy = true;
+      _pendingSaves++;
+    });
     try {
       await widget.repository.saveAnswer(
         sessionId: session.id,
@@ -85,9 +89,12 @@ class _MockExamScreenState extends State<MockExamScreen> {
         ).showSnackBar(SnackBar(content: Text('Answer was not saved: $error')));
       }
     } finally {
+      _pendingSaves--;
       if (mounted) setState(() => _busy = false);
     }
   }
+
+  bool get _submitBlocked => _submitting || _pendingSaves > 0;
 
   Future<void> _jump(int index) async {
     setState(() => _busy = true);
@@ -194,9 +201,6 @@ class _MockExamScreenState extends State<MockExamScreen> {
     if (mounted) setState(_reload);
   }
 
-  String answeredLabel(SessionSnapshot session) =>
-      '${session.answers.length}/${session.questions.length} answered';
-
   void _showNavigator(SessionSnapshot session) {
     showModalBottomSheet<void>(
       context: context,
@@ -248,150 +252,153 @@ class _MockExamScreenState extends State<MockExamScreen> {
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: _TimerChip(remaining: _remaining), centerTitle: true),
-    body: FutureBuilder<SessionSnapshot?>(
-      future: _future,
-      builder: (context, snapshot) {
-        if (snapshot.hasError) {
-          return Center(
-            child: Text('Could not open the exam. ${snapshot.error}'),
-          );
-        }
-        if (!snapshot.hasData) {
-          return const Center(child: CircularProgressIndicator());
-        }
-        final session = snapshot.data;
-        if (session == null || session.questions.isEmpty) {
-          return const Center(child: Text('This exam has no questions.'));
-        }
-        final index = session.currentIndex;
-        final question = session.questions[index];
-        final selected = session.answers[question.id];
-        return Column(
-          children: [
-            Expanded(
-              child: ListView(
-                padding: const EdgeInsets.fromLTRB(20, 12, 20, 8),
-                children: [
-                  Text(
-                    'Question ${index + 1} of ${session.questions.length}',
-                    style: const TextStyle(
-                      fontWeight: FontWeight.w700,
-                      fontSize: 13,
-                      color: Color(0xFF62717B),
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    question.topic,
-                    style: const TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w600,
-                      color: Color(0xFF0A8F72),
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  Text(
-                    question.prompt,
-                    style: const TextStyle(
-                      fontSize: 17,
-                      fontWeight: FontWeight.w600,
-                      height: 1.4,
-                    ),
-                  ),
-                  const SizedBox(height: 18),
-                  for (final option in question.options)
-                    _OptionTile(
-                      option: option,
-                      selected: selected == option.id,
-                      busy: _busy,
-                      onTap: () => _answer(session, question, option.id),
-                    ),
-                ],
-              ),
-            ),
-            SafeArea(
-              child: Container(
-                padding: const EdgeInsets.fromLTRB(16, 10, 16, 14),
-                decoration: const BoxDecoration(
-                  color: Colors.white,
-                  border: Border(top: BorderSide(color: Color(0xFFE3E9E7))),
-                ),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
+  Widget build(BuildContext context) => PopScope(
+    canPop: !_submitting,
+    child: Scaffold(
+      appBar: AppBar(title: _TimerChip(remaining: _remaining), centerTitle: true),
+      body: FutureBuilder<SessionSnapshot?>(
+        future: _future,
+        builder: (context, snapshot) {
+          if (snapshot.hasError) {
+            return Center(
+              child: Text('Could not open the exam. ${snapshot.error}'),
+            );
+          }
+          if (!snapshot.hasData) {
+            return const Center(child: CircularProgressIndicator());
+          }
+          final session = snapshot.data;
+          if (session == null || session.questions.isEmpty) {
+            return const Center(child: Text('This exam has no questions.'));
+          }
+          final index = session.currentIndex;
+          final question = session.questions[index];
+          final selected = session.answers[question.id];
+          return Column(
+            children: [
+              Expanded(
+                child: ListView(
+                  padding: const EdgeInsets.fromLTRB(20, 12, 20, 8),
                   children: [
-                    Row(
-                      children: [
-                        OutlinedButton.icon(
-                          onPressed:
-                              _busy ? null : () => _showNavigator(session),
-                          icon: const Icon(Icons.grid_view_rounded, size: 18),
-                          label: Text(
-                            answeredLabel(session),
-                          ),
-                        ),
-                        IconButton(
-                          onPressed: _busy || _submitting
-                              ? null
-                              : () async {
-                                  final s =
-                                      await widget.repository.loadSession(
-                                          widget.sessionId);
-                                  if (s != null &&
-                                      s.questions.isNotEmpty) {
-                                    await _toggleFlag(s);
-                                  }
-                                },
-                          icon: Icon(
-                            session.flaggedQuestions.contains(
-                                    session.questions[index].id)
-                                ? Icons.flag
-                                : Icons.flag_outlined,
-                          ),
-                          tooltip: 'Flag for review',
-                        ),
-                        const Spacer(),
-                        FilledButton(
-                          onPressed:
-                              _submitting
-                                  ? null
-                                  : () => _confirmSubmit(session),
-                          child: Text(_submitting ? 'Submitting…' : 'Submit'),
-                        ),
-                      ],
+                    Text(
+                      'Question ${index + 1} of ${session.questions.length}',
+                      style: const TextStyle(
+                        fontWeight: FontWeight.w700,
+                        fontSize: 13,
+                        color: Color(0xFF62717B),
+                      ),
                     ),
-                    const SizedBox(height: 10),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: OutlinedButton(
-                            onPressed:
-                                index > 0 && !_busy
-                                    ? () => _jump(index - 1)
-                                    : null,
-                            child: const Text('Previous'),
-                          ),
-                        ),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          child: FilledButton.tonal(
-                            onPressed:
-                                index < session.questions.length - 1 && !_busy
-                                    ? () => _jump(index + 1)
-                                    : null,
-                            child: const Text('Next'),
-                          ),
-                        ),
-                      ],
+                    const SizedBox(height: 4),
+                    Text(
+                      question.topic,
+                      style: const TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                        color: Color(0xFF0A8F72),
+                      ),
                     ),
+                    const SizedBox(height: 12),
+                    Text(
+                      question.prompt,
+                      style: const TextStyle(
+                        fontSize: 17,
+                        fontWeight: FontWeight.w600,
+                        height: 1.4,
+                      ),
+                    ),
+                    const SizedBox(height: 18),
+                    for (final option in question.options)
+                      _OptionTile(
+                        option: option,
+                        selected: selected == option.id,
+                        busy: _busy,
+                        onTap: () => _answer(session, question, option.id),
+                      ),
                   ],
                 ),
               ),
-            ),
-          ],
-        );
-      },
+              SafeArea(
+                child: Container(
+                  padding: const EdgeInsets.fromLTRB(16, 10, 16, 14),
+                  decoration: const BoxDecoration(
+                    color: Colors.white,
+                    border: Border(top: BorderSide(color: Color(0xFFE3E9E7))),
+                  ),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Row(
+                        children: [
+                          OutlinedButton.icon(
+                            onPressed:
+                                _busy ? null : () => _showNavigator(session),
+                            icon: const Icon(Icons.grid_view_rounded, size: 18),
+                            label: Text(
+                              '${session.answers.length}/${session.questions.length} answered',
+                            ),
+                          ),
+                          IconButton(
+                            onPressed: _busy || _submitting
+                                ? null
+                                : () async {
+                                    final s =
+                                        await widget.repository.loadSession(
+                                            widget.sessionId);
+                                    if (s != null &&
+                                        s.questions.isNotEmpty) {
+                                      await _toggleFlag(s);
+                                    }
+                                  },
+                            icon: Icon(
+                              session.flaggedQuestions.contains(
+                                      session.questions[index].id)
+                                  ? Icons.flag
+                                  : Icons.flag_outlined,
+                            ),
+                            tooltip: 'Flag for review',
+                          ),
+                          const Spacer(),
+                          FilledButton(
+                            onPressed:
+                                _submitBlocked
+                                    ? null
+                                    : () => _confirmSubmit(session),
+                            child: Text(_submitting ? 'Submitting…' : 'Submit'),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 10),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: OutlinedButton(
+                              onPressed:
+                                  index > 0 && !_busy
+                                      ? () => _jump(index - 1)
+                                      : null,
+                              child: const Text('Previous'),
+                            ),
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: FilledButton.tonal(
+                              onPressed:
+                                  index < session.questions.length - 1 && !_busy
+                                      ? () => _jump(index + 1)
+                                      : null,
+                              child: const Text('Next'),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          );
+        },
+      ),
     ),
   );
 }

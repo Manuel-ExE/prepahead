@@ -18,6 +18,7 @@ import 'models/student_progress.dart';
 import 'features/auth_screen.dart';
 import 'features/home_screen.dart';
 import 'features/onboarding_screen.dart';
+import 'features/welcome_screen.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -253,6 +254,23 @@ class _PrepAheadRootState extends State<PrepAheadRoot> {
     super.dispose();
   }
 
+  Future<void> _continueWelcome() async {
+    try {
+      await widget.repository.completeWelcome();
+      if (mounted) {
+        setState(() {
+          _gates = _loadGates();
+        });
+      }
+    } catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Could not save this setting: $error')),
+        );
+      }
+    }
+  }
+
   Future<void> _completeOnboarding(OnboardingPreferences prefs) async {
     try {
       await widget.repository.completeWelcome();
@@ -298,6 +316,9 @@ class _PrepAheadRootState extends State<PrepAheadRoot> {
           return const _StartupLoadingScreen();
         }
         final gates = snapshot.data!;
+        if (!gates.welcome) {
+          return WelcomeScreen(onContinue: _continueWelcome);
+        }
         // Show the 4 first-launch questions immediately on fresh install:
         if (!gates.onboarding) {
           return OnboardingScreen(onComplete: _completeOnboarding);

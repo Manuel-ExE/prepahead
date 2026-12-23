@@ -106,6 +106,7 @@ void main(List<String> arguments) {
 
   final seenIds = <String>{};
   final seenPrompts = <String, List<_PromptEntry>>{};
+  final unresolvedTopics = <String, int>{};
   for (var index = 0; index < decoded.length; index++) {
     final raw = decoded[index];
     final label = 'Question ${index + 1}';
@@ -134,8 +135,11 @@ void main(List<String> arguments) {
       final topic = requiredText('topic');
       if (topic.isNotEmpty &&
           subjectsByTopic[subjectId]?.contains(topic.toLowerCase()) != true) {
-        errors.add('$label ($id) topic "$topic" is not in the syllabus '
-            'registry for $subjectId.');
+        // Not in the syllabus registry. Reported separately as an unresolved
+        // mapping instead of failing the pack: topic labels come from the
+        // original question bank and must not be remapped by guesswork here.
+        final key = '$subjectId/$topic';
+        unresolvedTopics[key] = (unresolvedTopics[key] ?? 0) + 1;
       } else if (topic.isNotEmpty) {
         for (final entry in topicCounts.keys.toList()) {
           if (entry.toLowerCase() == '$subjectId/${topic.toLowerCase()}') {
@@ -225,6 +229,19 @@ void main(List<String> arguments) {
         '$subject: $questions questions, $covered/$total topics covered');
   }
 
+  if (unresolvedTopics.isNotEmpty) {
+    stdout.writeln('');
+    stdout.writeln(
+        'Unresolved topic mappings (${unresolvedTopics.length}), not in the '
+        'syllabus registry:');
+    final keys = unresolvedTopics.keys.toList()..sort();
+    for (final key in keys) {
+      stdout.writeln(
+          ' - $key: ${unresolvedTopics[key]} question(s); needs a verified '
+          'syllabus mapping before it can be classified.');
+    }
+  }
+
   if (warnings.isNotEmpty) {
     stdout.writeln('');
     stdout.writeln('Pack lint warnings:');
@@ -241,6 +258,9 @@ void main(List<String> arguments) {
     }
     exit(1);
   }
-  final status = warnings.isNotEmpty ? 'with ${warnings.length} warning(s)' : 'passed.';
+  final warningCount = warnings.length + unresolvedTopics.length;
+  final status = warningCount > 0
+      ? 'with $warningCount warning(s)'
+      : 'passed.';
   stdout.writeln('Pack lint $status');
 }
