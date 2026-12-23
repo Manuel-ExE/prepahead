@@ -156,8 +156,10 @@ class _MockExamScreenState extends State<MockExamScreen> {
             title: const Text('Submit exam?'),
             content: Text(
               unanswered > 0
-                  ? 'You still have $unanswered unanswered question(s). Once you submit, the exam is marked.'
-                  : 'All questions answered. Once you submit, the exam is marked.',
+                  ? 'You still have $unanswered unanswered '
+                      'question(s). Once you submit, the exam is marked.'
+                  : 'All questions answered. Once you submit, '
+                      'the exam is marked.',
             ),
             actions: [
               TextButton(
@@ -176,8 +178,10 @@ class _MockExamScreenState extends State<MockExamScreen> {
     }
   }
 
-  bool _isFlagged(SessionSnapshot session) =>
-      session.flaggedQuestions.contains(session.questions[session.currentIndex].id);
+  bool _isFlagged(SessionSnapshot session) {
+    final current = session.questions[session.currentIndex].id;
+    return session.flaggedQuestions.contains(current);
+  }
 
   Future<void> _toggleFlag(SessionSnapshot session) async {
     final questionId = session.questions[session.currentIndex].id;
@@ -189,6 +193,9 @@ class _MockExamScreenState extends State<MockExamScreen> {
     );
     if (mounted) setState(_reload);
   }
+
+  String answeredLabel(SessionSnapshot session) =>
+      '${session.answers.length}/${session.questions.length} answered';
 
   void _showNavigator(SessionSnapshot session) {
     showModalBottomSheet<void>(
@@ -321,7 +328,7 @@ class _MockExamScreenState extends State<MockExamScreen> {
                               _busy ? null : () => _showNavigator(session),
                           icon: const Icon(Icons.grid_view_rounded, size: 18),
                           label: Text(
-                            '${session.answers.length}/${session.questions.length} answered',
+                            answeredLabel(session),
                           ),
                         ),
                         IconButton(

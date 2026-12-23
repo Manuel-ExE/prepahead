@@ -208,7 +208,8 @@ class _ReviewCard extends StatelessWidget {
                   ? 'Not answered · Correct answer: ${question.correctOptionId}'
                   : correct
                   ? 'Your answer is correct'
-                  : 'Your answer: $selectedOptionId · Correct answer: ${question.correctOptionId}',
+                  : 'Your answer: $selectedOptionId · Correct answer: '
+                      '${question.correctOptionId}',
               style: TextStyle(
                 color:
                     correct ? const Color(0xFF08745D) : const Color(0xFFA65A1A),
