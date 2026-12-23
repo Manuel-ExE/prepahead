@@ -196,8 +196,13 @@ void main(List<String> arguments) {
           rawOptions is List ? optionSetSignature(rawOptions) : <String>[];
       final previous = seenPrompts[normalized];
       if (previous != null) {
-        final match = previous.firstWhereOrNull((entry) =>
-            _signaturesEqual(entry.optionSet, signature));
+        _PromptEntry? match;
+        for (final entry in previous) {
+          if (_signaturesEqual(entry.optionSet, signature)) {
+            match = entry;
+            break;
+          }
+        }
         final otherId = id.isEmpty ? label : id;
         if (match != null) {
           errors.add('$label ($id) duplicates the prompt and option set of '
