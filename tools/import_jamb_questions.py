@@ -31,11 +31,9 @@ LICENSE = "User-provided content; provenance not independently verified"
 
 
 def topic_for(question: dict) -> str:
-    year = question.get("year")
-    if year == "syllabus":
-        return "Syllabus practice"
-    if isinstance(year, int):
-        return f"JAMB {year}"
+    # The syllabus registry has no per-year topics ("JAMB <year>" labels are
+    # not registered and would fail pack lint), so year-tagged rows land in
+    # the generic bucket until a verified topic mapping exists.
     return "Unspecified year"
 
 

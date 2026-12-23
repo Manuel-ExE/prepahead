@@ -28,6 +28,7 @@ class _MockExamScreenState extends State<MockExamScreen> {
   int _remaining = 0;
   bool _busy = false;
   bool _submitting = false;
+  int _pendingSaves = 0;
 
   @override
   void initState() {
@@ -70,7 +71,10 @@ class _MockExamScreenState extends State<MockExamScreen> {
     StudyQuestion question,
     String optionId,
   ) async {
-    setState(() => _busy = true);
+    setState(() {
+      _busy = true;
+      _pendingSaves++;
+    });
     try {
       await widget.repository.saveAnswer(
         sessionId: session.id,
@@ -85,9 +89,12 @@ class _MockExamScreenState extends State<MockExamScreen> {
         ).showSnackBar(SnackBar(content: Text('Answer was not saved: $error')));
       }
     } finally {
+      _pendingSaves--;
       if (mounted) setState(() => _busy = false);
     }
   }
+
+  bool get _submitBlocked => _submitting || _pendingSaves > 0;
 
   Future<void> _jump(int index) async {
     setState(() => _busy = true);
@@ -241,297 +248,155 @@ class _MockExamScreenState extends State<MockExamScreen> {
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: _TimerChip(remaining: _remaining), centerTitle: true),
-    body: FutureBuilder<SessionSnapshot?>(
-      future: _future,
-      builder: (context, snapshot) {
-        if (snapshot.hasError) {
-          return Center(
-            child: Text('Could not open the exam. ${snapshot.error}'),
-          );
-        }
-        if (!snapshot.hasData) {
-          return const Center(child: CircularProgressIndicator());
-        }
-        final session = snapshot.data;
-        if (session == null || session.questions.isEmpty) {
-          return const Center(child: Text('This exam has no questions.'));
-        }
-        final index = session.currentIndex;
-        final question = session.questions[index];
-        final selected = session.answers[question.id];
-        return Column(
-          children: [
-            Expanded(
-              child: ListView(
-                padding: const EdgeInsets.fromLTRB(20, 12, 20, 8),
-                children: [
-                  Text(
-                    'Question ${index + 1} of ${session.questions.length}',
-                    style: const TextStyle(
-                      fontWeight: FontWeight.w700,
-                      fontSize: 13,
-                      color: Color(0xFF62717B),
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    question.topic,
-                    style: const TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w600,
-                      color: Color(0xFF0A8F72),
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  Text(
-                    question.prompt,
-                    style: const TextStyle(
-                      fontSize: 17,
-                      fontWeight: FontWeight.w600,
-                      height: 1.4,
-                    ),
-                  ),
-                  const SizedBox(height: 18),
-                  for (final option in question.options)
-                    _OptionTile(
-                      option: option,
-                      selected: selected == option.id,
-                      busy: _busy,
-                      onTap: () => _answer(session, question, option.id),
-                    ),
-                ],
-              ),
-            ),
-            SafeArea(
-              child: Container(
-                padding: const EdgeInsets.fromLTRB(16, 10, 16, 14),
-                decoration: const BoxDecoration(
-                  color: Colors.white,
-                  border: Border(top: BorderSide(color: Color(0xFFE3E9E7))),
-                ),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
+  Widget build(BuildContext context) => PopScope(
+    canPop: !_submitting,
+    child: Scaffold(
+      appBar: AppBar(title: _TimerChip(remaining: _remaining), centerTitle: true),
+      body: FutureBuilder<SessionSnapshot?>(
+        future: _future,
+        builder: (context, snapshot) {
+          if (snapshot.hasError) {
+            return Center(
+              child: Text('Could not open the exam. ${snapshot.error}'),
+            );
+          }
+          if (!snapshot.hasData) {
+            return const Center(child: CircularProgressIndicator());
+          }
+          final session = snapshot.data;
+          if (session == null || session.questions.isEmpty) {
+            return const Center(child: Text('This exam has no questions.'));
+          }
+          final index = session.currentIndex;
+          final question = session.questions[index];
+          final selected = session.answers[question.id];
+          return Column(
+            children: [
+              Expanded(
+                child: ListView(
+                  padding: const EdgeInsets.fromLTRB(20, 12, 20, 8),
                   children: [
-                    Row(
-                      children: [
-                        OutlinedButton.icon(
-                          onPressed:
-                              _busy ? null : () => _showNavigator(session),
-                          icon: const Icon(Icons.grid_view_rounded, size: 18),
-                          label: Text(
-                            '${session.answers.length}/${session.questions.length} answered',
-                          ),
-                        ),
-                        IconButton(
-                          onPressed: _busy || _submitting
-                              ? null
-                              : () async {
-                                  final s =
-                                      await widget.repository.loadSession(
-                                          widget.sessionId);
-                                  if (s != null &&
-                                      s.questions.isNotEmpty) {
-                                    await _toggleFlag(s);
-                                  }
-                                },
-                          icon: Icon(
-                            session.flaggedQuestions.contains(
-                                    session.questions[index].id)
-                                ? Icons.flag
-                                : Icons.flag_outlined,
-                          ),
-                          tooltip: 'Flag for review',
-                        ),
-                        const Spacer(),
-                        FilledButton(
-                          onPressed:
-                              _submitting
-                                  ? null
-                                  : () => _confirmSubmit(session),
-                          child: Text(_submitting ? 'Submitting…' : 'Submit'),
-                        ),
-                      ],
+                    Text(
+                      'Question ${index + 1} of ${session.questions.length}',
+                      style: const TextStyle(
+                        fontWeight: FontWeight.w700,
+                        fontSize: 13,
+                        color: Color(0xFF62717B),
+                      ),
                     ),
-                    const SizedBox(height: 10),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: OutlinedButton(
-                            onPressed:
-                                index > 0 && !_busy
-                                    ? () => _jump(index - 1)
-                                    : null,
-                            child: const Text('Previous'),
-                          ),
-                        ),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          child: FilledButton.tonal(
-                            onPressed:
-                                index < session.questions.length - 1 && !_busy
-                                    ? () => _jump(index + 1)
-                                    : null,
-                            child: const Text('Next'),
-                          ),
-                        ),
-                      ],
+                    const SizedBox(height: 4),
+                    Text(
+                      question.topic,
+                      style: const TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                        color: Color(0xFF0A8F72),
+                      ),
                     ),
+                    const SizedBox(height: 12),
+                    Text(
+                      question.prompt,
+                      style: const TextStyle(
+                        fontSize: 17,
+                        fontWeight: FontWeight.w600,
+                        height: 1.4,
+                      ),
+                    ),
+                    const SizedBox(height: 18),
+                    for (final option in question.options)
+                      _OptionTile(
+                        option: option,
+                        selected: selected == option.id,
+                        busy: _busy,
+                        onTap: () => _answer(session, question, option.id),
+                      ),
                   ],
                 ),
               ),
-            ),
-          ],
-        );
-      },
-    ),
-  );
-}
-
-class _TimerChip extends StatelessWidget {
-  const _TimerChip({required this.remaining});
-
-  final int remaining;
-
-  String get _label {
-    final minutes = remaining ~/ 60;
-    final seconds = remaining % 60;
-    return '$minutes:${seconds.toString().padLeft(2, '0')}';
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final urgent = remaining <= 60;
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-      decoration: BoxDecoration(
-        color: urgent ? const Color(0xFFFDECEC) : const Color(0xFFE2F4EF),
-        borderRadius: BorderRadius.circular(30),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(
-            Icons.timer_outlined,
-            size: 18,
-            color: urgent ? const Color(0xFFB3261E) : const Color(0xFF08745D),
-          ),
-          const SizedBox(width: 6),
-          Text(
-            _label,
-            style: TextStyle(
-              fontWeight: FontWeight.w800,
-              fontSize: 15,
-              color: urgent ? const Color(0xFFB3261E) : const Color(0xFF08745D),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _OptionTile extends StatelessWidget {
-  const _OptionTile({
-    required this.option,
-    required this.selected,
-    required this.busy,
-    required this.onTap,
-  });
-
-  final QuestionOption option;
-  final bool selected;
-  final bool busy;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(bottom: 10),
-    child: Material(
-      color: selected ? const Color(0xFFE2F4EF) : Colors.white,
-      borderRadius: BorderRadius.circular(14),
-      child: InkWell(
-        onTap: busy ? null : onTap,
-        borderRadius: BorderRadius.circular(14),
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(14),
-            border: Border.all(
-              color:
-                  selected ? const Color(0xFF0A8F72) : const Color(0xFFE3E9E7),
-              width: selected ? 2 : 1,
-            ),
-          ),
-          child: Row(
-            children: [
-              CircleAvatar(
-                radius: 15,
-                backgroundColor:
-                    selected
-                        ? const Color(0xFF0A8F72)
-                        : const Color(0xFFF0F3F2),
-                child: Text(
-                  option.id,
-                  style: TextStyle(
-                    fontWeight: FontWeight.w800,
-                    fontSize: 13,
-                    color: selected ? Colors.white : const Color(0xFF172A3A),
+              SafeArea(
+                child: Container(
+                  padding: const EdgeInsets.fromLTRB(16, 10, 16, 14),
+                  decoration: const BoxDecoration(
+                    color: Colors.white,
+                    border: Border(top: BorderSide(color: Color(0xFFE3E9E7))),
+                  ),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Row(
+                        children: [
+                          OutlinedButton.icon(
+                            onPressed:
+                                _busy ? null : () => _showNavigator(session),
+                            icon: const Icon(Icons.grid_view_rounded, size: 18),
+                            label: Text(
+                              '${session.answers.length}/${session.questions.length} answered',
+                            ),
+                          ),
+                          IconButton(
+                            onPressed: _busy || _submitting
+                                ? null
+                                : () async {
+                                    final s =
+                                        await widget.repository.loadSession(
+                                            widget.sessionId);
+                                    if (s != null &&
+                                        s.questions.isNotEmpty) {
+                                      await _toggleFlag(s);
+                                    }
+                                  },
+                            icon: Icon(
+                              session.flaggedQuestions.contains(
+                                      session.questions[index].id)
+                                  ? Icons.flag
+                                  : Icons.flag_outlined,
+                            ),
+                            tooltip: 'Flag for review',
+                          ),
+                          const Spacer(),
+                          FilledButton(
+                            onPressed:
+                                _submitBlocked
+                                    ? null
+                                    : () => _confirmSubmit(session),
+                            child: Text(_submitting ? 'Submitting…' : 'Submit'),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 10),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: OutlinedButton(
+                              onPressed:
+                                  index > 0 && !_busy
+                                      ? () => _jump(index - 1)
+                                      : null,
+                              child: const Text('Previous'),
+                            ),
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: FilledButton.tonal(
+                              onPressed:
+                                  index < session.questions.length - 1 && !_busy
+                                      ? () => _jump(index + 1)
+                                      : null,
+                              child: const Text('Next'),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
                   ),
                 ),
               ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Text(
-                  option.text,
-                  style: const TextStyle(height: 1.35, fontSize: 15),
-                ),
-              ),
             ],
-          ),
-        ),
+          );
+        },
       ),
     ),
   );
 }
 
-class _NavigatorBox extends StatelessWidget {
-  const _NavigatorBox({
-    required this.number,
-    required this.answered,
-    required this.current,
-    required this.onTap,
-  });
-
-  final int number;
-  final bool answered;
-  final bool current;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) => InkWell(
-    onTap: onTap,
-    borderRadius: BorderRadius.circular(10),
-    child: Container(
-      width: 44,
-      height: 44,
-      alignment: Alignment.center,
-      decoration: BoxDecoration(
-        color: answered ? const Color(0xFF0A8F72) : Colors.white,
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(
-          color: current ? const Color(0xFF172A3A) : const Color(0xFFE3E9E7),
-          width: current ? 2 : 1,
-        ),
-      ),
-      child: Text(
-        '$number',
-        style: TextStyle(
-          fontWeight: FontWeight.w700,
-          color: answered ? Colors.white : const Color(0xFF172A3A),
-        ),
-      ),
-    ),
-  );
-}
+class _TimerChip
