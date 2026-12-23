@@ -255,7 +255,10 @@ class _MockExamScreenState extends State<MockExamScreen> {
   Widget build(BuildContext context) => PopScope(
     canPop: !_submitting,
     child: Scaffold(
-      appBar: AppBar(title: _TimerChip(remaining: _remaining), centerTitle: true),
+      appBar: AppBar(
+        title: _TimerChip(remaining: _remaining),
+        centerTitle: true,
+      ),
       body: FutureBuilder<SessionSnapshot?>(
         future: _future,
         builder: (context, snapshot) {
@@ -334,7 +337,8 @@ class _MockExamScreenState extends State<MockExamScreen> {
                                 _busy ? null : () => _showNavigator(session),
                             icon: const Icon(Icons.grid_view_rounded, size: 18),
                             label: Text(
-                              '${session.answers.length}/${session.questions.length} answered',
+                              '${session.answers.length}/'
+                              '${session.questions.length} answered',
                             ),
                           ),
                           IconButton(
