@@ -44,6 +44,17 @@ class _MockExamScreenState extends State<MockExamScreen> {
         _submit(auto: true);
       }
     });
+    _checkExpiry();
+  }
+
+  Future<void> _checkExpiry() async {
+    final session = await widget.repository.loadSession(widget.sessionId);
+    if (session != null &&
+        session.deadlineAt != null &&
+        DateTime.now().isAfter(session.deadlineAt!)) {
+      _timer?.cancel();
+      if (mounted) _submit(auto: true);
+    }
   }
 
   @override
@@ -163,6 +174,20 @@ class _MockExamScreenState extends State<MockExamScreen> {
     if (confirmed == true) {
       await _submit(auto: false);
     }
+  }
+
+  bool _isFlagged(SessionSnapshot session) =>
+      session.flaggedQuestions.contains(session.questions[session.currentIndex].id);
+
+  Future<void> _toggleFlag(SessionSnapshot session) async {
+    final questionId = session.questions[session.currentIndex].id;
+    final currentlyFlagged = _isFlagged(session);
+    await widget.repository.setFlagged(
+      sessionId: widget.sessionId,
+      questionId: questionId,
+      flagged: !currentlyFlagged,
+    );
+    if (mounted) setState(_reload);
   }
 
   void _showNavigator(SessionSnapshot session) {
@@ -298,6 +323,26 @@ class _MockExamScreenState extends State<MockExamScreen> {
                           label: Text(
                             '${session.answers.length}/${session.questions.length} answered',
                           ),
+                        ),
+                        IconButton(
+                          onPressed: _busy || _submitting
+                              ? null
+                              : () async {
+                                  final s =
+                                      await widget.repository.loadSession(
+                                          widget.sessionId);
+                                  if (s != null &&
+                                      s.questions.isNotEmpty) {
+                                    await _toggleFlag(s);
+                                  }
+                                },
+                          icon: Icon(
+                            session.flaggedQuestions.contains(
+                                    session.questions[index].id)
+                                ? Icons.flag
+                                : Icons.flag_outlined,
+                          ),
+                          tooltip: 'Flag for review',
                         ),
                         const Spacer(),
                         FilledButton(
