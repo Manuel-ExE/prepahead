@@ -22,7 +22,7 @@ void main() {
     // Tap Science and proceed
     await tester.tap(find.text('Science'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Next'));
+    await tester.tap(find.text('Continue'));
     await tester.pumpAndSettle();
 
     // Step 2: Institution
@@ -39,7 +39,7 @@ void main() {
     await tester.tap(firstTile);
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Next'));
+    await tester.tap(find.text('Continue'));
     await tester.pumpAndSettle();
 
     // Step 3: Score slider & question
@@ -50,7 +50,7 @@ void main() {
     expect(find.text('Target UTME score (0–400)'), findsOneWidget);
     expect(find.byType(Slider), findsOneWidget);
 
-    await tester.tap(find.text('Next'));
+    await tester.tap(find.text('Continue'));
     await tester.pumpAndSettle();
 
     // Step 4: Course

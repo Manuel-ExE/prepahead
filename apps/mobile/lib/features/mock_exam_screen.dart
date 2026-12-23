@@ -101,7 +101,7 @@ class _MockExamScreenState extends State<MockExamScreen> {
     if (_submitting) return;
     setState(() => _submitting = true);
     _timer?.cancel();
-    final timeUsed = widget.durationSeconds - _remaining;
+    final timeUsed = await _calculateTimeUsed(auto);
     try {
       await widget.repository.completeSession(widget.sessionId);
       if (!mounted) return;
@@ -123,6 +123,17 @@ class _MockExamScreenState extends State<MockExamScreen> {
         ).showSnackBar(SnackBar(content: Text('Could not submit: $error')));
       }
     }
+  }
+
+  Future<int> _calculateTimeUsed(bool auto) async {
+    if (!auto) return widget.durationSeconds - _remaining;
+    final session = await widget.repository.loadSession(widget.sessionId);
+    if (session != null &&
+        session.deadlineAt != null &&
+        DateTime.now().isAfter(session.deadlineAt!)) {
+      return session.deadlineAt!.difference(session.startedAt).inSeconds;
+    }
+    return widget.durationSeconds - _remaining;
   }
 
   Future<void> _confirmSubmit(SessionSnapshot session) async {
