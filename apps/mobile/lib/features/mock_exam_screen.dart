@@ -342,20 +342,20 @@ class _MockExamScreenState extends State<MockExamScreen> {
                             ),
                           ),
                           IconButton(
-                            onPressed: _busy || _submitting
-                                ? null
-                                : () async {
-                                    final s =
-                                        await widget.repository.loadSession(
-                                            widget.sessionId);
-                                    if (s != null &&
-                                        s.questions.isNotEmpty) {
-                                      await _toggleFlag(s);
-                                    }
-                                  },
+                            onPressed:
+                                _busy || _submitting
+                                    ? null
+                                    : () async {
+                                      final s = await widget.repository
+                                          .loadSession(widget.sessionId);
+                                      if (s != null && s.questions.isNotEmpty) {
+                                        await _toggleFlag(s);
+                                      }
+                                    },
                             icon: Icon(
                               session.flaggedQuestions.contains(
-                                      session.questions[index].id)
+                                    session.questions[index].id,
+                                  )
                                   ? Icons.flag
                                   : Icons.flag_outlined,
                             ),
