@@ -399,4 +399,149 @@ class _MockExamScreenState extends State<MockExamScreen> {
   );
 }
 
-class _TimerChip
+class _TimerChip extends StatelessWidget {
+  const _TimerChip({required this.remaining});
+
+  final int remaining;
+
+  String get _label {
+    final minutes = remaining ~/ 60;
+    final seconds = remaining % 60;
+    return '$minutes:${seconds.toString().padLeft(2, '0')}';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final urgent = remaining <= 60;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+      decoration: BoxDecoration(
+        color: urgent ? const Color(0xFFFDECEC) : const Color(0xFFE2F4EF),
+        borderRadius: BorderRadius.circular(30),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(
+            Icons.timer_outlined,
+            size: 18,
+            color: urgent ? const Color(0xFFB3261E) : const Color(0xFF08745D),
+          ),
+          const SizedBox(width: 6),
+          Text(
+            _label,
+            style: TextStyle(
+              fontWeight: FontWeight.w800,
+              fontSize: 15,
+              color: urgent ? const Color(0xFFB3261E) : const Color(0xFF08745D),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _OptionTile extends StatelessWidget {
+  const _OptionTile({
+    required this.option,
+    required this.selected,
+    required this.busy,
+    required this.onTap,
+  });
+
+  final QuestionOption option;
+  final bool selected;
+  final bool busy;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(bottom: 10),
+    child: Material(
+      color: selected ? const Color(0xFFE2F4EF) : Colors.white,
+      borderRadius: BorderRadius.circular(14),
+      child: InkWell(
+        onTap: busy ? null : onTap,
+        borderRadius: BorderRadius.circular(14),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(
+              color:
+                  selected ? const Color(0xFF0A8F72) : const Color(0xFFE3E9E7),
+              width: selected ? 2 : 1,
+            ),
+          ),
+          child: Row(
+            children: [
+              CircleAvatar(
+                radius: 15,
+                backgroundColor:
+                    selected
+                        ? const Color(0xFF0A8F72)
+                        : const Color(0xFFF0F3F2),
+                child: Text(
+                  option.id,
+                  style: TextStyle(
+                    fontWeight: FontWeight.w800,
+                    fontSize: 13,
+                    color: selected ? Colors.white : const Color(0xFF172A3A),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  option.text,
+                  style: const TextStyle(height: 1.35, fontSize: 15),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    ),
+  );
+}
+
+class _NavigatorBox extends StatelessWidget {
+  const _NavigatorBox({
+    required this.number,
+    required this.answered,
+    required this.current,
+    required this.onTap,
+  });
+
+  final int number;
+  final bool answered;
+  final bool current;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => InkWell(
+    onTap: onTap,
+    borderRadius: BorderRadius.circular(10),
+    child: Container(
+      width: 44,
+      height: 44,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: answered ? const Color(0xFF0A8F72) : Colors.white,
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(
+          color: current ? const Color(0xFF172A3A) : const Color(0xFFE3E9E7),
+          width: current ? 2 : 1,
+        ),
+      ),
+      child: Text(
+        '$number',
+        style: TextStyle(
+          fontWeight: FontWeight.w700,
+          color: answered ? Colors.white : const Color(0xFF172A3A),
+        ),
+      ),
+    ),
+  );
+}
