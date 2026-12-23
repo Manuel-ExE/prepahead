@@ -10,6 +10,42 @@ import 'dart:io';
 /// the app cannot check: syllabus topic registry membership, duplicate prompts,
 /// and a coverage report per subject and topic. Exits non-zero on any error.
 
+/// Normalizes free text for comparison: collapses whitespace, trims, lowercases.
+String normalizeText(String text) =>
+    text.toLowerCase().replaceAll(RegExp(r'\s+'), ' ').trim();
+
+/// Signature of a question's option set.
+///
+/// Ignores option lettering (the A/B/C/D ids) and ordering, and
+/// deduplicates repeated texts, so ["A","B","A"] and ["B","A","B"] both
+/// become ["a","b"]. Two questions share an option set only when these
+/// signatures are equal.
+List<String> optionSetSignature(List<dynamic> rawOptions) {
+  final texts = <String>{};
+  for (final raw in rawOptions) {
+    final text = (raw is Map<String, dynamic> ? raw['text'] : null);
+    if (text is String && text.trim().isNotEmpty) {
+      texts.add(normalizeText(text));
+    }
+  }
+  final signature = texts.toList()..sort();
+  return signature;
+}
+
+bool _signaturesEqual(List<String> a, List<String> b) {
+  if (a.length != b.length) return false;
+  for (var i = 0; i < a.length; i++) {
+    if (a[i] != b[i]) return false;
+  }
+  return true;
+}
+
+class _PromptEntry {
+  final String questionLabel;
+  final List<String> optionSet;
+  _PromptEntry(this.questionLabel, this.optionSet);
+}
+
 void main(List<String> arguments) {
   var packPath = 'content/sample-questions/questions.json';
   var syllabusPath = 'content/syllabus.json';
@@ -26,6 +62,7 @@ void main(List<String> arguments) {
   }
 
   final errors = <String>[];
+  final warnings = <String>[];
   final syllabusFile = File(syllabusPath);
   if (!syllabusFile.existsSync()) {
     stderr.writeln('Syllabus file not found: $syllabusPath');
@@ -68,7 +105,7 @@ void main(List<String> arguments) {
   }
 
   final seenIds = <String>{};
-  final seenPrompts = <String, String>{};
+  final seenPrompts = <String, List<_PromptEntry>>{};
   for (var index = 0; index < decoded.length; index++) {
     final raw = decoded[index];
     final label = 'Question ${index + 1}';
@@ -150,13 +187,24 @@ void main(List<String> arguments) {
 
     final prompt = requiredText('questionText');
     if (prompt.isNotEmpty) {
-      final normalized =
-          prompt.toLowerCase().replaceAll(RegExp(r'\s+'), ' ').trim();
-      if (seenPrompts.containsKey(normalized)) {
-        errors.add('$label ($id) duplicates the prompt of question '
-            '${seenPrompts[normalized]}.');
+      final normalized = normalizeText(prompt);
+      final signature =
+          rawOptions is List ? optionSetSignature(rawOptions) : <String>[];
+      final previous = seenPrompts[normalized];
+      if (previous != null) {
+        final match = previous.firstWhereOrNull((entry) =>
+            _signaturesEqual(entry.optionSet, signature));
+        final otherId = id.isEmpty ? label : id;
+        if (match != null) {
+          errors.add('$label ($id) duplicates the prompt and option set of '
+              'question ${match.questionLabel}.');
+        } else {
+          warnings.add('$label ($id) reuses the prompt of question '
+              '${previous.first.questionLabel} with a different option set.');
+          seenPrompts[normalized]!.add(_PromptEntry(otherId, signature));
+        }
       } else {
-        seenPrompts[normalized] = id.isEmpty ? label : id;
+        seenPrompts[normalized] = [_PromptEntry(id.isEmpty ? label : id, signature)];
       }
     }
   }
@@ -177,6 +225,14 @@ void main(List<String> arguments) {
         '$subject: $questions questions, $covered/$total topics covered');
   }
 
+  if (warnings.isNotEmpty) {
+    stdout.writeln('');
+    stdout.writeln('Pack lint warnings:');
+    for (final warning in warnings) {
+      stdout.writeln(' - $warning');
+    }
+  }
+
   if (errors.isNotEmpty) {
     stderr.writeln('');
     stderr.writeln('Pack lint failed with ${errors.length} error(s):');
@@ -185,5 +241,6 @@ void main(List<String> arguments) {
     }
     exit(1);
   }
-  stdout.writeln('Pack lint passed.');
+  final status = warnings.isNotEmpty ? 'with ${warnings.length} warning(s)' : 'passed.';
+  stdout.writeln('Pack lint $status');
 }

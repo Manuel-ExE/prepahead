@@ -31,6 +31,8 @@ jobs:
         with:
           sdk: stable
       - run: dart run tools/pack_lint.dart --pack content/sample-questions/questions.json --syllabus content/syllabus.json
+      - name: Run pack lint validator regression tests
+        run: dart run tools/pack_lint_test.dart
 
   mobile:
     runs-on: ubuntu-latest
