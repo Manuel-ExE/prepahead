@@ -79,15 +79,40 @@
       "needs_human_validation": 30
     },
     "review_flag_counts": {
+      "multiple_defensible_answers": 2,
+      "malformed_source_content": 4,
+      "malformed_option_content": 5,
       "malformed_source_notation": 1,
-      "questionable_original_answer_key": 3
+      "questionable_original_answer_key": 4,
+      "nomenclature_ambiguity": 1
     }
   },
-  "stage": "3.2-cross-subject",
+  "stage": "3.3-targeted-source-ambiguity-review",
   "immutable_bank_files": {
     "apps/mobile/assets/questions.json": "b328edd33fda490905fb6ea682d909382367e11d8049b76b8bece2f1b648e9e1",
     "content/sample-questions/questions.json": "b328edd33fda490905fb6ea682d909382367e11d8049b76b8bece2f1b648e9e1"
   },
   "commit_sha_before_documentation_amendment": "5658468",
-  "remote_branch": "feature/aceutme-inspired-study-tools"
+  "remote_branch": "feature/aceutme-inspired-study-tools",
+  "stage3_3_targeted_review": {
+    "records_reviewed": [
+      "use_of_english_1979_79",
+      "use_of_english_1980_86",
+      "use_of_english_1980_89",
+      "use_of_english_1983_54",
+      "physics_1985_49",
+      "chemistry_23"
+    ],
+    "lightweight_review_scope": "Existing 30-record Stage 3.2 pilot only; no full-bank audit rerun.",
+    "confirmed_issue_counts": {
+      "multiple_defensible_answers": 2,
+      "malformed_source_content": 4,
+      "malformed_option_content": 5,
+      "malformed_source_notation": 1,
+      "questionable_original_answer_key": 4,
+      "nomenclature_ambiguity": 1
+    },
+    "all_records_remain_isolated": true,
+    "all_answer_keys_preserved": true
+  }
 }

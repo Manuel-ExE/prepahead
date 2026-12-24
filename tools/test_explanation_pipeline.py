@@ -109,7 +109,7 @@ class ExplanationPipelineTest(unittest.TestCase):
         )
         self.assertEqual(result["pilot_count"], 30)
         self.assertEqual(result["validation_status_counts"], {"needs_human_validation": 30})
-        self.assertEqual(result["review_flag_counts"]["questionable_original_answer_key"], 3)
+        self.assertEqual(result["review_flag_counts"]["questionable_original_answer_key"], 4)
         self.assertEqual(result["review_flag_counts"]["malformed_source_notation"], 1)
 
     def test_stage32_preserves_source_hashes_and_answer_keys(self):
@@ -132,6 +132,28 @@ class ExplanationPipelineTest(unittest.TestCase):
         for question_id in ("chemistry_3", "chemistry_8", "chemistry_17"):
             self.assertIn("questionable_original_answer_key", records[question_id]["review_flags"])
         self.assertIn("malformed_source_notation", records["mathematics_1983_9"]["review_flags"])
+
+    def test_stage33_targeted_ambiguity_flags_and_explanations(self):
+        records = {
+            json.loads(line)["question_id"]: json.loads(line)
+            for line in STAGE32_PILOT.read_text(encoding="utf-8").splitlines()
+            if line.strip()
+        }
+        self.assertIn("multiple_defensible_answers", records["use_of_english_1979_79"]["review_flags"])
+        self.assertIn("look after", records["use_of_english_1979_79"]["explanation"].lower())
+        self.assertIn("malformed_source_content", records["use_of_english_1980_86"]["review_flags"])
+        self.assertIn("malformed_source_content", records["use_of_english_1980_89"]["review_flags"])
+        self.assertIn("malformed_option_content", records["use_of_english_1983_54"]["review_flags"])
+        self.assertIn("multiple_defensible_answers", records["physics_1985_49"]["review_flags"])
+        self.assertIn("mass numbers greater than 206", records["physics_1985_49"]["explanation"])
+        self.assertIn("nomenclature_ambiguity", records["chemistry_23"]["review_flags"])
+        self.assertIn("lithium tetrahydridoaluminate", records["chemistry_23"]["explanation"])
+
+    def test_stage33_never_changes_stored_answer_keys(self):
+        by_id = {q["id"]: q for q in self.questions}
+        for line in STAGE32_PILOT.read_text(encoding="utf-8").splitlines():
+            record = json.loads(line)
+            self.assertEqual(record["answer_key"], by_id[record["question_id"]]["correctOptionId"])
 
 
 if __name__ == "__main__":
