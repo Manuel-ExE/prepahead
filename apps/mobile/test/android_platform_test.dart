@@ -21,37 +21,26 @@ void main() {
     expect(minSdk, 26);
   });
 
-  test('only complete ARM ABI directories are packaged', () {
-    final gradle = File('android/app/build.gradle.kts');
-    expect(gradle.existsSync(), isTrue);
-    final contents = gradle.readAsStringSync();
-
-    // Plugins (drift_flutter -> androidx.datastore, sqlite3, dartjni) ship
-    // prebuilt libraries for every ABI. Without an abiFilters restriction the
-    // APK ends up with plugin-only, *engine-less* ABI directories (no
-    // libflutter.so), and a device whose primary ABI matches one of them
-    // crashes on launch. Guard the ARM-only restriction so a 64-bit device
-    // (Huawei Y7 Pro 2019 / arm64-v8a) always selects an ABI that ships the
-    // Flutter engine.
-    expect(contents, contains('abiFilters'));
-    expect(contents, contains('"armeabi-v7a"'));
-    expect(contents, contains('"arm64-v8a"'));
-    expect(contents, isNot(contains('"x86_64"')));
-  });
-
-  test('CI builds both ARM ABIs and gates on ABI engine completeness', () {
+  test('CI builds a universal APK and gates on ABI engine completeness', () {
     final workflow = File('../../.github/workflows/flutter.yml');
     expect(workflow.existsSync(), isTrue);
     final contents = workflow.readAsStringSync();
 
-    // The release compatibility build must produce a complete engine for every
-    // ABI it advertises (arm + arm64), and the workflow must fail if any
-    // packaged ABI directory is missing libflutter.so / libapp.so.
-    expect(contents, contains('--target-platform android-arm,android-arm64'));
+    // Building any APK with `--target-platform` makes Flutter emit the engine
+    // for only some ABIs while plugins still contribute libraries for the
+    // others, leaving engine-less ABI directories (no libflutter.so) that crash
+    // the app on launch on the matching device. Require the universal build.
+    expect(
+      contents,
+      isNot(contains('--target-platform')),
+      reason:
+          'A universal APK is required so every packaged ABI has an engine.',
+    );
     expect(
       contents,
       contains('Verify every packaged ABI ships the Flutter engine'),
     );
     expect(contents, contains('libflutter.so'));
+    expect(contents, contains('libapp.so'));
   });
 }

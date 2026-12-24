@@ -131,19 +131,25 @@ jobs:
           if-no-files-found: error
           retention-days: 14
       # Compatibility build for Huawei Y7 Pro 2019 (DUB-LX1, Snapdragon 450,
-      # Android 8.1 / API 27). The device is 64-bit (arm64-v8a), so the APK must
-      # ship a *complete* Flutter engine for every ABI directory it advertises.
-      # Building for android-arm only used to leave arm64-v8a/x86_64 directories
-      # holding plugin libraries but no libflutter.so, which made the device
-      # select an engine-less ABI and crash on launch. Building both ARM ABIs and
-      # letting the app's abiFilters drop x86_64 guarantees every packaged ABI
-      # directory is complete. PREPAHEAD_ALLOW_DEBUG_SIGNING lets CI sign it with
-      # the debug keystore for on-device testing (production releases still
-      # require the real release credentials and are never signed this way).
-      - name: Build ARM release APK (compatibility test)
+      # Android 8.1 / API 27). The device is 64-bit (arm64-v8a). Plugins
+      # (drift_flutter -> androidx.datastore, sqlite3, dartjni) ship prebuilt
+      # .so files for every ABI, so if the APK is built for a single ABI Flutter
+      # still copies the *other* ABI directories, but only with plugin libraries
+      # and no Flutter engine (libflutter.so / libapp.so). A device whose
+      # primary ABI matches such a directory then dlopens a missing
+      # libflutter.so and dies on launch right after the white splash screen
+      # (FlutterLoader UnsatisfiedLinkError) -- exactly what happened here.
+      #
+      # Building a *universal* APK (with no ABI override) makes Flutter emit a
+      # complete engine for every ABI it advertises, so no ABI directory can be
+      # engine-less and no device can select a broken ABI. PREPAHEAD_ALLOW_
+      # DEBUG_SIGNING lets CI sign it with the debug keystore for on-device
+      # testing (production releases still require the real release credentials
+      # and are never signed this way).
+      - name: Build universal release APK (compatibility test)
         env:
           PREPAHEAD_ALLOW_DEBUG_SIGNING: "true"
-        run: flutter build apk --release --target-platform android-arm,android-arm64
+        run: flutter build apk --release
       # AGP no longer emits the legacy v1 (JAR) signing scheme for minSdk >= 24,
       # so add it explicitly with apksigner, forcing both v1 and v2, so the APK
       # installs through older OEM installers (Huawei Y7 Pro 2019 / Android 8.1).
@@ -243,35 +249,33 @@ jobs:
           APK=build/app/outputs/flutter-apk/app-release.apk
           SUMMARY="${GITHUB_STEP_SUMMARY:-/dev/stdout}"
           test -f "$APK"
-          ENTRIES="$(unzip -Z1 "$APK")"
-          ABIS="$(echo "$ENTRIES" | grep -oE '^lib/[^/]+/' | sort -u)"
-          test -n "$ABIS"
-          STATUS=0
+          # Accumulate the report and the failure flag in the *current* shell.
+          # (A `{ ...; } | tee` pipeline runs in a subshell, so a flag set inside
+          # it would be lost and the gate would always pass.)
+          REPORT=""
+          MISSING_TOTAL=""
+          while IFS= read -r abi; do
+            libs="$(unzip -Z1 "$APK" | grep -E "^${abi}" || true)"
+            for required in libflutter.so libapp.so; do
+              if printf '%s\n' "$libs" | grep -q "/${required}$"; then
+                REPORT="${REPORT}${abi}${required}: ok"$'\n'
+              else
+                REPORT="${REPORT}${abi}${required}: MISSING"$'\n'
+                MISSING_TOTAL="${MISSING_TOTAL} ${abi}${required}"
+              fi
+            done
+          done < <(unzip -Z1 "$APK" | grep -oE '^lib/[^/]+/' | sort -u)
           {
             echo "## Packaged ABI completeness (engine present per ABI)"
             echo ""
             echo "- artifact: \`$APK\`"
             echo ""
             echo '```'
-            for abi in $ABIS; do
-              libs="$(echo "$ENTRIES" | grep -E "^${abi}")"
-              missing=""
-              for required in libflutter.so libapp.so; do
-                if echo "$libs" | grep -q "/${required}$"; then
-                  printf '%s%s: ok\n' "$abi" "$required"
-                else
-                  printf '%s%s: MISSING\n' "$abi" "$required"
-                  missing="$missing $required"
-                fi
-              done
-              if [ -n "$missing" ]; then
-                STATUS=1
-              fi
-            done
+            printf '%s' "$REPORT"
             echo '```'
           } | tee -a "$SUMMARY"
-          if [ "$STATUS" -ne 0 ]; then
-            echo "::error::An packaged ABI directory is missing the Flutter engine; the APK would crash on launch on that ABI."
+          if [ -n "$MISSING_TOTAL" ]; then
+            echo "::error::Packaged ABI director(y/ies) missing the Flutter engine:${MISSING_TOTAL}. The APK would crash on launch on that ABI."
             exit 1
           fi
       - uses: actions/upload-artifact@v4
