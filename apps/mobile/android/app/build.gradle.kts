@@ -40,23 +40,40 @@ android {
         keyPassword,
     ).all { !it.isNullOrBlank() }
 
-    if (hasReleaseSigning) {
-        signingConfigs {
+    // Test-only escape hatch: lets CI produce an installable release APK for
+    // on-device compatibility testing without production secrets. Never set on
+    // `main`, so production releases still require the real credentials.
+    val allowDebugSigningForTests =
+        System.getenv("PREPAHEAD_ALLOW_DEBUG_SIGNING") == "true"
+
+    signingConfigs {
+        // AGP stops emitting the v1 (JAR) scheme once minSdk >= 24; force both
+        // schemes so the APK also satisfies older OEM installers.
+        getByName("debug") {
+            enableV1Signing = true
+            enableV2Signing = true
+        }
+        if (hasReleaseSigning) {
             create("prepaheadRelease") {
                 storeFile = file(keystoreFile!!)
                 storePassword = keystorePassword!!
                 this.keyAlias = keyAlias!!
                 this.keyPassword = keyPassword!!
+                enableV1Signing = true
+                enableV2Signing = true
             }
         }
     }
 
     buildTypes {
         release {
-            // Release artifacts are unsigned until all production credentials are supplied.
+            // Production credentials win; otherwise the artifact stays unsigned
+            // unless a test build explicitly opts in to debug-keystore signing.
             // Never silently ship a release build signed with the debug key.
             if (hasReleaseSigning) {
                 signingConfig = signingConfigs.getByName("prepaheadRelease")
+            } else if (allowDebugSigningForTests) {
+                signingConfig = signingConfigs.getByName("debug")
             }
         }
     }

@@ -130,6 +130,63 @@ jobs:
           path: apps/mobile/pubspec.lock
           if-no-files-found: error
           retention-days: 14
+      # Compatibility build for Huawei Y7 Pro 2019 (DUB-LX1, Snapdragon 450,
+      # armeabi-v7a, Android 8.1 / API 27). Builds a *release* APK for the
+      # 32-bit ARM ABI only. PREPAHEAD_ALLOW_DEBUG_SIGNING lets CI sign it with
+      # the debug keystore for on-device testing (production releases still
+      # require the real release credentials and are never signed this way).
+      - name: Build armeabi-v7a release APK (compatibility test)
+        env:
+          PREPAHEAD_ALLOW_DEBUG_SIGNING: "true"
+        run: flutter build apk --release --target-platform android-arm
+      # Gate on real evidence: the APK must carry valid v1 AND v2 signatures and
+      # pass zipalign so it installs on Android 8.1. Fails the job if not.
+      - name: Verify release APK signature and integrity
+        run: |
+          set -euo pipefail
+          APK=build/app/outputs/flutter-apk/app-release.apk
+          SUMMARY="${GITHUB_STEP_SUMMARY:-/dev/stdout}"
+          SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          BT="$(ls -d "$SDK"/build-tools/* 2>/dev/null | sort -V | tail -1 || true)"
+          AAPT="$BT/aapt"; APKSIGNER="$BT/apksigner"; ZIPALIGN="$BT/zipalign"
+          test -f "$APK"
+          SIZE="$(stat -c %s "$APK")"
+          SHA="$(sha256sum "$APK" | cut -d' ' -f1)"
+          SIG="$("$APKSIGNER" verify --verbose --print-certs "$APK" 2>&1)"
+          echo "$SIG"
+          # Must verify with both JAR (v1) and APK Signature Scheme v2.
+          echo "$SIG" | grep -q 'Verified using v1 scheme (JAR signing): true'
+          echo "$SIG" | grep -q 'Verified using v2 scheme (APK Signature Scheme v2): true'
+          "$ZIPALIGN" -c -p -v 4 "$APK" >/dev/null
+          ABI="$("$AAPT" dump badging "$APK" 2>/dev/null | grep -E "^native-code:" || true)"
+          SDKLINE="$("$AAPT" dump badging "$APK" 2>/dev/null | grep -E "'(sdkVersion|targetSdkVersion)'" || true)"
+          {
+            echo "## armeabi-v7a release APK (compatibility test)"
+            echo ""
+            echo "- artifact: \`$APK\`"
+            echo "- size: \`$SIZE\` bytes"
+            echo "- sha256: \`$SHA\`"
+            echo "- build-tools: \`$BT\`"
+            echo ""
+            echo '```'
+            echo "$ABI"
+            echo "$SDKLINE"
+            echo '```'
+            echo ""
+            echo "### Signature schemes (must show v1 and v2 true)"
+            echo ""
+            echo '```'
+            echo "$SIG"
+            echo '```'
+            echo ""
+            echo "zipalign -c -p 4: OK"
+          } | tee -a "$SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: prepahead-android-armeabi-v7a-release-apk
+          path: apps/mobile/build/app/outputs/flutter-apk/app-release.apk
+          if-no-files-found: error
+          retention-days: 14
 
   release:
     name: Signed release APK
