@@ -71,19 +71,6 @@ android {
     }
 }
 
-// AGP disables the v1 (JAR) signing scheme by default once minSdk >= 24, and the
-// legacy SigningConfig flags are ignored by AGP 9. Force both v1 and v2 through
-// the supported Variant API so the APK also installs on older OEM installers
-// (e.g. Android 8.1 on the Huawei Y7 Pro 2019 / DUB-LX1).
-androidComponents {
-    onVariants { variant ->
-        variant.signingConfig?.let { signing ->
-            signing.enableV1Signing.set(true)
-            signing.enableV2Signing.set(true)
-        }
-    }
-}
-
 kotlin {
     compilerOptions {
         jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17

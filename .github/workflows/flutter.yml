@@ -139,6 +139,29 @@ jobs:
         env:
           PREPAHEAD_ALLOW_DEBUG_SIGNING: "true"
         run: flutter build apk --release --target-platform android-arm
+      # AGP no longer emits the legacy v1 (JAR) signing scheme for minSdk >= 24,
+      # so add it explicitly with apksigner, forcing both v1 and v2, so the APK
+      # installs through older OEM installers (Huawei Y7 Pro 2019 / Android 8.1).
+      - name: Force v1 + v2 signing on the release APK
+        run: |
+          set -euo pipefail
+          APK=build/app/outputs/flutter-apk/app-release.apk
+          SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          BT="$(ls -d "$SDK"/build-tools/* 2>/dev/null | sort -V | tail -1 || true)"
+          KS=""
+          for c in "$HOME/.android/debug.keystore" "$ANDROID_SDK_HOME/.android/debug.keystore" "$ANDROID_PREFS_ROOT/.android/debug.keystore"; do
+            if [ -f "$c" ]; then KS="$c"; break; fi
+          done
+          test -n "$KS"
+          echo "signing with keystore: $KS"
+          "$BT/apksigner" sign \
+            --ks "$KS" \
+            --ks-pass pass:android \
+            --key-pass pass:android \
+            --ks-key-alias androiddebugkey \
+            --v1-signing-enabled true \
+            --v2-signing-enabled true \
+            "$APK"
       # Gate on real evidence: the APK must carry valid v1 AND v2 signatures and
       # pass zipalign so it installs on Android 8.1. Fails the job if not.
       - name: Verify release APK signature and integrity
