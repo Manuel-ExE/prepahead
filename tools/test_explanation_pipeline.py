@@ -11,6 +11,7 @@ PACK = ROOT / "apps/mobile/assets/questions.json"
 PILOT = ROOT / "content/explanation-pilot/pilot.jsonl"
 STAGE32_PILOT = ROOT / "content/explanation-pilot/stage3_2_cross_subject_pilot.jsonl"
 STAGE34_REGISTER = ROOT / "content/explanation-pilot/stage3_4_review_register.jsonl"
+STAGE35_REGISTER = ROOT / "content/explanation-pilot/stage3_5_adjudication_register.jsonl"
 
 
 class ExplanationPipelineTest(unittest.TestCase):
@@ -176,6 +177,35 @@ class ExplanationPipelineTest(unittest.TestCase):
             self.assertEqual(entry["review_status"], "pending_human_review")
             self.assertIsNone(entry["human_decision"])
             self.assertIsNone(entry["reviewer_notes"])
+
+    def test_stage35_adjudication_register_accounts_for_all_flagged_records(self):
+        pilot = [
+            json.loads(line)
+            for line in STAGE32_PILOT.read_text(encoding="utf-8").splitlines()
+            if line.strip()
+        ]
+        flagged = {r["question_id"]: r for r in pilot if r.get("review_flags")}
+        records = [
+            json.loads(line)
+            for line in STAGE35_REGISTER.read_text(encoding="utf-8").splitlines()
+            if line.strip()
+        ]
+        self.assertEqual(len(records), 16)
+        self.assertEqual(len({r["question_id"] for r in records}), 16)
+        self.assertEqual({r["question_id"] for r in records}, set(flagged))
+        for record in records:
+            source = flagged[record["question_id"]]
+            self.assertEqual(record["original_answer_key"], source["answer_key"])
+            self.assertEqual(record["review_flags"], source["review_flags"])
+            self.assertEqual(record["human_review_status"], "pending_human_review")
+            self.assertIsNone(record["human_decision"])
+            self.assertIn(record["recommended_disposition"], {
+                "candidate_for_human_approval",
+                "quarantine_ambiguous",
+                "quarantine_malformed",
+                "quarantine_key_conflict",
+                "requires_primary_source",
+            })
 
 
 if __name__ == "__main__":
