@@ -47,20 +47,12 @@ android {
         System.getenv("PREPAHEAD_ALLOW_DEBUG_SIGNING") == "true"
 
     signingConfigs {
-        // AGP stops emitting the v1 (JAR) scheme once minSdk >= 24; force both
-        // schemes so the APK also satisfies older OEM installers.
-        getByName("debug") {
-            enableV1Signing = true
-            enableV2Signing = true
-        }
         if (hasReleaseSigning) {
             create("prepaheadRelease") {
                 storeFile = file(keystoreFile!!)
                 storePassword = keystorePassword!!
                 this.keyAlias = keyAlias!!
                 this.keyPassword = keyPassword!!
-                enableV1Signing = true
-                enableV2Signing = true
             }
         }
     }
@@ -75,6 +67,19 @@ android {
             } else if (allowDebugSigningForTests) {
                 signingConfig = signingConfigs.getByName("debug")
             }
+        }
+    }
+}
+
+// AGP disables the v1 (JAR) signing scheme by default once minSdk >= 24, and the
+// legacy SigningConfig flags are ignored by AGP 9. Force both v1 and v2 through
+// the supported Variant API so the APK also installs on older OEM installers
+// (e.g. Android 8.1 on the Huawei Y7 Pro 2019 / DUB-LX1).
+androidComponents {
+    onVariants { variant ->
+        variant.signingConfig?.let { signing ->
+            signing.enableV1Signing.set(true)
+            signing.enableV2Signing.set(true)
         }
     }
 }
