@@ -60,6 +60,43 @@ NOTES = {
     'biology_1987_27': 'Sclerenchyma cells are lignified to strengthen and support the plant. The other options describe transport, food production or protection rather than the supporting role asked for.',
 }
 
+QA_UPDATES = {
+    'biology_1984_2': {
+        'explanation': 'The stored answer key is option D (Nematodes), but the standard biological description of animals with both flagella and cilia points to option C (Protozoa). This record is withheld from student use until a human reviewer resolves the original answer key.',
+        'expected_terms': ['flagella', 'cilia', 'protozoa'],
+        'forbidden_terms': ['nematodes include organisms'],
+        'review_flags': ['questionable_original_answer_key', 'answer_key_conflicts_with_standard_definition'],
+    },
+    'biology_1984_12': {
+        'explanation': 'The stored answer key is option D, but the standard definition of osmosis points to option C: water crosses a semi-permeable membrane from the more dilute solution toward the more concentrated solution. This record is withheld until a human reviewer resolves the original answer key.',
+        'expected_terms': ['osmosis', 'semi-permeable membrane', 'option c'],
+        'review_flags': ['questionable_original_answer_key', 'answer_key_conflicts_with_standard_definition'],
+    },
+    'biology_1986_13': {
+        'explanation': 'The stored answer key is option C (on alternate radii), but standard stem anatomy normally places the xylem and phloem on the same radii in a conjoint vascular bundle; option A appears to fit that distinction. This record is withheld until a human reviewer resolves the original answer key and wording.',
+        'expected_terms': ['stem', 'xylem', 'phloem', 'same radii'],
+        'review_flags': ['questionable_original_answer_key', 'answer_key_conflicts_with_standard_definition'],
+    },
+    'biology_1986_41': {
+        'explanation': 'The correct answer is option C: klinostat. A klinostat is used to study plant responses to gravity and light by controlling the direction of the stimulus.',
+        'expected_terms': ['klinostat', 'phototropism', 'geotropism'],
+        'forbidden_terms': ['albinism', 'monohybrid'],
+        'review_flags': ['corrected_association_error'],
+    },
+    'biology_1986_42': {
+        'explanation': 'The correct answer is option B: primary consumers. Animals that feed directly on plants are primary consumers.',
+        'expected_terms': ['primary consumers', 'plants'],
+        'forbidden_terms': ['rr;yy', 'sickler', 'genotype'],
+        'review_flags': ['corrected_association_error'],
+    },
+    'biology_1986_43': {
+        'explanation': 'The correct answer is option A: crops, pest and beneficial insects. These are living parts of an agricultural ecosystem, so they form its biotic component.',
+        'expected_terms': ['biotic', 'crops', 'pest', 'beneficial insects'],
+        'forbidden_terms': ['carrier', 'sickler', 'genotype'],
+        'review_flags': ['corrected_association_error'],
+    },
+}
+
 questions = {q['id']: q for q in json.loads(PACK.read_text(encoding='utf-8'))}
 if len(NOTES) != 50:
     raise SystemExit(f'expected 50 notes, found {len(NOTES)}')
@@ -69,14 +106,16 @@ for batch_start in range(0, len(items), 5):
     batch = []
     for question_id, note in items[batch_start:batch_start + 5]:
         q = questions[question_id]
-        batch.append({
+        record = {
             'question_id': question_id,
             'answer_key': q['correctOptionId'],
             'explanation': f"The correct answer is option {q['correctOptionId']}: " + next(o['text'] for o in q['options'] if o['id'] == q['correctOptionId']) + f" {note}",
             'validation_status': 'needs_human_validation',
             'authoring_method': 'AI-assisted-draft',
             'source_question_sha256': __import__('hashlib').sha256(json.dumps(q, sort_keys=True, ensure_ascii=False).encode()).hexdigest(),
-        })
+        }
+        record.update(QA_UPDATES.get(question_id, {}))
+        batch.append(record)
     records.extend(batch)
     # Rewrite the isolated artifact after every five-question batch. The bank
     # is never opened for writing, so an interruption cannot corrupt it.

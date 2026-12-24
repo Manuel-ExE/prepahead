@@ -143,6 +143,24 @@ def validate_pilot(questions: list[dict], pilot_path: Path) -> dict:
             raise ValueError(f"pilot record is not validation-gated: {question_id}")
         if record["authoring_method"] != "AI-assisted-draft":
             raise ValueError(f"pilot record is not marked AI-assisted: {question_id}")
+        explanation_lower = record["explanation"].lower()
+        forbidden_terms = record.get("forbidden_terms", [])
+        found_forbidden = [
+            term for term in forbidden_terms if term.lower() in explanation_lower
+        ]
+        if found_forbidden:
+            raise ValueError(
+                f"explanation contains forbidden cross-question topic for {question_id}: "
+                + ", ".join(found_forbidden)
+            )
+        expected_terms = record.get("expected_terms", [])
+        if expected_terms and not any(term.lower() in explanation_lower for term in expected_terms):
+            raise ValueError(
+                f"explanation lacks a question-specific concept anchor for {question_id}"
+            )
+        review_flags = record.get("review_flags", [])
+        if not isinstance(review_flags, list):
+            raise ValueError(f"review_flags must be a list for {question_id}")
         records.append(record)
     if len(records) != 50:
         raise ValueError(f"pilot must contain exactly 50 records, found {len(records)}")
@@ -150,6 +168,9 @@ def validate_pilot(questions: list[dict], pilot_path: Path) -> dict:
         "pilot_count": len(records),
         "pilot_question_ids": [r["question_id"] for r in records],
         "validation_status_counts": dict(Counter(r["validation_status"] for r in records)),
+        "review_flag_counts": dict(
+            Counter(flag for r in records for flag in r.get("review_flags", []))
+        ),
     }
 
 

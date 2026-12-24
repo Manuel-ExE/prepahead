@@ -1,0 +1,101 @@
+{
+  "question_count": 5664,
+  "question_bank_sha256": "b328edd33fda490905fb6ea682d909382367e11d8049b76b8bece2f1b648e9e1",
+  "subjects": {
+    "biology": 723,
+    "chemistry": 530,
+    "christian-religious-studies": 522,
+    "commerce": 369,
+    "economics": 63,
+    "government": 700,
+    "mathematics": 434,
+    "physics": 445,
+    "principles-of-accounts": 254,
+    "use-of-english": 1624
+  },
+  "integrity": {
+    "duplicate_id_count": 0,
+    "duplicate_ids": [],
+    "missing_id_count": 0,
+    "invalid_option_count": 0,
+    "invalid_answer_key_count": 0
+  },
+  "explanations": {
+    "generic_verified_count": 4690,
+    "generic_review_count": 824,
+    "substantive_existing_count": 150,
+    "empty_count": 0,
+    "non_substantive_count": 5514
+  },
+  "content_quality_signals": {
+    "blocked_from_new_sessions_count": 7,
+    "passage_reference_count": 2,
+    "underlined_reference_count": 3,
+    "explicit_target_marker_count": 2,
+    "unmarked_underlined_target_count": 1,
+    "single_quoted_target_count": 39
+  },
+  "pilot": {
+    "pilot_count": 50,
+    "pilot_question_ids": [
+      "biology_8",
+      "biology_1983_5",
+      "biology_1983_39",
+      "biology_1984_2",
+      "biology_1984_12",
+      "biology_1984_15",
+      "biology_1985_1",
+      "biology_1985_4",
+      "biology_1985_8",
+      "biology_1985_41",
+      "biology_1985_43",
+      "biology_1986_2",
+      "biology_1986_3",
+      "biology_1986_4",
+      "biology_1986_5",
+      "biology_1986_12",
+      "biology_1986_13",
+      "biology_1986_14",
+      "biology_1986_16",
+      "biology_1986_17",
+      "biology_1986_18",
+      "biology_1986_19",
+      "biology_1986_20",
+      "biology_1986_22",
+      "biology_1986_25",
+      "biology_1986_27",
+      "biology_1986_28",
+      "biology_1986_30",
+      "biology_1986_33",
+      "biology_1986_37",
+      "biology_1987_40",
+      "biology_1986_41",
+      "biology_1986_42",
+      "biology_1986_43",
+      "biology_1986_46",
+      "biology_1986_47",
+      "biology_1986_49",
+      "biology_1986_50",
+      "biology_1987_1",
+      "biology_1987_2",
+      "biology_1987_3",
+      "biology_1987_6",
+      "biology_1987_7",
+      "biology_1987_11",
+      "biology_1987_13",
+      "biology_1987_14",
+      "biology_1987_16",
+      "biology_1987_20",
+      "biology_1987_22",
+      "biology_1987_27"
+    ],
+    "validation_status_counts": {
+      "needs_human_validation": 50
+    },
+    "review_flag_counts": {
+      "questionable_original_answer_key": 3,
+      "answer_key_conflicts_with_standard_definition": 3,
+      "corrected_association_error": 3
+    }
+  }
+}

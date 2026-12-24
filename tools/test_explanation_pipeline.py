@@ -33,6 +33,46 @@ class ExplanationPipelineTest(unittest.TestCase):
         result = audit_explanations.validate_pilot(self.questions, PILOT)
         self.assertEqual(result["pilot_count"], 50)
         self.assertEqual(result["validation_status_counts"], {"needs_human_validation": 50})
+        self.assertEqual(
+            result["review_flag_counts"]["corrected_association_error"], 3
+        )
+        self.assertEqual(
+            result["review_flag_counts"]["questionable_original_answer_key"], 3
+        )
+
+    def test_known_cross_question_failures_are_corrected(self):
+        records = {
+            json.loads(line)["question_id"]: json.loads(line)
+            for line in PILOT.read_text(encoding="utf-8").splitlines()
+            if line.strip()
+        }
+        self.assertIn("klinostat", records["biology_1986_41"]["explanation"].lower())
+        self.assertNotIn("albinism", records["biology_1986_41"]["explanation"].lower())
+        self.assertIn("primary consumers", records["biology_1986_42"]["explanation"].lower())
+        self.assertNotIn("sickle", records["biology_1986_42"]["explanation"].lower())
+        self.assertIn("biotic", records["biology_1986_43"]["explanation"].lower())
+        self.assertNotIn("genotype", records["biology_1986_43"]["explanation"].lower())
+
+    def test_validator_rejects_cross_question_topic(self):
+        lines = PILOT.read_text(encoding="utf-8").splitlines()
+        records = [json.loads(line) for line in lines if line.strip()]
+        record = next(r for r in records if r["question_id"] == "biology_1986_41")
+        record["explanation"] = record["explanation"].replace("klinostat", "albinism")
+        with tempfile.NamedTemporaryFile(mode="w", suffix=".jsonl") as temp:
+            temp.write(json.dumps(record) + "\n")
+            temp.flush()
+            with self.assertRaisesRegex(ValueError, "forbidden cross-question topic"):
+                audit_explanations.validate_pilot(self.questions, Path(temp.name))
+
+    def test_validator_rejects_missing_concept_anchor(self):
+        lines = PILOT.read_text(encoding="utf-8").splitlines()
+        record = json.loads(next(line for line in lines if "biology_1986_42" in line))
+        record["explanation"] = "The selected option is listed in the bank and needs review."
+        with tempfile.NamedTemporaryFile(mode="w", suffix=".jsonl") as temp:
+            temp.write(json.dumps(record) + "\n")
+            temp.flush()
+            with self.assertRaisesRegex(ValueError, "concept anchor"):
+                audit_explanations.validate_pilot(self.questions, Path(temp.name))
 
     def test_pilot_rejects_answer_key_drift(self):
         lines = PILOT.read_text(encoding="utf-8").splitlines()
