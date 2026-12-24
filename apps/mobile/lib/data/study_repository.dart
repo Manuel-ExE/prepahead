@@ -1588,7 +1588,7 @@ class StudyRepository {
                 ..where((table) => table.status.equals('in_progress'))
                 ..limit(1))
               .getSingleOrNull();
-      if (activeSession != null) {
+      if (activeSession != null && !await _abandonIfUnusable(activeSession)) {
         throw StateError(
           'Resume or finish your existing session before starting another.',
         );
@@ -1744,7 +1744,7 @@ class StudyRepository {
                 ..where((table) => table.status.equals('in_progress'))
                 ..limit(1))
               .getSingleOrNull();
-      if (activeSession != null) {
+      if (activeSession != null && !await _abandonIfUnusable(activeSession)) {
         throw StateError(
           'Resume or finish your existing session before starting another.',
         );
@@ -1871,6 +1871,7 @@ class StudyRepository {
       status: session.status,
       startedAt: DateTime.fromMillisecondsSinceEpoch(session.startedAtMs),
       mode: sessionModeFromStorage(session.mode),
+      expectedQuestionCount: links.length,
       deadlineAt:
           session.deadlineAtMs == null
               ? null
@@ -2071,6 +2072,63 @@ class StudyRepository {
       ),
     );
     await _markCloudDataChanged();
+  }
+
+  /// Ends an in-progress session without marking it. The session row, its
+  /// answers and its flagged questions are preserved so History and analytics
+  /// stay accurate; only the status changes so the session stops blocking new
+  /// practice or mock exams. Idempotent: completed sessions are left untouched.
+  Future<void> abandonSession(String sessionId) async {
+    await (database.update(database.studySessions)..where(
+      (table) =>
+          table.id.equals(sessionId) & table.status.equals('in_progress'),
+    )).write(
+      StudySessionsCompanion(
+        status: const Value('abandoned'),
+        updatedAtMs: Value(DateTime.now().millisecondsSinceEpoch),
+      ),
+    );
+    await _markCloudDataChanged();
+  }
+
+  /// Returns true when an in-progress session can never be opened again, and
+  /// has therefore been abandoned so it no longer locks the student out of
+  /// every other exam. A session is unusable when it is an expired timed mock
+  /// or when none of its linked questions can be retrieved from the local bank.
+  /// Valid sessions are left untouched and continue to block by design.
+  Future<bool> _abandonIfUnusable(StudySession session) async {
+    final now = DateTime.now().millisecondsSinceEpoch;
+    final isExpiredMock =
+        session.mode == SessionMode.timedMock.name &&
+        (session.deadlineAtMs == null || now >= session.deadlineAtMs!);
+
+    final links =
+        await (database.select(database.sessionQuestions)
+          ..where((table) => table.sessionId.equals(session.id))).get();
+    var resolvable = 0;
+    if (links.isNotEmpty) {
+      final countExp = database.questions.id.count();
+      final row =
+          await (database.selectOnly(database.questions)
+                ..addColumns([countExp])
+                ..where(
+                  database.questions.id.isIn([
+                    for (final link in links) link.questionId,
+                  ]),
+                ))
+              .getSingle();
+      resolvable = row.read(countExp) ?? 0;
+    }
+    if (!isExpiredMock && resolvable > 0) return false;
+
+    await (database.update(database.studySessions)
+      ..where((table) => table.id.equals(session.id))).write(
+      StudySessionsCompanion(
+        status: const Value('abandoned'),
+        updatedAtMs: Value(now),
+      ),
+    );
+    return true;
   }
 
   Future<bool> hasCompletedOnboarding() async {

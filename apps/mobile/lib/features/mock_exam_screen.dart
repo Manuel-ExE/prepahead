@@ -70,6 +70,50 @@ class _MockExamScreenState extends State<MockExamScreen> {
     _future = widget.repository.loadSession(widget.sessionId);
   }
 
+  void _retry() {
+    if (mounted) setState(_reload);
+  }
+
+  /// Releases a stuck or unusable exam so it stops blocking other sessions.
+  /// Confirmed first, and non-destructive: answers stay in History.
+  Future<void> _confirmAbandon() async {
+    if (_submitting) return;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder:
+          (dialogContext) => AlertDialog(
+            title: const Text('Abandon this exam?'),
+            content: const Text(
+              'Your answers are kept in History, but this exam will no longer '
+              'block new practice or mock exams.',
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.of(dialogContext).pop(false),
+                child: const Text('Keep going'),
+              ),
+              FilledButton(
+                onPressed: () => Navigator.of(dialogContext).pop(true),
+                child: const Text('Abandon'),
+              ),
+            ],
+          ),
+    );
+    if (confirmed != true) return;
+    _timer?.cancel();
+    try {
+      await widget.repository.abandonSession(widget.sessionId);
+    } catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Could not abandon the exam: $error')),
+        );
+      }
+      return;
+    }
+    if (mounted) Navigator.of(context).pop();
+  }
+
   Future<void> _answer(
     SessionSnapshot session,
     StudyQuestion question,
@@ -262,21 +306,71 @@ class _MockExamScreenState extends State<MockExamScreen> {
       appBar: AppBar(
         title: _TimerChip(remaining: _remaining),
         centerTitle: true,
+        actions: [
+          PopupMenuButton<String>(
+            tooltip: 'Exam options',
+            onSelected: (value) {
+              if (value == 'abandon') _confirmAbandon();
+            },
+            itemBuilder:
+                (context) => const [
+                  PopupMenuItem<String>(
+                    value: 'abandon',
+                    child: Text('Abandon exam'),
+                  ),
+                ],
+          ),
+        ],
       ),
       body: FutureBuilder<SessionSnapshot?>(
         future: _future,
         builder: (context, snapshot) {
-          if (snapshot.hasError) {
-            return Center(
-              child: Text('Could not open the exam. ${snapshot.error}'),
-            );
-          }
-          if (!snapshot.hasData) {
+          // A completed future that resolves to null is NOT "still loading".
+          // AsyncSnapshot.hasData is (data != null), so gating on hasData alone
+          // left the screen spinning forever — a blank body with only the
+          // timer — whenever the session could not be resolved.
+          if (snapshot.connectionState != ConnectionState.done) {
             return const Center(child: CircularProgressIndicator());
           }
+          if (snapshot.hasError) {
+            return _ExamUnavailable(
+              message: 'Could not open this exam.',
+              details: '${snapshot.error}',
+              onRetry: _retry,
+              onAbandon: _confirmAbandon,
+            );
+          }
           final session = snapshot.data;
-          if (session == null || session.questions.isEmpty) {
-            return const Center(child: Text('This exam has no questions.'));
+          if (session == null) {
+            return _ExamUnavailable(
+              message: 'This exam is no longer available.',
+              details:
+                  'It may have been finished or removed on another device. '
+                  'Abandon it to start a new exam.',
+              onRetry: _retry,
+              onAbandon: _confirmAbandon,
+            );
+          }
+          if (session.questions.isEmpty) {
+            return _ExamUnavailable(
+              message: 'This exam has no questions.',
+              details:
+                  'The question bank was not ready when this exam started. '
+                  'Abandon it and start again.',
+              onRetry: _retry,
+              onAbandon: _confirmAbandon,
+            );
+          }
+          if (session.hasMissingQuestions) {
+            return _ExamUnavailable(
+              message: 'Some questions could not be loaded.',
+              details:
+                  'Loaded ${session.questions.length} of '
+                  '${session.expectedQuestionCount}. Abandon this exam and '
+                  'start again to rebuild it.',
+              onRetry: _retry,
+              onAbandon: _confirmAbandon,
+            );
           }
           final index = session.currentIndex;
           final question = session.questions[index];
@@ -553,6 +647,63 @@ class _NavigatorBox extends StatelessWidget {
           fontWeight: FontWeight.w700,
           color: answered ? Colors.white : const Color(0xFF172A3A),
         ),
+      ),
+    ),
+  );
+}
+
+/// Replaces the simulator body when the exam cannot be shown, so the student
+/// never faces a blank screen: they can retry or release the stuck session.
+class _ExamUnavailable extends StatelessWidget {
+  const _ExamUnavailable({
+    required this.message,
+    required this.details,
+    required this.onRetry,
+    required this.onAbandon,
+  });
+
+  final String message;
+  final String details;
+  final VoidCallback onRetry;
+  final VoidCallback onAbandon;
+
+  @override
+  Widget build(BuildContext context) => Center(
+    child: Padding(
+      padding: const EdgeInsets.all(24),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const Icon(
+            Icons.error_outline_rounded,
+            size: 44,
+            color: Color(0xFFB3261E),
+          ),
+          const SizedBox(height: 12),
+          Text(
+            message,
+            textAlign: TextAlign.center,
+            style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            details,
+            textAlign: TextAlign.center,
+            style: const TextStyle(color: Color(0xFF62717B), fontSize: 13),
+          ),
+          const SizedBox(height: 20),
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              OutlinedButton(onPressed: onRetry, child: const Text('Retry')),
+              const SizedBox(width: 10),
+              FilledButton(
+                onPressed: onAbandon,
+                child: const Text('Abandon exam'),
+              ),
+            ],
+          ),
+        ],
       ),
     ),
   );

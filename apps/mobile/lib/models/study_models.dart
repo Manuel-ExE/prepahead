@@ -126,6 +126,7 @@ class SessionSnapshot {
     this.pomodoroBreakSeconds,
     this.pomodoroPhase,
     this.pomodoroCyclesCompleted = 0,
+    this.expectedQuestionCount,
   });
 
   final String id;
@@ -142,10 +143,21 @@ class SessionSnapshot {
   final PomodoroPhase? pomodoroPhase;
   final int pomodoroCyclesCompleted;
 
+  /// How many questions the stored session originally linked to. When a session
+  /// links to question rows that are no longer in the local bank, [questions]
+  /// is shorter than this and the exam cannot be presented faithfully.
+  final int? expectedQuestionCount;
+
   bool get hasPomodoro =>
       pomodoroFocusSeconds != null &&
       pomodoroBreakSeconds != null &&
       pomodoroPhase != null;
+
+  /// True when some of the session's questions could not be retrieved, so the
+  /// exam would otherwise render as an empty or partial screen.
+  bool get hasMissingQuestions =>
+      expectedQuestionCount != null &&
+      expectedQuestionCount != questions.length;
 }
 
 /// A question saved by the student for later review, together with when it

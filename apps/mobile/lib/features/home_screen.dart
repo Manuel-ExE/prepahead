@@ -203,6 +203,53 @@ class _PrepAheadHomeState extends State<PrepAheadHome> {
     }
   }
 
+  /// Lets the student release a stuck or unwanted active session so it stops
+  /// blocking new practice and mock exams. Confirmed first, and answers stay in
+  /// History.
+  Future<void> _abandonActive() async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder:
+          (dialogContext) => AlertDialog(
+            title: const Text('Abandon current session?'),
+            content: const Text(
+              'Your answers are kept in History, but the session will no '
+              'longer block new practice or mock exams.',
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.of(dialogContext).pop(false),
+                child: const Text('Keep going'),
+              ),
+              FilledButton(
+                onPressed: () => Navigator.of(dialogContext).pop(true),
+                child: const Text('Abandon'),
+              ),
+            ],
+          ),
+    );
+    if (confirmed != true) return;
+    setState(() => _starting = true);
+    try {
+      final active = await widget.repository.findActiveSessions();
+      for (final session in active) {
+        await widget.repository.abandonSession(session.id);
+      }
+    } catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Could not abandon the session: $error')),
+      );
+    } finally {
+      if (mounted) {
+        setState(() {
+          _starting = false;
+          _refresh();
+        });
+      }
+    }
+  }
+
   Future<void> _chooseSubject() async {
     final subjectId = await _pushMenuPage<String>(
       SubjectPickerScreen(repository: widget.repository),
@@ -525,10 +572,23 @@ class _PrepAheadHomeState extends State<PrepAheadHome> {
                   ],
                   if (activeSessions.isNotEmpty) ...[
                     const Text(
-                      'Resume or finish an existing session before starting another.',
+                      'Resume or finish an existing session before starting '
+                      'another.',
                       style: TextStyle(
                         fontSize: 12,
                         color: AppPalette.mutedInk,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: TextButton.icon(
+                        onPressed: _starting ? null : _abandonActive,
+                        icon: const Icon(
+                          Icons.delete_outline_rounded,
+                          size: 18,
+                        ),
+                        label: const Text('Abandon current session'),
                       ),
                     ),
                     const SizedBox(height: 12),
