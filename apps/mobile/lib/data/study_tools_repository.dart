@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import '../models/spaced_repetition.dart';
 import '../models/study_models.dart';
+import 'content_safety.dart';
 import 'database.dart';
 
 /// A question paired with its spaced-repetition schedule.
@@ -41,6 +42,9 @@ class StudyToolsRepository {
   /// Turns [questionId] into a recall card. Idempotent: returns `true` only
   /// when a new card was created.
   Future<bool> addFlashcard(String questionId, {int? nowMs}) async {
+    if (isQuestionBlockedFromSessions(questionId)) {
+      throw StateError('That question is blocked from new study sessions.');
+    }
     if (await _findQuestion(questionId) == null) {
       throw StateError('That question is not available on this device.');
     }
@@ -75,6 +79,9 @@ class StudyToolsRepository {
     RecallRating rating, {
     int? nowMs,
   }) async {
+    if (isQuestionBlockedFromSessions(questionId)) {
+      throw StateError('That question is blocked from new study sessions.');
+    }
     if (await _findQuestion(questionId) == null) {
       throw StateError('That question is not available on this device.');
     }
@@ -106,6 +113,7 @@ class StudyToolsRepository {
     final schedules = await _readScheduleMap();
     final dueEntries = <MapEntry<String, SpacedRepetitionSchedule>>[];
     for (final entry in schedules.entries) {
+      if (isQuestionBlockedFromSessions(entry.key)) continue;
       final schedule = SpacedRepetitionSchedule.fromJson(entry.value);
       if (schedule.isDue(nowMs: now)) {
         dueEntries.add(MapEntry(entry.key, schedule));
@@ -146,7 +154,11 @@ class StudyToolsRepository {
   }) async {
     final schedules = await _readScheduleMap();
     if (schedules.isEmpty) return const [];
-    final ids = schedules.keys.toSet();
+    final ids =
+        schedules.keys
+            .where((id) => !isQuestionBlockedFromSessions(id))
+            .toSet();
+    if (ids.isEmpty) return const [];
     final rows =
         await (database.select(database.questions)
           ..where((table) => table.id.isIn(ids))).get();
@@ -171,7 +183,10 @@ class StudyToolsRepository {
   }
 
   /// Total number of scheduled flashcards.
-  Future<int> flashcardCount() async => (await _readScheduleMap()).length;
+  Future<int> flashcardCount() async =>
+      (await _readScheduleMap()).keys
+          .where((id) => !isQuestionBlockedFromSessions(id))
+          .length;
 
   /// Distinct subject IDs that currently have at least one flashcard.
   Future<List<String>> flashcardSubjectIds() async {

@@ -302,27 +302,39 @@ class _AnswerCard extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 6),
-            Text(
-              selected == null
-                  ? 'Not answered'
-                  : isCorrect
-                  ? 'Your answer is correct'
-                  : 'Your answer: ${selectedText ?? selected}',
-              style: TextStyle(
-                fontWeight: FontWeight.w700,
-                fontSize: 13,
-                color:
-                    selected == null
-                        ? AppPalette.mutedInk
-                        : isCorrect
-                        ? AppPalette.oliveInk
-                        : AppPalette.orangeInk,
+            if (selected == null)
+              const Text(
+                'Not answered',
+                style: TextStyle(
+                  fontWeight: FontWeight.w700,
+                  fontSize: 13,
+                  color: AppPalette.mutedInk,
+                ),
+              )
+            else if (isCorrect)
+              const Text(
+                'Your answer is correct',
+                style: TextStyle(
+                  fontWeight: FontWeight.w700,
+                  fontSize: 13,
+                  color: AppPalette.oliveInk,
+                ),
+              )
+            else
+              QuestionOptionText(
+                prefix: 'Your answer: ',
+                text: selectedText ?? selected!,
+                style: const TextStyle(
+                  fontWeight: FontWeight.w700,
+                  fontSize: 13,
+                  color: AppPalette.orangeInk,
+                ),
               ),
-            ),
             if (!isCorrect || selected == null) ...[
               const SizedBox(height: 4),
-              Text(
-                'Correct: ${correctText ?? question.correctOptionId}',
+              QuestionOptionText(
+                prefix: 'Correct: ',
+                text: correctText ?? question.correctOptionId,
                 style: const TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w600,

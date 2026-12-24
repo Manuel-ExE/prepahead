@@ -1529,9 +1529,10 @@ class StudyRepository {
         final subjectRows = await subjectQuery.get();
         final subjectIds = [for (final row in subjectRows) row.read(idExp)!]
           ..shuffle();
-        if (subjectIds.isEmpty) {
+        if (subjectIds.length < entry.value) {
           throw StateError(
-            'No downloaded questions are available for ${entry.key}.',
+            'Not enough unblocked questions are available for ${entry.key}: '
+            'need ${entry.value}, found ${subjectIds.length}.',
           );
         }
         selectedIds.addAll(subjectIds.take(entry.value));
@@ -1732,6 +1733,15 @@ class StudyRepository {
         mode,
         'mode',
         'Reopening bookmarks starts a practice session, not a timed mock.',
+      );
+    }
+    final blockedIds = questionIds
+        .where(isQuestionBlockedFromSessions)
+        .toList(growable: false);
+    if (blockedIds.isNotEmpty) {
+      throw StateError(
+        'Blocked questions cannot be started in a new study session: '
+        '${blockedIds.join(', ')}.',
       );
     }
     final id = _uuid.v4();

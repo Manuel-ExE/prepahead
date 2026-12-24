@@ -1,86 +1,74 @@
-# Stage 2 — Question rendering & content safety
+# Stage 2 — Question rendering and content safety verification
 
-Branch: `feature/aceutme-inspired-study-tools` · Bundled bank: `assets/questions.json` (5,664 questions)
-
-The bundled pack is treated as **immutable**. Question IDs, answer keys and
-provenance are never rewritten. Content safety is implemented as a small,
-auditable registry (`lib/data/content_safety.dart`) plus a shared renderer
-(`lib/widgets/question_renderer.dart`).
-
-## 1. Shared renderer
-
-`QuestionText` is now used by every mode that shows a question:
-
-| Mode | File |
+| Field | Value |
 |---|---|
-| Practice by subject | `lib/features/practice_session_screen.dart` (prompt and results list) |
-| Timed mock exam | `lib/features/mock_exam_screen.dart` |
-| Full JAMB UTME simulation | `lib/features/mock_exam_screen.dart` (shared) |
-| Results review | `lib/features/mock_results_screen.dart` |
-| Session review / corrections | `lib/features/session_review_screen.dart` |
-| Bookmarks | `lib/features/bookmarks_screen.dart` |
+| Branch | `feature/aceutme-inspired-study-tools` |
+| Starting commit | `359bbd77963e013ba4b88af2867945e2ad578870` |
+| Bank size | 5,664 questions in `apps/mobile/assets/questions.json` |
 
-It handles three defects found in the bank, without inventing content:
+Stage 2 verification is complete. The question bank and answer keys remain unchanged. No merge to `main` or Stage 3 implementation was performed.
 
-- **Comprehension passages** stored inline are split into a separate passage
-  card above the question.
-- **Target words** marked `**word**` are rendered highlighted and underlined
-  instead of showing literal asterisks.
-- **Powers** written `^2` become real superscripts (`²`). Ambiguous plain forms
-  such as `x2` / `cm3` are left exactly as written — converting them would be
-  guessing at the author's intent.
+## Bank integrity and English completeness
 
-## 2. Repairs (traceable source only)
+The canonical question bank at `content/sample-questions/questions.json` and the bundled mobile bank have the same SHA-256 hash:
 
-| Question ID | Repair | Source |
-|---|---|---|
-| `use_of_english_syllabus_3129` | Inline comprehension passage split out and shown as a passage card. | Bundled `questionText`: passage is self-contained, introduced by "Read the passage and answer the question." |
-| `use_of_english_syllabus_3131` | Target word `mitigate` rendered as highlighted/underlined. | Bundled `questionText`: explicit `**mitigate**` marker. |
-| `use_of_english_syllabus_3132` | Target word `scarce` rendered as highlighted/underlined. | Bundled `questionText`: explicit `**scarce**` marker. |
+```text
+b328edd33fda490905fb6ea682d909382367e11d8049b76b8bece2f1b648e9e1
+```
 
-No original text was altered; the passage question's wording is unchanged and
-the two target-word questions keep their exact wording. Only the *rendering*
-changed.
+The verification commit changes neither bank file nor answer-key data. Tests confirm blocked questions remain present with their correct-option IDs.
 
-## 3. Blocked from new sessions (not recoverable without guessing)
+The completeness test reads the real bundled JSON, not a substitute fixture. It found 1,624 English questions. Every English prompt and option text is non-empty. Every question has four unique options, and its correct-option ID points to one of them.
 
-These remain in the database with their IDs, answer keys and any history intact.
-They are simply excluded when a new session is assembled.
+The two prompts containing a reading-context instruction are `use_of_english_syllabus_3129` and `use_of_english_syllabus_3130`. The renderer separates the inline passage in the first prompt. The second prompt retains its paragraph context. Every prompt referring to an “underlined” word has a visible marker or is blocked; `use_of_english_2009_43` is blocked because its target word is not identified.
 
-| Question ID | Reason |
+## Rendering coverage
+
+`QuestionText` handles question prompts. `QuestionOptionText` applies the same safe math and emphasis rendering to option text and answer feedback. The renderers are used across practice, timed mock and full UTME exams, session review, and flashcard review. The shared prompt renderer also remains in results and bookmark views.
+
+The renderer displays marked `**target words**` as highlighted and underlined text. It splits an inline comprehension passage into a separate card without adding or rewriting words. It converts unambiguous caret exponents, including supported grouped forms such as `^(3/4)`, to Unicode superscripts. Unsupported exponent characters and ambiguous plain forms such as `x2` and `cm3` remain unchanged rather than being guessed.
+
+Widget and unit tests cover passage splitting, emphasis, grouped exponents, unchanged ambiguous forms, and prompt/option rendering.
+
+## Blocked-question policy across study modes
+
+The audited blocked set contains seven IDs: `use_of_english_2009_43`, `mathematics_2010_19`, `mathematics_2010_20`, `mathematics_1997_35`, `mathematics_2010_32`, `mathematics_2002_36`, and `physics_2000_18`.
+
+| Path | Verified behavior |
 |---|---|
-| `use_of_english_2009_43` | Asks about "the underlined word(s)" but no word is marked and the bundle carries no source identifying it. |
-| `mathematics_2010_19` | Expression truncated: `For what range of values of x is + > +` — operands missing. |
-| `mathematics_2010_20` | Expression truncated: `Solve the inequalities −6 ≤ 4 − 2 < 5 −` — variable terms missing. |
-| `mathematics_1997_35` | Options collapsed to two distinct values (`20√3m` / `40√3m`); angle reads `300`. |
-| `mathematics_2010_32` | All four options are the unit string `cm2` with no values. |
-| `mathematics_2002_36` | 3×3 matrix lost its layout (`3 5 -4 6 -3 -5 -2 2 1`); determinant reading is ambiguous. |
-| `physics_2000_18` | Options collapsed to `f0 2` / `2 f0`; `f0 2` is ambiguous. |
+| Practice and other subject sessions | New sessions exclude blocked IDs. |
+| Timed mock and full UTME sessions | Quota selection excludes blocked IDs and rejects an unfillable quota. |
+| Bookmarked-question practice | Starting new work directly from a blocked bookmark is rejected. The bookmark remains saved. |
+| Flashcard creation and review | Blocked cards cannot be added or rated. They are filtered from due/all review lists and counts. Bulk generation skips blocked IDs. |
+| History and correction review | Existing session rows and answers remain loadable, including for blocked IDs. Stored blocked flashcard schedules are hidden from new review but not deleted. |
 
-## 4. Unresolved / not in scope for this stage
+These controls prevent new exposure without deleting source questions or student records.
 
-- **No missing passages were found beyond the single inline one.** No passage
-  had to be invented.
-- **Explanations are still generic** for ~5,514 questions — that is Stage 3.
-- **Not fixed (out of scope, do not require guessing):** a few questions carry
-  minor text defects (e.g. an instruction fragment merged into one option).
-  They remain answerable and are listed here for a future content pass rather
-  than silently edited.
-- The blocked set is deliberately conservative: only questions that are
-  provably broken and unrecoverable are withheld.
+## Full UTME quota enforcement
 
-## 5. Evidence
+A full UTME session requires 60 Use of English questions and 40 questions for each of three selected optional subjects. The total is 180 questions, with a 120-minute duration.
 
-- **Automated (Flutter `flutter test`, run against the real `assets/questions.json`):**
-  - `test/content_safety_test.dart` — asserts the bundled bank is 5,664; every
-    blocked/repaired ID exists; the blocked set matches the audited list; every
-    "underlined word" question is either marked or blocked; no passage question
-    is shown without a passage; `startSession` never selects a blocked question;
-    a blocked question is still loadable for history/review.
-  - `test/question_renderer_test.dart` — passage split, maths superscript
-    conversion, no literal `**`, and widget-level passage/target-word rendering.
-  - Full suite: **136 passed**.
-  - `flutter analyze`: no issues; `dart format`: clean.
-- **Physical device (Huawei Y7 Pro 2019, Android 8.1):** not yet re-tested for
-  this stage — the shared renderer and blocked-question filtering are covered by
-  the automated tests above; a device pass will accompany the next APK build.
+Tests verify exact subject counts and total length in repository, setup-screen, and lifecycle flows. If blocked questions leave fewer usable items than a requested subject quota, session creation throws `StateError` instead of silently returning a short exam. A regression case with only 59 usable English questions fails cleanly and creates no active session. The legacy test that expected silent truncation was updated to assert the required rejection behavior.
+
+## Bookmark and history preservation
+
+A blocked question can no longer be used to start a new bookmarked session. Tests verify its bookmark remains present and an existing completed attempt remains readable with its original status, question, and selected answer. Blocked question rows and answer keys remain in the bank and database. Existing flashcard schedule JSON also remains unchanged while excluded from new review lists.
+
+## Verification results
+
+Commands were run from `apps/mobile` unless noted.
+
+| Check | Result |
+|---|---|
+| Focused Stage 2 and persistence regression suites | 58 tests passed across content safety, renderer, flashcard repository, full UTME, full-JAMB lifecycle, bookmarks, and study persistence. |
+| Full Flutter test suite (`flutter test`) | **142 tests passed.** |
+| Flutter static analysis (`flutter analyze`) | **No issues found.** |
+| Dart formatting (`dart format --output=none --set-exit-if-changed lib test`) | **74 files checked; 0 changed.** |
+| Repository whitespace check (`git diff --check`) | Passed. |
+| Canonical/bundled bank comparison | Matching SHA-256 hashes; neither bank file changed. |
+
+The test run emitted non-fatal Drift debug warnings about multiple database instances in persistence tests. The complete suite still passed. No physical-device test was performed for this verification pass.
+
+## Out of scope
+
+No question wording or answer key was repaired in place. Unrecoverable items remain blocked only from new study work. Generic explanations and broader content cleanup remain outside Stage 2; no Stage 3 work is included.

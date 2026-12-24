@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:drift/drift.dart' hide isNotNull;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:prepahead_mobile/data/content_safety.dart';
@@ -7,6 +8,7 @@ import 'package:prepahead_mobile/data/database.dart';
 import 'package:prepahead_mobile/data/question_pack_validator.dart';
 import 'package:prepahead_mobile/data/study_repository.dart';
 import 'package:prepahead_mobile/models/study_models.dart';
+import 'package:prepahead_mobile/widgets/question_renderer.dart';
 
 /// These tests run against the *actual* bundled bank (`assets/questions.json`),
 /// not a fixture, so a stale or drifted pack fails the build.
@@ -26,6 +28,58 @@ void main() {
   test('the bundled bank is the expected size', () {
     expect(bank.length, 5664);
   });
+
+  test(
+    'English questions, answer choices and embedded reading context are complete',
+    () {
+      final english = bank
+          .where((question) => question.subjectId == 'use-of-english')
+          .toList(growable: false);
+      expect(english, hasLength(1624));
+
+      for (final question in english) {
+        expect(question.prompt.trim(), isNotEmpty, reason: question.id);
+        expect(question.options, hasLength(4), reason: question.id);
+        final optionIds = question.options.map((option) => option.id).toSet();
+        expect(optionIds, hasLength(4), reason: question.id);
+        expect(
+          question.options.every((option) => option.text.trim().isNotEmpty),
+          isTrue,
+          reason: question.id,
+        );
+        expect(
+          optionIds,
+          contains(question.correctOptionId),
+          reason: question.id,
+        );
+      }
+
+      final readingPrompts = english
+          .where(
+            (question) => RegExp(
+              r'\bread the (?:passage|paragraph)\b',
+              caseSensitive: false,
+            ).hasMatch(question.prompt),
+          )
+          .toList(growable: false);
+      expect(readingPrompts.map((question) => question.id).toSet(), {
+        'use_of_english_syllabus_3129',
+        'use_of_english_syllabus_3130',
+      });
+
+      final passage = splitQuestionContent(
+        byId['use_of_english_syllabus_3129']!.prompt,
+      );
+      expect(passage.hasPassage, isTrue);
+      expect(passage.passage, contains('community reading room'));
+      expect(passage.question, contains('Why did the caretaker'));
+
+      final paragraph = byId['use_of_english_syllabus_3130']!.prompt;
+      expect(paragraph, contains('For months, residents of Kalo village'));
+      expect(paragraph, contains('Once the pump was working again'));
+      expect(paragraph.trim().endsWith('stream.'), isTrue);
+    },
+  );
 
   test(
     'every blocked question exists in the bank and keeps its answer key',
@@ -123,21 +177,22 @@ void main() {
       await database.close();
     });
 
-    StudyQuestion question(String id) => StudyQuestion(
-      id: id,
-      subjectId: 'mathematics',
-      topic: 'JAMB 2010',
-      prompt: 'prompt $id',
-      options: const [
-        QuestionOption(id: 'A', text: '1'),
-        QuestionOption(id: 'B', text: '2'),
-        QuestionOption(id: 'C', text: '3'),
-        QuestionOption(id: 'D', text: '4'),
-      ],
-      correctOptionId: 'A',
-      explanation: 'explanation',
-      sourceLabel: 'test',
-    );
+    StudyQuestion question(String id, {String subjectId = 'mathematics'}) =>
+        StudyQuestion(
+          id: id,
+          subjectId: subjectId,
+          topic: 'JAMB 2010',
+          prompt: 'prompt $id',
+          options: const [
+            QuestionOption(id: 'A', text: '1'),
+            QuestionOption(id: 'B', text: '2'),
+            QuestionOption(id: 'C', text: '3'),
+            QuestionOption(id: 'D', text: '4'),
+          ],
+          correctOptionId: 'A',
+          explanation: 'explanation',
+          sourceLabel: 'test',
+        );
 
     test('startSession never selects a blocked question', () async {
       await repository.syncBundledQuestions([
@@ -162,6 +217,122 @@ void main() {
       // The usable questions and the blocked rows both still exist in the DB.
       expect(await repository.questionCount(), 10);
     });
+
+    test('full UTME draws the exact quotas from the real bank', () async {
+      await repository.syncBundledQuestions(bank);
+      final quotas = jambUtmeQuotas(['mathematics', 'physics', 'chemistry']);
+      final session = await repository.startSession(
+        subjectQuotas: quotas,
+        mode: SessionMode.timedMock,
+        timeLimit: jambUtmeDuration,
+      );
+
+      final actualCounts = <String, int>{};
+      for (final selected in session.questions) {
+        actualCounts.update(
+          selected.subjectId,
+          (count) => count + 1,
+          ifAbsent: () => 1,
+        );
+      }
+      expect(session.questions, hasLength(jambUtmeTotalQuestions));
+      expect(actualCounts, quotas);
+      expect(
+        session.questions
+            .map((question) => question.id)
+            .toSet()
+            .intersection(blockedQuestionIds),
+        isEmpty,
+      );
+    });
+
+    test(
+      'full UTME refuses a shortfall after blocked questions are excluded',
+      () async {
+        await repository.syncBundledQuestions([
+          for (var index = 0; index < 59; index++)
+            question('english-$index', subjectId: 'use-of-english'),
+          question('use_of_english_2009_43', subjectId: 'use-of-english'),
+          for (final subject in ['mathematics', 'physics', 'chemistry'])
+            for (var index = 0; index < 40; index++)
+              question('$subject-$index', subjectId: subject),
+        ]);
+
+        await expectLater(
+          repository.startSession(
+            subjectQuotas: jambUtmeQuotas([
+              'mathematics',
+              'physics',
+              'chemistry',
+            ]),
+            mode: SessionMode.timedMock,
+            timeLimit: jambUtmeDuration,
+          ),
+          throwsA(isA<StateError>()),
+        );
+        expect(await repository.findActiveSessions(), isEmpty);
+      },
+    );
+
+    test(
+      'blocked bookmarks cannot start new work, while old attempts survive',
+      () async {
+        const blockedId = 'use_of_english_2009_43';
+        await repository.syncBundledQuestions([
+          question(blockedId, subjectId: 'use-of-english'),
+          question('usable-question'),
+        ]);
+        final now = DateTime.now().millisecondsSinceEpoch;
+        await database
+            .into(database.studySessions)
+            .insert(
+              StudySessionsCompanion.insert(
+                id: 'historical-blocked-attempt',
+                startedAtMs: now,
+                updatedAtMs: now,
+                status: const Value('completed'),
+              ),
+            );
+        await database
+            .into(database.sessionQuestions)
+            .insert(
+              SessionQuestionsCompanion.insert(
+                sessionId: 'historical-blocked-attempt',
+                questionId: blockedId,
+                position: 0,
+              ),
+            );
+        await database
+            .into(database.sessionAnswers)
+            .insert(
+              SessionAnswersCompanion.insert(
+                sessionId: 'historical-blocked-attempt',
+                questionId: blockedId,
+                selectedOptionId: const Value('B'),
+                updatedAtMs: now,
+              ),
+            );
+        await repository.toggleBookmark(blockedId);
+
+        await expectLater(
+          repository.startSessionForQuestions(questionIds: [blockedId]),
+          throwsA(isA<StateError>()),
+        );
+
+        final historical = await repository.loadSession(
+          'historical-blocked-attempt',
+        );
+        expect(historical, isNotNull);
+        expect(historical!.status, 'completed');
+        expect(historical.questions.single.id, blockedId);
+        expect(historical.answers[blockedId], 'B');
+        expect(await repository.questionCount(), 2);
+        expect(
+          (await repository.loadBookmarks()).map((entry) => entry.question.id),
+          contains(blockedId),
+        );
+      },
+    );
 
     test('a blocked question is still loadable for history/review', () async {
       final blockedId = questionReviewFlags.first.questionId;

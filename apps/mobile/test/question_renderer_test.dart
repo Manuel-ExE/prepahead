@@ -34,6 +34,9 @@ void main() {
     test('converts unambiguous caret exponents to superscripts', () {
       expect(formatQuestionMath('x^2 + y^3'), 'x² + y³');
       expect(formatQuestionMath('r^2'), 'r²');
+      expect(formatQuestionMath('16^(3/4) × 8^(2/3)'), '16³⁄⁴ × 8²⁄³');
+      expect(formatQuestionMath('x^(-2)'), 'x⁻²');
+      expect(formatQuestionMath('x^(a+b)'), 'x^(a+b)');
     });
 
     test('never guesses at ambiguous plain forms', () {
@@ -89,6 +92,27 @@ void main() {
       );
       expect(find.textContaining('mitigate'), findsOneWidget);
       expect(find.textContaining('**'), findsNothing);
+    });
+
+    testWidgets('renders powers in both prompts and answer options', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        const MaterialApp(
+          home: Scaffold(
+            body: Column(
+              children: [
+                QuestionText(text: 'Evaluate 16^(3/4) × 8^(2/3).'),
+                QuestionOptionText(text: 'x^2 + y^3'),
+              ],
+            ),
+          ),
+        ),
+      );
+
+      expect(find.textContaining('16³⁄⁴ × 8²⁄³'), findsOneWidget);
+      expect(find.textContaining('x² + y³'), findsOneWidget);
+      expect(find.textContaining('^'), findsNothing);
     });
   });
 }

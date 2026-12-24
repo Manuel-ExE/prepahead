@@ -600,8 +600,8 @@ class _OptionTile extends StatelessWidget {
               ),
               const SizedBox(width: 12),
               Expanded(
-                child: Text(
-                  option.text,
+                child: QuestionOptionText(
+                  text: option.text,
                   style: const TextStyle(height: 1.35, fontSize: 15),
                 ),
               ),

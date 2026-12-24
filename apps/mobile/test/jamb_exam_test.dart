@@ -53,18 +53,15 @@ void main() {
     );
   });
 
-  test('subject quotas clamp to the questions actually available', () async {
+  test('subject quotas reject when fewer questions are available', () async {
     final repository = await _repositoryWithQuestions();
-    final session = await repository.startSession(
-      subjectQuotas: const {'mathematics': 10},
-      mode: SessionMode.timedMock,
-      timeLimit: const Duration(minutes: 10),
-    );
-
-    expect(session.questions, hasLength(2));
-    expect(
-      session.questions.map((question) => question.subjectId),
-      everyElement('mathematics'),
+    await expectLater(
+      repository.startSession(
+        subjectQuotas: const {'mathematics': 10},
+        mode: SessionMode.timedMock,
+        timeLimit: const Duration(minutes: 10),
+      ),
+      throwsA(isA<StateError>()),
     );
   });
 

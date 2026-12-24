@@ -408,7 +408,7 @@ class _PracticeSessionScreenState extends State<PracticeSessionScreen>
                             child: Card(
                               child: RadioListTile<String>(
                                 value: option.id,
-                                title: Text(option.text),
+                                title: QuestionOptionText(text: option.text),
                                 secondary: CircleAvatar(
                                   radius: 15,
                                   backgroundColor: AppPalette.blueTint,
@@ -459,8 +459,9 @@ class _PracticeSessionScreenState extends State<PracticeSessionScreen>
                           ),
                           if (selected != question.correctOptionId) ...[
                             const SizedBox(height: 5),
-                            Text(
-                              'Correct answer: ${correctOption.id} · ${correctOption.text}',
+                            QuestionOptionText(
+                              prefix: 'Correct answer: ${correctOption.id} · ',
+                              text: correctOption.text,
                               style: const TextStyle(
                                 fontWeight: FontWeight.w600,
                               ),

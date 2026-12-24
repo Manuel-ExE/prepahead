@@ -1,7 +1,9 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:prepahead_mobile/data/content_safety.dart';
 import 'package:prepahead_mobile/data/database.dart';
 import 'package:prepahead_mobile/data/study_repository.dart';
 import 'package:prepahead_mobile/data/study_tools_repository.dart';
@@ -61,6 +63,46 @@ void main() {
         throwsA(isA<StateError>()),
       );
     });
+
+    test(
+      'blocked flashcards are hidden without deleting their saved schedules',
+      () async {
+        final blockedId = questionReviewFlags.first.questionId;
+        await StudyRepository(
+          database,
+        ).syncBundledQuestions([_sampleQuestion(id: blockedId)]);
+        const now = 1200000;
+        final schedule = SpacedRepetitionSchedule.newCard(nowMs: now).toJson();
+        final storedJson = jsonEncode({blockedId: schedule});
+        await database
+            .into(database.appSettings)
+            .insertOnConflictUpdate(
+              AppSettingsCompanion.insert(
+                key: 'study_tools_flashcards_v1',
+                value: storedJson,
+              ),
+            );
+
+        expect(await tools.hasFlashcard(blockedId), isTrue);
+        expect(await tools.loadAllFlashcards(), isEmpty);
+        expect(await tools.loadDueFlashcards(nowMs: now), isEmpty);
+        expect(await tools.flashcardCount(), 0);
+        await expectLater(
+          tools.addFlashcard(blockedId, nowMs: now),
+          throwsA(isA<StateError>()),
+        );
+        await expectLater(
+          tools.rateFlashcard(blockedId, RecallRating.good, nowMs: now),
+          throwsA(isA<StateError>()),
+        );
+
+        final persisted =
+            await (database.select(database.appSettings)..where(
+              (table) => table.key.equals('study_tools_flashcards_v1'),
+            )).getSingle();
+        expect(persisted.value, storedJson);
+      },
+    );
 
     test('flashcards become due again according to recall rating', () async {
       const now = 1000000;

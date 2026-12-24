@@ -88,21 +88,27 @@ const Map<String, String> _superscripts = <String, String>{
   'i': 'ⁱ',
   'x': 'ˣ',
   'y': 'ʸ',
+  '/': '⁄',
 };
 
-final RegExp _caret = RegExp(r'\^([0-9nixy()=+])');
+final RegExp _caretExponent = RegExp(r'\^\(([^()]*)\)|\^([0-9nixy=+\-])');
 
 /// Converts unambiguous `^n` exponents to superscript characters.
 ///
 /// Only `^`-prefixed exponents are converted. Plain forms such as `x2` or `cm3`
 /// are left untouched — the author might have meant a coefficient — so the
 /// renderer never guesses an operator.
-String formatQuestionMath(String text) =>
-    text.replaceAllMapped(_caret, (match) {
-      final exponent = match.group(1)!;
-      final superscript = _superscripts[exponent];
-      return superscript ?? match.group(0)!;
-    });
+String formatQuestionMath(String text) {
+  return text.replaceAllMapped(_caretExponent, (match) {
+    final grouped = match.group(1);
+    final exponent = grouped ?? match.group(2)!;
+    final characters = exponent.split('');
+    if (characters.any((character) => !_superscripts.containsKey(character))) {
+      return match.group(0)!;
+    }
+    return characters.map((character) => _superscripts[character]!).join();
+  });
+}
 
 final RegExp _emphasis = RegExp(r'\*\*(.+?)\*\*');
 
@@ -203,6 +209,36 @@ class QuestionText extends StatelessWidget {
       ],
     );
   }
+}
+
+/// Renders inline answer-option text with the same safe emphasis and math rules
+/// as [QuestionText], without passage splitting.
+class QuestionOptionText extends StatelessWidget {
+  const QuestionOptionText({
+    super.key,
+    required this.text,
+    this.prefix,
+    this.style,
+    this.textAlign,
+  });
+
+  final String text;
+  final String? prefix;
+  final TextStyle? style;
+  final TextAlign? textAlign;
+
+  @override
+  Widget build(BuildContext context) => Text.rich(
+    TextSpan(
+      children: [
+        if (prefix != null && prefix!.isNotEmpty)
+          TextSpan(text: prefix, style: style),
+        ...buildQuestionSpans(text, base: style),
+      ],
+    ),
+    style: style,
+    textAlign: textAlign,
+  );
 }
 
 class _PassageCard extends StatelessWidget {

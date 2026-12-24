@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 
 import '../app_palette.dart';
+import '../data/content_safety.dart';
 import '../data/study_tools_repository.dart';
 import '../models/spaced_repetition.dart';
 import '../models/study_models.dart';
+import '../widgets/question_renderer.dart';
 
 /// Standalone flashcard review screen reachable from Home.
 ///
@@ -102,7 +104,10 @@ class _FlashcardReviewScreenState extends State<FlashcardReviewScreen> {
 
       var generated = 0;
       for (final row in rows) {
-        if (scheduledIds.contains(row.id)) continue;
+        if (scheduledIds.contains(row.id) ||
+            isQuestionBlockedFromSessions(row.id)) {
+          continue;
+        }
         await widget.tools.addFlashcard(row.id);
         generated++;
       }
@@ -309,8 +314,8 @@ class _FlashcardReviewScreenState extends State<FlashcardReviewScreen> {
                                 mainAxisSize: MainAxisSize.min,
                                 crossAxisAlignment: CrossAxisAlignment.stretch,
                                 children: [
-                                  Text(
-                                    card.question.prompt,
+                                  QuestionText(
+                                    text: card.question.prompt,
                                     style: const TextStyle(
                                       fontSize: 21,
                                       fontWeight: FontWeight.w700,
@@ -457,8 +462,9 @@ class _AnswerRevealPanel extends StatelessWidget {
                       ),
                       const SizedBox(width: 8),
                       Expanded(
-                        child: Text(
-                          '${option.id}. ${option.text}',
+                        child: QuestionOptionText(
+                          prefix: '${option.id}. ',
+                          text: option.text,
                           style: TextStyle(
                             fontSize: 14,
                             fontWeight:
