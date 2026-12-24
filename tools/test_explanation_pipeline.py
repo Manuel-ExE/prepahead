@@ -9,6 +9,7 @@ import audit_explanations
 ROOT = Path(__file__).resolve().parents[1]
 PACK = ROOT / "apps/mobile/assets/questions.json"
 PILOT = ROOT / "content/explanation-pilot/pilot.jsonl"
+STAGE32_PILOT = ROOT / "content/explanation-pilot/stage3_2_cross_subject_pilot.jsonl"
 
 
 class ExplanationPipelineTest(unittest.TestCase):
@@ -93,6 +94,44 @@ class ExplanationPipelineTest(unittest.TestCase):
             temp.flush()
             with self.assertRaisesRegex(ValueError, "unknown question"):
                 audit_explanations.validate_pilot(self.questions, Path(temp.name))
+
+    def test_stage32_has_exact_distribution_and_is_validation_gated(self):
+        result = audit_explanations.validate_pilot(
+            self.questions,
+            STAGE32_PILOT,
+            expected_count=30,
+            expected_subject_counts={
+                "use-of-english": 10,
+                "mathematics": 10,
+                "physics": 5,
+                "chemistry": 5,
+            },
+        )
+        self.assertEqual(result["pilot_count"], 30)
+        self.assertEqual(result["validation_status_counts"], {"needs_human_validation": 30})
+        self.assertEqual(result["review_flag_counts"]["questionable_original_answer_key"], 3)
+        self.assertEqual(result["review_flag_counts"]["malformed_source_notation"], 1)
+
+    def test_stage32_preserves_source_hashes_and_answer_keys(self):
+        by_id = {q["id"]: q for q in self.questions}
+        for line in STAGE32_PILOT.read_text(encoding="utf-8").splitlines():
+            record = json.loads(line)
+            source = by_id[record["question_id"]]
+            self.assertEqual(record["answer_key"], source["correctOptionId"])
+            expected_hash = audit_explanations.hashlib.sha256(
+                json.dumps(source, sort_keys=True, ensure_ascii=False).encode()
+            ).hexdigest()
+            self.assertEqual(record["source_question_sha256"], expected_hash)
+
+    def test_stage32_review_flags_identify_known_key_conflicts(self):
+        records = {
+            json.loads(line)["question_id"]: json.loads(line)
+            for line in STAGE32_PILOT.read_text(encoding="utf-8").splitlines()
+            if line.strip()
+        }
+        for question_id in ("chemistry_3", "chemistry_8", "chemistry_17"):
+            self.assertIn("questionable_original_answer_key", records[question_id]["review_flags"])
+        self.assertIn("malformed_source_notation", records["mathematics_1983_9"]["review_flags"])
 
 
 if __name__ == "__main__":

@@ -116,15 +116,29 @@ def audit_questions(questions: list[dict]) -> dict:
     }
 
 
-def validate_pilot(questions: list[dict], pilot_path: Path) -> dict:
+def validate_pilot(
+    questions: list[dict],
+    pilot_path: Path,
+    *,
+    expected_count: int = 50,
+    expected_subject_counts: dict[str, int] | None = None,
+) -> dict:
     by_id = {q["id"]: q for q in questions}
     records = []
+    subject_counts = Counter()
     seen = set()
     for line_number, line in enumerate(pilot_path.read_text(encoding="utf-8").splitlines(), 1):
         if not line.strip():
             continue
         record = json.loads(line)
-        required = {"question_id", "answer_key", "explanation", "validation_status", "authoring_method"}
+        required = {
+            "question_id",
+            "answer_key",
+            "explanation",
+            "validation_status",
+            "authoring_method",
+            "source_question_sha256",
+        }
         missing = required - set(record)
         if missing:
             raise ValueError(f"pilot line {line_number} missing fields: {sorted(missing)}")
@@ -137,6 +151,11 @@ def validate_pilot(questions: list[dict], pilot_path: Path) -> dict:
             raise ValueError(f"pilot line {line_number} references unknown question: {question_id}")
         if record["answer_key"] != question["correctOptionId"]:
             raise ValueError(f"answer key drift for {question_id}")
+        expected_source_hash = hashlib.sha256(
+            json.dumps(question, sort_keys=True, ensure_ascii=False).encode("utf-8")
+        ).hexdigest()
+        if record["source_question_sha256"] != expected_source_hash:
+            raise ValueError(f"source question hash drift for {question_id}")
         if not isinstance(record["explanation"], str) or len(record["explanation"].strip()) < 40:
             raise ValueError(f"explanation too short for {question_id}")
         if record["validation_status"] != "needs_human_validation":
@@ -161,12 +180,21 @@ def validate_pilot(questions: list[dict], pilot_path: Path) -> dict:
         review_flags = record.get("review_flags", [])
         if not isinstance(review_flags, list):
             raise ValueError(f"review_flags must be a list for {question_id}")
+        subject_counts[question["subjectId"]] += 1
         records.append(record)
-    if len(records) != 50:
-        raise ValueError(f"pilot must contain exactly 50 records, found {len(records)}")
+    if len(records) != expected_count:
+        raise ValueError(
+            f"pilot must contain exactly {expected_count} records, found {len(records)}"
+        )
+    if expected_subject_counts is not None and dict(subject_counts) != expected_subject_counts:
+        raise ValueError(
+            f"pilot subject distribution mismatch: expected {expected_subject_counts}, "
+            f"found {dict(subject_counts)}"
+        )
     return {
         "pilot_count": len(records),
         "pilot_question_ids": [r["question_id"] for r in records],
+        "subject_counts": dict(subject_counts),
         "validation_status_counts": dict(Counter(r["validation_status"] for r in records)),
         "review_flag_counts": dict(
             Counter(flag for r in records for flag in r.get("review_flags", []))
