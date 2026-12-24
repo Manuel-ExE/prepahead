@@ -27,6 +27,23 @@ android {
         // flag during build.
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+
+        // Several plugins (drift_flutter -> androidx.datastore, sqlite3,
+        // dartjni) ship prebuilt .so files for every ABI. When the app is built
+        // for a single Flutter target ABI, those plugin-only ABI directories
+        // are still copied into the APK, but they contain no Flutter engine
+        // (libflutter.so / libapp.so). A device whose primary ABI matches such
+        // an incomplete directory then fails to dlopen libflutter.so and dies
+        // on launch right after the white splash screen (FlutterLoader
+        // java.lang.UnsatisfiedLinkError) -- which is exactly what happened on
+        // the 64-bit Huawei Y7 Pro 2019 (Snapdragon 450 / arm64-v8a).
+        //
+        // Restricting the packaged ABIs to the ARM architectures the app
+        // actually supports guarantees every shipped ABI directory carries a
+        // complete Flutter engine, so no device can select an engine-less ABI.
+        ndk {
+            abiFilters += listOf("armeabi-v7a", "arm64-v8a")
+        }
     }
 
     val keystoreFile = System.getenv("PREPAHEAD_KEYSTORE_FILE")
