@@ -58,6 +58,15 @@ The validator rejects unknown question IDs, duplicate pilot IDs, answer-key drif
 
 All 50 pilot records require human validation before student-facing use. The pilot is intentionally not merged into the question bank. The remaining 5,514 generic explanations also require replacement or review in later batches. The seven Stage 2 blocked questions remain excluded from new sessions until their unrecoverable content is repaired from a trusted source.
 
+## Verification results
+
+- `python3 -m unittest discover -s tools -p 'test_explanation_pipeline.py'`: **4 tests passed**.
+- Pilot artifact checks: **passed**. The artifact contains 50 unique IDs, 50 validation-gated records, and 50 AI-assisted labels.
+- `git diff --check`: **passed**.
+- Python syntax compilation for the three new tools: **passed**.
+- Question-bank preservation: **passed**. The bundled and canonical files remain byte-identical with SHA-256 `b328edd33fda490905fb6ea682d909382367e11d8049b76b8bece2f1b648e9e1`.
+- Dart pack lint, Dart pack-lint tests, Flutter analysis, Dart formatting, Flutter tests, and Android build: **not run** because the sandbox does not have Dart, Flutter, or the Android SDK installed. CI now runs the new Python regression suite alongside the existing Dart and Flutter checks.
+
 ## Files changed
 
 - `content/explanation-pilot/pilot.jsonl` — isolated 50-record pilot.
