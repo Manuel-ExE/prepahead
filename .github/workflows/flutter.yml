@@ -149,7 +149,7 @@ jobs:
           SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
           BT="$(ls -d "$SDK"/build-tools/* 2>/dev/null | sort -V | tail -1 || true)"
           KS=""
-          for c in "$HOME/.android/debug.keystore" "$ANDROID_SDK_HOME/.android/debug.keystore" "$ANDROID_PREFS_ROOT/.android/debug.keystore"; do
+          for c in "${HOME:-}/.android/debug.keystore" "${ANDROID_SDK_HOME:-}/.android/debug.keystore" "${ANDROID_PREFS_ROOT:-}/.android/debug.keystore"; do
             if [ -f "$c" ]; then KS="$c"; break; fi
           done
           test -n "$KS"
