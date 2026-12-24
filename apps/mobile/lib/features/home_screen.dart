@@ -286,7 +286,10 @@ class _PrepAheadHomeState extends State<PrepAheadHome> {
       MaterialPageRoute<void>(
         builder:
             (_) => FlashcardReviewScreen(
-              tools: StudyToolsRepository(widget.repository.database),
+              tools: StudyToolsRepository(
+                widget.repository.database,
+                onCloudDataChanged: widget.repository.markCloudDataChanged,
+              ),
             ),
       ),
     );

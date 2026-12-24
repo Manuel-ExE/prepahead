@@ -229,6 +229,45 @@ void main() {
         await file.parent.delete(recursive: true);
       }
     });
+
+    test('flashcard changes mark cloud data as changed', () async {
+      final cloud = StudyRepository(database);
+      final wired = StudyToolsRepository(
+        database,
+        onCloudDataChanged: cloud.markCloudDataChanged,
+      );
+
+      // Seeding bundled questions is not user data, so it leaves the cloud
+      // snapshot clean until the student actually studies.
+      expect(await cloud.hasUnsyncedCloudData(), isFalse);
+
+      await wired.addFlashcard('math-fractions-001', nowMs: 10);
+      expect(await cloud.hasUnsyncedCloudData(), isTrue);
+
+      await cloud.markCloudDataSynchronized(
+        uid: 'account-1',
+        revision: 1,
+        localGeneration: await cloud.loadCloudDataChangeGeneration(),
+      );
+      expect(await cloud.hasUnsyncedCloudData(), isFalse);
+
+      await wired.rateFlashcard(
+        'math-fractions-001',
+        RecallRating.good,
+        nowMs: 20,
+      );
+      expect(await cloud.hasUnsyncedCloudData(), isTrue);
+
+      await cloud.markCloudDataSynchronized(
+        uid: 'account-1',
+        revision: 2,
+        localGeneration: await cloud.loadCloudDataChangeGeneration(),
+      );
+      expect(await cloud.hasUnsyncedCloudData(), isFalse);
+
+      await wired.removeFlashcard('math-fractions-001');
+      expect(await cloud.hasUnsyncedCloudData(), isTrue);
+    });
   });
 }
 

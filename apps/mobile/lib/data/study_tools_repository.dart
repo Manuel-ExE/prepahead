@@ -16,11 +16,21 @@ class ScheduledStudyCard {
 /// `AppSettings` JSON keys. No Drift schema change is required, so this works
 /// offline and survives app restarts without a migration.
 class StudyToolsRepository {
-  StudyToolsRepository(this.database);
+  StudyToolsRepository(this.database, {this.onCloudDataChanged});
 
   final AppDatabase database;
 
+  /// Invoked after a flashcard change is persisted so the caller can mark the
+  /// cloud snapshot as changed. Without this, flashcard schedules would stay
+  /// local until some other edit happened to trigger a sync.
+  final Future<void> Function()? onCloudDataChanged;
+
   static const _flashcardsKey = 'study_tools_flashcards_v1';
+
+  Future<void> _notifyChanged() async {
+    final callback = onCloudDataChanged;
+    if (callback != null) await callback();
+  }
 
   /// Returns true when a review schedule exists for [questionId].
   Future<bool> hasFlashcard(String questionId) async {
@@ -44,16 +54,19 @@ class StudyToolsRepository {
         added = true;
       }
     });
+    if (added) await _notifyChanged();
     return added;
   }
 
   /// Removes the review schedule for [questionId].
   Future<void> removeFlashcard(String questionId) async {
+    var removed = false;
     await database.transaction(() async {
       final schedules = await _readScheduleMap();
-      schedules.remove(questionId);
+      removed = schedules.remove(questionId) != null;
       await _writeJson(_flashcardsKey, schedules);
     });
+    if (removed) await _notifyChanged();
   }
 
   /// Rates [questionId] with [rating] and reschedules its next review.
@@ -66,7 +79,7 @@ class StudyToolsRepository {
       throw StateError('That question is not available on this device.');
     }
     final now = nowMs ?? DateTime.now().millisecondsSinceEpoch;
-    return database.transaction(() async {
+    final schedule = await database.transaction(() async {
       final schedules = await _readScheduleMap();
       final current =
           schedules.containsKey(questionId)
@@ -77,6 +90,8 @@ class StudyToolsRepository {
       await _writeJson(_flashcardsKey, schedules);
       return next;
     });
+    await _notifyChanged();
+    return schedule;
   }
 
   /// Returns flashcards due for review, optionally filtered by subject and/or

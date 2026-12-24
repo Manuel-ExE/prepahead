@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../data/study_repository.dart';
 import '../models/study_models.dart';
+import 'full_utme_setup_screen.dart';
 import 'mock_exam_screen.dart';
 
 class MockSetupScreen extends StatefulWidget {
@@ -32,6 +33,11 @@ class _MockSetupScreenState extends State<MockSetupScreen> {
       final session = await widget.repository.startSession(
         questionLimit: _questionCount,
         subjectId: _subjectId,
+        // A timed mock must be persisted as one: the mode and its deadline are
+        // written with the session so the countdown survives an app restart and
+        // answers are rejected once the deadline passes.
+        mode: SessionMode.timedMock,
+        timeLimit: Duration(minutes: _durationMinutes),
       );
       if (!mounted) return;
       await Navigator.of(context).push(
@@ -55,6 +61,15 @@ class _MockSetupScreenState extends State<MockSetupScreen> {
     }
   }
 
+  Future<void> _openFullUtme() async {
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => FullUtmeSetupScreen(repository: widget.repository),
+      ),
+    );
+    if (mounted) Navigator.of(context).pop();
+  }
+
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(title: const Text('Timed mock exam')),
@@ -74,6 +89,8 @@ class _MockSetupScreenState extends State<MockSetupScreen> {
           return ListView(
             padding: const EdgeInsets.fromLTRB(20, 8, 20, 28),
             children: [
+              _FullUtmeCard(onTap: _starting ? null : _openFullUtme),
+              const SizedBox(height: 22),
               Text(
                 'Practise under exam conditions.',
                 style: Theme.of(
@@ -156,6 +173,50 @@ class _SectionLabel extends StatelessWidget {
       fontWeight: FontWeight.w700,
       fontSize: 13,
       color: Color(0xFF172A3A),
+    ),
+  );
+}
+
+class _FullUtmeCard extends StatelessWidget {
+  const _FullUtmeCard({required this.onTap});
+
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) => Card(
+    color: const Color(0xFF0A8F72),
+    child: InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(16),
+      child: const Padding(
+        padding: EdgeInsets.symmetric(horizontal: 18, vertical: 17),
+        child: Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Full JAMB UTME simulator',
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 18,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                  SizedBox(height: 5),
+                  Text(
+                    '180 questions: Use of English + 3 subjects · 120 minutes',
+                    style: TextStyle(color: Colors.white, fontSize: 13),
+                  ),
+                ],
+              ),
+            ),
+            SizedBox(width: 12),
+            Icon(Icons.arrow_forward_rounded, color: Colors.white),
+          ],
+        ),
+      ),
     ),
   );
 }

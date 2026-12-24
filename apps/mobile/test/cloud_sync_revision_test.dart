@@ -5,12 +5,12 @@ import 'package:prepahead_mobile/data/study_repository.dart';
 import 'package:prepahead_mobile/models/study_models.dart';
 import 'package:prepahead_mobile/models/student_progress.dart';
 
-StudyQuestion _question() => const StudyQuestion(
-  id: 'sync-q1',
+StudyQuestion _question([String id = 'sync-q1']) => StudyQuestion(
+  id: id,
   subjectId: 'mathematics',
   topic: 'Algebra',
   prompt: 'What is 1 + 1?',
-  options: [
+  options: const [
     QuestionOption(id: 'A', text: '1'),
     QuestionOption(id: 'B', text: '2'),
     QuestionOption(id: 'C', text: '3'),
@@ -144,6 +144,55 @@ void main() {
         (await repository.loadSession(session.id))!.answers['sync-q1'],
         'B',
       );
+    },
+  );
+
+  test('cloud snapshots include global bookmarks', () async {
+    await repository.syncBundledQuestions([_question()]);
+    await repository.toggleBookmark('sync-q1');
+
+    final exported = await repository.exportCloudData();
+    final bookmarks = exported['bookmarks'] as List;
+    expect(bookmarks, hasLength(1));
+    expect((bookmarks.single as Map)['questionId'], 'sync-q1');
+  });
+
+  test(
+    'importing bookmarks unions with local ones without deleting anything',
+    () async {
+      await repository.syncBundledQuestions([
+        _question('sync-q1'),
+        _question('sync-q2'),
+      ]);
+      await repository.toggleBookmark('sync-q1');
+
+      // A snapshot from another device contributes a bookmark this device is
+      // missing; the local bookmark must survive the merge.
+      await repository.importCloudData({
+        'schemaVersion': 1,
+        'settings': <String, String>{},
+        'sessions': <dynamic>[],
+        'bookmarks': [
+          {'questionId': 'sync-q2', 'createdAtMs': 111},
+        ],
+      });
+
+      final ids =
+          (await repository.loadBookmarks())
+              .map((entry) => entry.question.id)
+              .toSet();
+      expect(ids, {'sync-q1', 'sync-q2'});
+      expect(await repository.bookmarkCount(), 2);
+
+      // A later snapshot that omits every bookmark must not remove the two
+      // bookmarks already stored on this device.
+      await repository.importCloudData({
+        'schemaVersion': 1,
+        'settings': <String, String>{},
+        'sessions': <dynamic>[],
+        'bookmarks': <dynamic>[],
+      });
+      expect(await repository.bookmarkCount(), 2);
     },
   );
 }

@@ -755,6 +755,7 @@ class StudyRepository {
   Future<Map<String, dynamic>> exportCloudData() async {
     final settings = await database.select(database.appSettings).get();
     final sessions = await database.select(database.studySessions).get();
+    final bookmarks = await database.select(database.bookmarks).get();
     final sessionData = <Map<String, dynamic>>[];
     for (final session in sessions) {
       final links =
@@ -799,6 +800,16 @@ class StudyRepository {
             setting.key: setting.value,
       },
       'sessions': sessionData,
+      // Global bookmarks travel with the snapshot so a signed-in student keeps
+      // them across devices. Bookmarks are a union across devices: importing a
+      // snapshot never deletes a locally saved bookmark.
+      'bookmarks': [
+        for (final bookmark in bookmarks)
+          {
+            'questionId': bookmark.questionId,
+            'createdAtMs': bookmark.createdAtMs,
+          },
+      ],
     };
   }
 
@@ -829,6 +840,7 @@ class StudyRepository {
     if (settings is! Map || sessions is! List) {
       throw const FormatException('Invalid cloud data snapshot.');
     }
+    final bookmarks = data['bookmarks'];
     await database.transaction(() async {
       final localSettingRows =
           preferLocalSettings
@@ -936,6 +948,41 @@ class StudyRepository {
           }
         }
       }
+      if (bookmarks is List) {
+        // Bookmarks merge as a union: a snapshot adds remote bookmarks that are
+        // missing locally but never removes a bookmark saved on this device.
+        for (final rawBookmark in bookmarks) {
+          if (rawBookmark is! Map || rawBookmark['questionId'] is! String) {
+            continue;
+          }
+          final questionId = rawBookmark['questionId'] as String;
+          final createdAtMs = _cloudInt(rawBookmark['createdAtMs']);
+          final existing =
+              await (database.select(database.bookmarks)..where(
+                (table) => table.questionId.equals(questionId),
+              )).getSingleOrNull();
+          if (existing == null) {
+            await database
+                .into(database.bookmarks)
+                .insert(
+                  BookmarksCompanion.insert(
+                    questionId: questionId,
+                    createdAtMs: createdAtMs,
+                  ),
+                );
+          } else if (preferRemoteRecords &&
+              existing.createdAtMs != createdAtMs) {
+            await database
+                .into(database.bookmarks)
+                .insertOnConflictUpdate(
+                  BookmarksCompanion.insert(
+                    questionId: questionId,
+                    createdAtMs: createdAtMs,
+                  ),
+                );
+          }
+        }
+      }
     });
   }
 
@@ -943,6 +990,11 @@ class StudyRepository {
 
   int? _cloudNullableInt(dynamic value) =>
       value == null ? null : _cloudInt(value);
+
+  /// Records that local study data changed so the next cloud sync uploads it.
+  /// Exposed for collaborators (for example the flashcard store) that write
+  /// syncable data without going through this repository.
+  Future<void> markCloudDataChanged() => _markCloudDataChanged();
 
   Future<void> _markCloudDataChanged() async {
     await database.transaction(() async {

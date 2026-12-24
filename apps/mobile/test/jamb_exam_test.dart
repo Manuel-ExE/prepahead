@@ -3,7 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:prepahead_mobile/data/database.dart';
 import 'package:prepahead_mobile/data/study_repository.dart';
-import 'package:prepahead_mobile/screens/mock_exam_screen.dart';
+import 'package:prepahead_mobile/features/mock_exam_screen.dart';
+import 'package:prepahead_mobile/features/mock_setup_screen.dart';
 import 'package:prepahead_mobile/models/study_models.dart';
 
 StudyQuestion _question(String id, String subjectId) => StudyQuestion(
@@ -225,6 +226,38 @@ void main() {
 
     expect(repository.flagCount, 1);
     await tester.pumpWidget(const SizedBox.shrink());
+  });
+
+  testWidgets('mock setup starts a timed mock with a persistent deadline', (
+    tester,
+  ) async {
+    final database = AppDatabase.forTesting(NativeDatabase.memory());
+    final repository = StudyRepository(database);
+    await repository.syncBundledQuestions([
+      for (var i = 0; i < 5; i++) _question('mock-setup-$i', 'use-of-english'),
+    ]);
+
+    await tester.pumpWidget(
+      MaterialApp(home: MockSetupScreen(repository: repository)),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.ensureVisible(find.text('Start exam'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Start exam'));
+    await tester.pumpAndSettle();
+
+    final active = await repository.findActiveSession();
+    expect(active, isNotNull);
+    expect(active!.mode, SessionMode.timedMock);
+    expect(active.deadlineAt, isNotNull);
+    expect(
+      active.deadlineAt!.difference(active.startedAt),
+      const Duration(minutes: 20),
+    );
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    await database.close();
   });
 }
 

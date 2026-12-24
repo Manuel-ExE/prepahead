@@ -324,3 +324,45 @@ Map<String, StudyScore> calculateSubjectScores(
       entry.key: calculateScore(entry.value, answers),
   };
 }
+
+/// Official JAMB UTME structure used by the full exam simulator: Use of
+/// English is compulsory with 60 questions and each candidate offers three
+/// additional subjects with 40 questions each — 180 questions in 120 minutes.
+const String jambUtmeEnglishSubjectId = 'use-of-english';
+const int jambUtmeEnglishQuestions = 60;
+const int jambUtmeOptionalSubjectQuestions = 40;
+const int jambUtmeOptionalSubjectCount = 3;
+const int jambUtmeTotalQuestions = 180;
+const Duration jambUtmeDuration = Duration(minutes: 120);
+
+/// Builds the fixed subject quota map for a full JAMB UTME sitting. Throws an
+/// [ArgumentError] unless exactly three optional subjects are supplied and none
+/// of them duplicates the compulsory Use of English paper.
+Map<String, int> jambUtmeQuotas(List<String> optionalSubjectIds) {
+  if (optionalSubjectIds.length != jambUtmeOptionalSubjectCount) {
+    throw ArgumentError.value(
+      optionalSubjectIds,
+      'optionalSubjectIds',
+      'Select exactly $jambUtmeOptionalSubjectCount subjects.',
+    );
+  }
+  if (optionalSubjectIds.contains(jambUtmeEnglishSubjectId)) {
+    throw ArgumentError.value(
+      optionalSubjectIds,
+      'optionalSubjectIds',
+      'Use of English is compulsory and is already included.',
+    );
+  }
+  if (optionalSubjectIds.toSet().length != optionalSubjectIds.length) {
+    throw ArgumentError.value(
+      optionalSubjectIds,
+      'optionalSubjectIds',
+      'Each subject can only be selected once.',
+    );
+  }
+  return {
+    jambUtmeEnglishSubjectId: jambUtmeEnglishQuestions,
+    for (final subjectId in optionalSubjectIds)
+      subjectId: jambUtmeOptionalSubjectQuestions,
+  };
+}
