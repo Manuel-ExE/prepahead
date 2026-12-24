@@ -12,6 +12,7 @@ import 'package:flutter/services.dart';
 import 'data/database.dart';
 import 'data/firebase_backend_config.dart';
 import 'data/firestore_leaderboard_service.dart';
+import 'data/offline_policy.dart';
 import 'data/question_pack_validator.dart';
 import 'data/study_repository.dart';
 import 'models/onboarding.dart';
@@ -128,7 +129,10 @@ class _PrepAheadAppState extends State<PrepAheadApp> {
   void initState() {
     super.initState();
     _leaderboardService = widget.leaderboardService;
-    if (_leaderboardService == null) {
+    // Online features are off by default. Only touch Firebase (which would
+    // reach the network via App Check and Firestore) when a build explicitly
+    // enables them, so a fresh install makes no network request at startup.
+    if (_leaderboardService == null && AppFeatures.online) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) unawaited(_initializeLeaderboard());
       });

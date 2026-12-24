@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../app_palette.dart';
 import '../data/cloud_sync_service.dart';
 import '../data/firestore_leaderboard_service.dart';
+import '../data/offline_policy.dart';
 import '../data/study_repository.dart';
 import '../data/study_tools_repository.dart';
 import '../models/study_models.dart';
@@ -511,11 +512,12 @@ class _PrepAheadHomeState extends State<PrepAheadHome> {
                         Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            IconButton(
-                              tooltip: 'Weekly leaderboard',
-                              onPressed: _openLeaderboard,
-                              icon: const Icon(Icons.emoji_events_outlined),
-                            ),
+                            if (AppFeatures.online)
+                              IconButton(
+                                tooltip: 'Weekly leaderboard',
+                                onPressed: _openLeaderboard,
+                                icon: const Icon(Icons.emoji_events_outlined),
+                              ),
                             IconButton(
                               tooltip: 'My JAMB goals',
                               onPressed: _openGoals,
@@ -610,11 +612,13 @@ class _PrepAheadHomeState extends State<PrepAheadHome> {
                     },
                   ),
                   const SizedBox(height: 11),
-                  _LeaderboardShortcutCard(
-                    onlineReady: widget.leaderboardService != null,
-                    onTap: _openLeaderboard,
-                  ),
-                  const SizedBox(height: 11),
+                  if (AppFeatures.online) ...[
+                    _LeaderboardShortcutCard(
+                      onlineReady: widget.leaderboardService != null,
+                      onTap: _openLeaderboard,
+                    ),
+                    const SizedBox(height: 11),
+                  ],
                   _TopicChecklistPreviewCard(
                     confident: home.confidentTopics,
                     needsWork: home.needsWorkTopics,

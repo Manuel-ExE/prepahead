@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import '../app_palette.dart';
 import '../data/cloud_sync_service.dart';
 import '../data/firestore_leaderboard_service.dart';
+import '../data/offline_policy.dart';
 import '../data/question_pack_service.dart';
 import '../data/study_repository.dart';
 import '../models/onboarding.dart';
@@ -514,107 +515,116 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 );
               },
             ),
-            const SizedBox(height: 28),
-            const Text(
-              'Question packs',
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
-            ),
-            const SizedBox(height: 6),
-            const Text(
-              'Download newer practice questions when you are online. The app still works fully offline with the questions already on this device.',
-              style: TextStyle(color: AppPalette.mutedInk),
-            ),
-            const SizedBox(height: 12),
-            GlassPanel(
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  OutlinedButton.icon(
-                    onPressed: _checkingPacks ? null : _checkForNewQuestions,
-                    icon:
-                        _checkingPacks
-                            ? const SizedBox(
-                              width: 18,
-                              height: 18,
-                              child: CircularProgressIndicator(strokeWidth: 2),
-                            )
-                            : const Icon(Icons.cloud_download_outlined),
-                    label: Text(
-                      _checkingPacks ? 'Checking…' : 'Check for new questions',
-                    ),
-                  ),
-                ],
+            if (AppFeatures.online) ...[
+              const SizedBox(height: 28),
+              const Text(
+                'Question packs',
+                style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
               ),
-            ),
-            const SizedBox(height: 28),
-            const Text(
-              'Accounts on this device',
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
-            ),
-            const SizedBox(height: 6),
-            const Text(
-              'Up to two accounts can be kept here. For privacy, passwords are never stored; switching requires signing in again.',
-              style: TextStyle(color: AppPalette.mutedInk),
-            ),
-            const SizedBox(height: 12),
-            FutureBuilder<List<Map<String, String>>>(
-              future: _accounts,
-              builder: (context, snapshot) {
-                final accounts = snapshot.data ?? const <Map<String, String>>[];
-                return Column(
+              const SizedBox(height: 6),
+              const Text(
+                'Download newer practice questions when you are online. The app still works fully offline with the questions already on this device.',
+                style: TextStyle(color: AppPalette.mutedInk),
+              ),
+              const SizedBox(height: 12),
+              GlassPanel(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    for (final account in accounts)
-                      ListTile(
-                        contentPadding: EdgeInsets.zero,
-                        leading: CircleAvatar(
-                          child: Icon(
-                            account['provider'] == 'Google'
-                                ? Icons.g_mobiledata_rounded
-                                : Icons.person_outline_rounded,
-                          ),
-                        ),
-                        title: Text(
-                          account['email'] ??
-                              account['displayName'] ??
-                              'Account',
-                        ),
-                        subtitle: Text(account['provider'] ?? 'Account'),
-                        trailing:
-                            user?.uid == account['uid']
-                                ? const Chip(label: Text('Current'))
-                                : TextButton(
-                                  onPressed:
-                                      _accountBusy ? null : _addOrSwitchAccount,
-                                  child: const Text('Switch'),
+                    OutlinedButton.icon(
+                      onPressed: _checkingPacks ? null : _checkForNewQuestions,
+                      icon:
+                          _checkingPacks
+                              ? const SizedBox(
+                                width: 18,
+                                height: 18,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
                                 ),
+                              )
+                              : const Icon(Icons.cloud_download_outlined),
+                      label: Text(
+                        _checkingPacks
+                            ? 'Checking…'
+                            : 'Check for new questions',
                       ),
-                    if (accounts.length < 2)
-                      OutlinedButton.icon(
-                        onPressed: _accountBusy ? null : _addOrSwitchAccount,
-                        icon: const Icon(Icons.person_add_alt_1_rounded),
-                        label: const Text('Add or switch account'),
-                      ),
+                    ),
                   ],
-                );
-              },
-            ),
-            if (user != null) ...[
-              const SizedBox(height: 24),
-              OutlinedButton.icon(
-                onPressed: _accountBusy ? null : _logout,
-                icon: const Icon(Icons.logout_rounded),
-                label: const Text('Log out'),
-              ),
-              const SizedBox(height: 10),
-              TextButton.icon(
-                onPressed: _accountBusy ? null : _deleteAccount,
-                icon: const Icon(Icons.delete_forever_outlined),
-                label: const Text('Delete account and cloud data'),
-                style: TextButton.styleFrom(
-                  foregroundColor: Colors.red.shade700,
                 ),
               ),
+              const SizedBox(height: 28),
+              const Text(
+                'Accounts on this device',
+                style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
+              ),
+              const SizedBox(height: 6),
+              const Text(
+                'Up to two accounts can be kept here. For privacy, passwords are never stored; switching requires signing in again.',
+                style: TextStyle(color: AppPalette.mutedInk),
+              ),
+              const SizedBox(height: 12),
+              FutureBuilder<List<Map<String, String>>>(
+                future: _accounts,
+                builder: (context, snapshot) {
+                  final accounts =
+                      snapshot.data ?? const <Map<String, String>>[];
+                  return Column(
+                    children: [
+                      for (final account in accounts)
+                        ListTile(
+                          contentPadding: EdgeInsets.zero,
+                          leading: CircleAvatar(
+                            child: Icon(
+                              account['provider'] == 'Google'
+                                  ? Icons.g_mobiledata_rounded
+                                  : Icons.person_outline_rounded,
+                            ),
+                          ),
+                          title: Text(
+                            account['email'] ??
+                                account['displayName'] ??
+                                'Account',
+                          ),
+                          subtitle: Text(account['provider'] ?? 'Account'),
+                          trailing:
+                              user?.uid == account['uid']
+                                  ? const Chip(label: Text('Current'))
+                                  : TextButton(
+                                    onPressed:
+                                        _accountBusy
+                                            ? null
+                                            : _addOrSwitchAccount,
+                                    child: const Text('Switch'),
+                                  ),
+                        ),
+                      if (accounts.length < 2)
+                        OutlinedButton.icon(
+                          onPressed: _accountBusy ? null : _addOrSwitchAccount,
+                          icon: const Icon(Icons.person_add_alt_1_rounded),
+                          label: const Text('Add or switch account'),
+                        ),
+                    ],
+                  );
+                },
+              ),
+              if (user != null) ...[
+                const SizedBox(height: 24),
+                OutlinedButton.icon(
+                  onPressed: _accountBusy ? null : _logout,
+                  icon: const Icon(Icons.logout_rounded),
+                  label: const Text('Log out'),
+                ),
+                const SizedBox(height: 10),
+                TextButton.icon(
+                  onPressed: _accountBusy ? null : _deleteAccount,
+                  icon: const Icon(Icons.delete_forever_outlined),
+                  label: const Text('Delete account and cloud data'),
+                  style: TextButton.styleFrom(
+                    foregroundColor: Colors.red.shade700,
+                  ),
+                ),
+              ],
             ],
           ],
         ),
