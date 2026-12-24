@@ -10,6 +10,7 @@ ROOT = Path(__file__).resolve().parents[1]
 PACK = ROOT / "apps/mobile/assets/questions.json"
 PILOT = ROOT / "content/explanation-pilot/pilot.jsonl"
 STAGE32_PILOT = ROOT / "content/explanation-pilot/stage3_2_cross_subject_pilot.jsonl"
+STAGE34_REGISTER = ROOT / "content/explanation-pilot/stage3_4_review_register.jsonl"
 
 
 class ExplanationPipelineTest(unittest.TestCase):
@@ -154,6 +155,27 @@ class ExplanationPipelineTest(unittest.TestCase):
         for line in STAGE32_PILOT.read_text(encoding="utf-8").splitlines():
             record = json.loads(line)
             self.assertEqual(record["answer_key"], by_id[record["question_id"]]["correctOptionId"])
+
+    def test_stage34_review_register_matches_flagged_pilot_records(self):
+        pilot = [
+            json.loads(line)
+            for line in STAGE32_PILOT.read_text(encoding="utf-8").splitlines()
+            if line.strip()
+        ]
+        flagged = {r["question_id"]: r for r in pilot if r.get("review_flags")}
+        register = [
+            json.loads(line)
+            for line in STAGE34_REGISTER.read_text(encoding="utf-8").splitlines()
+            if line.strip()
+        ]
+        self.assertEqual(len(register), 16)
+        self.assertEqual(len({r["question_id"] for r in register}), len(register))
+        self.assertEqual({r["question_id"] for r in register}, set(flagged))
+        for entry in register:
+            self.assertEqual(entry["review_flags"], flagged[entry["question_id"]]["review_flags"])
+            self.assertEqual(entry["review_status"], "pending_human_review")
+            self.assertIsNone(entry["human_decision"])
+            self.assertIsNone(entry["reviewer_notes"])
 
 
 if __name__ == "__main__":
