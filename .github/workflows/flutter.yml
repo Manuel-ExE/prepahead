@@ -53,6 +53,71 @@ jobs:
       - run: flutter analyze
       - run: flutter test
       - run: flutter build apk --debug
+      # Diagnostic-only: inspects the *actual* generated APK so install failures
+      # on a device can be diagnosed from build evidence (ABIs, SDK levels, DEX
+      # version, signature schemes, native-lib alignment). Best-effort so it can
+      # never block or fail the build; results land in the run summary.
+      - name: Audit generated APK for installability
+        run: |
+          set -uo pipefail
+          APK=build/app/outputs/flutter-apk/app-debug.apk
+          SUMMARY="${GITHUB_STEP_SUMMARY:-/dev/stdout}"
+          SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          BT="$(ls -d "$SDK"/build-tools/* 2>/dev/null | sort -V | tail -1 || true)"
+          AAPT="$BT/aapt"; APKSIGNER="$BT/apksigner"; ZIPALIGN="$BT/zipalign"
+          {
+            echo "## APK installability audit"
+            echo ""
+            echo "- artifact: \`$APK\`"
+            echo "- size: \`$(stat -c %s "$APK" 2>/dev/null || echo unknown)\` bytes"
+            echo "- sha256: \`$(sha256sum "$APK" | cut -d' ' -f1)\`"
+            echo "- build-tools: \`$BT\`"
+            echo ""
+            echo "### Native libraries / supported ABIs"
+            echo ""
+            echo '```'
+            unzip -l "$APK" | awk '/lib\// {print $NF}' || true
+            echo '```'
+            echo ""
+            echo "### DEX format versions (Android 8.1 / API 27 loads DEX <= 038)"
+            echo ""
+            echo '```'
+            for dex in $(unzip -Z1 "$APK" | grep -E '^classes[0-9]*\.dex$'); do
+              printf '%s: ' "$dex"
+              unzip -p "$APK" "$dex" | head -c 8 | od -An -tx1
+            done
+            echo '```'
+            echo ""
+            echo "### aapt badging (SDK levels, native ABIs, permissions)"
+            echo ""
+            echo '```'
+            if [ -x "$AAPT" ]; then
+              "$AAPT" dump badging "$APK" 2>&1 | grep -E 'package:|sdkVersion|targetSdkVersion|native-code|uses-permission|uses-feature' || true
+            else
+              echo "aapt not found under $SDK"
+            fi
+            echo '```'
+            echo ""
+            echo "### Signature schemes (Android 8.1 accepts v2; v1 optional above API 24)"
+            echo ""
+            echo '```'
+            if [ -x "$APKSIGNER" ]; then
+              "$APKSIGNER" verify --verbose --print-certs "$APK" 2>&1 || true
+            else
+              echo "apksigner not found under $SDK"
+            fi
+            echo '```'
+            echo ""
+            echo "### zipalign (extractNativeLibs=false needs page-aligned uncompressed .so)"
+            echo ""
+            echo '```'
+            if [ -x "$ZIPALIGN" ]; then
+              "$ZIPALIGN" -c -p -v 4 "$APK" 2>&1 | tail -n 25 || true
+            else
+              echo "zipalign not found under $SDK"
+            fi
+            echo '```'
+          } | tee -a "$SUMMARY"
       - uses: actions/upload-artifact@v4
         with:
           name: prepahead-android-debug-apk
