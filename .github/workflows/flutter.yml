@@ -148,17 +148,28 @@ jobs:
           APK=build/app/outputs/flutter-apk/app-release.apk
           SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
           BT="$(ls -d "$SDK"/build-tools/* 2>/dev/null | sort -V | tail -1 || true)"
-          KS=""
-          for c in "${HOME:-}/.android/debug.keystore" "${ANDROID_SDK_HOME:-}/.android/debug.keystore" "${ANDROID_PREFS_ROOT:-}/.android/debug.keystore"; do
-            if [ -f "$c" ]; then KS="$c"; break; fi
+          KS="$RUNNER_TEMP/prepahead-compat.keystore"
+          ALIAS=compat
+          FOUND=""
+          for c in "${HOME:-}/.android/debug.keystore" /home/runner/.android/debug.keystore; do
+            if [ -f "$c" ]; then FOUND="$c"; break; fi
           done
-          test -n "$KS"
-          echo "signing with keystore: $KS"
+          if [ -n "$FOUND" ]; then
+            echo "reusing debug keystore: $FOUND"
+            KS="$FOUND"
+            ALIAS=androiddebugkey
+          else
+            echo "no debug keystore found; generating a throwaway test keystore"
+            keytool -genkeypair -keystore "$KS" \
+              -storepass android -keypass android \
+              -alias "$ALIAS" -keyalg RSA -keysize 2048 -validity 10000 \
+              -dname "CN=PrepAhead Compatibility Test, O=PrepAhead, C=US"
+          fi
           "$BT/apksigner" sign \
             --ks "$KS" \
             --ks-pass pass:android \
             --key-pass pass:android \
-            --ks-key-alias androiddebugkey \
+            --ks-key-alias "$ALIAS" \
             --v1-signing-enabled true \
             --v2-signing-enabled true \
             "$APK"
