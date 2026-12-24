@@ -187,10 +187,17 @@ jobs:
           SIZE="$(stat -c %s "$APK")"
           SHA="$(sha256sum "$APK" | cut -d' ' -f1)"
           SIG="$("$APKSIGNER" verify --verbose --print-certs "$APK" 2>&1)"
+          # apksigner evaluates the v1 (JAR) scheme against the APK's minSdk (26),
+          # where v1 is unused, so it reports v1=false even when the JAR signature
+          # is present. Verify against API 23 to confirm the injected v1 signature.
+          SIG_V1="$("$APKSIGNER" verify --verbose --min-sdk-version 23 "$APK" 2>&1)"
+          JARSIGN="$(jarsigner -verify -certs "$APK" 2>&1 || true)"
           echo "$SIG"
-          # Must verify with both JAR (v1) and APK Signature Scheme v2.
-          echo "$SIG" | grep -q 'Verified using v1 scheme (JAR signing): true'
+          echo "$SIG_V1"
+          echo "$JARSIGN" | tail -n 3
+          # Gate: v2 valid (default), and v1 (JAR) valid when evaluated for API 23.
           echo "$SIG" | grep -q 'Verified using v2 scheme (APK Signature Scheme v2): true'
+          echo "$SIG_V1" | grep -q 'Verified using v1 scheme (JAR signing): true'
           "$ZIPALIGN" -c -p -v 4 "$APK" >/dev/null
           ABI="$("$AAPT" dump badging "$APK" 2>/dev/null | grep -E "^native-code:" || true)"
           SDKLINE="$("$AAPT" dump badging "$APK" 2>/dev/null | grep -E "'(sdkVersion|targetSdkVersion)'" || true)"
@@ -207,10 +214,14 @@ jobs:
             echo "$SDKLINE"
             echo '```'
             echo ""
-            echo "### Signature schemes (must show v1 and v2 true)"
+            echo "### Signature schemes (default verify: v2; API 23 verify: v1)"
             echo ""
             echo '```'
             echo "$SIG"
+            echo '--- apksigner verify --min-sdk-version 23 ---'
+            echo "$SIG_V1"
+            echo '--- jarsigner -verify -certs ---'
+            echo "$JARSIGN" | tail -n 3
             echo '```'
             echo ""
             echo "zipalign -c -p 4: OK"
