@@ -64,7 +64,11 @@ class _MockExamScreenState extends State<MockExamScreen> {
     super.dispose();
   }
 
-  void _reload() => _future = widget.repository.loadSession(widget.sessionId);
+  // Block body on purpose: an arrow body would hand the assigned Future back to
+  // setState(), which rejects callbacks that return a Future.
+  void _reload() {
+    _future = widget.repository.loadSession(widget.sessionId);
+  }
 
   Future<void> _answer(
     SessionSnapshot session,

@@ -215,31 +215,37 @@ class _InstitutionPickerSheetState extends State<InstitutionPickerSheet> {
                           itemBuilder: (context, index) {
                             final inst = _filtered[index];
                             final isSelected = inst.name == widget.selectedName;
-                            return ListTile(
-                              title: Text(
-                                inst.name,
-                                style: TextStyle(
-                                  fontWeight:
-                                      isSelected
-                                          ? FontWeight.bold
-                                          : FontWeight.w500,
-                                  color:
-                                      isSelected
-                                          ? const Color(0xFF335C4A)
-                                          : Colors.black87,
+                            // The surrounding DecoratedBox paints the sheet
+                            // background, so each tile needs its own Material
+                            // ancestor for ink splashes to be visible.
+                            return Material(
+                              type: MaterialType.transparency,
+                              child: ListTile(
+                                title: Text(
+                                  inst.name,
+                                  style: TextStyle(
+                                    fontWeight:
+                                        isSelected
+                                            ? FontWeight.bold
+                                            : FontWeight.w500,
+                                    color:
+                                        isSelected
+                                            ? const Color(0xFF335C4A)
+                                            : Colors.black87,
+                                  ),
                                 ),
+                                subtitle: Text(
+                                  '${inst.state} State • ${inst.ownership} ${inst.category}',
+                                ),
+                                trailing:
+                                    isSelected
+                                        ? const Icon(
+                                          Icons.check_circle,
+                                          color: Color(0xFF335C4A),
+                                        )
+                                        : null,
+                                onTap: () => Navigator.of(context).pop(inst),
                               ),
-                              subtitle: Text(
-                                '${inst.state} State • ${inst.ownership} ${inst.category}',
-                              ),
-                              trailing:
-                                  isSelected
-                                      ? const Icon(
-                                        Icons.check_circle,
-                                        color: Color(0xFF335C4A),
-                                      )
-                                      : null,
-                              onTap: () => Navigator.of(context).pop(inst),
                             );
                           },
                         ),

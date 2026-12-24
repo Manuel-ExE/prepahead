@@ -756,6 +756,7 @@ class StudyRepository {
     final settings = await database.select(database.appSettings).get();
     final sessions = await database.select(database.studySessions).get();
     final bookmarks = await database.select(database.bookmarks).get();
+    final deletedBookmarks = await loadDeletedBookmarkTombstones();
     final sessionData = <Map<String, dynamic>>[];
     for (final session in sessions) {
       final links =
@@ -802,13 +803,19 @@ class StudyRepository {
       'sessions': sessionData,
       // Global bookmarks travel with the snapshot so a signed-in student keeps
       // them across devices. Bookmarks are a union across devices: importing a
-      // snapshot never deletes a locally saved bookmark.
+      // snapshot never deletes a freshly saved bookmark.
       'bookmarks': [
         for (final bookmark in bookmarks)
           {
             'questionId': bookmark.questionId,
             'createdAtMs': bookmark.createdAtMs,
           },
+      ],
+      // Tombstones record deletions so a bookmark removed on one device is not
+      // resurrected by a snapshot from a device that still has it.
+      'deletedBookmarks': [
+        for (final entry in deletedBookmarks.entries)
+          {'questionId': entry.key, 'deletedAtMs': entry.value},
       ],
     };
   }
@@ -822,12 +829,20 @@ class StudyRepository {
     'cloud_data_force_remote_sync',
     'account_slot_1',
     'account_slot_2',
+    // Bookmark tombstones travel as a dedicated snapshot field (see
+    // [exportCloudData]) and merge with timestamps, so they must never be
+    // overwritten wholesale by the generic settings loop.
+    'deleted_bookmarks_v1',
   };
 
   bool _isLocalOnlyCloudSetting(String key) =>
       _localOnlyCloudSettingKeys.contains(key) ||
       key.startsWith('cloud_sync_server_revision_') ||
       key.startsWith('leaderboard_cache_');
+
+  /// Key under which [StudyToolsRepository] stores flashcard schedules. These
+  /// merge instead of replacing on sync (see [_mergeFlashcardsSetting]).
+  static const _flashcardsSettingKey = 'study_tools_flashcards_v1';
 
   Future<void> importCloudData(
     Map<String, dynamic> data, {
@@ -841,6 +856,7 @@ class StudyRepository {
       throw const FormatException('Invalid cloud data snapshot.');
     }
     final bookmarks = data['bookmarks'];
+    final deletedBookmarks = data['deletedBookmarks'];
     await database.transaction(() async {
       final localSettingRows =
           preferLocalSettings
@@ -850,7 +866,14 @@ class StudyRepository {
       for (final entry in settings.entries) {
         if (entry.key is! String || entry.value is! String) continue;
         final key = entry.key as String;
-        if (_isLocalOnlyCloudSetting(key) || localSettingKeys.contains(key)) {
+        if (_isLocalOnlyCloudSetting(key)) continue;
+        if (key == _flashcardsSettingKey) {
+          // Flashcard schedules merge as a union so a sync can never discard
+          // cards another device has not seen yet.
+          await _mergeFlashcardsSetting(entry.value as String);
+          continue;
+        }
+        if (localSettingKeys.contains(key)) {
           continue;
         }
         await database
@@ -948,42 +971,201 @@ class StudyRepository {
           }
         }
       }
-      if (bookmarks is List) {
-        // Bookmarks merge as a union: a snapshot adds remote bookmarks that are
-        // missing locally but never removes a bookmark saved on this device.
-        for (final rawBookmark in bookmarks) {
-          if (rawBookmark is! Map || rawBookmark['questionId'] is! String) {
-            continue;
-          }
-          final questionId = rawBookmark['questionId'] as String;
-          final createdAtMs = _cloudInt(rawBookmark['createdAtMs']);
-          final existing =
-              await (database.select(database.bookmarks)..where(
-                (table) => table.questionId.equals(questionId),
-              )).getSingleOrNull();
-          if (existing == null) {
-            await database
-                .into(database.bookmarks)
-                .insert(
-                  BookmarksCompanion.insert(
-                    questionId: questionId,
-                    createdAtMs: createdAtMs,
-                  ),
-                );
-          } else if (preferRemoteRecords &&
-              existing.createdAtMs != createdAtMs) {
-            await database
-                .into(database.bookmarks)
-                .insertOnConflictUpdate(
-                  BookmarksCompanion.insert(
-                    questionId: questionId,
-                    createdAtMs: createdAtMs,
-                  ),
-                );
-          }
-        }
+      if (bookmarks is List || deletedBookmarks is List) {
+        await _mergeBookmarks(bookmarks, deletedBookmarks, preferRemoteRecords);
       }
     });
+  }
+
+  /// Merges a snapshot's bookmarks and tombstones with the local store.
+  ///
+  /// Deletions are tracked as tombstones so a bookmark removed on one device is
+  /// not resurrected by a snapshot that still lists it. A tombstone only wins
+  /// when it is at least as new as the bookmark it shadows, which lets a later
+  /// re-bookmark survive while a plain deletion stays deleted. Bookmarks and
+  /// tombstones both merge as unions, so unrelated bookmarks are never dropped.
+  Future<void> _mergeBookmarks(
+    dynamic bookmarks,
+    dynamic deletedBookmarks,
+    bool preferRemoteRecords,
+  ) async {
+    final mergedTombstones = await loadDeletedBookmarkTombstones();
+    if (deletedBookmarks is List) {
+      for (final rawTombstone in deletedBookmarks) {
+        if (rawTombstone is! Map || rawTombstone['questionId'] is! String) {
+          continue;
+        }
+        final questionId = rawTombstone['questionId'] as String;
+        final deletedAtMs = _cloudInt(rawTombstone['deletedAtMs']);
+        final current = mergedTombstones[questionId];
+        if (current == null || deletedAtMs > current) {
+          mergedTombstones[questionId] = deletedAtMs;
+        }
+      }
+    }
+    if (bookmarks is List) {
+      for (final rawBookmark in bookmarks) {
+        if (rawBookmark is! Map || rawBookmark['questionId'] is! String) {
+          continue;
+        }
+        final questionId = rawBookmark['questionId'] as String;
+        final createdAtMs = _cloudInt(rawBookmark['createdAtMs']);
+        final tombstoneAt = mergedTombstones[questionId];
+        if (tombstoneAt != null && tombstoneAt >= createdAtMs) {
+          // A snapshot cannot restore a bookmark this device (or a newer
+          // deletion) has already removed.
+          continue;
+        }
+        final existing =
+            await (database.select(database.bookmarks)..where(
+              (table) => table.questionId.equals(questionId),
+            )).getSingleOrNull();
+        if (existing == null) {
+          await database
+              .into(database.bookmarks)
+              .insert(
+                BookmarksCompanion.insert(
+                  questionId: questionId,
+                  createdAtMs: createdAtMs,
+                ),
+              );
+        } else if (preferRemoteRecords && existing.createdAtMs != createdAtMs) {
+          await database
+              .into(database.bookmarks)
+              .insertOnConflictUpdate(
+                BookmarksCompanion.insert(
+                  questionId: questionId,
+                  createdAtMs: createdAtMs,
+                ),
+              );
+        }
+      }
+    }
+    // Propagate deletions: drop any local bookmark a merged tombstone shadows.
+    for (final entry in mergedTombstones.entries) {
+      final local =
+          await (database.select(database.bookmarks)..where(
+            (table) => table.questionId.equals(entry.key),
+          )).getSingleOrNull();
+      if (local != null && entry.value >= local.createdAtMs) {
+        await (database.delete(database.bookmarks)
+          ..where((table) => table.questionId.equals(entry.key))).go();
+      }
+    }
+    await _writeDeletedBookmarkTombstones(mergedTombstones);
+  }
+
+  /// Reads the bookmark tombstones persisted in app settings as `questionId`
+  /// to `deletedAtMs` pairs.
+  Future<Map<String, int>> loadDeletedBookmarkTombstones() async {
+    final setting =
+        await (database.select(database.appSettings)..where(
+          (table) => table.key.equals('deleted_bookmarks_v1'),
+        )).getSingleOrNull();
+    if (setting == null) return <String, int>{};
+    try {
+      final decoded = jsonDecode(setting.value);
+      if (decoded is! Map) return <String, int>{};
+      return {
+        for (final entry in decoded.entries)
+          if (entry.key is String && entry.value is num)
+            entry.key as String: (entry.value as num).toInt(),
+      };
+    } on FormatException {
+      return <String, int>{};
+    }
+  }
+
+  Future<void> _writeDeletedBookmarkTombstones(
+    Map<String, int> tombstones,
+  ) async {
+    if (tombstones.isEmpty) {
+      await (database.delete(database.appSettings)
+        ..where((table) => table.key.equals('deleted_bookmarks_v1'))).go();
+      return;
+    }
+    await database
+        .into(database.appSettings)
+        .insertOnConflictUpdate(
+          AppSettingsCompanion.insert(
+            key: 'deleted_bookmarks_v1',
+            value: jsonEncode(tombstones),
+          ),
+        );
+  }
+
+  /// Merges a remote flashcard store into the local one as a union. A card on
+  /// only one side is kept; a card on both sides keeps the more advanced
+  /// schedule, so a sync never drops flashcards this device has not shared yet.
+  Future<void> _mergeFlashcardsSetting(String remoteJson) async {
+    final localRow =
+        await (database.select(database.appSettings)..where(
+          (table) => table.key.equals(_flashcardsSettingKey),
+        )).getSingleOrNull();
+    final merged = _mergeFlashcardSchedules(localRow?.value, remoteJson);
+    await database
+        .into(database.appSettings)
+        .insertOnConflictUpdate(
+          AppSettingsCompanion.insert(
+            key: _flashcardsSettingKey,
+            value: merged,
+          ),
+        );
+  }
+
+  String _mergeFlashcardSchedules(String? localJson, String remoteJson) {
+    final local = _decodeFlashcardSchedules(localJson);
+    final remote = _decodeFlashcardSchedules(remoteJson);
+    final merged = <String, dynamic>{...remote};
+    for (final entry in local.entries) {
+      final other = remote[entry.key];
+      if (other == null || _isNewerFlashcard(entry.value, other)) {
+        merged[entry.key] = entry.value;
+      }
+    }
+    return jsonEncode(merged);
+  }
+
+  Map<String, dynamic> _decodeFlashcardSchedules(String? raw) {
+    if (raw == null) return <String, dynamic>{};
+    try {
+      final decoded = jsonDecode(raw);
+      if (decoded is! Map) return <String, dynamic>{};
+      return {
+        for (final entry in decoded.entries)
+          if (entry.key is String && entry.value is Map)
+            entry.key as String: Map<String, dynamic>.from(entry.value as Map),
+      };
+    } on FormatException {
+      return <String, dynamic>{};
+    } on TypeError {
+      return <String, dynamic>{};
+    }
+  }
+
+  /// True when [candidate] should win over [incumbent]. A reviewed schedule
+  /// beats one that was never reviewed; otherwise the later timestamp wins.
+  bool _isNewerFlashcard(dynamic candidate, dynamic incumbent) {
+    final candidateReviewed = _flashcardReviewedAt(candidate);
+    final incumbentReviewed = _flashcardReviewedAt(incumbent);
+    if (candidateReviewed != null && incumbentReviewed != null) {
+      return candidateReviewed >= incumbentReviewed;
+    }
+    if (candidateReviewed != null) return true;
+    if (incumbentReviewed != null) return false;
+    return _flashcardDueAt(candidate) >= _flashcardDueAt(incumbent);
+  }
+
+  int? _flashcardReviewedAt(dynamic schedule) {
+    if (schedule is! Map) return null;
+    final reviewed = schedule['reviewedAtMs'];
+    return reviewed is num && reviewed > 0 ? reviewed.toInt() : null;
+  }
+
+  int _flashcardDueAt(dynamic schedule) {
+    if (schedule is! Map) return 0;
+    final due = schedule['dueAtMs'];
+    return due is num ? due.toInt() : 0;
   }
 
   int _cloudInt(dynamic value) => value is int ? value : int.parse('$value');
@@ -1450,9 +1632,13 @@ class StudyRepository {
           await (database.select(database.bookmarks)..where(
             (table) => table.questionId.equals(questionId),
           )).getSingleOrNull();
+      final tombstones = await loadDeletedBookmarkTombstones();
       if (existing != null) {
         await (database.delete(database.bookmarks)
           ..where((table) => table.questionId.equals(questionId))).go();
+        // Remember the removal so a cloud snapshot that still lists this
+        // bookmark cannot silently restore it.
+        tombstones[questionId] = DateTime.now().millisecondsSinceEpoch;
       } else {
         await database
             .into(database.bookmarks)
@@ -1462,7 +1648,10 @@ class StudyRepository {
                 createdAtMs: DateTime.now().millisecondsSinceEpoch,
               ),
             );
+        // A fresh bookmark supersedes any earlier tombstone for this question.
+        tombstones.remove(questionId);
       }
+      await _writeDeletedBookmarkTombstones(tombstones);
     });
     await _markCloudDataChanged();
   }
