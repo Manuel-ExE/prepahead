@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../app_palette.dart';
 import '../data/study_repository.dart';
 import '../models/study_models.dart';
+import '../widgets/question_renderer.dart';
 import 'assessment_analytics_panel.dart';
 import 'practice_session_screen.dart';
 
@@ -276,8 +277,8 @@ class _AnswerCard extends StatelessWidget {
                 ),
                 const SizedBox(width: 6),
                 Expanded(
-                  child: Text(
-                    question.prompt,
+                  child: QuestionText(
+                    text: question.prompt,
                     style: const TextStyle(
                       fontWeight: FontWeight.w600,
                       height: 1.35,

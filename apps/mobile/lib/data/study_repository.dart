@@ -6,6 +6,7 @@ import 'package:uuid/uuid.dart';
 import '../models/onboarding.dart';
 import '../models/study_models.dart';
 import '../models/student_progress.dart';
+import 'content_safety.dart';
 import 'database.dart';
 import 'syllabus.dart';
 
@@ -1512,16 +1513,20 @@ class StudyRepository {
     }
 
     final idExp = database.questions.id;
+    final blockedIds = blockedQuestionIds;
     final selectedIds = <String>[];
     if (subjectQuotas != null) {
       // Full JAMB-style exams draw a fixed number of questions per subject and
       // keep them grouped, so the navigator reads as consecutive sections.
       for (final entry in subjectQuotas.entries) {
-        final subjectRows =
-            await (database.selectOnly(database.questions)
-                  ..addColumns([idExp])
-                  ..where(database.questions.subjectId.equals(entry.key)))
-                .get();
+        final subjectQuery =
+            database.selectOnly(database.questions)
+              ..addColumns([idExp])
+              ..where(database.questions.subjectId.equals(entry.key));
+        if (blockedIds.isNotEmpty) {
+          subjectQuery.where(database.questions.id.isNotIn(blockedIds));
+        }
+        final subjectRows = await subjectQuery.get();
         final subjectIds = [for (final row in subjectRows) row.read(idExp)!]
           ..shuffle();
         if (subjectIds.isEmpty) {
@@ -1537,6 +1542,11 @@ class StudyRepository {
     } else {
       final idQuery = database.selectOnly(database.questions)
         ..addColumns([idExp]);
+      // Never draw a question whose content is flagged as unrecoverable without
+      // guessing; its row, answer key and history stay intact.
+      if (blockedIds.isNotEmpty) {
+        idQuery.where(database.questions.id.isNotIn(blockedIds));
+      }
       if (subjectId != null) {
         idQuery.where(database.questions.subjectId.equals(subjectId));
       }

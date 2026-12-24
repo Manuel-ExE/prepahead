@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../app_palette.dart';
 import '../data/study_repository.dart';
 import '../models/study_models.dart';
+import '../widgets/question_renderer.dart';
 import 'practice_session_screen.dart';
 
 /// Screen for managing globally bookmarked questions.
@@ -346,8 +347,8 @@ class _BookmarkCard extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(height: 6),
-                      Text(
-                        question.prompt,
+                      QuestionText(
+                        text: question.prompt,
                         style: const TextStyle(
                           fontSize: 17,
                           fontWeight: FontWeight.w600,

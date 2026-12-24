@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../data/study_repository.dart';
 import '../models/study_models.dart';
+import '../widgets/question_renderer.dart';
 import 'mock_results_screen.dart';
 
 class MockExamScreen extends StatefulWidget {
@@ -399,8 +400,8 @@ class _MockExamScreenState extends State<MockExamScreen> {
                       ),
                     ),
                     const SizedBox(height: 12),
-                    Text(
-                      question.prompt,
+                    QuestionText(
+                      text: question.prompt,
                       style: const TextStyle(
                         fontSize: 17,
                         fontWeight: FontWeight.w600,

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../data/study_repository.dart';
 import '../models/study_models.dart';
+import '../widgets/question_renderer.dart';
 import 'assessment_analytics_panel.dart';
 
 class MockResultsScreen extends StatefulWidget {
@@ -196,8 +197,9 @@ class _ReviewCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              '$index. ${question.prompt}',
+            QuestionText(
+              text: question.prompt,
+              prefix: '$index. ',
               style: const TextStyle(fontWeight: FontWeight.w600, height: 1.35),
             ),
             const SizedBox(height: 8),
