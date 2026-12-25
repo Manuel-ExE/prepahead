@@ -6,6 +6,7 @@ import 'package:uuid/uuid.dart';
 import '../models/onboarding.dart';
 import '../models/study_models.dart';
 import '../models/student_progress.dart';
+import 'academic_quarantine.dart';
 import 'content_safety.dart';
 import 'database.dart';
 import 'syllabus.dart';
@@ -1384,7 +1385,15 @@ class StudyRepository {
   /// every answer and question row into memory, which grew without bound
   /// as a student practised; the aggregate query keeps RAM usage flat
   /// regardless of history size.
+  /// Questions whose answer key is academically quarantined are excluded from
+  /// both the attempted and correct counts, so a disputed key can never move a
+  /// topic's validated accuracy. Original answers are left untouched.
   Future<List<TopicStat>> topicPerformance() async {
+    final quarantineIds = academicQuarantineQuestionIds.toList();
+    final exclusion =
+        quarantineIds.isEmpty
+            ? ''
+            : ' AND q.id NOT IN (${List.filled(quarantineIds.length, '?').join(', ')})';
     final rows =
         await database
             .customSelect(
@@ -1394,8 +1403,12 @@ class StudyRepository {
               'THEN 1 ELSE 0 END) AS correct '
               'FROM session_answers AS a '
               'INNER JOIN questions AS q ON q.id = a.question_id '
-              'WHERE a.selected_option_id IS NOT NULL '
+              'WHERE a.selected_option_id IS NOT NULL'
+              '$exclusion '
               'GROUP BY q.subject_id, q.topic',
+              variables: [
+                for (final id in quarantineIds) Variable.withString(id),
+              ],
             )
             .get();
     final stats = [

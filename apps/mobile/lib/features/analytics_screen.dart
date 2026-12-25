@@ -81,26 +81,31 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
               },
               child: ListView(
                 padding: const EdgeInsets.all(24),
-                children: const [
-                  SizedBox(height: 80),
-                  Icon(
+                children: [
+                  const SizedBox(height: 80),
+                  const Icon(
                     Icons.insights_outlined,
                     size: 48,
                     color: AppPalette.mutedInk,
                   ),
-                  SizedBox(height: 16),
-                  Text(
+                  const SizedBox(height: 16),
+                  const Text(
                     'No attempts yet',
                     textAlign: TextAlign.center,
                     style: TextStyle(fontWeight: FontWeight.w800, fontSize: 18),
                   ),
-                  SizedBox(height: 8),
+                  const SizedBox(height: 8),
                   Text(
-                    'Practise a few questions and your accuracy, streaks and '
-                    'subject breakdown will appear here — calculated from your '
-                    'real answers, never sample data.',
+                    data.excludedQuarantinedAttempts > 0
+                        ? 'Every answer so far is on a question whose answer key '
+                            'is pending academic review, so no validated '
+                            'figures can be shown yet.'
+                        : 'Practise a few questions and your accuracy, streaks '
+                            'and subject breakdown will appear here — '
+                            'calculated from your real answers, never sample '
+                            'data.',
                     textAlign: TextAlign.center,
-                    style: TextStyle(color: AppPalette.mutedInk),
+                    style: const TextStyle(color: AppPalette.mutedInk),
                   ),
                 ],
               ),
@@ -125,6 +130,19 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                   'All figures are calculated from answers stored on this device.',
                   style: TextStyle(fontSize: 12, color: AppPalette.mutedInk),
                 ),
+                if (data.excludedQuarantinedAttempts > 0) ...[
+                  const SizedBox(height: 4),
+                  Text(
+                    '${data.excludedQuarantinedAttempts} answer'
+                    '${data.excludedQuarantinedAttempts == 1 ? '' : 's'} on '
+                    'questions pending academic review are excluded from these '
+                    'validated figures.',
+                    style: const TextStyle(
+                      fontSize: 12,
+                      color: AppPalette.mutedInk,
+                    ),
+                  ),
+                ],
                 const SizedBox(height: 12),
                 _StatGrid(
                   items: [

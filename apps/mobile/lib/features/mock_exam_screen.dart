@@ -35,6 +35,18 @@ class _MockExamScreenState extends State<MockExamScreen>
   bool _submitting = false;
   int _pendingSaves = 0;
 
+  /// Set once the exam passes its deadline. After expiry the student can no
+  /// longer answer, and an automatic submission is attempted.
+  bool _expired = false;
+
+  /// Non-null when the last submission attempt failed and the exam is still
+  /// open. Shown inline with a Retry action so the screen never gets stuck.
+  String? _submitError;
+
+  /// Guards against navigating to the results screen more than once, so a
+  /// retry can never produce duplicate results or submissions.
+  bool _navigated = false;
+
   @override
   void initState() {
     super.initState();
@@ -66,14 +78,14 @@ class _MockExamScreenState extends State<MockExamScreen>
       if (!mounted) return;
       if (session?.deadlineAt != null) _deadlineAt = session!.deadlineAt;
       _syncRemainingToDeadline();
-      if (!_submitting) _startTimer();
+      if (!_submitting && !_expired) _startTimer();
     } catch (_) {
-      if (mounted && !_submitting) _startTimer();
+      if (mounted && !_submitting && !_expired) _startTimer();
     }
   }
 
   void _startTimer() {
-    if (!mounted || _submitting || _timer != null) return;
+    if (!mounted || _submitting || _expired || _timer != null) return;
     _timer = Timer.periodic(const Duration(seconds: 1), (_) {
       if (_deadlineAt != null) {
         _syncRemainingToDeadline();
@@ -209,31 +221,76 @@ class _MockExamScreenState extends State<MockExamScreen>
   }
 
   Future<void> _submit({required bool auto}) async {
-    if (_submitting) return;
-    setState(() => _submitting = true);
+    if (_submitting || _navigated) return;
+    if (auto) _expired = true;
+    setState(() {
+      _submitting = true;
+      _submitError = null;
+    });
     _timer?.cancel();
-    final timeUsed = await _calculateTimeUsed(auto);
+    _timer = null;
     try {
+      // Both steps can fail (a stalled read or an interrupted write). They are
+      // wrapped together so a failure in either leaves the screen recoverable
+      // instead of stuck on "Submitting…".
+      final timeUsed = await _calculateTimeUsed(auto);
       await widget.repository.completeSession(widget.sessionId);
       if (!mounted) return;
-      await Navigator.of(context).pushReplacement(
-        MaterialPageRoute<void>(
-          builder:
-              (_) => MockResultsScreen(
-                repository: widget.repository,
-                sessionId: widget.sessionId,
-                timeUsedSeconds: timeUsed,
-              ),
-        ),
-      );
+      await _navigateToResults(timeUsed);
     } catch (error) {
-      if (mounted) {
-        setState(() => _submitting = false);
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text('Could not submit: $error')));
-      }
+      await _handleSubmitFailure(error);
     }
+  }
+
+  Future<void> _navigateToResults(int timeUsedSeconds) async {
+    if (!mounted || _navigated) return;
+    _navigated = true;
+    await Navigator.of(context).pushReplacement(
+      MaterialPageRoute<void>(
+        builder:
+            (_) => MockResultsScreen(
+              repository: widget.repository,
+              sessionId: widget.sessionId,
+              timeUsedSeconds: timeUsedSeconds,
+            ),
+      ),
+    );
+  }
+
+  /// Recovers from a failed submission. The completion write may have landed
+  /// even though a later step threw, so the persisted status is checked before
+  /// offering a retry — a finished exam goes straight to its results, and a
+  /// retry can never submit twice.
+  Future<void> _handleSubmitFailure(Object error) async {
+    if (!mounted) return;
+    SessionSnapshot? session;
+    try {
+      session = await widget.repository.loadSession(widget.sessionId);
+    } catch (_) {
+      session = null;
+    }
+    if (!mounted) return;
+    if (session != null && session.status != 'in_progress') {
+      await _navigateToResults(_resolveTimeUsed(session));
+      return;
+    }
+    setState(() {
+      _submitting = false;
+      _submitError = '$error';
+    });
+  }
+
+  /// Best-effort time-used value used when recovering an already-finished exam
+  /// whose waiting path failed. Falls back to the elapsed countdown.
+  int _resolveTimeUsed(SessionSnapshot session) {
+    final deadline = _deadlineAt ?? session.deadlineAt;
+    if (deadline != null && !widget.now().isBefore(deadline)) {
+      return deadline.difference(session.startedAt).inSeconds;
+    }
+    return (widget.durationSeconds - _remaining).clamp(
+      0,
+      widget.durationSeconds,
+    );
   }
 
   Future<int> _calculateTimeUsed(bool auto) async {
@@ -422,6 +479,11 @@ class _MockExamScreenState extends State<MockExamScreen>
           final selected = session.answers[question.id];
           return Column(
             children: [
+              if (_submitError != null)
+                _SubmitErrorBanner(
+                  details: _submitError!,
+                  onRetry: () => _submit(auto: _expired),
+                ),
               Expanded(
                 child: ListView(
                   padding: const EdgeInsets.fromLTRB(20, 12, 20, 8),
@@ -457,7 +519,8 @@ class _MockExamScreenState extends State<MockExamScreen>
                       _OptionTile(
                         option: option,
                         selected: selected == option.id,
-                        busy: _busy,
+                        // After expiry the exam is over: no further answers.
+                        busy: _busy || _expired,
                         onTap: () => _answer(session, question, option.id),
                       ),
                   ],
@@ -546,6 +609,50 @@ class _MockExamScreenState extends State<MockExamScreen>
           );
         },
       ),
+    ),
+  );
+}
+
+/// Shown inline when a submission attempt failed but the exam is still open,
+/// so the student gets clear feedback and a safe way to try again instead of a
+/// permanently stuck "Submitting…" screen.
+class _SubmitErrorBanner extends StatelessWidget {
+  const _SubmitErrorBanner({required this.details, required this.onRetry});
+
+  final String details;
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    width: double.infinity,
+    color: const Color(0xFFFDECEC),
+    padding: const EdgeInsets.fromLTRB(16, 10, 8, 10),
+    child: Row(
+      children: [
+        const Icon(
+          Icons.error_outline_rounded,
+          color: Color(0xFFB3261E),
+          size: 20,
+        ),
+        const SizedBox(width: 10),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text(
+                'Your exam could not be submitted. Your answers are saved.',
+                style: TextStyle(fontSize: 13, color: Color(0xFFB3261E)),
+              ),
+              const SizedBox(height: 2),
+              Text(
+                details,
+                style: const TextStyle(fontSize: 11, color: Color(0xFF7A2E29)),
+              ),
+            ],
+          ),
+        ),
+        TextButton(onPressed: onRetry, child: const Text('Retry')),
+      ],
     ),
   );
 }
