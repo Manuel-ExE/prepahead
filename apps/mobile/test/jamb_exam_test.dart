@@ -388,22 +388,34 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('Ordinary prompt'), findsOneWidget);
+    expect(find.text('Ordinary prompt', findRichText: true), findsOneWidget);
     expect(
-      find.textContaining('Your answer: Selected ordinary option'),
+      find.textContaining(
+        'Your answer: Selected ordinary option',
+        findRichText: true,
+      ),
       findsOneWidget,
     );
     expect(
-      find.textContaining('Correct answer: Correct ordinary option'),
+      find.textContaining(
+        'Correct answer: Correct ordinary option',
+        findRichText: true,
+      ),
       findsOneWidget,
     );
     expect(find.text('Ordinary explanation.'), findsOneWidget);
-    expect(find.text('Pending prompt'), findsOneWidget);
+    expect(find.text('Pending prompt', findRichText: true), findsOneWidget);
     expect(
-      find.textContaining('Your saved answer: Selected pending option'),
+      find.textContaining(
+        'Your saved answer: Selected pending option',
+        findRichText: true,
+      ),
       findsOneWidget,
     );
-    expect(find.text('Withheld correct option'), findsNothing);
+    expect(
+      find.text('Withheld correct option', findRichText: true),
+      findsNothing,
+    );
     expect(find.text('Withheld explanation.'), findsNothing);
     expect(find.text('Not answered'), findsOneWidget);
 
