@@ -133,9 +133,8 @@ class _MockResultsScreenState extends State<MockResultsScreen> {
               const SizedBox(height: 22),
               Text(
                 'Review your answers',
-                style: Theme.of(
-                  context,
-                ).textTheme.titleLarge?.copyWith(fontSize: 18),
+                style: Theme.of(context).textTheme.titleLarge
+                    ?.copyWith(fontSize: 18),
               ),
               const SizedBox(height: 10),
               for (var i = 0; i < session.questions.length; i++)
@@ -146,10 +145,8 @@ class _MockResultsScreenState extends State<MockResultsScreen> {
                 ),
               const SizedBox(height: 12),
               FilledButton.icon(
-                onPressed:
-                    () => Navigator.of(
-                      context,
-                    ).popUntil((route) => route.isFirst),
+                onPressed: () =>
+                    Navigator.of(context).popUntil((route) => route.isFirst),
                 icon: const Icon(Icons.home_rounded),
                 label: const Text('Back to home'),
               ),
@@ -200,6 +197,9 @@ class _ReviewCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final correct = selectedOptionId == question.correctOptionId;
+    final selectedText = _optionText(selectedOptionId);
+    final correctText =
+        _optionText(question.correctOptionId) ?? 'Option text unavailable';
     return Card(
       margin: const EdgeInsets.symmetric(vertical: 5),
       child: Padding(
@@ -215,7 +215,10 @@ class _ReviewCard extends StatelessWidget {
             const SizedBox(height: 8),
             if (question.hasPendingAcademicReview) ...[
               if (selectedOptionId != null)
-                Text('Your saved answer: $selectedOptionId'),
+                QuestionOptionText(
+                  prefix: 'Your saved answer: ',
+                  text: selectedText ?? 'Option text unavailable',
+                ),
               const AcademicReviewNotice(
                 compact: true,
                 message:
@@ -223,18 +226,34 @@ class _ReviewCard extends StatelessWidget {
                     'review and are not shown as verified.',
               ),
             ] else ...[
-              Text(
-                selectedOptionId == null
-                    ? 'Not answered · Correct answer: ${question.correctOptionId}'
-                    : correct
-                    ? 'Your answer is correct'
-                    : 'Your answer: $selectedOptionId · Correct answer: '
-                        '${question.correctOptionId}',
-                style: TextStyle(
-                  color:
-                      correct
-                          ? const Color(0xFF08745D)
-                          : const Color(0xFFA65A1A),
+              if (selectedOptionId == null)
+                const Text(
+                  'Not answered',
+                  style: TextStyle(
+                    color: Color(0xFF62717B),
+                    fontWeight: FontWeight.w600,
+                    fontSize: 13,
+                  ),
+                )
+              else ...[
+                QuestionOptionText(
+                  prefix: 'Your answer: ',
+                  text: selectedText ?? 'Option text unavailable',
+                  style: TextStyle(
+                    color: correct
+                        ? const Color(0xFF08745D)
+                        : const Color(0xFFA65A1A),
+                    fontWeight: FontWeight.w600,
+                    fontSize: 13,
+                  ),
+                ),
+              ],
+              const SizedBox(height: 4),
+              QuestionOptionText(
+                prefix: 'Correct answer: ',
+                text: correctText,
+                style: const TextStyle(
+                  color: Color(0xFF08745D),
                   fontWeight: FontWeight.w600,
                   fontSize: 13,
                 ),
@@ -257,5 +276,13 @@ class _ReviewCard extends StatelessWidget {
         ),
       ),
     );
+  }
+
+  String? _optionText(String? optionId) {
+    if (optionId == null) return null;
+    for (final option in question.options) {
+      if (option.id == optionId) return option.text;
+    }
+    return null;
   }
 }

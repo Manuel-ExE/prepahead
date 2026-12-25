@@ -41,10 +41,11 @@ class _FullUtmeSetupScreenState extends State<FullUtmeSetupScreen> {
   /// grouped predictably: Use of English first, then alphabetical subjects.
   List<String> get _orderedSelection => _selected.toList()..sort();
 
-  Future<void> _start(List<SubjectInfo> subjects) async {
+  Future<void> _start() async {
     setState(() => _starting = true);
     try {
-      final byId = {for (final subject in subjects) subject.id: subject};
+      final latestSubjects = await widget.repository.availableSubjects();
+      final byId = {for (final subject in latestSubjects) subject.id: subject};
       final englishCount = byId[jambUtmeEnglishSubjectId]?.questionCount ?? 0;
       if (englishCount < jambUtmeEnglishQuestions) {
         throw StateError(
@@ -70,12 +71,11 @@ class _FullUtmeSetupScreenState extends State<FullUtmeSetupScreen> {
       if (!mounted) return;
       await Navigator.of(context).push(
         MaterialPageRoute<void>(
-          builder:
-              (_) => MockExamScreen(
-                repository: widget.repository,
-                sessionId: session.id,
-                durationSeconds: jambUtmeDuration.inSeconds,
-              ),
+          builder: (_) => MockExamScreen(
+            repository: widget.repository,
+            sessionId: session.id,
+            durationSeconds: jambUtmeDuration.inSeconds,
+          ),
         ),
       );
       if (mounted) Navigator.of(context).pop();
@@ -104,28 +104,36 @@ class _FullUtmeSetupScreenState extends State<FullUtmeSetupScreen> {
           if (!snapshot.hasData) {
             return const Center(child: CircularProgressIndicator());
           }
+          final availableSubjects = snapshot.data!;
+          final byId = {
+            for (final subject in availableSubjects) subject.id: subject,
+          };
+          final englishCount =
+              byId[jambUtmeEnglishSubjectId]?.questionCount ?? 0;
           final optionalSubjects =
-              snapshot.data!
-                  .where(
-                    (subject) =>
-                        subject.id != jambUtmeEnglishSubjectId &&
-                        subject.questionCount > 0,
-                  )
+              availableSubjects
+                  .where((subject) => subject.id != jambUtmeEnglishSubjectId)
                   .toList()
                 ..sort(
                   (a, b) =>
                       a.name.toLowerCase().compareTo(b.name.toLowerCase()),
                 );
           final ready =
-              _selected.length == jambUtmeOptionalSubjectCount && !_starting;
+              !_starting &&
+              englishCount >= jambUtmeEnglishQuestions &&
+              _selected.length == jambUtmeOptionalSubjectCount &&
+              _selected.every(
+                (subjectId) =>
+                    (byId[subjectId]?.questionCount ?? 0) >=
+                    jambUtmeOptionalSubjectQuestions,
+              );
           return ListView(
             padding: const EdgeInsets.fromLTRB(20, 8, 20, 28),
             children: [
               Text(
                 'Sit a full JAMB UTME.',
-                style: Theme.of(
-                  context,
-                ).textTheme.headlineMedium?.copyWith(fontSize: 24),
+                style: Theme.of(context).textTheme.headlineMedium
+                    ?.copyWith(fontSize: 24),
               ),
               const SizedBox(height: 6),
               const Text(
@@ -134,10 +142,24 @@ class _FullUtmeSetupScreenState extends State<FullUtmeSetupScreen> {
                 style: TextStyle(color: Color(0xFF62717B), height: 1.4),
               ),
               const SizedBox(height: 20),
-              const _StructureRow(
+              _StructureRow(
                 label: 'Use of English',
-                detail: '$jambUtmeEnglishQuestions questions · compulsory',
+                detail:
+                    '$englishCount/$jambUtmeEnglishQuestions eligible · '
+                    'compulsory',
               ),
+              if (englishCount < jambUtmeEnglishQuestions) ...[
+                const SizedBox(height: 8),
+                Text(
+                  'Use of English has $englishCount eligible questions; at '
+                  'least $jambUtmeEnglishQuestions are required. The exam '
+                  'cannot start until enough questions are available.',
+                  style: const TextStyle(
+                    fontSize: 12,
+                    color: Color(0xFFA65A1A),
+                  ),
+                ),
+              ],
               const SizedBox(height: 20),
               Row(
                 children: [
@@ -167,22 +189,40 @@ class _FullUtmeSetupScreenState extends State<FullUtmeSetupScreen> {
                 children: [
                   for (final subject in optionalSubjects)
                     FilterChip(
-                      label: Text(subject.name),
+                      label: Text(
+                        '${subject.name} '
+                        '(${subject.questionCount}/'
+                        '$jambUtmeOptionalSubjectQuestions eligible)',
+                      ),
                       selected: _selected.contains(subject.id),
-                      onSelected: _starting ? null : (_) => _toggle(subject.id),
+                      onSelected:
+                          _starting ||
+                              subject.questionCount <
+                                  jambUtmeOptionalSubjectQuestions
+                          ? null
+                          : (_) => _toggle(subject.id),
                     ),
                 ],
               ),
+              const SizedBox(height: 8),
+              const Text(
+                'Subjects below 40 eligible questions are unavailable for '
+                'selection. At least three optional subjects and 60 eligible '
+                'Use of English questions are required; quarantined questions '
+                'are excluded.',
+                style: TextStyle(fontSize: 12, color: Color(0xFF62717B)),
+              ),
               const SizedBox(height: 28),
               FilledButton.icon(
-                onPressed: ready ? () => _start(snapshot.data!) : null,
+                onPressed: ready ? _start : null,
                 icon: const Icon(Icons.timer_outlined),
                 label: const Text('Start full UTME'),
               ),
               if (!ready && !_starting) ...[
                 const SizedBox(height: 10),
                 const Text(
-                  'Select exactly three subjects to begin.',
+                  'A full UTME requires 60 eligible English questions and 40 '
+                  'eligible questions in each of three selected subjects.',
                   style: TextStyle(fontSize: 12, color: Color(0xFF62717B)),
                 ),
               ],

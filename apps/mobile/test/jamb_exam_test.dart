@@ -1,9 +1,12 @@
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:prepahead_mobile/data/academic_quarantine.dart';
 import 'package:prepahead_mobile/data/database.dart';
 import 'package:prepahead_mobile/data/study_repository.dart';
+import 'package:prepahead_mobile/features/full_utme_setup_screen.dart';
 import 'package:prepahead_mobile/features/mock_exam_screen.dart';
+import 'package:prepahead_mobile/features/mock_results_screen.dart';
 import 'package:prepahead_mobile/features/mock_setup_screen.dart';
 import 'package:prepahead_mobile/models/study_models.dart';
 
@@ -256,7 +259,232 @@ void main() {
     await tester.pumpWidget(const SizedBox.shrink());
     await database.close();
   });
+
+  testWidgets('mini mock cannot start when the selected pool is too small', (
+    tester,
+  ) async {
+    final database = AppDatabase.forTesting(NativeDatabase.memory());
+    final repository = StudyRepository(database);
+    await repository.syncBundledQuestions([
+      for (var i = 0; i < 9; i++) _question('short-pool-$i', 'mathematics'),
+    ]);
+
+    await tester.pumpWidget(
+      MaterialApp(home: MockSetupScreen(repository: repository)),
+    );
+    await tester.pumpAndSettle();
+
+    expect(
+      find.text(
+        '9 eligible questions are available for this selection; 10 are required.',
+      ),
+      findsOneWidget,
+    );
+    final startButton = tester.widget<FilledButton>(
+      find.widgetWithText(FilledButton, 'Start exam'),
+    );
+    expect(startButton.onPressed, isNull);
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    await database.close();
+  });
+
+  testWidgets(
+    'full UTME prevents selecting a subject below its eligible quota',
+    (tester) async {
+      final database = AppDatabase.forTesting(NativeDatabase.memory());
+      final repository = StudyRepository(database);
+      await repository.syncBundledQuestions([
+        for (var i = 0; i < 59; i++) _question('english-$i', 'use-of-english'),
+        for (var i = 0; i < 40; i++) _question('math-$i', 'mathematics'),
+        for (var i = 0; i < 39; i++) _question('chem-$i', 'chemistry'),
+        for (var i = 0; i < 40; i++) _question('phys-$i', 'physics'),
+      ]);
+
+      await tester.pumpWidget(
+        MaterialApp(home: FullUtmeSetupScreen(repository: repository)),
+      );
+      await tester.pumpAndSettle();
+
+      final chemistry = tester.widget<FilterChip>(
+        find.widgetWithText(FilterChip, 'Chemistry (39/40 eligible)'),
+      );
+      expect(chemistry.onSelected, isNull);
+      expect(
+        find.textContaining('Subjects below 40 eligible questions'),
+        findsOneWidget,
+      );
+      expect(
+        find.textContaining('Use of English has 59 eligible questions'),
+        findsOneWidget,
+      );
+      final startButton = tester.widget<FilledButton>(
+        find.widgetWithText(FilledButton, 'Start full UTME'),
+      );
+      expect(startButton.onPressed, isNull);
+
+      await tester.pumpWidget(const SizedBox.shrink());
+      await database.close();
+    },
+  );
+
+  testWidgets('timed results show option text and withhold quarantined keys', (
+    tester,
+  ) async {
+    final now = DateTime(2026, 1, 1, 10);
+    final pendingId = academicQuarantineQuestionIds.first;
+    final ordinary = StudyQuestion(
+      id: 'review-ordinary',
+      subjectId: 'mathematics',
+      topic: 'Algebra',
+      prompt: 'Ordinary prompt',
+      options: const [
+        QuestionOption(id: 'A', text: 'Selected ordinary option'),
+        QuestionOption(id: 'B', text: 'Correct ordinary option'),
+      ],
+      correctOptionId: 'B',
+      explanation: 'Ordinary explanation.',
+      sourceLabel: '',
+    );
+    final pending = StudyQuestion(
+      id: pendingId,
+      subjectId: 'mathematics',
+      topic: 'Pending review',
+      prompt: 'Pending prompt',
+      options: const [
+        QuestionOption(id: 'A', text: 'Selected pending option'),
+        QuestionOption(id: 'B', text: 'Withheld correct option'),
+      ],
+      correctOptionId: 'B',
+      explanation: 'Withheld explanation.',
+      sourceLabel: '',
+    );
+    final unanswered = _question('review-unanswered', 'biology');
+    final session = SessionSnapshot(
+      id: 'results-session',
+      questions: [ordinary, pending, unanswered],
+      currentIndex: 0,
+      answers: {'review-ordinary': 'A', pendingId: 'A'},
+      status: 'completed',
+      startedAt: now,
+      mode: SessionMode.timedMock,
+      deadlineAt: now.add(const Duration(minutes: 20)),
+    );
+    final repository = _SnapshotFakeRepository(session);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: MockResultsScreen(
+          repository: repository,
+          sessionId: session.id,
+          timeUsedSeconds: 45,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Ordinary prompt'), findsOneWidget);
+    expect(
+      find.textContaining('Your answer: Selected ordinary option'),
+      findsOneWidget,
+    );
+    expect(
+      find.textContaining('Correct answer: Correct ordinary option'),
+      findsOneWidget,
+    );
+    expect(find.text('Ordinary explanation.'), findsOneWidget);
+    expect(find.text('Not answered'), findsOneWidget);
+    expect(
+      find.textContaining('Your saved answer: Selected pending option'),
+      findsOneWidget,
+    );
+    expect(find.text('Withheld correct option'), findsNothing);
+    expect(find.text('Withheld explanation.'), findsNothing);
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    await repository.database.close();
+  });
+
+  testWidgets('foreground return recalculates remaining time from deadline', (
+    tester,
+  ) async {
+    var now = DateTime(2026, 1, 1, 10);
+    final session = _timedSession(now, now.add(const Duration(minutes: 20)));
+    final repository = _SnapshotFakeRepository(session);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: MockExamScreen(
+          repository: repository,
+          sessionId: session.id,
+          durationSeconds: 1200,
+          now: () => now,
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 1));
+    expect(find.text('20:00'), findsOneWidget);
+
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+    now = now.add(const Duration(minutes: 8));
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 1));
+
+    expect(find.text('12:00'), findsOneWidget);
+    expect(repository.completionCount, 0);
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    await repository.database.close();
+  });
+
+  testWidgets('deadline passed in background expires the exam only once', (
+    tester,
+  ) async {
+    var now = DateTime(2026, 1, 1, 10);
+    final session = _timedSession(now, now.add(const Duration(minutes: 20)));
+    final repository = _SnapshotFakeRepository(session);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: MockExamScreen(
+          repository: repository,
+          sessionId: session.id,
+          durationSeconds: 1200,
+          now: () => now,
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 1));
+
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+    now = now.add(const Duration(minutes: 21));
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await tester.pumpAndSettle();
+
+    expect(repository.completionCount, 1);
+    expect(find.text('Exam results'), findsOneWidget);
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    await repository.database.close();
+  });
 }
+
+SessionSnapshot _timedSession(DateTime startedAt, DateTime deadlineAt) =>
+    SessionSnapshot(
+      id: 'lifecycle-session',
+      questions: [_question('lifecycle-question', 'mathematics')],
+      currentIndex: 0,
+      answers: const {},
+      status: 'in_progress',
+      startedAt: startedAt,
+      mode: SessionMode.timedMock,
+      deadlineAt: deadlineAt,
+    );
 
 class _FlagFakeRepository extends StudyRepository {
   _FlagFakeRepository(this.session)
@@ -310,5 +538,22 @@ class _FlagFakeRepository extends StudyRepository {
       _flaggedQuestions.remove(questionId);
     }
     flagCount++;
+  }
+}
+
+class _SnapshotFakeRepository extends StudyRepository {
+  _SnapshotFakeRepository(this.session)
+    : super(AppDatabase.forTesting(NativeDatabase.memory()));
+
+  final SessionSnapshot session;
+  int completionCount = 0;
+
+  @override
+  Future<SessionSnapshot?> loadSession(String sessionId) async =>
+      sessionId == session.id ? session : null;
+
+  @override
+  Future<void> completeSession(String sessionId) async {
+    completionCount++;
   }
 }

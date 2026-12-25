@@ -13,19 +13,23 @@ class MockExamScreen extends StatefulWidget {
     required this.repository,
     required this.sessionId,
     this.durationSeconds = 1200,
+    this.now = DateTime.now,
   });
 
   final StudyRepository repository;
   final String sessionId;
   final int durationSeconds;
+  final DateTime Function() now;
 
   @override
   State<MockExamScreen> createState() => _MockExamScreenState();
 }
 
-class _MockExamScreenState extends State<MockExamScreen> {
+class _MockExamScreenState extends State<MockExamScreen>
+    with WidgetsBindingObserver {
   late Future<SessionSnapshot?> _future;
   Timer? _timer;
+  DateTime? _deadlineAt;
   int _remaining = 0;
   bool _busy = false;
   bool _submitting = false;
@@ -34,41 +38,81 @@ class _MockExamScreenState extends State<MockExamScreen> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _remaining = widget.durationSeconds;
     _reload();
-    _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
+    _startTimer();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.paused ||
+        state == AppLifecycleState.hidden ||
+        state == AppLifecycleState.detached) {
+      _timer?.cancel();
+      _timer = null;
+    } else if (state == AppLifecycleState.resumed) {
+      _resumeFromBackground();
+    }
+  }
+
+  Future<void> _resumeFromBackground() async {
+    _timer?.cancel();
+    _timer = null;
+    if (!mounted) return;
+    setState(_reload);
+    try {
+      final session = await _future;
       if (!mounted) return;
-      if (_remaining > 0) {
+      if (session?.deadlineAt != null) _deadlineAt = session!.deadlineAt;
+      _syncRemainingToDeadline();
+      if (!_submitting) _startTimer();
+    } catch (_) {
+      if (mounted && !_submitting) _startTimer();
+    }
+  }
+
+  void _startTimer() {
+    if (!mounted || _submitting || _timer != null) return;
+    _timer = Timer.periodic(const Duration(seconds: 1), (_) {
+      if (_deadlineAt != null) {
+        _syncRemainingToDeadline();
+      } else if (_remaining > 0) {
         setState(() => _remaining--);
-      }
-      if (_remaining == 0) {
-        timer.cancel();
+      } else {
         _submit(auto: true);
       }
     });
-    _checkExpiry();
   }
 
-  Future<void> _checkExpiry() async {
-    final session = await widget.repository.loadSession(widget.sessionId);
-    if (session != null &&
-        session.deadlineAt != null &&
-        DateTime.now().isAfter(session.deadlineAt!)) {
-      _timer?.cancel();
-      if (mounted) _submit(auto: true);
+  void _syncRemainingToDeadline() {
+    final deadline = _deadlineAt;
+    if (deadline == null) return;
+    final milliseconds = deadline.difference(widget.now()).inMilliseconds;
+    final remaining = milliseconds <= 0 ? 0 : (milliseconds + 999) ~/ 1000;
+    if (remaining != _remaining && mounted) {
+      setState(() => _remaining = remaining);
     }
+    if (remaining == 0 && mounted) _submit(auto: true);
   }
 
   @override
   void dispose() {
     _timer?.cancel();
+    WidgetsBinding.instance.removeObserver(this);
     super.dispose();
   }
 
   // Block body on purpose: an arrow body would hand the assigned Future back to
   // setState(), which rejects callbacks that return a Future.
   void _reload() {
-    _future = widget.repository.loadSession(widget.sessionId);
+    _future = widget.repository.loadSession(widget.sessionId).then((session) {
+      if (session?.deadlineAt != null && mounted) {
+        _deadlineAt = session!.deadlineAt;
+        _syncRemainingToDeadline();
+      }
+      return session;
+    });
   }
 
   void _retry() {
@@ -81,24 +125,23 @@ class _MockExamScreenState extends State<MockExamScreen> {
     if (_submitting) return;
     final confirmed = await showDialog<bool>(
       context: context,
-      builder:
-          (dialogContext) => AlertDialog(
-            title: const Text('Abandon this exam?'),
-            content: const Text(
-              'Your answers are kept in History, but this exam will no longer '
-              'block new practice or mock exams.',
-            ),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.of(dialogContext).pop(false),
-                child: const Text('Keep going'),
-              ),
-              FilledButton(
-                onPressed: () => Navigator.of(dialogContext).pop(true),
-                child: const Text('Abandon'),
-              ),
-            ],
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Abandon this exam?'),
+        content: const Text(
+          'Your answers are kept in History, but this exam will no longer '
+          'block new practice or mock exams.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: const Text('Keep going'),
           ),
+          FilledButton(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: const Text('Abandon'),
+          ),
+        ],
+      ),
     );
     if (confirmed != true) return;
     _timer?.cancel();
@@ -174,20 +217,18 @@ class _MockExamScreenState extends State<MockExamScreen> {
       if (!mounted) return;
       await Navigator.of(context).pushReplacement(
         MaterialPageRoute<void>(
-          builder:
-              (_) => MockResultsScreen(
-                repository: widget.repository,
-                sessionId: widget.sessionId,
-                timeUsedSeconds: timeUsed,
-              ),
+          builder: (_) => MockResultsScreen(
+            repository: widget.repository,
+            sessionId: widget.sessionId,
+            timeUsedSeconds: timeUsed,
+          ),
         ),
       );
     } catch (error) {
       if (mounted) {
         setState(() => _submitting = false);
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text('Could not submit: $error')));
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text('Could not submit: $error')));
       }
     }
   }
@@ -197,7 +238,7 @@ class _MockExamScreenState extends State<MockExamScreen> {
     final session = await widget.repository.loadSession(widget.sessionId);
     if (session != null &&
         session.deadlineAt != null &&
-        DateTime.now().isAfter(session.deadlineAt!)) {
+        !widget.now().isBefore(session.deadlineAt!)) {
       return session.deadlineAt!.difference(session.startedAt).inSeconds;
     }
     return widget.durationSeconds - _remaining;
@@ -207,27 +248,26 @@ class _MockExamScreenState extends State<MockExamScreen> {
     final unanswered = session.questions.length - session.answers.length;
     final confirmed = await showDialog<bool>(
       context: context,
-      builder:
-          (context) => AlertDialog(
-            title: const Text('Submit exam?'),
-            content: Text(
-              unanswered > 0
-                  ? 'You still have $unanswered unanswered '
-                      'question(s). Once you submit, the exam is marked.'
-                  : 'All questions answered. Once you submit, '
-                      'the exam is marked.',
-            ),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.of(context).pop(false),
-                child: const Text('Keep going'),
-              ),
-              FilledButton(
-                onPressed: () => Navigator.of(context).pop(true),
-                child: const Text('Submit'),
-              ),
-            ],
+      builder: (context) => AlertDialog(
+        title: const Text('Submit exam?'),
+        content: Text(
+          unanswered > 0
+              ? 'You still have $unanswered unanswered '
+                    'question(s). Once you submit, the exam is marked.'
+              : 'All questions answered. Once you submit, '
+                    'the exam is marked.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: const Text('Keep going'),
           ),
+          FilledButton(
+            onPressed: () => Navigator.of(context).pop(true),
+            child: const Text('Submit'),
+          ),
+        ],
+      ),
     );
     if (confirmed == true) {
       await _submit(auto: false);
@@ -253,50 +293,49 @@ class _MockExamScreenState extends State<MockExamScreen> {
   void _showNavigator(SessionSnapshot session) {
     showModalBottomSheet<void>(
       context: context,
-      builder:
-          (sheetContext) => SafeArea(
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'Jump to a question',
-                    style: Theme.of(sheetContext).textTheme.titleLarge,
-                  ),
-                  const SizedBox(height: 6),
-                  const Text(
-                    'Green means answered.',
-                    style: TextStyle(fontSize: 12, color: Color(0xFF62717B)),
-                  ),
-                  const SizedBox(height: 12),
-                  Flexible(
-                    child: SingleChildScrollView(
-                      child: Wrap(
-                        spacing: 8,
-                        runSpacing: 8,
-                        children: [
-                          for (var i = 0; i < session.questions.length; i++)
-                            _NavigatorBox(
-                              number: i + 1,
-                              answered: session.answers.containsKey(
-                                session.questions[i].id,
-                              ),
-                              current: i == session.currentIndex,
-                              onTap: () {
-                                Navigator.of(sheetContext).pop();
-                                _jump(i);
-                              },
-                            ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ],
+      builder: (sheetContext) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'Jump to a question',
+                style: Theme.of(sheetContext).textTheme.titleLarge,
               ),
-            ),
+              const SizedBox(height: 6),
+              const Text(
+                'Green means answered.',
+                style: TextStyle(fontSize: 12, color: Color(0xFF62717B)),
+              ),
+              const SizedBox(height: 12),
+              Flexible(
+                child: SingleChildScrollView(
+                  child: Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      for (var i = 0; i < session.questions.length; i++)
+                        _NavigatorBox(
+                          number: i + 1,
+                          answered: session.answers.containsKey(
+                            session.questions[i].id,
+                          ),
+                          current: i == session.currentIndex,
+                          onTap: () {
+                            Navigator.of(sheetContext).pop();
+                            _jump(i);
+                          },
+                        ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
           ),
+        ),
+      ),
     );
   }
 
@@ -313,13 +352,12 @@ class _MockExamScreenState extends State<MockExamScreen> {
             onSelected: (value) {
               if (value == 'abandon') _confirmAbandon();
             },
-            itemBuilder:
-                (context) => const [
-                  PopupMenuItem<String>(
-                    value: 'abandon',
-                    child: Text('Abandon exam'),
-                  ),
-                ],
+            itemBuilder: (context) => const [
+              PopupMenuItem<String>(
+                value: 'abandon',
+                child: Text('Abandon exam'),
+              ),
+            ],
           ),
         ],
       ),
@@ -432,8 +470,9 @@ class _MockExamScreenState extends State<MockExamScreen> {
                       Row(
                         children: [
                           OutlinedButton.icon(
-                            onPressed:
-                                _busy ? null : () => _showNavigator(session),
+                            onPressed: _busy
+                                ? null
+                                : () => _showNavigator(session),
                             icon: const Icon(Icons.grid_view_rounded, size: 18),
                             label: Text(
                               '${session.answers.length}/'
@@ -441,16 +480,15 @@ class _MockExamScreenState extends State<MockExamScreen> {
                             ),
                           ),
                           IconButton(
-                            onPressed:
-                                _busy || _submitting
-                                    ? null
-                                    : () async {
-                                      final s = await widget.repository
-                                          .loadSession(widget.sessionId);
-                                      if (s != null && s.questions.isNotEmpty) {
-                                        await _toggleFlag(s);
-                                      }
-                                    },
+                            onPressed: _busy || _submitting
+                                ? null
+                                : () async {
+                                    final s = await widget.repository
+                                        .loadSession(widget.sessionId);
+                                    if (s != null && s.questions.isNotEmpty) {
+                                      await _toggleFlag(s);
+                                    }
+                                  },
                             icon: Icon(
                               session.flaggedQuestions.contains(
                                     session.questions[index].id,
@@ -462,10 +500,9 @@ class _MockExamScreenState extends State<MockExamScreen> {
                           ),
                           const Spacer(),
                           FilledButton(
-                            onPressed:
-                                _submitBlocked
-                                    ? null
-                                    : () => _confirmSubmit(session),
+                            onPressed: _submitBlocked
+                                ? null
+                                : () => _confirmSubmit(session),
                             child: Text(_submitting ? 'Submitting…' : 'Submit'),
                           ),
                         ],
@@ -475,10 +512,9 @@ class _MockExamScreenState extends State<MockExamScreen> {
                         children: [
                           Expanded(
                             child: OutlinedButton(
-                              onPressed:
-                                  index > 0 && !_busy
-                                      ? () => _jump(index - 1)
-                                      : null,
+                              onPressed: index > 0 && !_busy
+                                  ? () => _jump(index - 1)
+                                  : null,
                               child: const Text('Previous'),
                             ),
                           ),
@@ -487,8 +523,8 @@ class _MockExamScreenState extends State<MockExamScreen> {
                             child: FilledButton.tonal(
                               onPressed:
                                   index < session.questions.length - 1 && !_busy
-                                      ? () => _jump(index + 1)
-                                      : null,
+                                  ? () => _jump(index + 1)
+                                  : null,
                               child: const Text('Next'),
                             ),
                           ),
@@ -576,8 +612,9 @@ class _OptionTile extends StatelessWidget {
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(14),
             border: Border.all(
-              color:
-                  selected ? const Color(0xFF0A8F72) : const Color(0xFFE3E9E7),
+              color: selected
+                  ? const Color(0xFF0A8F72)
+                  : const Color(0xFFE3E9E7),
               width: selected ? 2 : 1,
             ),
           ),
@@ -585,10 +622,9 @@ class _OptionTile extends StatelessWidget {
             children: [
               CircleAvatar(
                 radius: 15,
-                backgroundColor:
-                    selected
-                        ? const Color(0xFF0A8F72)
-                        : const Color(0xFFF0F3F2),
+                backgroundColor: selected
+                    ? const Color(0xFF0A8F72)
+                    : const Color(0xFFF0F3F2),
                 child: Text(
                   option.id,
                   style: TextStyle(
