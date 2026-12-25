@@ -9,6 +9,7 @@ import 'package:prepahead_mobile/features/mock_exam_screen.dart';
 import 'package:prepahead_mobile/features/mock_results_screen.dart';
 import 'package:prepahead_mobile/features/mock_setup_screen.dart';
 import 'package:prepahead_mobile/models/study_models.dart';
+import 'package:prepahead_mobile/widgets/question_renderer.dart';
 
 StudyQuestion _question(String id, String subjectId) => StudyQuestion(
   id: id,
@@ -379,10 +380,6 @@ void main() {
       deadlineAt: now.add(const Duration(minutes: 20)),
     );
     final repository = _SnapshotFakeRepository(session);
-    tester.view.physicalSize = const Size(800, 5000);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.resetPhysicalSize);
-    addTearDown(tester.view.resetDevicePixelRatio);
 
     await tester.pumpWidget(
       MaterialApp(
@@ -395,35 +392,54 @@ void main() {
     );
     await _pumpUntil(tester, find.text('Review your answers'));
 
-    expect(find.text('Ordinary prompt', findRichText: true), findsOneWidget);
+    final ordinaryPrompt = find.byWidgetPredicate(
+      (widget) => widget is QuestionText && widget.text == 'Ordinary prompt',
+    );
+    await tester.scrollUntilVisible(ordinaryPrompt, 200);
+    expect(ordinaryPrompt, findsOneWidget);
     expect(
-      find.textContaining(
-        'Your answer: Selected ordinary option',
-        findRichText: true,
+      find.byWidgetPredicate(
+        (widget) =>
+            widget is QuestionOptionText &&
+            widget.prefix == 'Your answer: ' &&
+            widget.text == 'Selected ordinary option',
       ),
       findsOneWidget,
     );
     expect(
-      find.textContaining(
-        'Correct answer: Correct ordinary option',
-        findRichText: true,
+      find.byWidgetPredicate(
+        (widget) =>
+            widget is QuestionOptionText &&
+            widget.prefix == 'Correct answer: ' &&
+            widget.text == 'Correct ordinary option',
       ),
       findsOneWidget,
     );
     expect(find.text('Ordinary explanation.'), findsOneWidget);
-    expect(find.text('Pending prompt', findRichText: true), findsOneWidget);
+    final pendingPrompt = find.byWidgetPredicate(
+      (widget) => widget is QuestionText && widget.text == 'Pending prompt',
+    );
+    await tester.scrollUntilVisible(pendingPrompt, 200);
+    expect(pendingPrompt, findsOneWidget);
     expect(
-      find.textContaining(
-        'Your saved answer: Selected pending option',
-        findRichText: true,
+      find.byWidgetPredicate(
+        (widget) =>
+            widget is QuestionOptionText &&
+            widget.prefix == 'Your saved answer: ' &&
+            widget.text == 'Selected pending option',
       ),
       findsOneWidget,
     );
     expect(
-      find.text('Withheld correct option', findRichText: true),
+      find.byWidgetPredicate(
+        (widget) =>
+            widget is QuestionOptionText &&
+            widget.text == 'Withheld correct option',
+      ),
       findsNothing,
     );
     expect(find.text('Withheld explanation.'), findsNothing);
+    await tester.scrollUntilVisible(find.text('Not answered'), 200);
     expect(find.text('Not answered'), findsOneWidget);
 
     await tester.pumpWidget(const SizedBox.shrink());
