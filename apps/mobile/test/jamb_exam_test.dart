@@ -372,6 +372,10 @@ void main() {
       deadlineAt: now.add(const Duration(minutes: 20)),
     );
     final repository = _SnapshotFakeRepository(session);
+    tester.view.physicalSize = const Size(800, 5000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
 
     await tester.pumpWidget(
       MaterialApp(
@@ -384,7 +388,6 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    await tester.scrollUntilVisible(find.text('Ordinary prompt'), 200);
     expect(find.text('Ordinary prompt'), findsOneWidget);
     expect(
       find.textContaining('Your answer: Selected ordinary option'),
@@ -395,7 +398,6 @@ void main() {
       findsOneWidget,
     );
     expect(find.text('Ordinary explanation.'), findsOneWidget);
-    await tester.scrollUntilVisible(find.text('Pending prompt'), 200);
     expect(find.text('Pending prompt'), findsOneWidget);
     expect(
       find.textContaining('Your saved answer: Selected pending option'),
@@ -403,7 +405,6 @@ void main() {
     );
     expect(find.text('Withheld correct option'), findsNothing);
     expect(find.text('Withheld explanation.'), findsNothing);
-    await tester.scrollUntilVisible(find.text('Not answered'), 200);
     expect(find.text('Not answered'), findsOneWidget);
 
     await tester.pumpWidget(const SizedBox.shrink());
