@@ -590,7 +590,7 @@ class _PrepAheadHomeState extends State<PrepAheadHome> {
                               'session before starting another.'
                           : 'Resume or finish an existing session before '
                               'starting another.',
-                      style: TextStyle(
+                      style: const TextStyle(
                         fontSize: 12,
                         color: AppPalette.mutedInk,
                       ),
