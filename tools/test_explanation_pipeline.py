@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+import hashlib
 import json
 import tempfile
 import unittest
@@ -12,6 +13,10 @@ PILOT = ROOT / "content/explanation-pilot/pilot.jsonl"
 STAGE32_PILOT = ROOT / "content/explanation-pilot/stage3_2_cross_subject_pilot.jsonl"
 STAGE34_REGISTER = ROOT / "content/explanation-pilot/stage3_4_review_register.jsonl"
 STAGE35_REGISTER = ROOT / "content/explanation-pilot/stage3_5_adjudication_register.jsonl"
+STAGE36_REGISTER = ROOT / "content/explanation-pilot/stage3_6_human_decisions.jsonl"
+STAGE34_SHA256 = "5dae263fe1dc05976e9a381741c1d2b5343936ff3441ba22d3e41ba6cc898bc9"
+STAGE35_SHA256 = "2bf2d9c888271a7ef2ac04f3094f8b4a5e084485e66b6a25a1895be853a4c71a"
+QUESTION_BANK_SHA256 = "b328edd33fda490905fb6ea682d909382367e11d8049b76b8bece2f1b648e9e1"
 
 
 class ExplanationPipelineTest(unittest.TestCase):
@@ -206,6 +211,95 @@ class ExplanationPipelineTest(unittest.TestCase):
                 "quarantine_key_conflict",
                 "requires_primary_source",
             })
+
+    def test_stage36_human_decision_register_is_complete_and_unapproved(self):
+        pilot = [
+            json.loads(line)
+            for line in STAGE32_PILOT.read_text(encoding="utf-8").splitlines()
+            if line.strip()
+        ]
+        flagged = {r["question_id"] for r in pilot if r.get("review_flags")}
+        stage35 = {
+            json.loads(line)["question_id"]: json.loads(line)
+            for line in STAGE35_REGISTER.read_text(encoding="utf-8").splitlines()
+            if line.strip()
+        }
+        records = [
+            json.loads(line)
+            for line in STAGE36_REGISTER.read_text(encoding="utf-8").splitlines()
+            if line.strip()
+        ]
+        required_fields = {
+            "question_id", "original_answer_key", "proposed_answer_key",
+            "recommended_disposition", "human_review_status", "human_decision",
+            "approved_answer_key", "reviewer", "review_date", "reviewer_notes",
+            "primary_source_required", "source_question_sha256",
+        }
+        self.assertEqual(len(records), 16)
+        self.assertEqual(len({r["question_id"] for r in records}), 16)
+        self.assertEqual({r["question_id"] for r in records}, set(stage35))
+        self.assertEqual({r["question_id"] for r in records}, flagged)
+        for record in records:
+            prior = stage35[record["question_id"]]
+            self.assertEqual(set(record), required_fields)
+            self.assertEqual(record["original_answer_key"], prior["original_answer_key"])
+            self.assertEqual(record["proposed_answer_key"], prior["proposed_answer_key"])
+            self.assertEqual(record["recommended_disposition"], prior["recommended_disposition"])
+            self.assertEqual(record["source_question_sha256"], prior["source_question_sha256"])
+            self.assertEqual(record["human_review_status"], "pending_human_review")
+            self.assertIsNone(record["human_decision"])
+            self.assertIsNone(record["approved_answer_key"])
+            self.assertIsNone(record["reviewer"])
+            self.assertIsNone(record["review_date"])
+            self.assertIsNone(record["reviewer_notes"])
+            self.assertIsInstance(record["primary_source_required"], bool)
+            self.assertIn(record["recommended_disposition"], {
+                "quarantine_ambiguous", "quarantine_malformed",
+                "quarantine_key_conflict", "requires_primary_source",
+            })
+
+    def test_stage36_sheet_preserves_source_and_review_procedure(self):
+        sheet = (ROOT / "docs/STAGE3_6_HUMAN_ADJUDICATION_SHEET.md").read_text(
+            encoding="utf-8"
+        )
+        by_id = {q["id"]: q for q in self.questions}
+        for question_id, source in by_id.items():
+            if question_id not in {
+                "chemistry_3", "chemistry_8", "chemistry_17", "chemistry_23",
+                "use_of_english_1979_79", "physics_1985_49",
+                "use_of_english_1983_54", "mathematics_44", "mathematics_1983_9",
+                "physics_1984_47", "physics_1986_3", "physics_1986_7",
+                "use_of_english_1980_86", "use_of_english_1980_89",
+                "use_of_english_1983_48", "use_of_english_1983_89",
+            }:
+                continue
+            self.assertEqual(sheet.count(f"### `{question_id}`"), 1)
+            self.assertIn(source["questionText"], sheet)
+            for option in source["options"]:
+                self.assertIn(option["text"], sheet)
+        for group in (
+            "Group A — Answer-key conflicts (4)",
+            "Group B — Ambiguous questions (2)",
+            "Group C — Malformed content (6)",
+            "Group D — Primary source required (4)",
+        ):
+            self.assertIn(group, sheet)
+        for decision in (
+            "approve_original", "approve_proposed", "request_source",
+            "request_revision", "reject_question", "retain_quarantine",
+        ):
+            self.assertIn(f"`{decision}`", sheet)
+        self.assertIn("Chemistry 23 is especially provisional", sheet)
+        self.assertIn("no human decision or approved key has been entered", sheet)
+
+    def test_stage36_does_not_change_prior_registers_or_question_banks(self):
+        self.assertEqual(hashlib.sha256(STAGE34_REGISTER.read_bytes()).hexdigest(), STAGE34_SHA256)
+        self.assertEqual(hashlib.sha256(STAGE35_REGISTER.read_bytes()).hexdigest(), STAGE35_SHA256)
+        for bank in (
+            ROOT / "content/sample-questions/questions.json",
+            ROOT / "apps/mobile/assets/questions.json",
+        ):
+            self.assertEqual(hashlib.sha256(bank.read_bytes()).hexdigest(), QUESTION_BANK_SHA256)
 
 
 if __name__ == "__main__":
