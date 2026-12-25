@@ -14,9 +14,25 @@ STAGE32_PILOT = ROOT / "content/explanation-pilot/stage3_2_cross_subject_pilot.j
 STAGE34_REGISTER = ROOT / "content/explanation-pilot/stage3_4_review_register.jsonl"
 STAGE35_REGISTER = ROOT / "content/explanation-pilot/stage3_5_adjudication_register.jsonl"
 STAGE36_REGISTER = ROOT / "content/explanation-pilot/stage3_6_human_decisions.jsonl"
+STAGE37_REGISTER = ROOT / "content/explanation-pilot/stage3_7_evidence_register.jsonl"
+STAGE37_REPORT = ROOT / "docs/STAGE3_7_ACADEMIC_EVIDENCE_REPORT.md"
 STAGE34_SHA256 = "5dae263fe1dc05976e9a381741c1d2b5343936ff3441ba22d3e41ba6cc898bc9"
 STAGE35_SHA256 = "2bf2d9c888271a7ef2ac04f3094f8b4a5e084485e66b6a25a1895be853a4c71a"
 QUESTION_BANK_SHA256 = "b328edd33fda490905fb6ea682d909382367e11d8049b76b8bece2f1b648e9e1"
+STAGE37_QUESTION_IDS = {
+    "use_of_english_1979_79", "use_of_english_1980_86",
+    "use_of_english_1980_89", "use_of_english_1983_48",
+    "use_of_english_1983_54", "use_of_english_1983_89",
+    "mathematics_44", "mathematics_1983_9",
+    "physics_1984_47", "physics_1985_49", "physics_1986_3",
+    "physics_1986_7", "chemistry_3", "chemistry_8",
+    "chemistry_17", "chemistry_23",
+}
+
+
+def validate_stage37_human_approval_status(status):
+    if status != "pending_human_review":
+        raise ValueError(f"unsupported Stage 3.7 approval status: {status!r}")
 
 
 class ExplanationPipelineTest(unittest.TestCase):
@@ -300,6 +316,137 @@ class ExplanationPipelineTest(unittest.TestCase):
             ROOT / "apps/mobile/assets/questions.json",
         ):
             self.assertEqual(hashlib.sha256(bank.read_bytes()).hexdigest(), QUESTION_BANK_SHA256)
+
+    def test_stage37_evidence_register_schema_coverage_and_source_quality(self):
+        records = [
+            json.loads(line)
+            for line in STAGE37_REGISTER.read_text(encoding="utf-8").splitlines()
+            if line.strip()
+        ]
+        stage35 = {
+            json.loads(line)["question_id"]: json.loads(line)
+            for line in STAGE35_REGISTER.read_text(encoding="utf-8").splitlines()
+            if line.strip()
+        }
+        stage36 = {
+            json.loads(line)["question_id"]: json.loads(line)
+            for line in STAGE36_REGISTER.read_text(encoding="utf-8").splitlines()
+            if line.strip()
+        }
+        stage32 = {
+            json.loads(line)["question_id"]: json.loads(line)
+            for line in STAGE32_PILOT.read_text(encoding="utf-8").splitlines()
+            if line.strip()
+        }
+        question_by_id = {question["id"]: question for question in self.questions}
+        expected_fields = {
+            "question_id", "previous_issue", "stored_answer", "provisional_answer",
+            "independently_derived_answer", "academic_reasoning", "evidence_sources",
+            "evidence_type", "evidence_limitations", "recommended_disposition",
+            "human_approval_status",
+        }
+        source_fields = {
+            "title", "author_or_publisher", "url", "relevant_section",
+            "establishes", "evidence_type", "limitations",
+        }
+        dispositions = {
+            "evidence_supports_stored_key", "evidence_supports_alternative",
+            "ambiguous", "requires_primary_source",
+        }
+
+        self.assertEqual(len(records), 16)
+        self.assertEqual(len({record["question_id"] for record in records}), 16)
+        self.assertEqual({record["question_id"] for record in records}, STAGE37_QUESTION_IDS)
+        for record in records:
+            question_id = record["question_id"]
+            with self.subTest(question_id=question_id):
+                self.assertEqual(set(record), expected_fields)
+                self.assertIsInstance(record["previous_issue"], str)
+                self.assertTrue(record["previous_issue"].strip())
+                self.assertIsInstance(record["stored_answer"], str)
+                self.assertTrue(
+                    record["provisional_answer"] is None
+                    or isinstance(record["provisional_answer"], str)
+                )
+                self.assertTrue(
+                    record["independently_derived_answer"] is None
+                    or isinstance(record["independently_derived_answer"], str)
+                )
+                self.assertIsInstance(record["academic_reasoning"], str)
+                self.assertTrue(record["academic_reasoning"].strip())
+                self.assertIsInstance(record["evidence_sources"], list)
+                self.assertGreater(len(record["evidence_sources"]), 0)
+                for source in record["evidence_sources"]:
+                    self.assertEqual(set(source), source_fields)
+                    for field in source_fields - {"url"}:
+                        self.assertIsInstance(source[field], str)
+                        self.assertTrue(source[field].strip())
+                    self.assertTrue(source["url"] is None or isinstance(source["url"], str))
+                self.assertIsInstance(record["evidence_type"], str)
+                self.assertTrue(record["evidence_type"].strip())
+                self.assertIsInstance(record["evidence_limitations"], str)
+                self.assertTrue(record["evidence_limitations"].strip())
+                self.assertIn(record["recommended_disposition"], dispositions)
+                validate_stage37_human_approval_status(record["human_approval_status"])
+
+                self.assertIn(question_id, question_by_id)
+                self.assertEqual(
+                    record["stored_answer"],
+                    question_by_id[question_id]["correctOptionId"],
+                )
+                self.assertEqual(
+                    record["stored_answer"], stage35[question_id]["original_answer_key"]
+                )
+                self.assertEqual(
+                    record["provisional_answer"],
+                    stage35[question_id]["proposed_answer_key"],
+                )
+                prior_decision = stage36[question_id]
+                self.assertEqual(prior_decision["human_review_status"], "pending_human_review")
+                self.assertIsNone(prior_decision["human_decision"])
+                self.assertIsNone(prior_decision["approved_answer_key"])
+                self.assertTrue(prior_decision["recommended_disposition"].startswith("quarantine_")
+                                or prior_decision["recommended_disposition"] == "requires_primary_source")
+                self.assertEqual(stage32[question_id]["validation_status"], "needs_human_validation")
+
+    def test_stage37_rejects_unsupported_human_approval_statuses(self):
+        for unsupported in ("approved", "human_approved", "rejected", None):
+            with self.subTest(status=unsupported):
+                with self.assertRaisesRegex(ValueError, "unsupported Stage 3.7 approval status"):
+                    validate_stage37_human_approval_status(unsupported)
+        for line in STAGE37_REGISTER.read_text(encoding="utf-8").splitlines():
+            if line.strip():
+                validate_stage37_human_approval_status(
+                    json.loads(line)["human_approval_status"]
+                )
+
+    def test_stage37_report_counts_citations_and_disposition_totals(self):
+        report = STAGE37_REPORT.read_text(encoding="utf-8")
+        register_text = STAGE37_REGISTER.read_text(encoding="utf-8")
+        self.assertIn(
+            "six Use of English, two Mathematics, four Physics, and four Chemistry",
+            report,
+        )
+        self.assertNotIn("][", report)
+        self.assertNotIn("][", register_text)
+        self.assertIn("5 stored-key-supported", report)
+        self.assertIn("3 alternative-supported", report)
+        self.assertIn("4 ambiguous", report)
+        self.assertIn("4 requiring primary sources", report)
+
+    def test_stage37_preserves_bank_hashes_and_all_flags_remain_gated(self):
+        for bank in (
+            ROOT / "content/sample-questions/questions.json",
+            ROOT / "apps/mobile/assets/questions.json",
+        ):
+            self.assertEqual(hashlib.sha256(bank.read_bytes()).hexdigest(), QUESTION_BANK_SHA256)
+        for question_id in STAGE37_QUESTION_IDS:
+            record = next(
+                json.loads(line)
+                for line in STAGE37_REGISTER.read_text(encoding="utf-8").splitlines()
+                if line.strip() and json.loads(line)["question_id"] == question_id
+            )
+            self.assertEqual(record["human_approval_status"], "pending_human_review")
 
 
 if __name__ == "__main__":
