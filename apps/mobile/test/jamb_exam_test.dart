@@ -24,6 +24,13 @@ StudyQuestion _question(String id, String subjectId) => StudyQuestion(
   sourceLabel: 'Original demonstration content',
 );
 
+Future<void> _pumpUntil(WidgetTester tester, Finder finder) async {
+  for (var attempt = 0; attempt < 40 && finder.evaluate().isEmpty; attempt++) {
+    await tester.pump(const Duration(milliseconds: 100));
+  }
+  expect(finder, findsOneWidget);
+}
+
 Future<StudyRepository> _repositoryWithQuestions() async {
   final database = AppDatabase.forTesting(NativeDatabase.memory());
   final repository = StudyRepository(database);
@@ -386,7 +393,7 @@ void main() {
         ),
       ),
     );
-    await tester.pumpAndSettle();
+    await _pumpUntil(tester, find.text('Review your answers'));
 
     expect(find.text('Ordinary prompt', findRichText: true), findsOneWidget);
     expect(
