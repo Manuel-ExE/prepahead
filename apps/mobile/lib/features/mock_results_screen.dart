@@ -139,7 +139,7 @@ class _MockResultsScreenState extends State<MockResultsScreen> {
               ),
               const SizedBox(height: 10),
               for (var i = 0; i < session.questions.length; i++)
-                _ReviewCard(
+                MockResultsReviewCard(
                   index: i + 1,
                   question: session.questions[i],
                   selectedOptionId: session.answers[session.questions[i].id],
@@ -186,8 +186,8 @@ class _ResultChip extends StatelessWidget {
   );
 }
 
-class _ReviewCard extends StatelessWidget {
-  const _ReviewCard({
+class MockResultsReviewCard extends StatelessWidget {
+  const MockResultsReviewCard({
     required this.index,
     required this.question,
     required this.selectedOptionId,

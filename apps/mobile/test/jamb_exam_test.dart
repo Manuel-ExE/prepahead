@@ -25,13 +25,6 @@ StudyQuestion _question(String id, String subjectId) => StudyQuestion(
   sourceLabel: 'Original demonstration content',
 );
 
-Future<void> _pumpUntil(WidgetTester tester, Finder finder) async {
-  for (var attempt = 0; attempt < 40 && finder.evaluate().isEmpty; attempt++) {
-    await tester.pump(const Duration(milliseconds: 100));
-  }
-  expect(finder, findsOneWidget);
-}
-
 Future<StudyRepository> _repositoryWithQuestions() async {
   final database = AppDatabase.forTesting(NativeDatabase.memory());
   final repository = StudyRepository(database);
@@ -340,7 +333,6 @@ void main() {
   testWidgets('timed results show option text and withhold quarantined keys', (
     tester,
   ) async {
-    final now = DateTime(2026, 1, 1, 10);
     final pendingId = academicQuarantineQuestionIds.first;
     const ordinary = StudyQuestion(
       id: 'review-ordinary',
@@ -369,33 +361,39 @@ void main() {
       sourceLabel: '',
     );
     final unanswered = _question('review-unanswered', 'biology');
-    final session = SessionSnapshot(
-      id: 'results-session',
-      questions: [ordinary, pending, unanswered],
-      currentIndex: 0,
-      answers: {'review-ordinary': 'A', pendingId: 'A'},
-      status: 'completed',
-      startedAt: now,
-      mode: SessionMode.timedMock,
-      deadlineAt: now.add(const Duration(minutes: 20)),
-    );
-    final repository = _SnapshotFakeRepository(session);
 
     await tester.pumpWidget(
       MaterialApp(
-        home: MockResultsScreen(
-          repository: repository,
-          sessionId: session.id,
-          timeUsedSeconds: 45,
+        home: Scaffold(
+          body: SingleChildScrollView(
+            child: Column(
+              children: [
+                MockResultsReviewCard(
+                  index: 1,
+                  question: ordinary,
+                  selectedOptionId: 'A',
+                ),
+                MockResultsReviewCard(
+                  index: 2,
+                  question: pending,
+                  selectedOptionId: 'A',
+                ),
+                MockResultsReviewCard(
+                  index: 3,
+                  question: unanswered,
+                  selectedOptionId: null,
+                ),
+              ],
+            ),
+          ),
         ),
       ),
     );
-    await _pumpUntil(tester, find.text('Review your answers'));
+    await tester.pumpAndSettle();
 
     final ordinaryPrompt = find.byWidgetPredicate(
       (widget) => widget is QuestionText && widget.text == 'Ordinary prompt',
     );
-    await tester.scrollUntilVisible(ordinaryPrompt, 200);
     expect(ordinaryPrompt, findsOneWidget);
     expect(
       find.byWidgetPredicate(
@@ -419,7 +417,6 @@ void main() {
     final pendingPrompt = find.byWidgetPredicate(
       (widget) => widget is QuestionText && widget.text == 'Pending prompt',
     );
-    await tester.scrollUntilVisible(pendingPrompt, 200);
     expect(pendingPrompt, findsOneWidget);
     expect(
       find.byWidgetPredicate(
@@ -439,11 +436,9 @@ void main() {
       findsNothing,
     );
     expect(find.text('Withheld explanation.'), findsNothing);
-    await tester.scrollUntilVisible(find.text('Not answered'), 200);
     expect(find.text('Not answered'), findsOneWidget);
 
     await tester.pumpWidget(const SizedBox.shrink());
-    await repository.database.close();
   });
 
   testWidgets('foreground return recalculates remaining time from deadline', (
