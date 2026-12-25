@@ -368,7 +368,7 @@ void main() {
           body: SingleChildScrollView(
             child: Column(
               children: [
-                MockResultsReviewCard(
+                const MockResultsReviewCard(
                   index: 1,
                   question: ordinary,
                   selectedOptionId: 'A',

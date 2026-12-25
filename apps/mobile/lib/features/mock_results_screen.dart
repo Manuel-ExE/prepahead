@@ -188,6 +188,7 @@ class _ResultChip extends StatelessWidget {
 
 class MockResultsReviewCard extends StatelessWidget {
   const MockResultsReviewCard({
+    super.key,
     required this.index,
     required this.question,
     required this.selectedOptionId,
