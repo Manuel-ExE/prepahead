@@ -333,7 +333,7 @@ void main() {
   ) async {
     final now = DateTime(2026, 1, 1, 10);
     final pendingId = academicQuarantineQuestionIds.first;
-    final ordinary = StudyQuestion(
+    const ordinary = StudyQuestion(
       id: 'review-ordinary',
       subjectId: 'mathematics',
       topic: 'Algebra',
