@@ -55,8 +55,10 @@ void main() {
         isFalse,
       );
       expect(
-        snapshot('in_progress', 'ordinary-question')
-            .requiresReviewBeforeScoredResume,
+        snapshot(
+          'in_progress',
+          'ordinary-question',
+        ).requiresReviewBeforeScoredResume,
         isFalse,
       );
     });
