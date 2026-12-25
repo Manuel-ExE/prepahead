@@ -338,7 +338,7 @@ void main() {
       subjectId: 'mathematics',
       topic: 'Algebra',
       prompt: 'Ordinary prompt',
-      options: const [
+      options: [
         QuestionOption(id: 'A', text: 'Selected ordinary option'),
         QuestionOption(id: 'B', text: 'Correct ordinary option'),
       ],
