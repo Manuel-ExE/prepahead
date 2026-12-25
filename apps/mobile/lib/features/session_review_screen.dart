@@ -166,12 +166,19 @@ class _SessionReviewScreenState extends State<SessionReviewScreen> {
           return ListView(
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 28),
             children: [
-              if (session.questions.any((q) => q.hasPendingAcademicReview)) ...[
-                const AcademicReviewNotice(
+              if (session.hasPendingAcademicReview) ...[
+                AcademicReviewNotice(
                   message:
-                      'This saved session predates academic quarantine. Its '
-                      'stored score may include keys still pending human review; '
-                      'affected keys and explanations are not presented as verified.',
+                      session.requiresReviewBeforeScoredResume
+                          ? 'This in-progress session contains questions now '
+                              'pending human review. It is opened here only so '
+                              'your saved answers remain reviewable; it cannot '
+                              'be continued as a scored exam. Any displayed '
+                              'aggregate score may include unresolved keys.'
+                          : 'This saved session predates academic quarantine. '
+                              'Its stored score may include keys still pending '
+                              'human review; affected keys and explanations '
+                              'are not presented as verified.',
                 ),
                 const SizedBox(height: 12),
               ],
@@ -204,7 +211,8 @@ class _SessionReviewScreenState extends State<SessionReviewScreen> {
                 questions: session.questions,
                 answers: session.answers,
               ),
-              if (incorrectCount > 0) ...[
+              if (!session.requiresReviewBeforeScoredResume &&
+                  incorrectCount > 0) ...[
                 const SizedBox(height: 12),
                 FilledButton.icon(
                   onPressed: _retrying ? null : () => _retryIncorrect(session),

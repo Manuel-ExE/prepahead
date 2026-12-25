@@ -15,6 +15,7 @@ import 'leaderboard_screen.dart';
 import 'mock_exam_screen.dart';
 import 'mock_setup_screen.dart';
 import 'practice_session_screen.dart';
+import 'session_review_screen.dart';
 import 'student_goals_screen.dart';
 import 'study_session_setup_screen.dart';
 import 'subject_picker_screen.dart';
@@ -171,7 +172,12 @@ class _PrepAheadHomeState extends State<PrepAheadHome> {
         MaterialPageRoute<void>(
           builder:
               (_) =>
-                  session.mode == SessionMode.timedMock
+                  session.requiresReviewBeforeScoredResume
+                      ? SessionReviewScreen(
+                        repository: widget.repository,
+                        sessionId: session.id,
+                      )
+                      : session.mode == SessionMode.timedMock
                       ? MockExamScreen(
                         repository: widget.repository,
                         sessionId: session.id,
@@ -561,7 +567,9 @@ class _PrepAheadHomeState extends State<PrepAheadHome> {
                               : () =>
                                   _start(resume: true, sessionId: active.id),
                       title:
-                          active.mode == SessionMode.timedMock
+                          active.requiresReviewBeforeScoredResume
+                              ? 'Review saved answers'
+                              : active.mode == SessionMode.timedMock
                               ? 'Continue timed exam'
                               : active.hasPomodoro
                               ? 'Continue ${active.pomodoroFocusSeconds == 3000 ? 'long' : 'short'} study'
@@ -573,9 +581,15 @@ class _PrepAheadHomeState extends State<PrepAheadHome> {
                     const SizedBox(height: 12),
                   ],
                   if (activeSessions.isNotEmpty) ...[
-                    const Text(
-                      'Resume or finish an existing session before starting '
-                      'another.',
+                    Text(
+                      activeSessions.any(
+                            (session) =>
+                                session.requiresReviewBeforeScoredResume,
+                          )
+                          ? 'Review saved answers or abandon the existing '
+                              'session before starting another.'
+                          : 'Resume or finish an existing session before '
+                              'starting another.',
                       style: TextStyle(
                         fontSize: 12,
                         color: AppPalette.mutedInk,

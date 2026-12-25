@@ -169,6 +169,12 @@ class SessionSnapshot {
   bool get hasMissingQuestions =>
       expectedQuestionCount != null &&
       expectedQuestionCount != questions.length;
+
+  bool get hasPendingAcademicReview =>
+      questions.any((question) => question.hasPendingAcademicReview);
+
+  bool get requiresReviewBeforeScoredResume =>
+      status == 'in_progress' && hasPendingAcademicReview;
 }
 
 /// A question saved by the student for later review, together with when it
