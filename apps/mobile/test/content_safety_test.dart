@@ -148,7 +148,11 @@ void main() {
     );
     expect(blockedQuestionIds, hasLength(23));
     for (final id in academicQuarantineQuestionIds) {
-      expect(byId.containsKey(id), isTrue, reason: '$id is absent from the bank');
+      expect(
+        byId.containsKey(id),
+        isTrue,
+        reason: '$id is absent from the bank',
+      );
       expect(isQuestionBlockedFromSessions(id), isTrue);
     }
   });
@@ -387,28 +391,31 @@ void main() {
       },
     );
 
-    test('generic scored assessment refuses an undersized eligible pool', () async {
-      await repository.syncBundledQuestions([
-        question(academicQuarantineQuestionIds.first),
-        question('only-one-eligible'),
-      ]);
+    test(
+      'generic scored assessment refuses an undersized eligible pool',
+      () async {
+        await repository.syncBundledQuestions([
+          question(academicQuarantineQuestionIds.first),
+          question('only-one-eligible'),
+        ]);
 
-      await expectLater(
-        repository.startSession(
-          subjectId: 'mathematics',
-          questionLimit: 2,
-          mode: SessionMode.timedMock,
-        ),
-        throwsA(
-          isA<StateError>().having(
-            (error) => error.message,
-            'message',
-            contains('Not enough eligible questions'),
+        await expectLater(
+          repository.startSession(
+            subjectId: 'mathematics',
+            questionLimit: 2,
+            mode: SessionMode.timedMock,
           ),
-        ),
-      );
-      expect(await repository.findActiveSessions(), isEmpty);
-    });
+          throwsA(
+            isA<StateError>().having(
+              (error) => error.message,
+              'message',
+              contains('Not enough eligible questions'),
+            ),
+          ),
+        );
+        expect(await repository.findActiveSessions(), isEmpty);
+      },
+    );
 
     test('a blocked question is still loadable for history/review', () async {
       final blockedId = questionReviewFlags.first.questionId;

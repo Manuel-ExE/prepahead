@@ -232,7 +232,9 @@ class _ReviewCard extends StatelessWidget {
                         '${question.correctOptionId}',
                 style: TextStyle(
                   color:
-                      correct ? const Color(0xFF08745D) : const Color(0xFFA65A1A),
+                      correct
+                          ? const Color(0xFF08745D)
+                          : const Color(0xFFA65A1A),
                   fontWeight: FontWeight.w600,
                   fontSize: 13,
                 ),
@@ -241,10 +243,7 @@ class _ReviewCard extends StatelessWidget {
               if (question.explanationForDisplay case final explanation?)
                 Text(
                   explanation,
-                  style: const TextStyle(
-                    height: 1.4,
-                    color: Color(0xFF62717B),
-                  ),
+                  style: const TextStyle(height: 1.4, color: Color(0xFF62717B)),
                 ),
             ],
             if (question.sourceLabel.isNotEmpty) ...[

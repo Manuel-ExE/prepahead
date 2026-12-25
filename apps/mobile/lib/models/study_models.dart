@@ -25,8 +25,7 @@ class StudyQuestion {
   final String sourceLabel;
 
   /// True while a human has not adjudicated this item's stored answer key.
-  bool get hasPendingAcademicReview =>
-      isQuestionAcademicallyQuarantined(id);
+  bool get hasPendingAcademicReview => isQuestionAcademicallyQuarantined(id);
 
   /// Stored explanation text is withheld for quarantined records. This keeps
   /// disputed content from being presented as an approved academic explanation.

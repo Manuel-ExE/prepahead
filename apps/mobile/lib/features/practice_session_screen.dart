@@ -441,7 +441,8 @@ class _PracticeSessionScreenState extends State<PracticeSessionScreen>
                           'human academic review is pending.',
                     ),
                   ],
-                  if (selected != null && !question.hasPendingAcademicReview) ...[
+                  if (selected != null &&
+                      !question.hasPendingAcademicReview) ...[
                     const SizedBox(height: 6),
                     Container(
                       padding: const EdgeInsets.all(15),

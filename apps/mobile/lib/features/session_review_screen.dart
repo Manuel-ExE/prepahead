@@ -154,11 +154,15 @@ class _SessionReviewScreenState extends State<SessionReviewScreen> {
             return const Center(child: Text('Session not found.'));
           }
           final score = calculateScore(session.questions, session.answers);
-          final incorrectCount = session.questions.where((q) =>
-            !q.hasPendingAcademicReview &&
-            session.answers[q.id] != null &&
-            session.answers[q.id] != q.correctOptionId,
-          ).length;
+          final incorrectCount =
+              session.questions
+                  .where(
+                    (q) =>
+                        !q.hasPendingAcademicReview &&
+                        session.answers[q.id] != null &&
+                        session.answers[q.id] != q.correctOptionId,
+                  )
+                  .length;
           return ListView(
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 28),
             children: [

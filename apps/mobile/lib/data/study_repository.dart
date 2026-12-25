@@ -1365,10 +1365,11 @@ class StudyRepository {
     if (blockedQuestionIds.isNotEmpty) {
       query.where(database.questions.id.isNotIn(blockedQuestionIds));
     }
-    final rows = await (query
-          ..groupBy([subjectExp])
-          ..orderBy([OrderingTerm.asc(subjectExp)]))
-        .get();
+    final rows =
+        await (query
+              ..groupBy([subjectExp])
+              ..orderBy([OrderingTerm.asc(subjectExp)]))
+            .get();
     return [
       for (final row in rows)
         SubjectInfo(
@@ -1594,9 +1595,10 @@ class StudyRepository {
       final requiredQuestionCount = questionLimit ?? 10;
       if (mode == SessionMode.timedMock &&
           idRows.length < requiredQuestionCount) {
-        final scope = subjectId == null
-            ? 'the selected subjects'
-            : displaySubjectName(subjectId);
+        final scope =
+            subjectId == null
+                ? 'the selected subjects'
+                : displaySubjectName(subjectId);
         throw StateError(
           'Not enough eligible questions are available for $scope: '
           'need $requiredQuestionCount, found ${idRows.length} after '
