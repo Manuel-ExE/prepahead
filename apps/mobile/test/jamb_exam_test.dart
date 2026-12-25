@@ -242,8 +242,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    await tester.ensureVisible(find.text('Start exam'));
-    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.text('Start exam'), 200);
     await tester.tap(find.text('Start exam'));
     await tester.pumpAndSettle();
 
@@ -280,6 +279,7 @@ void main() {
       ),
       findsOneWidget,
     );
+    await tester.scrollUntilVisible(find.text('Start exam'), 200);
     final startButton = tester.widget<FilledButton>(
       find.widgetWithText(FilledButton, 'Start exam'),
     );
@@ -318,6 +318,7 @@ void main() {
         find.textContaining('Use of English has 59 eligible questions'),
         findsOneWidget,
       );
+      await tester.scrollUntilVisible(find.text('Start full UTME'), 200);
       final startButton = tester.widget<FilledButton>(
         find.widgetWithText(FilledButton, 'Start full UTME'),
       );
@@ -383,6 +384,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
+    await tester.scrollUntilVisible(find.text('Ordinary prompt'), 200);
     expect(find.text('Ordinary prompt'), findsOneWidget);
     expect(
       find.textContaining('Your answer: Selected ordinary option'),
@@ -393,13 +395,16 @@ void main() {
       findsOneWidget,
     );
     expect(find.text('Ordinary explanation.'), findsOneWidget);
-    expect(find.text('Not answered'), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('Pending prompt'), 200);
+    expect(find.text('Pending prompt'), findsOneWidget);
     expect(
       find.textContaining('Your saved answer: Selected pending option'),
       findsOneWidget,
     );
     expect(find.text('Withheld correct option'), findsNothing);
     expect(find.text('Withheld explanation.'), findsNothing);
+    await tester.scrollUntilVisible(find.text('Not answered'), 200);
+    expect(find.text('Not answered'), findsOneWidget);
 
     await tester.pumpWidget(const SizedBox.shrink());
     await repository.database.close();

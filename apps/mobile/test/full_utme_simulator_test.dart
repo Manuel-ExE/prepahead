@@ -127,11 +127,12 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      await tester.tap(find.text('Mathematics'));
-      await tester.tap(find.text('Physics'));
-      await tester.tap(find.text('Chemistry'));
+      await tester.tap(find.textContaining('Mathematics (40/40 eligible)'));
+      await tester.tap(find.textContaining('Physics (40/40 eligible)'));
+      await tester.tap(find.textContaining('Chemistry (40/40 eligible)'));
       await tester.pumpAndSettle();
 
+      await tester.scrollUntilVisible(find.text('Start full UTME'), 200);
       await tester.tap(find.text('Start full UTME'));
       await tester.pumpAndSettle();
 
