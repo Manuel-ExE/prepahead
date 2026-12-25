@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 import hashlib
 import json
+import re
 import tempfile
 import unittest
 from pathlib import Path
@@ -16,6 +17,7 @@ STAGE35_REGISTER = ROOT / "content/explanation-pilot/stage3_5_adjudication_regis
 STAGE36_REGISTER = ROOT / "content/explanation-pilot/stage3_6_human_decisions.jsonl"
 STAGE37_REGISTER = ROOT / "content/explanation-pilot/stage3_7_evidence_register.jsonl"
 STAGE37_REPORT = ROOT / "docs/STAGE3_7_ACADEMIC_EVIDENCE_REPORT.md"
+STAGE38_QUARANTINE = ROOT / "apps/mobile/lib/data/academic_quarantine.dart"
 STAGE34_SHA256 = "5dae263fe1dc05976e9a381741c1d2b5343936ff3441ba22d3e41ba6cc898bc9"
 STAGE35_SHA256 = "2bf2d9c888271a7ef2ac04f3094f8b4a5e084485e66b6a25a1895be853a4c71a"
 QUESTION_BANK_SHA256 = "b328edd33fda490905fb6ea682d909382367e11d8049b76b8bece2f1b648e9e1"
@@ -447,6 +449,38 @@ class ExplanationPipelineTest(unittest.TestCase):
                 if line.strip() and json.loads(line)["question_id"] == question_id
             )
             self.assertEqual(record["human_approval_status"], "pending_human_review")
+
+    def test_stage38_mobile_quarantine_exactly_mirrors_pending_register_offline(self):
+        records = [
+            json.loads(line)
+            for line in STAGE37_REGISTER.read_text(encoding="utf-8").splitlines()
+            if line.strip()
+        ]
+        source = STAGE38_QUARANTINE.read_text(encoding="utf-8")
+        registry_block = source.split(
+            "const Set<String> academicQuarantineQuestionIds = <String>{", 1
+        )[1].split("};", 1)[0]
+        app_ids = set(re.findall(r"'([^']+)'", registry_block))
+        register_ids = {record["question_id"] for record in records}
+        self.assertEqual(len(records), 16)
+        self.assertEqual(app_ids, register_ids)
+        self.assertEqual(
+            {record["human_approval_status"] for record in records},
+            {"pending_human_review"},
+        )
+        self.assertIn("academicQuarantineQuestionIds.contains(questionId)", source)
+        self.assertNotIn("http://", source)
+        self.assertNotIn("https://", source)
+
+    def test_stage38_preserves_both_question_bank_hashes(self):
+        for bank in (
+            ROOT / "content/sample-questions/questions.json",
+            ROOT / "apps/mobile/assets/questions.json",
+        ):
+            with self.subTest(bank=str(bank.relative_to(ROOT))):
+                self.assertEqual(
+                    hashlib.sha256(bank.read_bytes()).hexdigest(), QUESTION_BANK_SHA256
+                )
 
 
 if __name__ == "__main__":

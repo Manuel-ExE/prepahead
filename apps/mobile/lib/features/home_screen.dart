@@ -76,7 +76,7 @@ class _PrepAheadHomeState extends State<PrepAheadHome> {
       }
     }
     final values = await Future.wait<Object?>([
-      widget.repository.questionCount(),
+      widget.repository.availableQuestionCount(),
       widget.repository.findActiveSessions(),
       widget.repository.availableSubjects(),
       widget.repository.loadStudentGoals(),

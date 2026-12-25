@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../app_palette.dart';
 import '../data/study_repository.dart';
 import '../models/study_models.dart';
+import '../widgets/academic_review_notice.dart';
 import '../widgets/question_renderer.dart';
 import 'assessment_analytics_panel.dart';
 import 'practice_session_screen.dart';
@@ -86,6 +87,7 @@ class _SessionReviewScreenState extends State<SessionReviewScreen> {
         session.questions
             .where(
               (q) =>
+                  !q.hasPendingAcademicReview &&
                   session.answers[q.id] != null &&
                   session.answers[q.id] != q.correctOptionId,
             )
@@ -102,7 +104,9 @@ class _SessionReviewScreenState extends State<SessionReviewScreen> {
       final topicsBySubject = <String, Set<String>>{};
       for (final q in session.questions) {
         final selected = session.answers[q.id];
-        if (selected != null && selected != q.correctOptionId) {
+        if (!q.hasPendingAcademicReview &&
+            selected != null &&
+            selected != q.correctOptionId) {
           topicsBySubject.putIfAbsent(q.subjectId, () => {}).add(q.topic);
         }
       }
@@ -150,10 +154,23 @@ class _SessionReviewScreenState extends State<SessionReviewScreen> {
             return const Center(child: Text('Session not found.'));
           }
           final score = calculateScore(session.questions, session.answers);
-          final incorrectCount = score.incorrect;
+          final incorrectCount = session.questions.where((q) =>
+            !q.hasPendingAcademicReview &&
+            session.answers[q.id] != null &&
+            session.answers[q.id] != q.correctOptionId,
+          ).length;
           return ListView(
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 28),
             children: [
+              if (session.questions.any((q) => q.hasPendingAcademicReview)) ...[
+                const AcademicReviewNotice(
+                  message:
+                      'This saved session predates academic quarantine. Its '
+                      'stored score may include keys still pending human review; '
+                      'affected keys and explanations are not presented as verified.',
+                ),
+                const SizedBox(height: 12),
+              ],
               Card(
                 color: AppPalette.blueTint,
                 child: Padding(
@@ -302,7 +319,16 @@ class _AnswerCard extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 6),
-            if (selected == null)
+            if (question.hasPendingAcademicReview) ...[
+              if (selected != null) Text('Your saved answer: $selectedText'),
+              const SizedBox(height: 4),
+              const AcademicReviewNotice(
+                compact: true,
+                message:
+                    'This stored answer key and explanation are pending human '
+                    'review; correctness is not presented as verified.',
+              ),
+            ] else if (selected == null)
               const Text(
                 'Not answered',
                 style: TextStyle(
@@ -330,7 +356,8 @@ class _AnswerCard extends StatelessWidget {
                   color: AppPalette.orangeInk,
                 ),
               ),
-            if (!isCorrect || selected == null) ...[
+            if (!question.hasPendingAcademicReview &&
+                (!isCorrect || selected == null)) ...[
               const SizedBox(height: 4),
               QuestionOptionText(
                 prefix: 'Correct: ',
@@ -342,10 +369,10 @@ class _AnswerCard extends StatelessWidget {
                 ),
               ),
             ],
-            if (question.explanation.isNotEmpty) ...[
+            if (question.explanationForDisplay case final explanation?) ...[
               const SizedBox(height: 8),
               Text(
-                question.explanation,
+                explanation,
                 style: const TextStyle(
                   height: 1.4,
                   color: AppPalette.mutedInk,

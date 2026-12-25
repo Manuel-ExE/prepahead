@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import '../data/academic_quarantine.dart';
 import '../data/database.dart';
 
 class StudyQuestion {
@@ -22,6 +23,17 @@ class StudyQuestion {
   final String correctOptionId;
   final String explanation;
   final String sourceLabel;
+
+  /// True while a human has not adjudicated this item's stored answer key.
+  bool get hasPendingAcademicReview =>
+      isQuestionAcademicallyQuarantined(id);
+
+  /// Stored explanation text is withheld for quarantined records. This keeps
+  /// disputed content from being presented as an approved academic explanation.
+  String? get explanationForDisplay =>
+      hasPendingAcademicReview || explanation.trim().isEmpty
+          ? null
+          : explanation;
 
   factory StudyQuestion.fromJson(Map<String, dynamic> json) {
     return StudyQuestion(

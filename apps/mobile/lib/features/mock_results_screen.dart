@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../data/study_repository.dart';
 import '../models/study_models.dart';
+import '../widgets/academic_review_notice.dart';
 import '../widgets/question_renderer.dart';
 import 'assessment_analytics_panel.dart';
 
@@ -59,6 +60,15 @@ class _MockResultsScreenState extends State<MockResultsScreen> {
           return ListView(
             padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
             children: [
+              if (session.questions.any((q) => q.hasPendingAcademicReview)) ...[
+                const AcademicReviewNotice(
+                  message:
+                      'This saved exam predates academic quarantine. Its stored '
+                      'score may include keys still pending human review; '
+                      'affected keys and explanations are not presented as verified.',
+                ),
+                const SizedBox(height: 12),
+              ],
               Container(
                 padding: const EdgeInsets.all(22),
                 decoration: BoxDecoration(
@@ -203,25 +213,40 @@ class _ReviewCard extends StatelessWidget {
               style: const TextStyle(fontWeight: FontWeight.w600, height: 1.35),
             ),
             const SizedBox(height: 8),
-            Text(
-              selectedOptionId == null
-                  ? 'Not answered · Correct answer: ${question.correctOptionId}'
-                  : correct
-                  ? 'Your answer is correct'
-                  : 'Your answer: $selectedOptionId · Correct answer: '
-                      '${question.correctOptionId}',
-              style: TextStyle(
-                color:
-                    correct ? const Color(0xFF08745D) : const Color(0xFFA65A1A),
-                fontWeight: FontWeight.w600,
-                fontSize: 13,
+            if (question.hasPendingAcademicReview) ...[
+              if (selectedOptionId != null)
+                Text('Your saved answer: $selectedOptionId'),
+              const AcademicReviewNotice(
+                compact: true,
+                message:
+                    'The stored answer key and explanation are pending human '
+                    'review and are not shown as verified.',
               ),
-            ),
-            const SizedBox(height: 6),
-            Text(
-              question.explanation,
-              style: const TextStyle(height: 1.4, color: Color(0xFF62717B)),
-            ),
+            ] else ...[
+              Text(
+                selectedOptionId == null
+                    ? 'Not answered · Correct answer: ${question.correctOptionId}'
+                    : correct
+                    ? 'Your answer is correct'
+                    : 'Your answer: $selectedOptionId · Correct answer: '
+                        '${question.correctOptionId}',
+                style: TextStyle(
+                  color:
+                      correct ? const Color(0xFF08745D) : const Color(0xFFA65A1A),
+                  fontWeight: FontWeight.w600,
+                  fontSize: 13,
+                ),
+              ),
+              const SizedBox(height: 6),
+              if (question.explanationForDisplay case final explanation?)
+                Text(
+                  explanation,
+                  style: const TextStyle(
+                    height: 1.4,
+                    color: Color(0xFF62717B),
+                  ),
+                ),
+            ],
             if (question.sourceLabel.isNotEmpty) ...[
               const SizedBox(height: 6),
               Text(

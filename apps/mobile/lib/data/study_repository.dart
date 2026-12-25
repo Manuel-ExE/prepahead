@@ -237,6 +237,19 @@ class StudyRepository {
     return row.read(countExp) ?? 0;
   }
 
+  /// Number of questions eligible for newly created study and scored sessions.
+  /// Stored question rows are deliberately not deleted or rewritten.
+  Future<int> availableQuestionCount() async {
+    final countExp = database.questions.id.count();
+    final query = database.selectOnly(database.questions)
+      ..addColumns([countExp]);
+    if (blockedQuestionIds.isNotEmpty) {
+      query.where(database.questions.id.isNotIn(blockedQuestionIds));
+    }
+    final row = await query.getSingle();
+    return row.read(countExp) ?? 0;
+  }
+
   Future<bool> hasCompletedWelcome() async {
     final setting =
         await (database.select(database.appSettings)..where(
@@ -1347,12 +1360,15 @@ class StudyRepository {
   Future<List<SubjectInfo>> availableSubjects() async {
     final subjectExp = database.questions.subjectId;
     final countExp = database.questions.id.count();
-    final rows =
-        await (database.selectOnly(database.questions)
-              ..addColumns([subjectExp, countExp])
-              ..groupBy([subjectExp])
-              ..orderBy([OrderingTerm.asc(subjectExp)]))
-            .get();
+    final query = database.selectOnly(database.questions)
+      ..addColumns([subjectExp, countExp]);
+    if (blockedQuestionIds.isNotEmpty) {
+      query.where(database.questions.id.isNotIn(blockedQuestionIds));
+    }
+    final rows = await (query
+          ..groupBy([subjectExp])
+          ..orderBy([OrderingTerm.asc(subjectExp)]))
+        .get();
     return [
       for (final row in rows)
         SubjectInfo(
@@ -1401,11 +1417,13 @@ class StudyRepository {
     final subjectExp = database.questions.subjectId;
     final topicExp = database.questions.topic;
     final countExp = database.questions.id.count();
+    final availableQuery = database.selectOnly(database.questions)
+      ..addColumns([subjectExp, topicExp, countExp]);
+    if (blockedQuestionIds.isNotEmpty) {
+      availableQuery.where(database.questions.id.isNotIn(blockedQuestionIds));
+    }
     final availableRows =
-        await (database.selectOnly(database.questions)
-              ..addColumns([subjectExp, topicExp, countExp])
-              ..groupBy([subjectExp, topicExp]))
-            .get();
+        await (availableQuery..groupBy([subjectExp, topicExp])).get();
     final availableByTopic = <String, int>{
       for (final row in availableRows)
         '${row.read(subjectExp)!.toLowerCase()}|${row.read(topicExp)!.toLowerCase()}':
@@ -1531,20 +1549,22 @@ class StudyRepository {
           ..shuffle();
         if (subjectIds.length < entry.value) {
           throw StateError(
-            'Not enough unblocked questions are available for ${entry.key}: '
-            'need ${entry.value}, found ${subjectIds.length}.',
+            'Not enough eligible questions are available for '
+            '${displaySubjectName(entry.key)}: need ${entry.value}, '
+            'found ${subjectIds.length} after content-safety and academic '
+            'quarantine.',
           );
         }
         selectedIds.addAll(subjectIds.take(entry.value));
       }
       if (selectedIds.isEmpty) {
-        throw StateError('No downloaded questions are available.');
+        throw StateError('No eligible questions are available for this study.');
       }
     } else {
       final idQuery = database.selectOnly(database.questions)
         ..addColumns([idExp]);
-      // Never draw a question whose content is flagged as unrecoverable without
-      // guessing; its row, answer key and history stay intact.
+      // All new selections exclude content-safety flags and Stage 3.7 academic
+      // quarantine IDs. Their rows, keys and history remain intact.
       if (blockedIds.isNotEmpty) {
         idQuery.where(database.questions.id.isNotIn(blockedIds));
       }
@@ -1569,7 +1589,19 @@ class StudyRepository {
       }
       final idRows = await idQuery.get();
       if (idRows.isEmpty) {
-        throw StateError('No downloaded questions are available.');
+        throw StateError('No eligible questions are available for this study.');
+      }
+      final requiredQuestionCount = questionLimit ?? 10;
+      if (mode == SessionMode.timedMock &&
+          idRows.length < requiredQuestionCount) {
+        final scope = subjectId == null
+            ? 'the selected subjects'
+            : displaySubjectName(subjectId);
+        throw StateError(
+          'Not enough eligible questions are available for $scope: '
+          'need $requiredQuestionCount, found ${idRows.length} after '
+          'content-safety and academic quarantine.',
+        );
       }
       selectedIds.addAll(
         ([for (final row in idRows) row.read(idExp)!]
@@ -1736,7 +1768,7 @@ class StudyRepository {
       );
     }
     final blockedIds = questionIds
-        .where(isQuestionBlockedFromSessions)
+        .where((questionId) => blockedQuestionIds.contains(questionId))
         .toList(growable: false);
     if (blockedIds.isNotEmpty) {
       throw StateError(

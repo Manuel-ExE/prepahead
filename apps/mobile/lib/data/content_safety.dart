@@ -19,6 +19,8 @@
 /// `test/content_safety_test.dart`.
 library;
 
+import 'academic_quarantine.dart';
+
 /// A presentation repair derived from a traceable source inside the bundle.
 class QuestionRepair {
   const QuestionRepair({
@@ -173,9 +175,18 @@ const List<QuestionReviewFlag> questionReviewFlags = <QuestionReviewFlag>[
   ),
 ];
 
-/// Question IDs blocked from being drawn into a new session.
-final Set<String> blockedQuestionIds = <String>{
+/// IDs blocked because their content cannot be recovered safely.
+final Set<String> contentSafetyBlockedQuestionIds = <String>{
   for (final flag in questionReviewFlags) flag.questionId,
+};
+
+/// All question IDs excluded from newly created study/scored sessions.
+///
+/// This combines content-safety flags with the exact Stage 3.7 academic review
+/// IDs. The question rows and any saved history remain available for review.
+final Set<String> blockedQuestionIds = <String>{
+  ...contentSafetyBlockedQuestionIds,
+  ...academicQuarantineQuestionIds,
 };
 
 /// Whether [questionId] must be excluded when assembling a new session.

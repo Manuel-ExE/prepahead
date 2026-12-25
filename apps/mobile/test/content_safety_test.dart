@@ -1,8 +1,10 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:drift/drift.dart' hide isNotNull;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:prepahead_mobile/data/academic_quarantine.dart';
 import 'package:prepahead_mobile/data/content_safety.dart';
 import 'package:prepahead_mobile/data/database.dart';
 import 'package:prepahead_mobile/data/question_pack_validator.dart';
@@ -84,7 +86,7 @@ void main() {
   test(
     'every blocked question exists in the bank and keeps its answer key',
     () {
-      expect(blockedQuestionIds, hasLength(7));
+      expect(contentSafetyBlockedQuestionIds, hasLength(7));
       for (final flag in questionReviewFlags) {
         final question = byId[flag.questionId];
         expect(
@@ -113,7 +115,7 @@ void main() {
   });
 
   test('blocked IDs match the audited set exactly', () {
-    expect(blockedQuestionIds, {
+    expect(contentSafetyBlockedQuestionIds, {
       'use_of_english_2009_43',
       'mathematics_2010_19',
       'mathematics_2010_20',
@@ -122,6 +124,33 @@ void main() {
       'mathematics_2002_36',
       'physics_2000_18',
     });
+  });
+
+  test('Stage 3.8 registry exactly mirrors all pending Stage 3.7 IDs', () {
+    final register = File(
+      '../../content/explanation-pilot/stage3_7_evidence_register.jsonl',
+    );
+    final records = register
+        .readAsLinesSync()
+        .where((line) => line.trim().isNotEmpty)
+        .map((line) => jsonDecode(line) as Map<String, dynamic>)
+        .toList(growable: false);
+    final registeredIds = {
+      for (final record in records) record['question_id'] as String,
+    };
+    expect(records, hasLength(16));
+    expect(registeredIds, academicQuarantineQuestionIds);
+    expect(
+      records.every(
+        (record) => record['human_approval_status'] == 'pending_human_review',
+      ),
+      isTrue,
+    );
+    expect(blockedQuestionIds, hasLength(23));
+    for (final id in academicQuarantineQuestionIds) {
+      expect(byId.containsKey(id), isTrue, reason: '$id is absent from the bank');
+      expect(isQuestionBlockedFromSessions(id), isTrue);
+    }
   });
 
   test('every "underlined word" question is either marked or blocked', () {
@@ -197,6 +226,7 @@ void main() {
     test('startSession never selects a blocked question', () async {
       await repository.syncBundledQuestions([
         for (final flag in questionReviewFlags) question(flag.questionId),
+        for (final id in academicQuarantineQuestionIds) question(id),
         question('maths_ok_1'),
         question('maths_ok_2'),
         question('maths_ok_3'),
@@ -204,7 +234,7 @@ void main() {
 
       final session = await repository.startSession(
         subjectId: 'mathematics',
-        questionLimit: 50,
+        questionLimit: 3,
       );
 
       expect(session.questions, isNotEmpty);
@@ -215,8 +245,30 @@ void main() {
         reason: 'A blocked question must never start a new session.',
       );
       // The usable questions and the blocked rows both still exist in the DB.
-      expect(await repository.questionCount(), 10);
+      expect(await repository.questionCount(), 26);
+      expect(await repository.availableQuestionCount(), 3);
     });
+
+    test(
+      'unflagged questions remain eligible using the local registry offline',
+      () async {
+        const eligibleId = 'maths_unflagged_offline';
+        await repository.syncBundledQuestions([
+          question(academicQuarantineQuestionIds.first),
+          question(eligibleId),
+        ]);
+
+        expect(isQuestionBlockedFromSessions(eligibleId), isFalse);
+        expect(await repository.availableQuestionCount(), 1);
+        final subjects = await repository.availableSubjects();
+        expect(subjects.single.questionCount, 1);
+        final session = await repository.startSession(
+          subjectId: 'mathematics',
+          questionLimit: 1,
+        );
+        expect(session.questions.single.id, eligibleId);
+      },
+    );
 
     test('full UTME draws the exact quotas from the real bank', () async {
       await repository.syncBundledQuestions(bank);
@@ -277,7 +329,7 @@ void main() {
     test(
       'blocked bookmarks cannot start new work, while old attempts survive',
       () async {
-        const blockedId = 'use_of_english_2009_43';
+        const blockedId = 'chemistry_3';
         await repository.syncBundledQuestions([
           question(blockedId, subjectId: 'use-of-english'),
           question('usable-question'),
@@ -327,12 +379,36 @@ void main() {
         expect(historical.questions.single.id, blockedId);
         expect(historical.answers[blockedId], 'B');
         expect(await repository.questionCount(), 2);
+        expect(await repository.availableQuestionCount(), 1);
         expect(
           (await repository.loadBookmarks()).map((entry) => entry.question.id),
           contains(blockedId),
         );
       },
     );
+
+    test('generic scored assessment refuses an undersized eligible pool', () async {
+      await repository.syncBundledQuestions([
+        question(academicQuarantineQuestionIds.first),
+        question('only-one-eligible'),
+      ]);
+
+      await expectLater(
+        repository.startSession(
+          subjectId: 'mathematics',
+          questionLimit: 2,
+          mode: SessionMode.timedMock,
+        ),
+        throwsA(
+          isA<StateError>().having(
+            (error) => error.message,
+            'message',
+            contains('Not enough eligible questions'),
+          ),
+        ),
+      );
+      expect(await repository.findActiveSessions(), isEmpty);
+    });
 
     test('a blocked question is still loadable for history/review', () async {
       final blockedId = questionReviewFlags.first.questionId;

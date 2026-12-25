@@ -5,6 +5,7 @@ import '../data/content_safety.dart';
 import '../data/study_tools_repository.dart';
 import '../models/spaced_repetition.dart';
 import '../models/study_models.dart';
+import '../widgets/academic_review_notice.dart';
 import '../widgets/question_renderer.dart';
 
 /// Standalone flashcard review screen reachable from Home.
@@ -347,7 +348,11 @@ class _FlashcardReviewScreenState extends State<FlashcardReviewScreen> {
                                       icon: const Icon(
                                         Icons.visibility_rounded,
                                       ),
-                                      label: const Text('Show answer'),
+                                      label: Text(
+                                        card.question.hasPendingAcademicReview
+                                            ? 'Show review status'
+                                            : 'Show answer',
+                                      ),
                                     )
                                   else ...[
                                     _AnswerRevealPanel(question: card.question),
@@ -441,10 +446,21 @@ class _AnswerRevealPanel extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          if (question.hasPendingAcademicReview) ...[
+            const AcademicReviewNotice(
+              compact: true,
+              message:
+                  'This question is quarantined pending human academic review. '
+                  'Its stored answer key and explanation are withheld.',
+            ),
+            const SizedBox(height: 8),
+          ],
           for (final option in question.options) ...[
             Builder(
               builder: (context) {
-                final isCorrect = option.id == question.correctOptionId;
+                final isCorrect =
+                    !question.hasPendingAcademicReview &&
+                    option.id == question.correctOptionId;
                 return Padding(
                   padding: const EdgeInsets.symmetric(vertical: 3),
                   child: Row(
@@ -482,12 +498,12 @@ class _AnswerRevealPanel extends StatelessWidget {
               },
             ),
           ],
-          if (question.explanation.isNotEmpty) ...[
+          if (question.explanationForDisplay case final explanation?) ...[
             const SizedBox(height: 10),
             const Divider(height: 1),
             const SizedBox(height: 10),
             Text(
-              question.explanation,
+              explanation,
               style: const TextStyle(
                 fontSize: 13,
                 height: 1.4,

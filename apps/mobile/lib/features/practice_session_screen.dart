@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../app_palette.dart';
 import '../data/study_repository.dart';
 import '../models/study_models.dart';
+import '../widgets/academic_review_notice.dart';
 import '../widgets/question_renderer.dart';
 import 'assessment_analytics_panel.dart';
 
@@ -431,7 +432,16 @@ class _PracticeSessionScreenState extends State<PracticeSessionScreen>
                       ],
                     ),
                   ),
-                  if (selected != null) ...[
+                  if (question.hasPendingAcademicReview) ...[
+                    const SizedBox(height: 6),
+                    const AcademicReviewNotice(
+                      message:
+                          'This question is excluded from new scored assessments. '
+                          'Its stored key and explanation are withheld while '
+                          'human academic review is pending.',
+                    ),
+                  ],
+                  if (selected != null && !question.hasPendingAcademicReview) ...[
                     const SizedBox(height: 6),
                     Container(
                       padding: const EdgeInsets.all(15),
@@ -661,6 +671,15 @@ class PracticeResultsScreen extends StatelessWidget {
       body: ListView(
         padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
         children: [
+          if (session.questions.any((q) => q.hasPendingAcademicReview)) ...[
+            const AcademicReviewNotice(
+              message:
+                  'This saved session predates academic quarantine. Its stored '
+                  'score may include keys still pending human review; the '
+                  'affected keys and explanations are not presented as verified.',
+            ),
+            const SizedBox(height: 12),
+          ],
           Card(
             child: Padding(
               padding: const EdgeInsets.all(22),
@@ -760,23 +779,36 @@ class _ReviewQuestion extends StatelessWidget {
               style: const TextStyle(fontWeight: FontWeight.w600, height: 1.35),
             ),
             const SizedBox(height: 8),
-            Text(
-              selectedOptionId == null
-                  ? 'Not answered'
-                  : correct
-                  ? 'Your answer is correct'
-                  : 'Your answer: $selectedOptionId · Correct answer: ${question.correctOptionId}',
-              style: TextStyle(
-                color: correct ? AppPalette.oliveInk : AppPalette.orangeInk,
-                fontWeight: FontWeight.w600,
-                fontSize: 13,
+            if (question.hasPendingAcademicReview)
+              const AcademicReviewNotice(
+                compact: true,
+                message:
+                    'This historical answer key and explanation are pending '
+                    'human review and are not shown as verified.',
+              )
+            else ...[
+              Text(
+                selectedOptionId == null
+                    ? 'Not answered'
+                    : correct
+                    ? 'Your answer is correct'
+                    : 'Your answer: $selectedOptionId · Correct answer: ${question.correctOptionId}',
+                style: TextStyle(
+                  color: correct ? AppPalette.oliveInk : AppPalette.orangeInk,
+                  fontWeight: FontWeight.w600,
+                  fontSize: 13,
+                ),
               ),
-            ),
-            const SizedBox(height: 6),
-            Text(
-              question.explanation,
-              style: const TextStyle(height: 1.4, color: AppPalette.mutedInk),
-            ),
+              const SizedBox(height: 6),
+              if (question.explanationForDisplay case final explanation?)
+                Text(
+                  explanation,
+                  style: const TextStyle(
+                    height: 1.4,
+                    color: AppPalette.mutedInk,
+                  ),
+                ),
+            ],
           ],
         ),
       ),

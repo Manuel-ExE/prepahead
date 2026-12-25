@@ -22,6 +22,18 @@ StudyQuestion sample(String id, String correct, {String topic = 'Algebra'}) =>
     );
 
 void main() {
+  group('academic review presentation gate', () {
+    test('quarantined explanations are not exposed as verified text', () {
+      final quarantined = sample('chemistry_3', 'A');
+      final ordinary = sample('ordinary-question', 'A');
+
+      expect(quarantined.hasPendingAcademicReview, isTrue);
+      expect(quarantined.explanationForDisplay, isNull);
+      expect(ordinary.hasPendingAcademicReview, isFalse);
+      expect(ordinary.explanationForDisplay, ordinary.explanation);
+    });
+  });
+
   group('calculateScore', () {
     test(
       'counts correct, incorrect, and unanswered without fabricating a score',
