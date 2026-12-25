@@ -231,7 +231,7 @@ void main() {
     final database = AppDatabase.forTesting(NativeDatabase.memory());
     final repository = StudyRepository(database);
     await repository.syncBundledQuestions([
-      for (var i = 0; i < 5; i++) _question('mock-setup-$i', 'use-of-english'),
+      for (var i = 0; i < 10; i++) _question('mock-setup-$i', 'use-of-english'),
     ]);
 
     await tester.pumpWidget(

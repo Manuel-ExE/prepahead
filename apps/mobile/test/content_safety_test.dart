@@ -404,6 +404,7 @@ void main() {
             subjectId: 'mathematics',
             questionLimit: 2,
             mode: SessionMode.timedMock,
+            timeLimit: const Duration(minutes: 1),
           ),
           throwsA(
             isA<StateError>().having(
