@@ -50,11 +50,12 @@ class _MockSetupScreenState extends State<MockSetupScreen> {
       if (!mounted) return;
       await Navigator.of(context).push(
         MaterialPageRoute<void>(
-          builder: (_) => MockExamScreen(
-            repository: widget.repository,
-            sessionId: session.id,
-            durationSeconds: _durationMinutes * 60,
-          ),
+          builder:
+              (_) => MockExamScreen(
+                repository: widget.repository,
+                sessionId: session.id,
+                durationSeconds: _durationMinutes * 60,
+              ),
         ),
       );
       if (mounted) Navigator.of(context).pop();
@@ -102,8 +103,9 @@ class _MockSetupScreenState extends State<MockSetupScreen> {
               const SizedBox(height: 22),
               Text(
                 'Practise under exam conditions.',
-                style: Theme.of(context).textTheme.headlineMedium
-                    ?.copyWith(fontSize: 24),
+                style: Theme.of(
+                  context,
+                ).textTheme.headlineMedium?.copyWith(fontSize: 24),
               ),
               const SizedBox(height: 6),
               const Text(
@@ -127,9 +129,10 @@ class _MockSetupScreenState extends State<MockSetupScreen> {
                       child: Text(subject.name),
                     ),
                 ],
-                onChanged: _starting
-                    ? null
-                    : (value) => setState(() => _subjectId = value),
+                onChanged:
+                    _starting
+                        ? null
+                        : (value) => setState(() => _subjectId = value),
               ),
               const SizedBox(height: 18),
               const _SectionLabel('Number of questions'),
@@ -140,19 +143,21 @@ class _MockSetupScreenState extends State<MockSetupScreen> {
                     ButtonSegment(value: count, label: Text('$count')),
                 ],
                 selected: {_questionCount},
-                onSelectionChanged: _starting
-                    ? null
-                    : (selection) =>
-                          setState(() => _questionCount = selection.first),
+                onSelectionChanged:
+                    _starting
+                        ? null
+                        : (selection) =>
+                            setState(() => _questionCount = selection.first),
               ),
               const SizedBox(height: 8),
               Text(
                 '$available eligible questions are available for this '
                 'selection; $_questionCount are required.',
                 style: TextStyle(
-                  color: enoughQuestions
-                      ? const Color(0xFF62717B)
-                      : const Color(0xFFA65A1A),
+                  color:
+                      enoughQuestions
+                          ? const Color(0xFF62717B)
+                          : const Color(0xFFA65A1A),
                   fontSize: 12,
                 ),
               ),
@@ -165,8 +170,9 @@ class _MockSetupScreenState extends State<MockSetupScreen> {
                     ButtonSegment(value: minutes, label: Text('$minutes min')),
                 ],
                 selected: {_durationMinutes},
-                onSelectionChanged: (selection) =>
-                    setState(() => _durationMinutes = selection.first),
+                onSelectionChanged:
+                    (selection) =>
+                        setState(() => _durationMinutes = selection.first),
               ),
               const SizedBox(height: 28),
               FilledButton.icon(

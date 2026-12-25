@@ -71,11 +71,12 @@ class _FullUtmeSetupScreenState extends State<FullUtmeSetupScreen> {
       if (!mounted) return;
       await Navigator.of(context).push(
         MaterialPageRoute<void>(
-          builder: (_) => MockExamScreen(
-            repository: widget.repository,
-            sessionId: session.id,
-            durationSeconds: jambUtmeDuration.inSeconds,
-          ),
+          builder:
+              (_) => MockExamScreen(
+                repository: widget.repository,
+                sessionId: session.id,
+                durationSeconds: jambUtmeDuration.inSeconds,
+              ),
         ),
       );
       if (mounted) Navigator.of(context).pop();
@@ -132,8 +133,9 @@ class _FullUtmeSetupScreenState extends State<FullUtmeSetupScreen> {
             children: [
               Text(
                 'Sit a full JAMB UTME.',
-                style: Theme.of(context).textTheme.headlineMedium
-                    ?.copyWith(fontSize: 24),
+                style: Theme.of(
+                  context,
+                ).textTheme.headlineMedium?.copyWith(fontSize: 24),
               ),
               const SizedBox(height: 6),
               const Text(
@@ -197,10 +199,10 @@ class _FullUtmeSetupScreenState extends State<FullUtmeSetupScreen> {
                       selected: _selected.contains(subject.id),
                       onSelected:
                           _starting ||
-                              subject.questionCount <
-                                  jambUtmeOptionalSubjectQuestions
-                          ? null
-                          : (_) => _toggle(subject.id),
+                                  subject.questionCount <
+                                      jambUtmeOptionalSubjectQuestions
+                              ? null
+                              : (_) => _toggle(subject.id),
                     ),
                 ],
               ),
