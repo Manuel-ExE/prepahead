@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import '../data/academic_quarantine.dart';
 import '../data/database.dart';
 
 class StudyQuestion {
@@ -22,6 +23,16 @@ class StudyQuestion {
   final String correctOptionId;
   final String explanation;
   final String sourceLabel;
+
+  /// True while a human has not adjudicated this item's stored answer key.
+  bool get hasPendingAcademicReview => isQuestionAcademicallyQuarantined(id);
+
+  /// Stored explanation text is withheld for quarantined records. This keeps
+  /// disputed content from being presented as an approved academic explanation.
+  String? get explanationForDisplay =>
+      hasPendingAcademicReview || explanation.trim().isEmpty
+          ? null
+          : explanation;
 
   factory StudyQuestion.fromJson(Map<String, dynamic> json) {
     return StudyQuestion(
@@ -126,6 +137,7 @@ class SessionSnapshot {
     this.pomodoroBreakSeconds,
     this.pomodoroPhase,
     this.pomodoroCyclesCompleted = 0,
+    this.expectedQuestionCount,
   });
 
   final String id;
@@ -142,10 +154,38 @@ class SessionSnapshot {
   final PomodoroPhase? pomodoroPhase;
   final int pomodoroCyclesCompleted;
 
+  /// How many questions the stored session originally linked to. When a session
+  /// links to question rows that are no longer in the local bank, [questions]
+  /// is shorter than this and the exam cannot be presented faithfully.
+  final int? expectedQuestionCount;
+
   bool get hasPomodoro =>
       pomodoroFocusSeconds != null &&
       pomodoroBreakSeconds != null &&
       pomodoroPhase != null;
+
+  /// True when some of the session's questions could not be retrieved, so the
+  /// exam would otherwise render as an empty or partial screen.
+  bool get hasMissingQuestions =>
+      expectedQuestionCount != null &&
+      expectedQuestionCount != questions.length;
+
+  bool get hasPendingAcademicReview =>
+      questions.any((question) => question.hasPendingAcademicReview);
+
+  bool get requiresReviewBeforeScoredResume =>
+      status == 'in_progress' && hasPendingAcademicReview;
+}
+
+/// A question saved by the student for later review, together with when it
+/// was bookmarked. Entries are newest-first.
+class BookmarkEntry {
+  const BookmarkEntry({required this.question, required this.createdAtMs});
+
+  final StudyQuestion question;
+  final int createdAtMs;
+
+  DateTime get createdAt => DateTime.fromMillisecondsSinceEpoch(createdAtMs);
 }
 
 class StudyScore {
@@ -216,22 +256,37 @@ class TopicStat {
 
   double get accuracy => attempted == 0 ? 0 : correct * 100 / attempted;
 
-  TopicStrength get strength {
-    if (attempted < minimumAttemptsForClassification) {
-      return TopicStrength.insufficientData;
-    }
-    final a = accuracy;
-    if (a < 40) return TopicStrength.critical;
-    if (a < 60) return TopicStrength.weak;
-    if (a < 75) return TopicStrength.developing;
-    if (a < 90) return TopicStrength.strong;
-    return TopicStrength.excellent;
-  }
+  TopicStrength get strength => strengthFromAccuracy(
+    accuracy,
+    attempts: attempted,
+    minimumAttempts: minimumAttemptsForClassification,
+  );
 
   /// Legacy helper used by existing home cards. Prefer [strength].
   bool get isWeak => strength.isPriority;
 
   int get incorrect => attempted - correct;
+}
+
+/// Maps an accuracy percentage onto the shared strength bands.
+///
+/// Extracted from [TopicStat.strength] so the measured-mastery engine
+/// (see `mastery.dart`) reuses exactly the same, already-agreed bands instead
+/// of inventing a parallel scale. Behaviour is unchanged: below
+/// [minimumAttempts] the result is [TopicStrength.insufficientData], then
+/// `< 40%` critical, `< 60%` weak, `< 75%` developing, `< 90%` strong and
+/// `>= 90%` excellent.
+TopicStrength strengthFromAccuracy(
+  double accuracyPercent, {
+  required int attempts,
+  required int minimumAttempts,
+}) {
+  if (attempts < minimumAttempts) return TopicStrength.insufficientData;
+  if (accuracyPercent < 40) return TopicStrength.critical;
+  if (accuracyPercent < 60) return TopicStrength.weak;
+  if (accuracyPercent < 75) return TopicStrength.developing;
+  if (accuracyPercent < 90) return TopicStrength.strong;
+  return TopicStrength.excellent;
 }
 
 class SubjectInfo {
@@ -311,5 +366,47 @@ Map<String, StudyScore> calculateSubjectScores(
   return {
     for (final entry in bySubject.entries)
       entry.key: calculateScore(entry.value, answers),
+  };
+}
+
+/// Official JAMB UTME structure used by the full exam simulator: Use of
+/// English is compulsory with 60 questions and each candidate offers three
+/// additional subjects with 40 questions each — 180 questions in 120 minutes.
+const String jambUtmeEnglishSubjectId = 'use-of-english';
+const int jambUtmeEnglishQuestions = 60;
+const int jambUtmeOptionalSubjectQuestions = 40;
+const int jambUtmeOptionalSubjectCount = 3;
+const int jambUtmeTotalQuestions = 180;
+const Duration jambUtmeDuration = Duration(minutes: 120);
+
+/// Builds the fixed subject quota map for a full JAMB UTME sitting. Throws an
+/// [ArgumentError] unless exactly three optional subjects are supplied and none
+/// of them duplicates the compulsory Use of English paper.
+Map<String, int> jambUtmeQuotas(List<String> optionalSubjectIds) {
+  if (optionalSubjectIds.length != jambUtmeOptionalSubjectCount) {
+    throw ArgumentError.value(
+      optionalSubjectIds,
+      'optionalSubjectIds',
+      'Select exactly $jambUtmeOptionalSubjectCount subjects.',
+    );
+  }
+  if (optionalSubjectIds.contains(jambUtmeEnglishSubjectId)) {
+    throw ArgumentError.value(
+      optionalSubjectIds,
+      'optionalSubjectIds',
+      'Use of English is compulsory and is already included.',
+    );
+  }
+  if (optionalSubjectIds.toSet().length != optionalSubjectIds.length) {
+    throw ArgumentError.value(
+      optionalSubjectIds,
+      'optionalSubjectIds',
+      'Each subject can only be selected once.',
+    );
+  }
+  return {
+    jambUtmeEnglishSubjectId: jambUtmeEnglishQuestions,
+    for (final subjectId in optionalSubjectIds)
+      subjectId: jambUtmeOptionalSubjectQuestions,
   };
 }

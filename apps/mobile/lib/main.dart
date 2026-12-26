@@ -2,6 +2,7 @@ import 'app_palette.dart';
 
 import 'dart:async';
 import 'dart:isolate';
+import 'dart:ui' show PlatformDispatcher;
 
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/cupertino.dart';
@@ -11,6 +12,7 @@ import 'package:flutter/services.dart';
 import 'data/database.dart';
 import 'data/firebase_backend_config.dart';
 import 'data/firestore_leaderboard_service.dart';
+import 'data/offline_policy.dart';
 import 'data/question_pack_validator.dart';
 import 'data/study_repository.dart';
 import 'models/onboarding.dart';
@@ -21,17 +23,63 @@ import 'features/onboarding_screen.dart';
 import 'features/welcome_screen.dart';
 
 void main() {
-  WidgetsFlutterBinding.ensureInitialized();
-  final database = AppDatabase();
-  final repository = StudyRepository(database);
-  // Pack import must never block first paint; warm launches skip work entirely.
-  final questionPackStartup = _syncQuestionPack(repository);
-  runApp(
-    PrepAheadApp(
-      repository: repository,
-      questionPackStartup: questionPackStartup,
-    ),
-  );
+  // Run startup inside a guarded zone so a Dart-side initialization failure is
+  // reported and (where possible) surfaced on screen instead of silently
+  // terminating the app.
+  //
+  // Note: a *native* failure to load the Flutter engine (for example a missing
+  // libflutter.so for the device's ABI) happens before Dart runs and cannot be
+  // caught here; that class of crash is prevented at packaging time (see the
+  // ABI filters in android/app/build.gradle.kts and the CI ABI gate).
+  runZonedGuarded(() {
+    WidgetsFlutterBinding.ensureInitialized();
+    _installStartupErrorHandlers();
+    try {
+      final database = AppDatabase();
+      final repository = StudyRepository(database);
+      // Pack import must never block first paint; warm launches skip work.
+      final questionPackStartup = _syncQuestionPack(repository);
+      runApp(
+        PrepAheadApp(
+          repository: repository,
+          questionPackStartup: questionPackStartup,
+        ),
+      );
+    } catch (error, stackTrace) {
+      _showStartupFailure(error, stackTrace);
+    }
+  }, (error, stackTrace) => _reportStartupFailure(error, stackTrace));
+}
+
+/// Routes framework and platform errors to a single place so an initialization
+/// failure produces a readable log entry rather than a silent crash.
+void _installStartupErrorHandlers() {
+  final previousOnError = FlutterError.onError;
+  FlutterError.onError = (details) {
+    previousOnError?.call(details);
+    _reportStartupFailure(details.exception, details.stack);
+  };
+  PlatformDispatcher.instance.onError = (error, stackTrace) {
+    _reportStartupFailure(error, stackTrace);
+    return true;
+  };
+}
+
+/// Logs a startup failure. `debugPrint` survives release builds (unlike
+/// `print` being throttled) and lands in `adb logcat`, so a crash can still be
+/// diagnosed even when no UI can be shown.
+void _reportStartupFailure(Object error, StackTrace? stackTrace) {
+  debugPrint('PrepAhead startup failure: $error');
+  if (stackTrace != null) {
+    debugPrint('$stackTrace');
+  }
+}
+
+/// Displays a meaningful error screen for a Dart-side startup failure instead
+/// of letting the app close with a blank white screen.
+void _showStartupFailure(Object error, StackTrace stackTrace) {
+  _reportStartupFailure(error, stackTrace);
+  runApp(StartupErrorApp(message: 'PrepAhead could not start up.\n\n$error'));
 }
 
 const _bundledPackVersion = 'jamb-enriched-5664-v1';
@@ -81,7 +129,10 @@ class _PrepAheadAppState extends State<PrepAheadApp> {
   void initState() {
     super.initState();
     _leaderboardService = widget.leaderboardService;
-    if (_leaderboardService == null) {
+    // Online features are off by default. Only touch Firebase (which would
+    // reach the network via App Check and Firestore) when a build explicitly
+    // enables them, so a fresh install makes no network request at startup.
+    if (_leaderboardService == null && AppFeatures.online) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) unawaited(_initializeLeaderboard());
       });
@@ -216,7 +267,6 @@ class PrepAheadRoot extends StatefulWidget {
 class _PrepAheadRootState extends State<PrepAheadRoot> {
   late Future<void> _questionPackStartup;
   late Future<({bool welcome, bool onboarding})> _gates;
-  bool _saving = false;
   StreamSubscription<User?>? _authSubscription;
 
   @override
@@ -256,7 +306,6 @@ class _PrepAheadRootState extends State<PrepAheadRoot> {
   }
 
   Future<void> _continueWelcome() async {
-    setState(() => _saving = true);
     try {
       await widget.repository.completeWelcome();
       if (mounted) {
@@ -270,13 +319,10 @@ class _PrepAheadRootState extends State<PrepAheadRoot> {
           SnackBar(content: Text('Could not save this setting: $error')),
         );
       }
-    } finally {
-      if (mounted) setState(() => _saving = false);
     }
   }
 
   Future<void> _completeOnboarding(OnboardingPreferences prefs) async {
-    setState(() => _saving = true);
     try {
       await widget.repository.completeWelcome();
       await widget.repository.saveOnboardingPreferences(prefs);
@@ -297,8 +343,6 @@ class _PrepAheadRootState extends State<PrepAheadRoot> {
           SnackBar(content: Text('Could not save your choices: $error')),
         );
       }
-    } finally {
-      if (mounted) setState(() => _saving = false);
     }
   }
 
@@ -323,6 +367,9 @@ class _PrepAheadRootState extends State<PrepAheadRoot> {
           return const _StartupLoadingScreen();
         }
         final gates = snapshot.data!;
+        if (!gates.welcome) {
+          return WelcomeScreen(onContinue: _continueWelcome);
+        }
         // Show the 4 first-launch questions immediately on fresh install:
         if (!gates.onboarding) {
           return OnboardingScreen(onComplete: _completeOnboarding);
@@ -399,17 +446,61 @@ class _StartupLoadingScreen extends StatelessWidget {
   );
 }
 
+/// Full-screen fallback shown when startup fails, so an initialization problem
+/// produces a readable message instead of the app silently closing on a blank
+/// white screen.
 class StartupErrorApp extends StatelessWidget {
   const StartupErrorApp({super.key, required this.message});
   final String message;
 
   @override
   Widget build(BuildContext context) => MaterialApp(
+    debugShowCheckedModeBanner: false,
     home: Scaffold(
-      body: Center(
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Text(message, textAlign: TextAlign.center),
+      backgroundColor: AppPalette.paper,
+      body: SafeArea(
+        child: Center(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  width: 54,
+                  height: 54,
+                  decoration: BoxDecoration(
+                    color: AppPalette.blueTint,
+                    borderRadius: BorderRadius.circular(18),
+                  ),
+                  child: const Icon(
+                    Icons.error_outline_rounded,
+                    color: AppPalette.terracotta,
+                    size: 30,
+                  ),
+                ),
+                const SizedBox(height: 16),
+                const Text(
+                  "PrepAhead couldn't start",
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontFamily: 'Fraunces',
+                    fontWeight: FontWeight.w700,
+                    fontSize: 22,
+                    color: AppPalette.ink,
+                  ),
+                ),
+                const SizedBox(height: 10),
+                Text(message, textAlign: TextAlign.center),
+                const SizedBox(height: 16),
+                const Text(
+                  'Your saved study data is safe. Reopen the app to try again, '
+                  'or contact support with the message above if this persists.',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(color: AppPalette.mutedInk),
+                ),
+              ],
+            ),
+          ),
         ),
       ),
     ),

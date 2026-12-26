@@ -22,6 +22,48 @@ StudyQuestion sample(String id, String correct, {String topic = 'Algebra'}) =>
     );
 
 void main() {
+  group('academic review presentation gate', () {
+    test('quarantined explanations are not exposed as verified text', () {
+      final quarantined = sample('chemistry_3', 'A');
+      final ordinary = sample('ordinary-question', 'A');
+
+      expect(quarantined.hasPendingAcademicReview, isTrue);
+      expect(quarantined.explanationForDisplay, isNull);
+      expect(ordinary.hasPendingAcademicReview, isFalse);
+      expect(ordinary.explanationForDisplay, ordinary.explanation);
+    });
+
+    test('active sessions with pending IDs cannot resume as scored exams', () {
+      SessionSnapshot snapshot(String status, String questionId) =>
+          SessionSnapshot(
+            id: 'session',
+            questions: [sample(questionId, 'A')],
+            currentIndex: 0,
+            answers: const {},
+            status: status,
+            startedAt: DateTime.utc(2026),
+            mode: SessionMode.timedMock,
+            deadlineAt: null,
+          );
+
+      expect(
+        snapshot('in_progress', 'chemistry_3').requiresReviewBeforeScoredResume,
+        isTrue,
+      );
+      expect(
+        snapshot('completed', 'chemistry_3').requiresReviewBeforeScoredResume,
+        isFalse,
+      );
+      expect(
+        snapshot(
+          'in_progress',
+          'ordinary-question',
+        ).requiresReviewBeforeScoredResume,
+        isFalse,
+      );
+    });
+  });
+
   group('calculateScore', () {
     test(
       'counts correct, incorrect, and unanswered without fabricating a score',

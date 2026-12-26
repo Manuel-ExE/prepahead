@@ -4,8 +4,11 @@ import 'package:drift/drift.dart';
 import 'package:uuid/uuid.dart';
 
 import '../models/onboarding.dart';
+import '../models/pomodoro.dart';
 import '../models/study_models.dart';
 import '../models/student_progress.dart';
+import 'academic_quarantine.dart';
+import 'content_safety.dart';
 import 'database.dart';
 import 'syllabus.dart';
 
@@ -233,6 +236,19 @@ class StudyRepository {
     final row =
         await (database.selectOnly(database.questions)
           ..addColumns([countExp])).getSingle();
+    return row.read(countExp) ?? 0;
+  }
+
+  /// Number of questions eligible for newly created study and scored sessions.
+  /// Stored question rows are deliberately not deleted or rewritten.
+  Future<int> availableQuestionCount() async {
+    final countExp = database.questions.id.count();
+    final query = database.selectOnly(database.questions)
+      ..addColumns([countExp]);
+    if (blockedQuestionIds.isNotEmpty) {
+      query.where(database.questions.id.isNotIn(blockedQuestionIds));
+    }
+    final row = await query.getSingle();
     return row.read(countExp) ?? 0;
   }
 
@@ -755,6 +771,8 @@ class StudyRepository {
   Future<Map<String, dynamic>> exportCloudData() async {
     final settings = await database.select(database.appSettings).get();
     final sessions = await database.select(database.studySessions).get();
+    final bookmarks = await database.select(database.bookmarks).get();
+    final deletedBookmarks = await loadDeletedBookmarkTombstones();
     final sessionData = <Map<String, dynamic>>[];
     for (final session in sessions) {
       final links =
@@ -799,6 +817,22 @@ class StudyRepository {
             setting.key: setting.value,
       },
       'sessions': sessionData,
+      // Global bookmarks travel with the snapshot so a signed-in student keeps
+      // them across devices. Bookmarks are a union across devices: importing a
+      // snapshot never deletes a freshly saved bookmark.
+      'bookmarks': [
+        for (final bookmark in bookmarks)
+          {
+            'questionId': bookmark.questionId,
+            'createdAtMs': bookmark.createdAtMs,
+          },
+      ],
+      // Tombstones record deletions so a bookmark removed on one device is not
+      // resurrected by a snapshot from a device that still has it.
+      'deletedBookmarks': [
+        for (final entry in deletedBookmarks.entries)
+          {'questionId': entry.key, 'deletedAtMs': entry.value},
+      ],
     };
   }
 
@@ -811,12 +845,20 @@ class StudyRepository {
     'cloud_data_force_remote_sync',
     'account_slot_1',
     'account_slot_2',
+    // Bookmark tombstones travel as a dedicated snapshot field (see
+    // [exportCloudData]) and merge with timestamps, so they must never be
+    // overwritten wholesale by the generic settings loop.
+    'deleted_bookmarks_v1',
   };
 
   bool _isLocalOnlyCloudSetting(String key) =>
       _localOnlyCloudSettingKeys.contains(key) ||
       key.startsWith('cloud_sync_server_revision_') ||
       key.startsWith('leaderboard_cache_');
+
+  /// Key under which [StudyToolsRepository] stores flashcard schedules. These
+  /// merge instead of replacing on sync (see [_mergeFlashcardsSetting]).
+  static const _flashcardsSettingKey = 'study_tools_flashcards_v1';
 
   Future<void> importCloudData(
     Map<String, dynamic> data, {
@@ -829,6 +871,8 @@ class StudyRepository {
     if (settings is! Map || sessions is! List) {
       throw const FormatException('Invalid cloud data snapshot.');
     }
+    final bookmarks = data['bookmarks'];
+    final deletedBookmarks = data['deletedBookmarks'];
     await database.transaction(() async {
       final localSettingRows =
           preferLocalSettings
@@ -838,7 +882,14 @@ class StudyRepository {
       for (final entry in settings.entries) {
         if (entry.key is! String || entry.value is! String) continue;
         final key = entry.key as String;
-        if (_isLocalOnlyCloudSetting(key) || localSettingKeys.contains(key)) {
+        if (_isLocalOnlyCloudSetting(key)) continue;
+        if (key == _flashcardsSettingKey) {
+          // Flashcard schedules merge as a union so a sync can never discard
+          // cards another device has not seen yet.
+          await _mergeFlashcardsSetting(entry.value as String);
+          continue;
+        }
+        if (localSettingKeys.contains(key)) {
           continue;
         }
         await database
@@ -936,13 +987,212 @@ class StudyRepository {
           }
         }
       }
+      if (bookmarks is List || deletedBookmarks is List) {
+        await _mergeBookmarks(bookmarks, deletedBookmarks, preferRemoteRecords);
+      }
     });
+  }
+
+  /// Merges a snapshot's bookmarks and tombstones with the local store.
+  ///
+  /// Deletions are tracked as tombstones so a bookmark removed on one device is
+  /// not resurrected by a snapshot that still lists it. A tombstone only wins
+  /// when it is at least as new as the bookmark it shadows, which lets a later
+  /// re-bookmark survive while a plain deletion stays deleted. Bookmarks and
+  /// tombstones both merge as unions, so unrelated bookmarks are never dropped.
+  Future<void> _mergeBookmarks(
+    dynamic bookmarks,
+    dynamic deletedBookmarks,
+    bool preferRemoteRecords,
+  ) async {
+    final mergedTombstones = await loadDeletedBookmarkTombstones();
+    if (deletedBookmarks is List) {
+      for (final rawTombstone in deletedBookmarks) {
+        if (rawTombstone is! Map || rawTombstone['questionId'] is! String) {
+          continue;
+        }
+        final questionId = rawTombstone['questionId'] as String;
+        final deletedAtMs = _cloudInt(rawTombstone['deletedAtMs']);
+        final current = mergedTombstones[questionId];
+        if (current == null || deletedAtMs > current) {
+          mergedTombstones[questionId] = deletedAtMs;
+        }
+      }
+    }
+    if (bookmarks is List) {
+      for (final rawBookmark in bookmarks) {
+        if (rawBookmark is! Map || rawBookmark['questionId'] is! String) {
+          continue;
+        }
+        final questionId = rawBookmark['questionId'] as String;
+        final createdAtMs = _cloudInt(rawBookmark['createdAtMs']);
+        final tombstoneAt = mergedTombstones[questionId];
+        if (tombstoneAt != null && tombstoneAt >= createdAtMs) {
+          // A snapshot cannot restore a bookmark this device (or a newer
+          // deletion) has already removed.
+          continue;
+        }
+        final existing =
+            await (database.select(database.bookmarks)..where(
+              (table) => table.questionId.equals(questionId),
+            )).getSingleOrNull();
+        if (existing == null) {
+          await database
+              .into(database.bookmarks)
+              .insert(
+                BookmarksCompanion.insert(
+                  questionId: questionId,
+                  createdAtMs: createdAtMs,
+                ),
+              );
+        } else if (preferRemoteRecords && existing.createdAtMs != createdAtMs) {
+          await database
+              .into(database.bookmarks)
+              .insertOnConflictUpdate(
+                BookmarksCompanion.insert(
+                  questionId: questionId,
+                  createdAtMs: createdAtMs,
+                ),
+              );
+        }
+      }
+    }
+    // Propagate deletions: drop any local bookmark a merged tombstone shadows.
+    for (final entry in mergedTombstones.entries) {
+      final local =
+          await (database.select(database.bookmarks)..where(
+            (table) => table.questionId.equals(entry.key),
+          )).getSingleOrNull();
+      if (local != null && entry.value >= local.createdAtMs) {
+        await (database.delete(database.bookmarks)
+          ..where((table) => table.questionId.equals(entry.key))).go();
+      }
+    }
+    await _writeDeletedBookmarkTombstones(mergedTombstones);
+  }
+
+  /// Reads the bookmark tombstones persisted in app settings as `questionId`
+  /// to `deletedAtMs` pairs.
+  Future<Map<String, int>> loadDeletedBookmarkTombstones() async {
+    final setting =
+        await (database.select(database.appSettings)..where(
+          (table) => table.key.equals('deleted_bookmarks_v1'),
+        )).getSingleOrNull();
+    if (setting == null) return <String, int>{};
+    try {
+      final decoded = jsonDecode(setting.value);
+      if (decoded is! Map) return <String, int>{};
+      return {
+        for (final entry in decoded.entries)
+          if (entry.key is String && entry.value is num)
+            entry.key as String: (entry.value as num).toInt(),
+      };
+    } on FormatException {
+      return <String, int>{};
+    }
+  }
+
+  Future<void> _writeDeletedBookmarkTombstones(
+    Map<String, int> tombstones,
+  ) async {
+    if (tombstones.isEmpty) {
+      await (database.delete(database.appSettings)
+        ..where((table) => table.key.equals('deleted_bookmarks_v1'))).go();
+      return;
+    }
+    await database
+        .into(database.appSettings)
+        .insertOnConflictUpdate(
+          AppSettingsCompanion.insert(
+            key: 'deleted_bookmarks_v1',
+            value: jsonEncode(tombstones),
+          ),
+        );
+  }
+
+  /// Merges a remote flashcard store into the local one as a union. A card on
+  /// only one side is kept; a card on both sides keeps the more advanced
+  /// schedule, so a sync never drops flashcards this device has not shared yet.
+  Future<void> _mergeFlashcardsSetting(String remoteJson) async {
+    final localRow =
+        await (database.select(database.appSettings)..where(
+          (table) => table.key.equals(_flashcardsSettingKey),
+        )).getSingleOrNull();
+    final merged = _mergeFlashcardSchedules(localRow?.value, remoteJson);
+    await database
+        .into(database.appSettings)
+        .insertOnConflictUpdate(
+          AppSettingsCompanion.insert(
+            key: _flashcardsSettingKey,
+            value: merged,
+          ),
+        );
+  }
+
+  String _mergeFlashcardSchedules(String? localJson, String remoteJson) {
+    final local = _decodeFlashcardSchedules(localJson);
+    final remote = _decodeFlashcardSchedules(remoteJson);
+    final merged = <String, dynamic>{...remote};
+    for (final entry in local.entries) {
+      final other = remote[entry.key];
+      if (other == null || _isNewerFlashcard(entry.value, other)) {
+        merged[entry.key] = entry.value;
+      }
+    }
+    return jsonEncode(merged);
+  }
+
+  Map<String, dynamic> _decodeFlashcardSchedules(String? raw) {
+    if (raw == null) return <String, dynamic>{};
+    try {
+      final decoded = jsonDecode(raw);
+      if (decoded is! Map) return <String, dynamic>{};
+      return {
+        for (final entry in decoded.entries)
+          if (entry.key is String && entry.value is Map)
+            entry.key as String: Map<String, dynamic>.from(entry.value as Map),
+      };
+    } on FormatException {
+      return <String, dynamic>{};
+    } on TypeError {
+      return <String, dynamic>{};
+    }
+  }
+
+  /// True when [candidate] should win over [incumbent]. A reviewed schedule
+  /// beats one that was never reviewed; otherwise the later timestamp wins.
+  bool _isNewerFlashcard(dynamic candidate, dynamic incumbent) {
+    final candidateReviewed = _flashcardReviewedAt(candidate);
+    final incumbentReviewed = _flashcardReviewedAt(incumbent);
+    if (candidateReviewed != null && incumbentReviewed != null) {
+      return candidateReviewed >= incumbentReviewed;
+    }
+    if (candidateReviewed != null) return true;
+    if (incumbentReviewed != null) return false;
+    return _flashcardDueAt(candidate) >= _flashcardDueAt(incumbent);
+  }
+
+  int? _flashcardReviewedAt(dynamic schedule) {
+    if (schedule is! Map) return null;
+    final reviewed = schedule['reviewedAtMs'];
+    return reviewed is num && reviewed > 0 ? reviewed.toInt() : null;
+  }
+
+  int _flashcardDueAt(dynamic schedule) {
+    if (schedule is! Map) return 0;
+    final due = schedule['dueAtMs'];
+    return due is num ? due.toInt() : 0;
   }
 
   int _cloudInt(dynamic value) => value is int ? value : int.parse('$value');
 
   int? _cloudNullableInt(dynamic value) =>
       value == null ? null : _cloudInt(value);
+
+  /// Records that local study data changed so the next cloud sync uploads it.
+  /// Exposed for collaborators (for example the flashcard store) that write
+  /// syncable data without going through this repository.
+  Future<void> markCloudDataChanged() => _markCloudDataChanged();
 
   Future<void> _markCloudDataChanged() async {
     await database.transaction(() async {
@@ -1112,9 +1362,13 @@ class StudyRepository {
   Future<List<SubjectInfo>> availableSubjects() async {
     final subjectExp = database.questions.subjectId;
     final countExp = database.questions.id.count();
+    final query = database.selectOnly(database.questions)
+      ..addColumns([subjectExp, countExp]);
+    if (blockedQuestionIds.isNotEmpty) {
+      query.where(database.questions.id.isNotIn(blockedQuestionIds));
+    }
     final rows =
-        await (database.selectOnly(database.questions)
-              ..addColumns([subjectExp, countExp])
+        await (query
               ..groupBy([subjectExp])
               ..orderBy([OrderingTerm.asc(subjectExp)]))
             .get();
@@ -1132,7 +1386,15 @@ class StudyRepository {
   /// every answer and question row into memory, which grew without bound
   /// as a student practised; the aggregate query keeps RAM usage flat
   /// regardless of history size.
+  /// Questions whose answer key is academically quarantined are excluded from
+  /// both the attempted and correct counts, so a disputed key can never move a
+  /// topic's validated accuracy. Original answers are left untouched.
   Future<List<TopicStat>> topicPerformance() async {
+    final quarantineIds = academicQuarantineQuestionIds.toList();
+    final exclusion =
+        quarantineIds.isEmpty
+            ? ''
+            : ' AND q.id NOT IN (${List.filled(quarantineIds.length, '?').join(', ')})';
     final rows =
         await database
             .customSelect(
@@ -1142,8 +1404,12 @@ class StudyRepository {
               'THEN 1 ELSE 0 END) AS correct '
               'FROM session_answers AS a '
               'INNER JOIN questions AS q ON q.id = a.question_id '
-              'WHERE a.selected_option_id IS NOT NULL '
+              'WHERE a.selected_option_id IS NOT NULL'
+              '$exclusion '
               'GROUP BY q.subject_id, q.topic',
+              variables: [
+                for (final id in quarantineIds) Variable.withString(id),
+              ],
             )
             .get();
     final stats = [
@@ -1152,7 +1418,7 @@ class StudyRepository {
           topic: row.read<String>('topic'),
           subjectId: row.read<String>('subjectId'),
           attempted: row.read<int>('attempted'),
-          correct: row.read<int>('correct'),
+          correct: row.readNullable<int>('correct') ?? 0,
         ),
     ]..sort((a, b) => a.accuracy.compareTo(b.accuracy));
     return stats;
@@ -1166,11 +1432,13 @@ class StudyRepository {
     final subjectExp = database.questions.subjectId;
     final topicExp = database.questions.topic;
     final countExp = database.questions.id.count();
+    final availableQuery = database.selectOnly(database.questions)
+      ..addColumns([subjectExp, topicExp, countExp]);
+    if (blockedQuestionIds.isNotEmpty) {
+      availableQuery.where(database.questions.id.isNotIn(blockedQuestionIds));
+    }
     final availableRows =
-        await (database.selectOnly(database.questions)
-              ..addColumns([subjectExp, topicExp, countExp])
-              ..groupBy([subjectExp, topicExp]))
-            .get();
+        await (availableQuery..groupBy([subjectExp, topicExp])).get();
     final availableByTopic = <String, int>{
       for (final row in availableRows)
         '${row.read(subjectExp)!.toLowerCase()}|${row.read(topicExp)!.toLowerCase()}':
@@ -1223,16 +1491,33 @@ class StudyRepository {
   Future<SessionSnapshot> startSession({
     int? questionLimit,
     String? subjectId,
+    List<String>? subjectIds,
     Map<String, Set<String>>? topicsBySubject,
     Map<String, int>? subjectQuotas,
     SessionMode mode = SessionMode.practice,
     Duration? timeLimit,
     PomodoroPreset? pomodoroPreset,
+    PomodoroConfig? pomodoroConfig,
   }) async {
+    if (subjectIds != null && subjectId != null) {
+      throw ArgumentError.value(
+        subjectIds,
+        'subjectIds',
+        'Provide either subjectId or subjectIds, not both.',
+      );
+    }
+    if (pomodoroConfig != null && pomodoroPreset != null) {
+      throw ArgumentError.value(
+        pomodoroConfig,
+        'pomodoroConfig',
+        'Provide either pomodoroPreset or pomodoroConfig, not both.',
+      );
+    }
     if (subjectQuotas != null) {
       if (questionLimit != null ||
           subjectId != null ||
-          topicsBySubject != null) {
+          topicsBySubject != null ||
+          (subjectIds != null && subjectIds.isNotEmpty)) {
         throw ArgumentError.value(
           subjectQuotas,
           'subjectQuotas',
@@ -1269,42 +1554,57 @@ class StudyRepository {
         'Practice sessions cannot have a time limit.',
       );
     }
-    if (pomodoroPreset != null && mode != SessionMode.practice) {
+    if ((pomodoroPreset != null || pomodoroConfig != null) &&
+        mode != SessionMode.practice) {
       throw ArgumentError.value(
-        pomodoroPreset,
-        'pomodoroPreset',
-        'Pomodoro presets are only available for practice sessions.',
+        pomodoroPreset ?? pomodoroConfig,
+        pomodoroPreset != null ? 'pomodoroPreset' : 'pomodoroConfig',
+        'Pomodoro rhythms are only available for practice sessions.',
       );
     }
 
     final idExp = database.questions.id;
+    final blockedIds = blockedQuestionIds;
     final selectedIds = <String>[];
     if (subjectQuotas != null) {
       // Full JAMB-style exams draw a fixed number of questions per subject and
       // keep them grouped, so the navigator reads as consecutive sections.
       for (final entry in subjectQuotas.entries) {
-        final subjectRows =
-            await (database.selectOnly(database.questions)
-                  ..addColumns([idExp])
-                  ..where(database.questions.subjectId.equals(entry.key)))
-                .get();
+        final subjectQuery =
+            database.selectOnly(database.questions)
+              ..addColumns([idExp])
+              ..where(database.questions.subjectId.equals(entry.key));
+        if (blockedIds.isNotEmpty) {
+          subjectQuery.where(database.questions.id.isNotIn(blockedIds));
+        }
+        final subjectRows = await subjectQuery.get();
         final subjectIds = [for (final row in subjectRows) row.read(idExp)!]
           ..shuffle();
-        if (subjectIds.isEmpty) {
+        if (subjectIds.length < entry.value) {
           throw StateError(
-            'No downloaded questions are available for ${entry.key}.',
+            'Not enough eligible questions are available for '
+            '${displaySubjectName(entry.key)}: need ${entry.value}, '
+            'found ${subjectIds.length} after content-safety and academic '
+            'quarantine.',
           );
         }
         selectedIds.addAll(subjectIds.take(entry.value));
       }
       if (selectedIds.isEmpty) {
-        throw StateError('No downloaded questions are available.');
+        throw StateError('No eligible questions are available for this study.');
       }
     } else {
       final idQuery = database.selectOnly(database.questions)
         ..addColumns([idExp]);
+      // All new selections exclude content-safety flags and Stage 3.7 academic
+      // quarantine IDs. Their rows, keys and history remain intact.
+      if (blockedIds.isNotEmpty) {
+        idQuery.where(database.questions.id.isNotIn(blockedIds));
+      }
       if (subjectId != null) {
         idQuery.where(database.questions.subjectId.equals(subjectId));
+      } else if (subjectIds != null && subjectIds.isNotEmpty) {
+        idQuery.where(database.questions.subjectId.isIn(subjectIds));
       }
       if (topicsBySubject != null) {
         final topicFilters = <Expression<bool>>[
@@ -1324,7 +1624,20 @@ class StudyRepository {
       }
       final idRows = await idQuery.get();
       if (idRows.isEmpty) {
-        throw StateError('No downloaded questions are available.');
+        throw StateError('No eligible questions are available for this study.');
+      }
+      final requiredQuestionCount = questionLimit ?? 10;
+      if (mode == SessionMode.timedMock &&
+          idRows.length < requiredQuestionCount) {
+        final scope =
+            subjectId == null
+                ? 'the selected subjects'
+                : displaySubjectName(subjectId);
+        throw StateError(
+          'Not enough eligible questions are available for $scope: '
+          'need $requiredQuestionCount, found ${idRows.length} after '
+          'content-safety and academic quarantine.',
+        );
       }
       selectedIds.addAll(
         ([for (final row in idRows) row.read(idExp)!]
@@ -1342,19 +1655,26 @@ class StudyRepository {
 
     final id = _uuid.v4();
     final now = DateTime.now().millisecondsSinceEpoch;
+    // A Pomodoro rhythm may arrive as a built-in preset or as a custom config.
+    // Both resolve to the same persisted session columns, so History and
+    // analytics keep reading the session unchanged.
+    final resolvedFocusSeconds =
+        pomodoroPreset?.focusSeconds ?? pomodoroConfig?.focusSeconds;
+    final resolvedBreakSeconds =
+        pomodoroPreset?.breakSeconds ?? pomodoroConfig?.shortBreakSeconds;
     final deadlineAtMs =
         timeLimit != null
             ? now + timeLimit.inMilliseconds
-            : pomodoroPreset == null
+            : resolvedFocusSeconds == null
             ? null
-            : now + pomodoroPreset.focusSeconds * 1000;
+            : now + resolvedFocusSeconds * 1000;
     await database.transaction(() async {
       final activeSession =
           await (database.select(database.studySessions)
                 ..where((table) => table.status.equals('in_progress'))
                 ..limit(1))
               .getSingleOrNull();
-      if (activeSession != null) {
+      if (activeSession != null && !await _abandonIfUnusable(activeSession)) {
         throw StateError(
           'Resume or finish your existing session before starting another.',
         );
@@ -1368,10 +1688,10 @@ class StudyRepository {
               updatedAtMs: now,
               mode: Value(mode.name),
               deadlineAtMs: Value(deadlineAtMs),
-              pomodoroFocusSeconds: Value(pomodoroPreset?.focusSeconds),
-              pomodoroBreakSeconds: Value(pomodoroPreset?.breakSeconds),
+              pomodoroFocusSeconds: Value(resolvedFocusSeconds),
+              pomodoroBreakSeconds: Value(resolvedBreakSeconds),
               pomodoroPhase: Value(
-                pomodoroPreset == null ? null : PomodoroPhase.focus.name,
+                resolvedFocusSeconds == null ? null : PomodoroPhase.focus.name,
               ),
             ),
           );
@@ -1381,6 +1701,182 @@ class StudyRepository {
             SessionQuestionsCompanion.insert(
               sessionId: id,
               questionId: selectedQuestions[index].id,
+              position: index,
+            ),
+        ]);
+      });
+    });
+    await _markCloudDataChanged();
+    return (await loadSession(id))!;
+  }
+
+  /// Saves or removes a question bookmark. Bookmarks are global, not tied to
+  /// a single session, and survive app restarts.
+  Future<void> toggleBookmark(String questionId) async {
+    await database.transaction(() async {
+      final existing =
+          await (database.select(database.bookmarks)..where(
+            (table) => table.questionId.equals(questionId),
+          )).getSingleOrNull();
+      final tombstones = await loadDeletedBookmarkTombstones();
+      if (existing != null) {
+        await (database.delete(database.bookmarks)
+          ..where((table) => table.questionId.equals(questionId))).go();
+        // Remember the removal so a cloud snapshot that still lists this
+        // bookmark cannot silently restore it.
+        tombstones[questionId] = DateTime.now().millisecondsSinceEpoch;
+      } else {
+        await database
+            .into(database.bookmarks)
+            .insert(
+              BookmarksCompanion.insert(
+                questionId: questionId,
+                createdAtMs: DateTime.now().millisecondsSinceEpoch,
+              ),
+            );
+        // A fresh bookmark supersedes any earlier tombstone for this question.
+        tombstones.remove(questionId);
+      }
+      await _writeDeletedBookmarkTombstones(tombstones);
+    });
+    await _markCloudDataChanged();
+  }
+
+  Future<bool> isBookmarked(String questionId) async {
+    final entry =
+        await (database.select(database.bookmarks)..where(
+          (table) => table.questionId.equals(questionId),
+        )).getSingleOrNull();
+    return entry != null;
+  }
+
+  /// Returns bookmarked questions newest-first. Pass [subjectId] and/or
+  /// [topic] to restrict the results to one subject and/or one topic; the
+  /// filters compose, so both may be supplied together.
+  Future<List<BookmarkEntry>> loadBookmarks({
+    String? subjectId,
+    String? topic,
+  }) async {
+    final saved =
+        await (database.select(database.bookmarks)
+          ..orderBy([(table) => OrderingTerm.desc(table.createdAtMs)])).get();
+    if (saved.isEmpty) return const [];
+    final ids = saved.map((entry) => entry.questionId).toList();
+    final query = database.select(database.questions)
+      ..where((table) => table.id.isIn(ids));
+    if (subjectId != null) {
+      query.where((table) => table.subjectId.equals(subjectId));
+    }
+    if (topic != null) {
+      query.where((table) => table.topic.equals(topic));
+    }
+    final rows = await query.get();
+    final rowById = {for (final row in rows) row.id: row};
+    return saved
+        .where((entry) => rowById.containsKey(entry.questionId))
+        .map(
+          (entry) => BookmarkEntry(
+            question: StudyQuestion.fromRow(rowById[entry.questionId]!),
+            createdAtMs: entry.createdAtMs,
+          ),
+        )
+        .toList()
+      ..sort((a, b) => b.createdAtMs.compareTo(a.createdAtMs));
+  }
+
+  /// Distinct subject IDs that currently have at least one bookmark, for the
+  /// subject filter chips on the Bookmarks screen.
+  Future<List<String>> bookmarkSubjectIds() async {
+    final entries = await loadBookmarks();
+    return entries.map((entry) => entry.question.subjectId).toSet().toList()
+      ..sort();
+  }
+
+  /// Distinct topic IDs among bookmarks. Pass [subjectId] to restrict the
+  /// result to topics that appear within that subject; when [subjectId] is null
+  /// topics across all bookmarks are returned. Mirrors [flashcardTopicIds].
+  Future<List<String>> bookmarkTopicIds({String? subjectId}) async {
+    final entries = await loadBookmarks(subjectId: subjectId);
+    return entries.map((entry) => entry.question.topic).toSet().toList()
+      ..sort();
+  }
+
+  Future<int> bookmarkCount() async {
+    final rows = await database.select(database.bookmarks).get();
+    return rows.length;
+  }
+
+  /// Starts a new practice session containing exactly [questionIds], in the
+  /// given order. Used to "reopen" a saved bookmark.
+  Future<SessionSnapshot> startSessionForQuestions({
+    required List<String> questionIds,
+    SessionMode mode = SessionMode.practice,
+  }) async {
+    if (questionIds.isEmpty) {
+      throw ArgumentError.value(
+        questionIds,
+        'questionIds',
+        'Provide at least one question to reopen.',
+      );
+    }
+    if (mode == SessionMode.timedMock) {
+      throw ArgumentError.value(
+        mode,
+        'mode',
+        'Reopening bookmarks starts a practice session, not a timed mock.',
+      );
+    }
+    final blockedIds = questionIds
+        .where((questionId) => blockedQuestionIds.contains(questionId))
+        .toList(growable: false);
+    if (blockedIds.isNotEmpty) {
+      throw StateError(
+        'Blocked questions cannot be started in a new study session: '
+        '${blockedIds.join(', ')}.',
+      );
+    }
+    final id = _uuid.v4();
+    final now = DateTime.now().millisecondsSinceEpoch;
+    final selectedRows =
+        await (database.select(database.questions)
+          ..where((table) => table.id.isIn(questionIds))).get();
+    final rowById = {for (final row in selectedRows) row.id: row};
+    final missing = questionIds.where(
+      (questionId) => !rowById.containsKey(questionId),
+    );
+    if (missing.isNotEmpty) {
+      throw StateError(
+        'Some bookmarked questions are no longer available: $missing',
+      );
+    }
+    await database.transaction(() async {
+      final activeSession =
+          await (database.select(database.studySessions)
+                ..where((table) => table.status.equals('in_progress'))
+                ..limit(1))
+              .getSingleOrNull();
+      if (activeSession != null && !await _abandonIfUnusable(activeSession)) {
+        throw StateError(
+          'Resume or finish your existing session before starting another.',
+        );
+      }
+      await database
+          .into(database.studySessions)
+          .insert(
+            StudySessionsCompanion.insert(
+              id: id,
+              startedAtMs: now,
+              updatedAtMs: now,
+              mode: Value(mode.name),
+              deadlineAtMs: const Value(null),
+            ),
+          );
+      await database.batch((batch) {
+        batch.insertAll(database.sessionQuestions, [
+          for (var index = 0; index < questionIds.length; index++)
+            SessionQuestionsCompanion.insert(
+              sessionId: id,
+              questionId: questionIds[index],
               position: index,
             ),
         ]);
@@ -1486,6 +1982,7 @@ class StudyRepository {
       status: session.status,
       startedAt: DateTime.fromMillisecondsSinceEpoch(session.startedAtMs),
       mode: sessionModeFromStorage(session.mode),
+      expectedQuestionCount: links.length,
       deadlineAt:
           session.deadlineAtMs == null
               ? null
@@ -1686,6 +2183,63 @@ class StudyRepository {
       ),
     );
     await _markCloudDataChanged();
+  }
+
+  /// Ends an in-progress session without marking it. The session row, its
+  /// answers and its flagged questions are preserved so History and analytics
+  /// stay accurate; only the status changes so the session stops blocking new
+  /// practice or mock exams. Idempotent: completed sessions are left untouched.
+  Future<void> abandonSession(String sessionId) async {
+    await (database.update(database.studySessions)..where(
+      (table) =>
+          table.id.equals(sessionId) & table.status.equals('in_progress'),
+    )).write(
+      StudySessionsCompanion(
+        status: const Value('abandoned'),
+        updatedAtMs: Value(DateTime.now().millisecondsSinceEpoch),
+      ),
+    );
+    await _markCloudDataChanged();
+  }
+
+  /// Returns true when an in-progress session can never be opened again, and
+  /// has therefore been abandoned so it no longer locks the student out of
+  /// every other exam. A session is unusable when it is an expired timed mock
+  /// or when none of its linked questions can be retrieved from the local bank.
+  /// Valid sessions are left untouched and continue to block by design.
+  Future<bool> _abandonIfUnusable(StudySession session) async {
+    final now = DateTime.now().millisecondsSinceEpoch;
+    final isExpiredMock =
+        session.mode == SessionMode.timedMock.name &&
+        (session.deadlineAtMs == null || now >= session.deadlineAtMs!);
+
+    final links =
+        await (database.select(database.sessionQuestions)
+          ..where((table) => table.sessionId.equals(session.id))).get();
+    var resolvable = 0;
+    if (links.isNotEmpty) {
+      final countExp = database.questions.id.count();
+      final row =
+          await (database.selectOnly(database.questions)
+                ..addColumns([countExp])
+                ..where(
+                  database.questions.id.isIn([
+                    for (final link in links) link.questionId,
+                  ]),
+                ))
+              .getSingle();
+      resolvable = row.read(countExp) ?? 0;
+    }
+    if (!isExpiredMock && resolvable > 0) return false;
+
+    await (database.update(database.studySessions)
+      ..where((table) => table.id.equals(session.id))).write(
+      StudySessionsCompanion(
+        status: const Value('abandoned'),
+        updatedAtMs: Value(now),
+      ),
+    );
+    return true;
   }
 
   Future<bool> hasCompletedOnboarding() async {

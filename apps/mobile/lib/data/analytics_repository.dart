@@ -2,17 +2,38 @@ import 'package:drift/drift.dart';
 
 import '../models/history_models.dart';
 import '../models/study_models.dart';
-import '../models/student_progress.dart';
+import 'academic_quarantine.dart';
 import 'database.dart';
 import 'study_repository.dart';
 
 /// Shared analytics / history queries over the same Drift tables used by
 /// practice, Weak Areas, and cloud sync. Never invents statistics.
+///
+/// Questions whose answer key is academically quarantined
+/// (`academicQuarantineQuestionIds`) are excluded from every *validated* figure
+/// — attempts, correct counts, accuracy and topic aggregates — so a disputed
+/// key can never move a score. The original answers and stored session results
+/// are left untouched; only the derived figures change.
 class AnalyticsRepository {
   AnalyticsRepository(this.database, this.studyRepository);
 
   final AppDatabase database;
   final StudyRepository studyRepository;
+
+  /// `AND q.id NOT IN (?, ?, …)` fragment that drops quarantined questions.
+  /// Empty when nothing is quarantined.
+  static String get _quarantineFilter {
+    if (academicQuarantineQuestionIds.isEmpty) return '';
+    final placeholders = List.filled(
+      academicQuarantineQuestionIds.length,
+      '?',
+    ).join(', ');
+    return ' AND q.id NOT IN ($placeholders)';
+  }
+
+  static List<Variable<Object>> get _quarantineVariables => [
+    for (final id in academicQuarantineQuestionIds) Variable.withString(id),
+  ];
 
   /// Lists completed and abandoned sessions newest-first for History.
   Future<List<HistorySessionSummary>> listHistorySessions({
@@ -58,26 +79,60 @@ class AnalyticsRepository {
         for (final a in answers) a.questionId: a.selectedOptionId,
       };
 
+      // Original stored results cover every linked question. The eligible
+      // breakdown drops academically quarantined questions from both the
+      // numerator and the denominator.
       var correct = 0;
       var incorrect = 0;
       var unanswered = 0;
+      var eligibleQuestionCount = 0;
+      var eligibleCorrect = 0;
+      var eligibleIncorrect = 0;
+      var quarantinedQuestionCount = 0;
       final subjects = <String>{};
       final topics = <String>{};
       for (final q in questions) {
         subjects.add(q.subjectId);
         topics.add(q.topic);
         final selected = answerMap[q.id];
+        final isQuarantined = academicQuarantineQuestionIds.contains(q.id);
+        final answeredCorrectly =
+            selected != null && selected == q.correctOptionId;
         if (selected == null) {
           unanswered++;
-        } else if (selected == q.correctOptionId) {
+        } else if (answeredCorrectly) {
           correct++;
         } else {
           incorrect++;
         }
+        if (isQuarantined) {
+          quarantinedQuestionCount++;
+          continue;
+        }
+        eligibleQuestionCount++;
+        if (selected == null) {
+          // Counts towards the eligible total but neither correct nor
+          // incorrect, so unanswered reduces the timed-mock score only.
+        } else if (answeredCorrectly) {
+          eligibleCorrect++;
+        } else {
+          eligibleIncorrect++;
+        }
       }
 
-      final durationSeconds = ((session.updatedAtMs - session.startedAtMs) /
-              1000)
+      // F3: a timed exam can only run to its persisted deadline. A submission
+      // recorded after the deadline (for example the app was backgrounded past
+      // expiry) is capped so history never shows more time than the exam had.
+      // Early submissions keep their shorter, real duration. Untimed sessions
+      // are unchanged.
+      var endMs = session.updatedAtMs;
+      final deadlineMs = session.deadlineAtMs;
+      if (mode == SessionMode.timedMock &&
+          deadlineMs != null &&
+          endMs > deadlineMs) {
+        endMs = deadlineMs;
+      }
+      final durationSeconds = ((endMs - session.startedAtMs) / 1000)
           .round()
           .clamp(0, 86400 * 7);
 
@@ -92,6 +147,10 @@ class AnalyticsRepository {
           correct: correct,
           incorrect: incorrect,
           unanswered: unanswered,
+          eligibleQuestionCount: eligibleQuestionCount,
+          eligibleCorrect: eligibleCorrect,
+          eligibleIncorrect: eligibleIncorrect,
+          quarantinedQuestionCount: quarantinedQuestionCount,
           subjectIds: subjects.toList()..sort(),
           topics: topics.toList()..sort(),
           durationSeconds: durationSeconds,
@@ -112,7 +171,10 @@ class AnalyticsRepository {
     final progress = await studyRepository.loadStudyProgress();
     final topicStats = await studyRepository.topicPerformance();
 
-    // Overall answered counts from the same source Weak Areas uses.
+    final quarantineCount = academicQuarantineQuestionIds.length;
+
+    // Overall answered counts from the same source Weak Areas uses, with
+    // quarantined questions removed from both counts.
     final overall =
         await database
             .customSelect(
@@ -121,12 +183,32 @@ class AnalyticsRepository {
               'THEN 1 ELSE 0 END) AS correct '
               'FROM session_answers AS a '
               'INNER JOIN questions AS q ON q.id = a.question_id '
-              'WHERE a.selected_option_id IS NOT NULL',
+              'WHERE a.selected_option_id IS NOT NULL'
+              '$_quarantineFilter',
+              variables: _quarantineVariables,
             )
             .getSingle();
     final totalAttempted = overall.read<int>('attempted');
-    final correct = overall.read<int>('correct') ?? 0;
+    final correct = overall.readNullable<int>('correct') ?? 0;
     final incorrect = totalAttempted - correct;
+
+    // Answers excluded from the validated counts because their key is pending
+    // academic review. Reported so the UI can explain the exclusion.
+    var excludedQuarantinedAttempts = 0;
+    if (quarantineCount > 0) {
+      final excluded =
+          await database
+              .customSelect(
+                'SELECT COUNT(*) AS excluded '
+                'FROM session_answers AS a '
+                'INNER JOIN questions AS q ON q.id = a.question_id '
+                'WHERE a.selected_option_id IS NOT NULL'
+                ' AND q.id IN (${List.filled(quarantineCount, '?').join(', ')})',
+                variables: _quarantineVariables,
+              )
+              .getSingle();
+      excludedQuarantinedAttempts = excluded.read<int>('excluded');
+    }
 
     final subjectRows =
         await database
@@ -136,8 +218,10 @@ class AnalyticsRepository {
               'THEN 1 ELSE 0 END) AS correct '
               'FROM session_answers AS a '
               'INNER JOIN questions AS q ON q.id = a.question_id '
-              'WHERE a.selected_option_id IS NOT NULL '
+              'WHERE a.selected_option_id IS NOT NULL'
+              '$_quarantineFilter '
               'GROUP BY q.subject_id',
+              variables: _quarantineVariables,
             )
             .get();
     final subjectStats = [
@@ -145,7 +229,7 @@ class AnalyticsRepository {
         SubjectPerformance(
           subjectId: row.read<String>('subjectId'),
           attempted: row.read<int>('attempted'),
-          correct: row.read<int>('correct') ?? 0,
+          correct: row.readNullable<int>('correct') ?? 0,
         ),
     ]..sort((a, b) => a.accuracy.compareTo(b.accuracy));
 
@@ -159,7 +243,7 @@ class AnalyticsRepository {
       if (secs > 0 && secs < 86400 * 7) totalStudySeconds += secs;
     }
 
-    // Daily attempted (last 30 days of activity).
+    // Daily attempted (last 30 days of activity), quarantined excluded.
     final now = DateTime.now();
     final tzOffsetMs = now.timeZoneOffset.inMilliseconds;
     final dayRows =
@@ -167,9 +251,14 @@ class AnalyticsRepository {
             .customSelect(
               'SELECT (a.updated_at_ms + ?) / 86400000 AS day, COUNT(*) AS n '
               'FROM session_answers AS a '
-              'WHERE a.selected_option_id IS NOT NULL '
+              'INNER JOIN questions AS q ON q.id = a.question_id '
+              'WHERE a.selected_option_id IS NOT NULL'
+              '$_quarantineFilter '
               'GROUP BY day',
-              variables: [Variable.withInt(tzOffsetMs)],
+              variables: [
+                Variable.withInt(tzOffsetMs),
+                ..._quarantineVariables,
+              ],
             )
             .get();
     final daily = <String, int>{};
@@ -194,6 +283,7 @@ class AnalyticsRepository {
       totalAttempted: totalAttempted,
       correct: correct,
       incorrect: incorrect,
+      excludedQuarantinedAttempts: excludedQuarantinedAttempts,
       completedSessions: progress.completedSessions,
       currentStreakDays: progress.streakDays,
       bestStreakDays: progress.bestStreakDays,
@@ -216,13 +306,17 @@ class AnalyticsRepository {
               'FROM session_answers AS a '
               'INNER JOIN questions AS q ON q.id = a.question_id '
               'WHERE a.selected_option_id IS NOT NULL '
-              'AND a.updated_at_ms >= ?',
-              variables: [Variable.withInt(since.millisecondsSinceEpoch)],
+              'AND a.updated_at_ms >= ?'
+              '$_quarantineFilter',
+              variables: [
+                Variable.withInt(since.millisecondsSinceEpoch),
+                ..._quarantineVariables,
+              ],
             )
             .getSingle();
     final attempted = row.read<int>('attempted');
     if (attempted == 0) return 0;
-    final correct = row.read<int>('correct') ?? 0;
+    final correct = row.readNullable<int>('correct') ?? 0;
     return correct * 100 / attempted;
   }
 }

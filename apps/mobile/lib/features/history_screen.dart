@@ -244,12 +244,23 @@ class _HistoryCard extends StatelessWidget {
               const SizedBox(height: 8),
               Text(
                 '${summary.questionCount} questions · '
-                '${summary.correct} correct · '
-                '${summary.incorrect} incorrect · '
-                '${summary.accuracy.round()}% · '
                 '${mins}m ${secs.toString().padLeft(2, '0')}s',
                 style: const TextStyle(fontSize: 12),
               ),
+              const SizedBox(height: 4),
+              _HistoryScoreLine(summary: summary),
+              if (summary.hasQuarantinedQuestions) ...[
+                const SizedBox(height: 4),
+                Text(
+                  '${summary.quarantinedQuestionCount} question'
+                  '${summary.quarantinedQuestionCount == 1 ? '' : 's'} excluded '
+                  '— answer key pending academic review',
+                  style: const TextStyle(
+                    fontSize: 11,
+                    color: AppPalette.mutedInk,
+                  ),
+                ),
+              ],
               const SizedBox(height: 4),
               const Align(
                 alignment: Alignment.centerRight,
@@ -266,6 +277,56 @@ class _HistoryCard extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// Shows the two validated metrics side by side so their different
+/// denominators are obvious:
+///
+///  * score = eligible correct / every eligible question (timed-mock style)
+///  * accuracy = eligible correct / eligible answered (answer accuracy)
+///
+/// Both exclude questions whose key is pending academic review. When nothing
+/// eligible remains the score is withheld rather than shown from disputed keys.
+class _HistoryScoreLine extends StatelessWidget {
+  const _HistoryScoreLine({required this.summary});
+
+  final HistorySessionSummary summary;
+
+  @override
+  Widget build(BuildContext context) {
+    if (!summary.hasEligibleQuestions) {
+      return const Text(
+        'Score unavailable — academic review pending.',
+        style: TextStyle(
+          fontSize: 12,
+          fontWeight: FontWeight.w700,
+          color: AppPalette.mutedInk,
+        ),
+      );
+    }
+    final scoreLabel =
+        summary.mode == SessionMode.timedMock ? 'Mock score' : 'Score';
+    final score = summary.eligibleScorePercent!.round();
+    final accuracy = summary.eligibleAccuracyPercent;
+    final accuracyLabel = accuracy == null ? '—' : '${accuracy.round()}%';
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          '$scoreLabel: $score% '
+          '(${summary.eligibleCorrect}/${summary.eligibleQuestionCount} '
+          'eligible)',
+          style: const TextStyle(fontSize: 12),
+        ),
+        const SizedBox(height: 2),
+        Text(
+          'Answer accuracy: $accuracyLabel '
+          '(${summary.eligibleCorrect}/${summary.eligibleAnswered} answered)',
+          style: const TextStyle(fontSize: 12, color: AppPalette.mutedInk),
+        ),
+      ],
     );
   }
 }

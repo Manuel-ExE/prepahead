@@ -191,8 +191,17 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
       Text(
-        'Which department do you belong to',
+        "Welcome! Let's personalise your learning.",
         style: Theme.of(context).textTheme.headlineMedium,
+      ),
+      const SizedBox(height: 8),
+      const Text(
+        'Which department do you belong to',
+        style: TextStyle(
+          fontSize: 20,
+          fontWeight: FontWeight.w800,
+          color: AppPalette.ink,
+        ),
       ),
       const SizedBox(height: 8),
       const Text(
@@ -274,9 +283,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         width: double.infinity,
         padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 16),
         decoration: BoxDecoration(
-          color: AppPalette.spruce.withOpacity(0.08),
+          color: AppPalette.spruce.withValues(alpha: 0.08),
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: AppPalette.spruce.withOpacity(0.2)),
+          border: Border.all(color: AppPalette.spruce.withValues(alpha: 0.2)),
         ),
         child: Column(
           children: [

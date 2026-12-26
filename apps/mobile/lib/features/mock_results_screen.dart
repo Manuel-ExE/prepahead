@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 
 import '../data/study_repository.dart';
 import '../models/study_models.dart';
+import '../widgets/academic_review_notice.dart';
+import '../widgets/question_renderer.dart';
+import 'assessment_analytics_panel.dart';
 
 class MockResultsScreen extends StatefulWidget {
   const MockResultsScreen({
@@ -54,13 +57,18 @@ class _MockResultsScreenState extends State<MockResultsScreen> {
             return const Center(child: Text('No questions in this exam.'));
           }
           final score = calculateScore(session.questions, session.answers);
-          final topics = calculateTopicScores(
-            session.questions,
-            session.answers,
-          )..removeWhere((topic, topicScore) => topicScore.total == 0);
           return ListView(
             padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
             children: [
+              if (session.questions.any((q) => q.hasPendingAcademicReview)) ...[
+                const AcademicReviewNotice(
+                  message:
+                      'This saved exam predates academic quarantine. Its stored '
+                      'score may include keys still pending human review; '
+                      'affected keys and explanations are not presented as verified.',
+                ),
+                const SizedBox(height: 12),
+              ],
               Container(
                 padding: const EdgeInsets.all(22),
                 decoration: BoxDecoration(
@@ -118,27 +126,10 @@ class _MockResultsScreenState extends State<MockResultsScreen> {
                   ],
                 ),
               ),
-              if (topics.isNotEmpty) ...[
-                const SizedBox(height: 22),
-                Text(
-                  'By topic',
-                  style: Theme.of(
-                    context,
-                  ).textTheme.titleLarge?.copyWith(fontSize: 18),
-                ),
-                const SizedBox(height: 4),
-                const Text(
-                  'Your weakest topic is where to focus next.',
-                  style: TextStyle(fontSize: 12, color: Color(0xFF62717B)),
-                ),
-                const SizedBox(height: 10),
-                for (final entry in topics.entries)
-                  _TopicRow(
-                    topic: entry.key,
-                    correct: entry.value.correct,
-                    total: entry.value.total,
-                  ),
-              ],
+              AssessmentAnalyticsPanel(
+                questions: session.questions,
+                answers: session.answers,
+              ),
               const SizedBox(height: 22),
               Text(
                 'Review your answers',
@@ -148,7 +139,7 @@ class _MockResultsScreenState extends State<MockResultsScreen> {
               ),
               const SizedBox(height: 10),
               for (var i = 0; i < session.questions.length; i++)
-                _ReviewCard(
+                MockResultsReviewCard(
                   index: i + 1,
                   question: session.questions[i],
                   selectedOptionId: session.answers[session.questions[i].id],
@@ -180,13 +171,13 @@ class _ResultChip extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
     decoration: BoxDecoration(
-      color: Colors.white.withOpacity(0.12),
+      color: Colors.white.withValues(alpha: 0.12),
       borderRadius: BorderRadius.circular(30),
       border: Border.all(color: color),
     ),
     child: Text(
       label,
-      style: TextStyle(
+      style: const TextStyle(
         color: Colors.white,
         fontWeight: FontWeight.w600,
         fontSize: 12,
@@ -195,67 +186,9 @@ class _ResultChip extends StatelessWidget {
   );
 }
 
-class _TopicRow extends StatelessWidget {
-  const _TopicRow({
-    required this.topic,
-    required this.correct,
-    required this.total,
-  });
-
-  final String topic;
-  final int correct;
-  final int total;
-
-  @override
-  Widget build(BuildContext context) {
-    final ratio = total == 0 ? 0.0 : correct / total;
-    return Card(
-      margin: const EdgeInsets.only(bottom: 8),
-      child: Padding(
-        padding: const EdgeInsets.all(14),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    topic,
-                    style: const TextStyle(
-                      fontWeight: FontWeight.w700,
-                      fontSize: 14,
-                    ),
-                  ),
-                ),
-                Text(
-                  '$correct/$total',
-                  style: const TextStyle(
-                    fontWeight: FontWeight.w700,
-                    fontSize: 13,
-                    color: Color(0xFF0A8F72),
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 9),
-            ClipRRect(
-              borderRadius: BorderRadius.circular(6),
-              child: LinearProgressIndicator(
-                value: ratio,
-                minHeight: 7,
-                backgroundColor: const Color(0xFFEEF2F1),
-                valueColor: const AlwaysStoppedAnimation(Color(0xFF0A8F72)),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _ReviewCard extends StatelessWidget {
-  const _ReviewCard({
+class MockResultsReviewCard extends StatelessWidget {
+  const MockResultsReviewCard({
+    super.key,
     required this.index,
     required this.question,
     required this.selectedOptionId,
@@ -268,6 +201,9 @@ class _ReviewCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final correct = selectedOptionId == question.correctOptionId;
+    final selectedText = _optionText(selectedOptionId);
+    final correctText =
+        _optionText(question.correctOptionId) ?? 'Option text unavailable';
     return Card(
       margin: const EdgeInsets.symmetric(vertical: 5),
       child: Padding(
@@ -275,29 +211,65 @@ class _ReviewCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              '$index. ${question.prompt}',
+            QuestionText(
+              text: question.prompt,
+              prefix: '$index. ',
               style: const TextStyle(fontWeight: FontWeight.w600, height: 1.35),
             ),
             const SizedBox(height: 8),
-            Text(
-              selectedOptionId == null
-                  ? 'Not answered · Correct answer: ${question.correctOptionId}'
-                  : correct
-                  ? 'Your answer is correct'
-                  : 'Your answer: $selectedOptionId · Correct answer: ${question.correctOptionId}',
-              style: TextStyle(
-                color:
-                    correct ? const Color(0xFF08745D) : const Color(0xFFA65A1A),
-                fontWeight: FontWeight.w600,
-                fontSize: 13,
+            if (question.hasPendingAcademicReview) ...[
+              if (selectedOptionId != null)
+                QuestionOptionText(
+                  prefix: 'Your saved answer: ',
+                  text: selectedText ?? 'Option text unavailable',
+                ),
+              const AcademicReviewNotice(
+                compact: true,
+                message:
+                    'The stored answer key and explanation are pending human '
+                    'review and are not shown as verified.',
               ),
-            ),
-            const SizedBox(height: 6),
-            Text(
-              question.explanation,
-              style: const TextStyle(height: 1.4, color: Color(0xFF62717B)),
-            ),
+            ] else ...[
+              if (selectedOptionId == null)
+                const Text(
+                  'Not answered',
+                  style: TextStyle(
+                    color: Color(0xFF62717B),
+                    fontWeight: FontWeight.w600,
+                    fontSize: 13,
+                  ),
+                )
+              else ...[
+                QuestionOptionText(
+                  prefix: 'Your answer: ',
+                  text: selectedText ?? 'Option text unavailable',
+                  style: TextStyle(
+                    color:
+                        correct
+                            ? const Color(0xFF08745D)
+                            : const Color(0xFFA65A1A),
+                    fontWeight: FontWeight.w600,
+                    fontSize: 13,
+                  ),
+                ),
+              ],
+              const SizedBox(height: 4),
+              QuestionOptionText(
+                prefix: 'Correct answer: ',
+                text: correctText,
+                style: const TextStyle(
+                  color: Color(0xFF08745D),
+                  fontWeight: FontWeight.w600,
+                  fontSize: 13,
+                ),
+              ),
+              const SizedBox(height: 6),
+              if (question.explanationForDisplay case final explanation?)
+                Text(
+                  explanation,
+                  style: const TextStyle(height: 1.4, color: Color(0xFF62717B)),
+                ),
+            ],
             if (question.sourceLabel.isNotEmpty) ...[
               const SizedBox(height: 6),
               Text(
@@ -309,5 +281,13 @@ class _ReviewCard extends StatelessWidget {
         ),
       ),
     );
+  }
+
+  String? _optionText(String? optionId) {
+    if (optionId == null) return null;
+    for (final option in question.options) {
+      if (option.id == optionId) return option.text;
+    }
+    return null;
   }
 }

@@ -31,6 +31,10 @@ jobs:
         with:
           sdk: stable
       - run: dart run tools/pack_lint.dart --pack content/sample-questions/questions.json --syllabus content/syllabus.json
+      - name: Run pack lint validator regression tests
+        run: dart run tools/pack_lint_test.dart
+      - name: Run Stage 3 explanation pipeline regression tests
+        run: python3 -m unittest discover -s tools -p 'test_explanation_pipeline.py'
 
   mobile:
     runs-on: ubuntu-latest
@@ -51,6 +55,71 @@ jobs:
       - run: flutter analyze
       - run: flutter test
       - run: flutter build apk --debug
+      # Diagnostic-only: inspects the *actual* generated APK so install failures
+      # on a device can be diagnosed from build evidence (ABIs, SDK levels, DEX
+      # version, signature schemes, native-lib alignment). Best-effort so it can
+      # never block or fail the build; results land in the run summary.
+      - name: Audit generated APK for installability
+        run: |
+          set -uo pipefail
+          APK=build/app/outputs/flutter-apk/app-debug.apk
+          SUMMARY="${GITHUB_STEP_SUMMARY:-/dev/stdout}"
+          SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          BT="$(ls -d "$SDK"/build-tools/* 2>/dev/null | sort -V | tail -1 || true)"
+          AAPT="$BT/aapt"; APKSIGNER="$BT/apksigner"; ZIPALIGN="$BT/zipalign"
+          {
+            echo "## APK installability audit"
+            echo ""
+            echo "- artifact: \`$APK\`"
+            echo "- size: \`$(stat -c %s "$APK" 2>/dev/null || echo unknown)\` bytes"
+            echo "- sha256: \`$(sha256sum "$APK" | cut -d' ' -f1)\`"
+            echo "- build-tools: \`$BT\`"
+            echo ""
+            echo "### Native libraries / supported ABIs"
+            echo ""
+            echo '```'
+            unzip -l "$APK" | awk '/lib\// {print $NF}' || true
+            echo '```'
+            echo ""
+            echo "### DEX format versions (Android 8.1 / API 27 loads DEX <= 038)"
+            echo ""
+            echo '```'
+            for dex in $(unzip -Z1 "$APK" | grep -E '^classes[0-9]*\.dex$'); do
+              printf '%s: ' "$dex"
+              unzip -p "$APK" "$dex" | head -c 8 | od -An -tx1
+            done
+            echo '```'
+            echo ""
+            echo "### aapt badging (SDK levels, native ABIs, permissions)"
+            echo ""
+            echo '```'
+            if [ -x "$AAPT" ]; then
+              "$AAPT" dump badging "$APK" 2>&1 | grep -E 'package:|sdkVersion|targetSdkVersion|native-code|uses-permission|uses-feature' || true
+            else
+              echo "aapt not found under $SDK"
+            fi
+            echo '```'
+            echo ""
+            echo "### Signature schemes (Android 8.1 accepts v2; v1 optional above API 24)"
+            echo ""
+            echo '```'
+            if [ -x "$APKSIGNER" ]; then
+              "$APKSIGNER" verify --verbose --print-certs "$APK" 2>&1 || true
+            else
+              echo "apksigner not found under $SDK"
+            fi
+            echo '```'
+            echo ""
+            echo "### zipalign (extractNativeLibs=false needs page-aligned uncompressed .so)"
+            echo ""
+            echo '```'
+            if [ -x "$ZIPALIGN" ]; then
+              "$ZIPALIGN" -c -p -v 4 "$APK" 2>&1 | tail -n 25 || true
+            else
+              echo "zipalign not found under $SDK"
+            fi
+            echo '```'
+          } | tee -a "$SUMMARY"
       - uses: actions/upload-artifact@v4
         with:
           name: prepahead-android-debug-apk
@@ -61,6 +130,160 @@ jobs:
         with:
           name: prepahead-mobile-pubspec-lock
           path: apps/mobile/pubspec.lock
+          if-no-files-found: error
+          retention-days: 14
+      # Compatibility build for Huawei Y7 Pro 2019 (DUB-LX1, Snapdragon 450,
+      # Android 8.1 / API 27). The device is 64-bit (arm64-v8a). Plugins
+      # (drift_flutter -> androidx.datastore, sqlite3, dartjni) ship prebuilt
+      # .so files for every ABI, so if the APK is built for a single ABI Flutter
+      # still copies the *other* ABI directories, but only with plugin libraries
+      # and no Flutter engine (libflutter.so / libapp.so). A device whose
+      # primary ABI matches such a directory then dlopens a missing
+      # libflutter.so and dies on launch right after the white splash screen
+      # (FlutterLoader UnsatisfiedLinkError) -- exactly what happened here.
+      #
+      # Building a *universal* APK (with no ABI override) makes Flutter emit a
+      # complete engine for every ABI it advertises, so no ABI directory can be
+      # engine-less and no device can select a broken ABI. PREPAHEAD_ALLOW_
+      # DEBUG_SIGNING lets CI sign it with the debug keystore for on-device
+      # testing (production releases still require the real release credentials
+      # and are never signed this way).
+      - name: Build universal release APK (compatibility test)
+        env:
+          PREPAHEAD_ALLOW_DEBUG_SIGNING: "true"
+        run: flutter build apk --release
+      # AGP no longer emits the legacy v1 (JAR) signing scheme for minSdk >= 24,
+      # so add it explicitly with apksigner, forcing both v1 and v2, so the APK
+      # installs through older OEM installers (Huawei Y7 Pro 2019 / Android 8.1).
+      - name: Force v1 + v2 signing on the release APK
+        run: |
+          set -euo pipefail
+          APK=build/app/outputs/flutter-apk/app-release.apk
+          SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          BT="$(ls -d "$SDK"/build-tools/* 2>/dev/null | sort -V | tail -1 || true)"
+          KS="$RUNNER_TEMP/prepahead-compat.keystore"
+          ALIAS=compat
+          FOUND=""
+          for c in "${HOME:-}/.android/debug.keystore" /home/runner/.android/debug.keystore; do
+            if [ -f "$c" ]; then FOUND="$c"; break; fi
+          done
+          if [ -n "$FOUND" ]; then
+            echo "reusing debug keystore: $FOUND"
+            KS="$FOUND"
+            ALIAS=androiddebugkey
+          else
+            echo "no debug keystore found; generating a throwaway test keystore"
+            keytool -genkeypair -keystore "$KS" \
+              -storepass android -keypass android \
+              -alias "$ALIAS" -keyalg RSA -keysize 2048 -validity 10000 \
+              -dname "CN=PrepAhead Compatibility Test, O=PrepAhead, C=US"
+          fi
+          "$BT/apksigner" sign \
+            --ks "$KS" \
+            --ks-pass pass:android \
+            --key-pass pass:android \
+            --ks-key-alias "$ALIAS" \
+            --v1-signing-enabled true \
+            --v2-signing-enabled true \
+            "$APK"
+      # Gate on real evidence: the APK must carry valid v1 AND v2 signatures and
+      # pass zipalign so it installs on Android 8.1. Fails the job if not.
+      - name: Verify release APK signature and integrity
+        run: |
+          set -euo pipefail
+          APK=build/app/outputs/flutter-apk/app-release.apk
+          SUMMARY="${GITHUB_STEP_SUMMARY:-/dev/stdout}"
+          SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          BT="$(ls -d "$SDK"/build-tools/* 2>/dev/null | sort -V | tail -1 || true)"
+          AAPT="$BT/aapt"; APKSIGNER="$BT/apksigner"; ZIPALIGN="$BT/zipalign"
+          test -f "$APK"
+          SIZE="$(stat -c %s "$APK")"
+          SHA="$(sha256sum "$APK" | cut -d' ' -f1)"
+          SIG="$("$APKSIGNER" verify --verbose --print-certs "$APK" 2>&1)"
+          # apksigner evaluates the v1 (JAR) scheme against the APK's minSdk (26),
+          # where v1 is unused, so it reports v1=false even when the JAR signature
+          # is present. Verify against API 23 to confirm the injected v1 signature.
+          SIG_V1="$("$APKSIGNER" verify --verbose --min-sdk-version 23 "$APK" 2>&1)"
+          JARSIGN="$(jarsigner -verify -certs "$APK" 2>&1 || true)"
+          echo "$SIG"
+          echo "$SIG_V1"
+          echo "$JARSIGN" | tail -n 3
+          # Gate: v2 valid (default), and v1 (JAR) valid when evaluated for API 23.
+          echo "$SIG" | grep -q 'Verified using v2 scheme (APK Signature Scheme v2): true'
+          echo "$SIG_V1" | grep -q 'Verified using v1 scheme (JAR signing): true'
+          "$ZIPALIGN" -c -p -v 4 "$APK" >/dev/null
+          ABI="$("$AAPT" dump badging "$APK" 2>/dev/null | grep -E "^native-code:" || true)"
+          SDKLINE="$("$AAPT" dump badging "$APK" 2>/dev/null | grep -E "'(sdkVersion|targetSdkVersion)'" || true)"
+          {
+            echo "## armeabi-v7a release APK (compatibility test)"
+            echo ""
+            echo "- artifact: \`$APK\`"
+            echo "- size: \`$SIZE\` bytes"
+            echo "- sha256: \`$SHA\`"
+            echo "- build-tools: \`$BT\`"
+            echo ""
+            echo '```'
+            echo "$ABI"
+            echo "$SDKLINE"
+            echo '```'
+            echo ""
+            echo "### Signature schemes (default verify: v2; API 23 verify: v1)"
+            echo ""
+            echo '```'
+            echo "$SIG"
+            echo '--- apksigner verify --min-sdk-version 23 ---'
+            echo "$SIG_V1"
+            echo '--- jarsigner -verify -certs ---'
+            echo "$JARSIGN" | tail -n 3
+            echo '```'
+            echo ""
+            echo "zipalign -c -p 4: OK"
+          } | tee -a "$SUMMARY"
+      # Gate on the exact failure that crashed the app on the Huawei Y7 Pro
+      # 2019: an APK can advertise an ABI (native-code badging) while its
+      # lib/<abi>/ directory only contains plugin libraries and no Flutter
+      # engine. Such an APK installs fine and then dies on launch with a native
+      # unsatisfied-link error. Fail the build if any packaged ABI directory is
+      # missing libflutter.so or libapp.so so this regression cannot ship again.
+      - name: Verify every packaged ABI ships the Flutter engine
+        run: |
+          set -euo pipefail
+          APK=build/app/outputs/flutter-apk/app-release.apk
+          SUMMARY="${GITHUB_STEP_SUMMARY:-/dev/stdout}"
+          test -f "$APK"
+          # Accumulate the report and the failure flag in the *current* shell.
+          # (A `{ ...; } | tee` pipeline runs in a subshell, so a flag set inside
+          # it would be lost and the gate would always pass.)
+          REPORT=""
+          MISSING_TOTAL=""
+          while IFS= read -r abi; do
+            libs="$(unzip -Z1 "$APK" | grep -E "^${abi}" || true)"
+            for required in libflutter.so libapp.so; do
+              if printf '%s\n' "$libs" | grep -q "/${required}$"; then
+                REPORT="${REPORT}${abi}${required}: ok"$'\n'
+              else
+                REPORT="${REPORT}${abi}${required}: MISSING"$'\n'
+                MISSING_TOTAL="${MISSING_TOTAL} ${abi}${required}"
+              fi
+            done
+          done < <(unzip -Z1 "$APK" | grep -oE '^lib/[^/]+/' | sort -u)
+          {
+            echo "## Packaged ABI completeness (engine present per ABI)"
+            echo ""
+            echo "- artifact: \`$APK\`"
+            echo ""
+            echo '```'
+            printf '%s' "$REPORT"
+            echo '```'
+          } | tee -a "$SUMMARY"
+          if [ -n "$MISSING_TOTAL" ]; then
+            echo "::error::Packaged ABI director(y/ies) missing the Flutter engine:${MISSING_TOTAL}. The APK would crash on launch on that ABI."
+            exit 1
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: prepahead-android-armeabi-v7a-release-apk
+          path: apps/mobile/build/app/outputs/flutter-apk/app-release.apk
           if-no-files-found: error
           retention-days: 14
 

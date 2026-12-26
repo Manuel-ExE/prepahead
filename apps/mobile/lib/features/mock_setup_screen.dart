@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../data/study_repository.dart';
 import '../models/study_models.dart';
+import 'full_utme_setup_screen.dart';
 import 'mock_exam_screen.dart';
 
 class MockSetupScreen extends StatefulWidget {
@@ -29,9 +30,22 @@ class _MockSetupScreenState extends State<MockSetupScreen> {
   Future<void> _start() async {
     setState(() => _starting = true);
     try {
+      final latestSubjects = await widget.repository.availableSubjects();
+      final available = _eligibleCount(latestSubjects, _subjectId);
+      if (available < _questionCount) {
+        throw StateError(
+          'This selection needs $_questionCount eligible questions, but only '
+          '$available are available after content-safety and academic review.',
+        );
+      }
       final session = await widget.repository.startSession(
         questionLimit: _questionCount,
         subjectId: _subjectId,
+        // A timed mock must be persisted as one: the mode and its deadline are
+        // written with the session so the countdown survives an app restart and
+        // answers are rejected once the deadline passes.
+        mode: SessionMode.timedMock,
+        timeLimit: Duration(minutes: _durationMinutes),
       );
       if (!mounted) return;
       await Navigator.of(context).push(
@@ -55,6 +69,15 @@ class _MockSetupScreenState extends State<MockSetupScreen> {
     }
   }
 
+  Future<void> _openFullUtme() async {
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => FullUtmeSetupScreen(repository: widget.repository),
+      ),
+    );
+    if (mounted) Navigator.of(context).pop();
+  }
+
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(title: const Text('Timed mock exam')),
@@ -71,9 +94,13 @@ class _MockSetupScreenState extends State<MockSetupScreen> {
             return const Center(child: CircularProgressIndicator());
           }
           final subjects = snapshot.data!;
+          final available = _eligibleCount(subjects, _subjectId);
+          final enoughQuestions = available >= _questionCount;
           return ListView(
             padding: const EdgeInsets.fromLTRB(20, 8, 20, 28),
             children: [
+              _FullUtmeCard(onTap: _starting ? null : _openFullUtme),
+              const SizedBox(height: 22),
               Text(
                 'Practise under exam conditions.',
                 style: Theme.of(
@@ -89,7 +116,7 @@ class _MockSetupScreenState extends State<MockSetupScreen> {
               const _SectionLabel('Subject'),
               const SizedBox(height: 8),
               DropdownButtonFormField<String?>(
-                value: _subjectId,
+                initialValue: _subjectId,
                 decoration: _fieldDecoration,
                 items: [
                   const DropdownMenuItem<String?>(
@@ -102,7 +129,10 @@ class _MockSetupScreenState extends State<MockSetupScreen> {
                       child: Text(subject.name),
                     ),
                 ],
-                onChanged: (value) => setState(() => _subjectId = value),
+                onChanged:
+                    _starting
+                        ? null
+                        : (value) => setState(() => _subjectId = value),
               ),
               const SizedBox(height: 18),
               const _SectionLabel('Number of questions'),
@@ -114,8 +144,22 @@ class _MockSetupScreenState extends State<MockSetupScreen> {
                 ],
                 selected: {_questionCount},
                 onSelectionChanged:
-                    (selection) =>
-                        setState(() => _questionCount = selection.first),
+                    _starting
+                        ? null
+                        : (selection) =>
+                            setState(() => _questionCount = selection.first),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                '$available eligible questions are available for this '
+                'selection; $_questionCount are required.',
+                style: TextStyle(
+                  color:
+                      enoughQuestions
+                          ? const Color(0xFF62717B)
+                          : const Color(0xFFA65A1A),
+                  fontSize: 12,
+                ),
               ),
               const SizedBox(height: 18),
               const _SectionLabel('Time limit'),
@@ -132,7 +176,7 @@ class _MockSetupScreenState extends State<MockSetupScreen> {
               ),
               const SizedBox(height: 28),
               FilledButton.icon(
-                onPressed: _starting ? null : _start,
+                onPressed: _starting || !enoughQuestions ? null : _start,
                 icon: const Icon(Icons.timer_outlined),
                 label: const Text('Start exam'),
               ),
@@ -143,6 +187,10 @@ class _MockSetupScreenState extends State<MockSetupScreen> {
     ),
   );
 }
+
+int _eligibleCount(List<SubjectInfo> subjects, String? subjectId) => subjects
+    .where((subject) => subjectId == null || subject.id == subjectId)
+    .fold(0, (total, subject) => total + subject.questionCount);
 
 class _SectionLabel extends StatelessWidget {
   const _SectionLabel(this.text);
@@ -156,6 +204,50 @@ class _SectionLabel extends StatelessWidget {
       fontWeight: FontWeight.w700,
       fontSize: 13,
       color: Color(0xFF172A3A),
+    ),
+  );
+}
+
+class _FullUtmeCard extends StatelessWidget {
+  const _FullUtmeCard({required this.onTap});
+
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) => Card(
+    color: const Color(0xFF0A8F72),
+    child: InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(16),
+      child: const Padding(
+        padding: EdgeInsets.symmetric(horizontal: 18, vertical: 17),
+        child: Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Full JAMB UTME simulator',
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 18,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                  SizedBox(height: 5),
+                  Text(
+                    '180 questions: Use of English + 3 subjects · 120 minutes',
+                    style: TextStyle(color: Colors.white, fontSize: 13),
+                  ),
+                ],
+              ),
+            ),
+            SizedBox(width: 12),
+            Icon(Icons.arrow_forward_rounded, color: Colors.white),
+          ],
+        ),
+      ),
     ),
   );
 }

@@ -3,20 +3,34 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../app_palette.dart';
+import '../data/achievements_repository.dart';
 import '../data/cloud_sync_service.dart';
 import '../data/firestore_leaderboard_service.dart';
+import '../data/offline_policy.dart';
+import '../data/pomodoro_repository.dart';
+import '../data/revision_repository.dart';
+import '../data/study_dashboard_repository.dart';
 import '../data/study_repository.dart';
+import '../data/study_tools_repository.dart';
+import '../models/achievements.dart';
+import '../models/pomodoro.dart';
 import '../models/study_models.dart';
 import '../models/student_progress.dart';
+import 'achievements.dart';
 import 'coverage_screen.dart';
 import 'leaderboard_screen.dart';
 import 'mock_exam_screen.dart';
 import 'mock_setup_screen.dart';
 import 'practice_session_screen.dart';
+import 'revision_screen.dart';
+import 'session_review_screen.dart';
 import 'student_goals_screen.dart';
+import 'study_dashboard.dart';
 import 'study_session_setup_screen.dart';
 import 'subject_picker_screen.dart';
 import 'settings_screen.dart';
+import 'bookmarks_screen.dart';
+import 'flashcard_review_screen.dart';
 import '../widgets/playful_ui.dart';
 
 class PrepAheadHome extends StatefulWidget {
@@ -24,9 +38,13 @@ class PrepAheadHome extends StatefulWidget {
     super.key,
     required this.repository,
     this.leaderboardService,
+    this.onBookmarks,
+    this.onFlashcards,
   });
   final StudyRepository repository;
   final FirestoreLeaderboardService? leaderboardService;
+  final Future<void> Function()? onBookmarks;
+  final Future<void> Function()? onFlashcards;
 
   @override
   State<PrepAheadHome> createState() => _PrepAheadHomeState();
@@ -37,9 +55,33 @@ class _PrepAheadHomeState extends State<PrepAheadHome> {
   final ScrollController _homeScrollController = ScrollController();
   bool _starting = false;
 
+  /// Achievement ids already shown in an unlock notice, so a notice is only
+  /// ever raised once per award.
+  final Set<String> _announcedAchievements = <String>{};
+
+  /// Reuses the existing repositories to assemble the Study Dashboard summary.
+  /// The summary is loaded once per Home refresh, never during a widget build.
+  late final StudyDashboardRepository _dashboardRepository;
+
+  /// Evaluates permanent achievements from the same repositories, once per
+  /// Home refresh. Never runs during a widget build.
+  late final AchievementsRepository _achievementsRepository;
+
+  /// Reads focused study-time totals for the Pomodoro summary card.
+  late final PomodoroRepository _pomodoroRepository;
+
   @override
   void initState() {
     super.initState();
+    _dashboardRepository = StudyDashboardRepository(
+      widget.repository.database,
+      studies: widget.repository,
+    );
+    _achievementsRepository = AchievementsRepository(
+      widget.repository.database,
+      studies: widget.repository,
+    );
+    _pomodoroRepository = PomodoroRepository(widget.repository.database);
     _refresh();
   }
 
@@ -57,6 +99,34 @@ class _PrepAheadHomeState extends State<PrepAheadHome> {
 
   void _refresh() {
     _state = _loadHomeState();
+    unawaited(_announceNewAchievements(_state));
+  }
+
+  /// Shows the restrained unlock notice once a refresh resolves. De-duplicated
+  /// per set of newly unlocked ids, so repeated frames or refreshes never
+  /// re-announce an award.
+  Future<void> _announceNewAchievements(Future<_HomeState> state) async {
+    final _HomeState home;
+    try {
+      home = await state;
+    } on Object {
+      return;
+    }
+    final AchievementsSummary summary;
+    try {
+      summary = await home.achievements;
+    } on Object {
+      return;
+    }
+    final fresh = summary.newlyUnlocked;
+    if (fresh.isEmpty) return;
+    final ids = {for (final achievement in fresh) achievement.id};
+    if (ids.every(_announcedAchievements.contains)) return;
+    _announcedAchievements.addAll(ids);
+    if (!mounted) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) showAchievementUnlockedNotice(context, fresh);
+    });
   }
 
   Future<_HomeState> _loadHomeState() async {
@@ -68,7 +138,7 @@ class _PrepAheadHomeState extends State<PrepAheadHome> {
       }
     }
     final values = await Future.wait<Object?>([
-      widget.repository.questionCount(),
+      widget.repository.availableQuestionCount(),
       widget.repository.findActiveSessions(),
       widget.repository.availableSubjects(),
       widget.repository.loadStudentGoals(),
@@ -76,12 +146,23 @@ class _PrepAheadHomeState extends State<PrepAheadHome> {
     ]);
     final progress = widget.repository.loadStudyProgress();
     final weakTopics = widget.repository.topicPerformance();
+    final dashboard = _dashboardRepository.loadSummary();
+    final focusSummary = _pomodoroRepository.summary();
+    // Evaluated after the dashboard so the mastery snapshot this reads is the
+    // one the dashboard just rebuilt, and reusing the same progress future so
+    // study progress is computed only once.
+    final achievements = dashboard.then((_) async {
+      final resolved = await progress;
+      return _achievementsRepository.evaluate(progress: resolved);
+    });
     unawaited(_syncLeaderboardWhenReady(progress));
     return _HomeState(
       questionCount: values[0] as int,
       activeSessions: values[1] as List<SessionSnapshot>,
       subjectCount: (values[2] as List<SubjectInfo>).length,
       weakTopics: weakTopics,
+      dashboard: dashboard,
+      achievements: achievements,
       goals: values[3] as StudentGoals,
       progress: progress,
       confidentTopics:
@@ -92,6 +173,7 @@ class _PrepAheadHomeState extends State<PrepAheadHome> {
           (values[4] as Map<String, TopicConfidence>).values
               .where((status) => status == TopicConfidence.needsWork)
               .length,
+      focusSummary: focusSummary,
     );
   }
 
@@ -144,7 +226,7 @@ class _PrepAheadHomeState extends State<PrepAheadHome> {
     required bool resume,
     String? subjectId,
     String? sessionId,
-    PomodoroPreset? pomodoroPreset,
+    PomodoroLaunch? pomodoroLaunch,
   }) async {
     setState(() => _starting = true);
     try {
@@ -155,15 +237,28 @@ class _PrepAheadHomeState extends State<PrepAheadHome> {
                   : await widget.repository.loadSession(sessionId)
               : await widget.repository.startSession(
                 subjectId: subjectId,
-                questionLimit: pomodoroPreset?.questionLimit ?? 10,
-                pomodoroPreset: pomodoroPreset,
+                subjectIds: pomodoroLaunch?.normalizedSubjectIds,
+                questionLimit: pomodoroLaunch?.questionLimit ?? 10,
+                pomodoroConfig: pomodoroLaunch?.config,
               );
+      // Remember the chosen rhythm so the timer can restore it exactly after a
+      // restart, including long-break length and the long-break cadence.
+      if (!resume && pomodoroLaunch != null && session != null) {
+        await PomodoroRepository(
+          widget.repository.database,
+        ).saveConfig(pomodoroLaunch.config);
+      }
       if (session == null || !mounted) return;
       await Navigator.of(context).push(
         MaterialPageRoute<void>(
           builder:
               (_) =>
-                  session.mode == SessionMode.timedMock
+                  session.requiresReviewBeforeScoredResume
+                      ? SessionReviewScreen(
+                        repository: widget.repository,
+                        sessionId: session.id,
+                      )
+                      : session.mode == SessionMode.timedMock
                       ? MockExamScreen(
                         repository: widget.repository,
                         sessionId: session.id,
@@ -196,6 +291,53 @@ class _PrepAheadHomeState extends State<PrepAheadHome> {
     }
   }
 
+  /// Lets the student release a stuck or unwanted active session so it stops
+  /// blocking new practice and mock exams. Confirmed first, and answers stay in
+  /// History.
+  Future<void> _abandonActive() async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder:
+          (dialogContext) => AlertDialog(
+            title: const Text('Abandon current session?'),
+            content: const Text(
+              'Your answers are kept in History, but the session will no '
+              'longer block new practice or mock exams.',
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.of(dialogContext).pop(false),
+                child: const Text('Keep going'),
+              ),
+              FilledButton(
+                onPressed: () => Navigator.of(dialogContext).pop(true),
+                child: const Text('Abandon'),
+              ),
+            ],
+          ),
+    );
+    if (confirmed != true) return;
+    setState(() => _starting = true);
+    try {
+      final active = await widget.repository.findActiveSessions();
+      for (final session in active) {
+        await widget.repository.abandonSession(session.id);
+      }
+    } catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Could not abandon the session: $error')),
+      );
+    } finally {
+      if (mounted) {
+        setState(() {
+          _starting = false;
+          _refresh();
+        });
+      }
+    }
+  }
+
   Future<void> _chooseSubject() async {
     final subjectId = await _pushMenuPage<String>(
       SubjectPickerScreen(repository: widget.repository),
@@ -206,11 +348,13 @@ class _PrepAheadHomeState extends State<PrepAheadHome> {
   }
 
   Future<void> _chooseStudyRhythm() async {
-    final preset = await Navigator.of(context).push<PomodoroPreset>(
-      MaterialPageRoute(builder: (_) => const StudySessionSetupScreen()),
+    final launch = await Navigator.of(context).push<PomodoroLaunch>(
+      MaterialPageRoute(
+        builder: (_) => StudySessionSetupScreen(repository: widget.repository),
+      ),
     );
-    if (preset != null && mounted) {
-      await _start(resume: false, pomodoroPreset: preset);
+    if (launch != null && mounted) {
+      await _start(resume: false, pomodoroLaunch: launch);
     }
   }
 
@@ -261,6 +405,64 @@ class _PrepAheadHomeState extends State<PrepAheadHome> {
     if (mounted) {
       setState(_refresh);
     }
+  }
+
+  Future<void> _openBookmarks() async {
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute<void>(
+        builder: (_) => BookmarksScreen(repository: widget.repository),
+      ),
+    );
+    if (mounted) {
+      setState(_refresh);
+    }
+  }
+
+  Future<void> _openFlashcards() async {
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute<void>(
+        builder:
+            (_) => FlashcardReviewScreen(
+              tools: StudyToolsRepository(
+                widget.repository.database,
+                onCloudDataChanged: widget.repository.markCloudDataChanged,
+              ),
+            ),
+      ),
+    );
+    if (mounted) {
+      setState(_refresh);
+    }
+  }
+
+  /// Opens the existing smart-revision screen. No separate Revision tab is
+  /// introduced — the dashboard's recommended-focus and revision actions are
+  /// the only entry points from Home.
+  Future<void> _openRevision() async {
+    final activeSessions = await widget.repository.findActiveSessions();
+    if (!mounted) return;
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute<void>(
+        builder:
+            (_) => RevisionScreen(
+              studies: widget.repository,
+              revision: RevisionRepository(widget.repository.database),
+              canStartSession: activeSessions.isEmpty,
+            ),
+      ),
+    );
+    if (mounted) {
+      setState(_refresh);
+    }
+  }
+
+  /// Practises a single recommended weak topic, reusing the existing
+  /// weak-topic session launcher.
+  Future<void> _practiseTopic(String subjectId, String topic) async {
+    if (_starting) return;
+    await _practiseWeakTopics([
+      TopicStat(topic: topic, subjectId: subjectId, attempted: 0, correct: 0),
+    ]);
   }
 
   Future<void> _openCoverage({required bool canStartSession}) async {
@@ -358,6 +560,8 @@ class _PrepAheadHomeState extends State<PrepAheadHome> {
       onMockExam: _openMockSetup,
       onCoverage: _openCoverageFromMenu,
       onGoals: _openGoals,
+      onBookmarks: widget.onBookmarks ?? _openBookmarks,
+      onFlashcards: widget.onFlashcards ?? _openFlashcards,
       onSettings: _openSettings,
     ),
     body: PlayfulBackground(
@@ -398,10 +602,10 @@ class _PrepAheadHomeState extends State<PrepAheadHome> {
                       crossAxisAlignment: WrapCrossAlignment.center,
                       runSpacing: 4,
                       children: [
-                        Row(
+                        const Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            const Flexible(
+                            Flexible(
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
@@ -427,11 +631,12 @@ class _PrepAheadHomeState extends State<PrepAheadHome> {
                         Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            IconButton(
-                              tooltip: 'Weekly leaderboard',
-                              onPressed: _openLeaderboard,
-                              icon: const Icon(Icons.emoji_events_outlined),
-                            ),
+                            if (AppFeatures.online)
+                              IconButton(
+                                tooltip: 'Weekly leaderboard',
+                                onPressed: _openLeaderboard,
+                                icon: const Icon(Icons.emoji_events_outlined),
+                              ),
                             IconButton(
                               tooltip: 'My JAMB goals',
                               onPressed: _openGoals,
@@ -475,7 +680,9 @@ class _PrepAheadHomeState extends State<PrepAheadHome> {
                               : () =>
                                   _start(resume: true, sessionId: active.id),
                       title:
-                          active.mode == SessionMode.timedMock
+                          active.requiresReviewBeforeScoredResume
+                              ? 'Review saved answers'
+                              : active.mode == SessionMode.timedMock
                               ? 'Continue timed exam'
                               : active.hasPomodoro
                               ? 'Continue ${active.pomodoroFocusSeconds == 3000 ? 'long' : 'short'} study'
@@ -487,11 +694,30 @@ class _PrepAheadHomeState extends State<PrepAheadHome> {
                     const SizedBox(height: 12),
                   ],
                   if (activeSessions.isNotEmpty) ...[
-                    const Text(
-                      'Resume or finish an existing session before starting another.',
-                      style: TextStyle(
+                    Text(
+                      activeSessions.any(
+                            (session) =>
+                                session.requiresReviewBeforeScoredResume,
+                          )
+                          ? 'Review saved answers or abandon the existing '
+                              'session before starting another.'
+                          : 'Resume or finish an existing session before '
+                              'starting another.',
+                      style: const TextStyle(
                         fontSize: 12,
                         color: AppPalette.mutedInk,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: TextButton.icon(
+                        onPressed: _starting ? null : _abandonActive,
+                        icon: const Icon(
+                          Icons.delete_outline_rounded,
+                          size: 18,
+                        ),
+                        label: const Text('Abandon current session'),
                       ),
                     ),
                     const SizedBox(height: 12),
@@ -513,11 +739,47 @@ class _PrepAheadHomeState extends State<PrepAheadHome> {
                     },
                   ),
                   const SizedBox(height: 11),
-                  _LeaderboardShortcutCard(
-                    onlineReady: widget.leaderboardService != null,
-                    onTap: _openLeaderboard,
+                  FutureBuilder<StudyDashboardSummary>(
+                    future: home.dashboard,
+                    builder: (context, snapshot) {
+                      if (snapshot.hasData) {
+                        return StudyDashboard(
+                          summary: snapshot.data!,
+                          busy: _starting,
+                          onOpenRevision: _openRevision,
+                          onOpenFlashcards:
+                              widget.onFlashcards ?? _openFlashcards,
+                          onOpenBookmarks: widget.onBookmarks ?? _openBookmarks,
+                          onPractiseTopic: _practiseTopic,
+                        );
+                      }
+                      if (snapshot.hasError) {
+                        return const SizedBox.shrink();
+                      }
+                      return const _DashboardLoadingCard();
+                    },
                   ),
                   const SizedBox(height: 11),
+                  FutureBuilder<AchievementsSummary>(
+                    future: home.achievements,
+                    builder: (context, snapshot) {
+                      if (snapshot.hasData) {
+                        return AchievementsCard(summary: snapshot.data!);
+                      }
+                      if (snapshot.hasError) {
+                        return const SizedBox.shrink();
+                      }
+                      return const _AchievementsLoadingCard();
+                    },
+                  ),
+                  const SizedBox(height: 11),
+                  if (AppFeatures.online) ...[
+                    _LeaderboardShortcutCard(
+                      onlineReady: widget.leaderboardService != null,
+                      onTap: _openLeaderboard,
+                    ),
+                    const SizedBox(height: 11),
+                  ],
                   _TopicChecklistPreviewCard(
                     confident: home.confidentTopics,
                     needsWork: home.needsWorkTopics,
@@ -527,6 +789,16 @@ class _PrepAheadHomeState extends State<PrepAheadHome> {
                         ),
                   ),
                   const SizedBox(height: 20),
+                  FutureBuilder<PomodoroFocusSummary>(
+                    future: home.focusSummary,
+                    builder: (context, snapshot) {
+                      if (snapshot.hasError) return const SizedBox.shrink();
+                      return _PomodoroSummaryCard(
+                        summary: snapshot.data ?? PomodoroFocusSummary.empty,
+                      );
+                    },
+                  ),
+                  const SizedBox(height: 11),
                   _MixedPracticeCard(
                     onTap:
                         _starting || activeSessions.isNotEmpty
@@ -616,6 +888,8 @@ class _HomeBottomMenu extends StatefulWidget {
     required this.onMockExam,
     required this.onCoverage,
     required this.onGoals,
+    required this.onBookmarks,
+    required this.onFlashcards,
     required this.onSettings,
   });
 
@@ -624,6 +898,8 @@ class _HomeBottomMenu extends StatefulWidget {
   final Future<void> Function() onMockExam;
   final Future<void> Function() onCoverage;
   final Future<void> Function() onGoals;
+  final Future<void> Function() onBookmarks;
+  final Future<void> Function() onFlashcards;
   final Future<void> Function() onSettings;
 
   @override
@@ -693,10 +969,22 @@ class _HomeBottomMenuState extends State<_HomeBottomMenu> {
               onPressed: () => unawaited(_activate(4, widget.onGoals)),
             ),
             _MenuIconButton(
+              tooltip: 'Bookmarks',
+              icon: Icons.bookmark_border_rounded,
+              selected: _selectedIndex == 5,
+              onPressed: () => unawaited(_activate(5, widget.onBookmarks)),
+            ),
+            _MenuIconButton(
+              tooltip: 'Flashcards',
+              icon: Icons.style_rounded,
+              selected: _selectedIndex == 6,
+              onPressed: () => unawaited(_activate(6, widget.onFlashcards)),
+            ),
+            _MenuIconButton(
               tooltip: 'Settings',
               icon: Icons.settings_outlined,
-              selected: _selectedIndex == 5,
-              onPressed: () => unawaited(_activate(5, widget.onSettings)),
+              selected: _selectedIndex == 7,
+              onPressed: () => unawaited(_activate(7, widget.onSettings)),
             ),
           ];
           if (constraints.maxWidth < menuButtons.length * 48) {
@@ -778,20 +1066,86 @@ class _HomeState {
     required this.activeSessions,
     required this.subjectCount,
     required this.weakTopics,
+    required this.dashboard,
+    required this.achievements,
     required this.goals,
     required this.progress,
     required this.confidentTopics,
     required this.needsWorkTopics,
+    required this.focusSummary,
   });
 
   final int questionCount;
   final List<SessionSnapshot> activeSessions;
   final int subjectCount;
   final Future<List<TopicStat>> weakTopics;
+  final Future<StudyDashboardSummary> dashboard;
+  final Future<AchievementsSummary> achievements;
   final StudentGoals goals;
   final Future<StudyProgress> progress;
   final int confidentTopics;
   final int needsWorkTopics;
+  final Future<PomodoroFocusSummary> focusSummary;
+}
+
+/// Placeholder shown while the Study Dashboard summary loads. The summary is
+/// assembled once by [_PrepAheadHomeState._loadHomeState], not on every frame.
+class _DashboardLoadingCard extends StatelessWidget {
+  const _DashboardLoadingCard();
+
+  @override
+  Widget build(BuildContext context) => const Card(
+    child: Padding(
+      padding: EdgeInsets.all(16),
+      child: Row(
+        children: [
+          Icon(Icons.insights_rounded, color: AppPalette.oliveInk),
+          SizedBox(width: 10),
+          Expanded(
+            child: Text(
+              'Building your study dashboard…',
+              style: TextStyle(fontSize: 13, color: AppPalette.mutedInk),
+            ),
+          ),
+          SizedBox(
+            width: 14,
+            height: 14,
+            child: CircularProgressIndicator(strokeWidth: 2),
+          ),
+        ],
+      ),
+    ),
+  );
+}
+
+/// Placeholder shown while achievements are evaluated, mirroring the dashboard
+/// loading card. Evaluated once by [_PrepAheadHomeState._loadHomeState].
+class _AchievementsLoadingCard extends StatelessWidget {
+  const _AchievementsLoadingCard();
+
+  @override
+  Widget build(BuildContext context) => const Card(
+    child: Padding(
+      padding: EdgeInsets.all(16),
+      child: Row(
+        children: [
+          Icon(Icons.emoji_events_rounded, color: AppPalette.oliveInk),
+          SizedBox(width: 10),
+          Expanded(
+            child: Text(
+              'Checking your achievements…',
+              style: TextStyle(fontSize: 13, color: AppPalette.mutedInk),
+            ),
+          ),
+          SizedBox(
+            width: 14,
+            height: 14,
+            child: CircularProgressIndicator(strokeWidth: 2),
+          ),
+        ],
+      ),
+    ),
+  );
 }
 
 class _ExamGoalCard extends StatelessWidget {
@@ -1314,6 +1668,92 @@ class _ContinueCard extends StatelessWidget {
           ],
         ),
       ),
+    ),
+  );
+}
+
+/// Daily focused study-time summary. Only completed focus blocks are counted,
+/// so break time never inflates the total.
+class _PomodoroSummaryCard extends StatelessWidget {
+  const _PomodoroSummaryCard({required this.summary});
+
+  final PomodoroFocusSummary summary;
+
+  static String _format(int minutes) {
+    if (minutes <= 0) return '0m';
+    final hours = minutes ~/ 60;
+    final mins = minutes % 60;
+    if (hours == 0) return '${mins}m';
+    if (mins == 0) return '${hours}h';
+    return '${hours}h ${mins}m';
+  }
+
+  @override
+  Widget build(BuildContext context) => Card(
+    child: Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Row(
+            children: [
+              Icon(Icons.timer_rounded, color: AppPalette.oliveInk),
+              SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  'Focused study time',
+                  style: TextStyle(fontWeight: FontWeight.w800, fontSize: 16),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              _FocusStat(label: 'Today', value: _format(summary.todayMinutes)),
+              _FocusStat(
+                label: 'Last 7 days',
+                value: _format(summary.windowMinutes),
+              ),
+            ],
+          ),
+          if (!summary.hasHistory) ...[
+            const SizedBox(height: 8),
+            const Text(
+              'Finish a Pomodoro focus block and your focused time shows up here.',
+              style: TextStyle(fontSize: 12, color: AppPalette.mutedInk),
+            ),
+          ],
+        ],
+      ),
+    ),
+  );
+}
+
+class _FocusStat extends StatelessWidget {
+  const _FocusStat({required this.label, required this.value});
+
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) => Expanded(
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          value,
+          style: const TextStyle(
+            fontSize: 24,
+            fontWeight: FontWeight.w800,
+            color: AppPalette.oliveInk,
+          ),
+        ),
+        Text(
+          label,
+          style: const TextStyle(fontSize: 12, color: AppPalette.mutedInk),
+        ),
+      ],
     ),
   );
 }

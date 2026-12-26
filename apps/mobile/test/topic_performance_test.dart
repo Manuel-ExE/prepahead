@@ -39,34 +39,28 @@ void main() {
       final repository = StudyRepository(database);
 
       await repository.syncBundledQuestions([
-        for (var i = 0; i < 4; i++) question('a$i', 'Algebra', 'B'),
-        for (var i = 0; i < 4; i++) question('i$i', 'Indices', 'A'),
+        for (var i = 0; i < 5; i++) question('a$i', 'Algebra', 'B'),
+        for (var i = 0; i < 5; i++) question('i$i', 'Indices', 'A'),
       ]);
 
       // Before any practice there is nothing to report.
       expect(await repository.topicPerformance(), isEmpty);
 
-      final session = await repository.startSession(questionLimit: 8);
-      await repository.saveAnswer(
-        sessionId: session.id,
-        questionId: 'a0',
-        optionId: 'C',
-      ); // wrong
-      await repository.saveAnswer(
-        sessionId: session.id,
-        questionId: 'a1',
-        optionId: 'C',
-      ); // wrong
-      await repository.saveAnswer(
-        sessionId: session.id,
-        questionId: 'i0',
-        optionId: 'A',
-      ); // correct
-      await repository.saveAnswer(
-        sessionId: session.id,
-        questionId: 'i1',
-        optionId: 'A',
-      ); // correct
+      final session = await repository.startSession(questionLimit: 10);
+      for (var i = 0; i < 5; i++) {
+        await repository.saveAnswer(
+          sessionId: session.id,
+          questionId: 'a$i',
+          optionId: 'C',
+        ); // wrong
+      }
+      for (var i = 0; i < 5; i++) {
+        await repository.saveAnswer(
+          sessionId: session.id,
+          questionId: 'i$i',
+          optionId: 'A',
+        ); // correct
+      }
       await repository.completeSession(session.id);
 
       final performance = await repository.topicPerformance();

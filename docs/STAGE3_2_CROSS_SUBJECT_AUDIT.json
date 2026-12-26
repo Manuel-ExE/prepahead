@@ -1,0 +1,118 @@
+{
+  "question_count": 5664,
+  "question_bank_sha256": "b328edd33fda490905fb6ea682d909382367e11d8049b76b8bece2f1b648e9e1",
+  "subjects": {
+    "biology": 723,
+    "chemistry": 530,
+    "christian-religious-studies": 522,
+    "commerce": 369,
+    "economics": 63,
+    "government": 700,
+    "mathematics": 434,
+    "physics": 445,
+    "principles-of-accounts": 254,
+    "use-of-english": 1624
+  },
+  "integrity": {
+    "duplicate_id_count": 0,
+    "duplicate_ids": [],
+    "missing_id_count": 0,
+    "invalid_option_count": 0,
+    "invalid_answer_key_count": 0
+  },
+  "explanations": {
+    "generic_verified_count": 4690,
+    "generic_review_count": 824,
+    "substantive_existing_count": 150,
+    "empty_count": 0,
+    "non_substantive_count": 5514
+  },
+  "content_quality_signals": {
+    "blocked_from_new_sessions_count": 7,
+    "passage_reference_count": 2,
+    "underlined_reference_count": 3,
+    "explicit_target_marker_count": 2,
+    "unmarked_underlined_target_count": 1,
+    "single_quoted_target_count": 39
+  },
+  "pilot": {
+    "pilot_count": 30,
+    "pilot_question_ids": [
+      "use_of_english_1979_79",
+      "use_of_english_1980_60",
+      "use_of_english_1980_86",
+      "use_of_english_1980_89",
+      "use_of_english_1983_39",
+      "use_of_english_1983_48",
+      "use_of_english_1983_54",
+      "use_of_english_1983_57",
+      "use_of_english_1983_79",
+      "use_of_english_1983_89",
+      "mathematics_44",
+      "mathematics_49",
+      "mathematics_1983_9",
+      "mathematics_1983_28",
+      "mathematics_1985_1",
+      "mathematics_1986_2",
+      "mathematics_1986_3",
+      "mathematics_1986_4",
+      "mathematics_1986_6",
+      "mathematics_1986_10",
+      "physics_1984_47",
+      "physics_1985_49",
+      "physics_1986_3",
+      "physics_1986_4",
+      "physics_1986_7",
+      "chemistry_3",
+      "chemistry_8",
+      "chemistry_17",
+      "chemistry_19",
+      "chemistry_23"
+    ],
+    "subject_counts": {
+      "use-of-english": 10,
+      "mathematics": 10,
+      "physics": 5,
+      "chemistry": 5
+    },
+    "validation_status_counts": {
+      "needs_human_validation": 30
+    },
+    "review_flag_counts": {
+      "multiple_defensible_answers": 2,
+      "malformed_source_content": 4,
+      "malformed_option_content": 5,
+      "malformed_source_notation": 1,
+      "questionable_original_answer_key": 4,
+      "nomenclature_ambiguity": 1
+    }
+  },
+  "stage": "3.3-targeted-source-ambiguity-review",
+  "immutable_bank_files": {
+    "apps/mobile/assets/questions.json": "b328edd33fda490905fb6ea682d909382367e11d8049b76b8bece2f1b648e9e1",
+    "content/sample-questions/questions.json": "b328edd33fda490905fb6ea682d909382367e11d8049b76b8bece2f1b648e9e1"
+  },
+  "commit_sha_before_documentation_amendment": "5658468",
+  "remote_branch": "feature/aceutme-inspired-study-tools",
+  "stage3_3_targeted_review": {
+    "records_reviewed": [
+      "use_of_english_1979_79",
+      "use_of_english_1980_86",
+      "use_of_english_1980_89",
+      "use_of_english_1983_54",
+      "physics_1985_49",
+      "chemistry_23"
+    ],
+    "lightweight_review_scope": "Existing 30-record Stage 3.2 pilot only; no full-bank audit rerun.",
+    "confirmed_issue_counts": {
+      "multiple_defensible_answers": 2,
+      "malformed_source_content": 4,
+      "malformed_option_content": 5,
+      "malformed_source_notation": 1,
+      "questionable_original_answer_key": 4,
+      "nomenclature_ambiguity": 1
+    },
+    "all_records_remain_isolated": true,
+    "all_answer_keys_preserved": true
+  }
+}
