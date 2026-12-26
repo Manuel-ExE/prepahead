@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 
 import '../app_palette.dart';
+import '../data/revision_repository.dart';
 import '../data/study_repository.dart';
 import '../models/study_models.dart';
 import 'practice_session_screen.dart';
+import 'revision_screen.dart';
 
 /// Data-driven weak-topic view based on actual attempt accuracy.
 /// Uses the official classification bands from the master requirements.
@@ -33,6 +35,20 @@ class _WeakAreasScreenState extends State<WeakAreasScreen> {
 
   void _load() {
     _stats = widget.repository.topicPerformance();
+  }
+
+  Future<void> _openRevision() async {
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder:
+            (_) => RevisionScreen(
+              studies: widget.repository,
+              revision: RevisionRepository(widget.repository.database),
+              canStartSession: widget.canStartSession,
+            ),
+      ),
+    );
+    if (mounted) setState(_load);
   }
 
   Future<void> _practiseTopics(List<TopicStat> topics) async {
@@ -136,6 +152,8 @@ class _WeakAreasScreenState extends State<WeakAreasScreen> {
             child: ListView(
               padding: const EdgeInsets.fromLTRB(16, 12, 16, 28),
               children: [
+                _SmartRevisionCard(onOpen: _openRevision, busy: _starting),
+                const SizedBox(height: 18),
                 const Text(
                   'Topics are classified from your actual answers using '
                   'the JAMB syllabus hierarchy. Minimum 5 attempts before '
@@ -368,4 +386,56 @@ class _TopicCard extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Entry point into the smart-revision queue: a single, prioritised list of
+/// previously attempted questions that still need practice.
+class _SmartRevisionCard extends StatelessWidget {
+  const _SmartRevisionCard({required this.onOpen, required this.busy});
+
+  final VoidCallback onOpen;
+  final bool busy;
+
+  @override
+  Widget build(BuildContext context) => Card(
+    child: InkWell(
+      borderRadius: BorderRadius.circular(12),
+      onTap: busy ? null : onOpen,
+      child: const Padding(
+        padding: EdgeInsets.fromLTRB(16, 14, 16, 14),
+        child: Row(
+          children: [
+            Icon(Icons.auto_awesome_rounded, color: AppPalette.oliveInk),
+            SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Smart revision',
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w800,
+                      color: AppPalette.ink,
+                    ),
+                  ),
+                  SizedBox(height: 3),
+                  Text(
+                    'A prioritised queue of questions to revisit, built from '
+                    'your mastery and revision schedule.',
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: AppPalette.mutedInk,
+                      height: 1.4,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Icon(Icons.chevron_right_rounded, color: AppPalette.mutedInk),
+          ],
+        ),
+      ),
+    ),
+  );
 }
