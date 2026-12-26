@@ -101,8 +101,9 @@ class _PracticeSessionScreenState extends State<PracticeSessionScreen>
       });
       _pomodoroTick();
     } catch (error) {
-      if (mounted)
+      if (mounted) {
         setState(() => _pomodoroError = 'Timer could not start: $error');
+      }
     }
   }
 
