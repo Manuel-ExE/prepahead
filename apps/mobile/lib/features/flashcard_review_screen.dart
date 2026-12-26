@@ -236,7 +236,13 @@ class _FlashcardReviewScreenState extends State<FlashcardReviewScreen> {
                     ),
                   Expanded(
                     child: _EmptyState(
+                      filtersActive:
+                          _selectedSubjectId != null ||
+                          _selectedTopicId != null,
+                      hasFlashcards:
+                          _subjectIds.isNotEmpty || _topicIds.isNotEmpty,
                       onGenerate: _busy ? null : _generateFromAvailable,
+                      onClear: _busy ? null : _clearFilters,
                       busy: _busy,
                     ),
                   ),
@@ -665,13 +671,74 @@ class _RatingRow extends StatelessWidget {
 }
 
 class _EmptyState extends StatelessWidget {
-  const _EmptyState({required this.onGenerate, required this.busy});
+  const _EmptyState({
+    required this.filtersActive,
+    required this.hasFlashcards,
+    required this.onGenerate,
+    required this.onClear,
+    required this.busy,
+  });
+
+  /// True when a subject and/or topic filter is applied, so an empty result
+  /// means "nothing matches the filter" rather than "the deck is empty".
+  final bool filtersActive;
+
+  /// True when at least one flashcard exists at all.
+  final bool hasFlashcards;
 
   final VoidCallback? onGenerate;
+  final VoidCallback? onClear;
   final bool busy;
 
   @override
   Widget build(BuildContext context) {
+    if (filtersActive) {
+      return Center(
+        child: Padding(
+          padding: const EdgeInsets.all(32),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(
+                Icons.filter_alt_off_rounded,
+                size: 72,
+                color: AppPalette.mutedInk,
+              ),
+              const SizedBox(height: 16),
+              const Text(
+                'No cards match this filter',
+                style: TextStyle(
+                  fontSize: 20,
+                  fontWeight: FontWeight.w700,
+                  color: AppPalette.ink,
+                ),
+              ),
+              const SizedBox(height: 8),
+              const Text(
+                'There are no due flashcards for the selected subject or topic. '
+                'Try another filter or clear it.',
+                style: TextStyle(
+                  fontSize: 14,
+                  color: AppPalette.mutedInk,
+                  height: 1.4,
+                ),
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 20),
+              OutlinedButton.icon(
+                onPressed: busy ? null : onClear,
+                icon: const Icon(Icons.filter_alt_off_rounded),
+                label: const Text('Clear filters'),
+                style: OutlinedButton.styleFrom(
+                  minimumSize: const Size(200, 48),
+                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(32),
@@ -684,9 +751,9 @@ class _EmptyState extends StatelessWidget {
               color: AppPalette.mutedInk,
             ),
             const SizedBox(height: 16),
-            const Text(
-              'No flashcards due',
-              style: TextStyle(
+            Text(
+              hasFlashcards ? 'No flashcards due' : 'No flashcards yet',
+              style: const TextStyle(
                 fontSize: 20,
                 fontWeight: FontWeight.w700,
                 color: AppPalette.ink,
