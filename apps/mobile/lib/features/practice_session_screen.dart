@@ -275,8 +275,8 @@ class _PracticeSessionScreenState extends State<PracticeSessionScreen>
         ),
         TextButton.icon(
           onPressed: () => Navigator.of(context).pop(),
-          icon: const Icon(Icons.bookmark_border_rounded, size: 18),
-          label: const Text('Save & exit'),
+          icon: const Icon(Icons.close_rounded, size: 18),
+          label: const Text('Exit'),
         ),
       ],
     ),

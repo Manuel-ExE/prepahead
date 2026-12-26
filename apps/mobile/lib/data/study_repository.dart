@@ -1722,9 +1722,13 @@ class StudyRepository {
     return entry != null;
   }
 
-  /// Returns bookmarked questions newest-first. Pass [subjectId] to restrict
-  /// the results to one subject.
-  Future<List<BookmarkEntry>> loadBookmarks({String? subjectId}) async {
+  /// Returns bookmarked questions newest-first. Pass [subjectId] and/or
+  /// [topic] to restrict the results to one subject and/or one topic; the
+  /// filters compose, so both may be supplied together.
+  Future<List<BookmarkEntry>> loadBookmarks({
+    String? subjectId,
+    String? topic,
+  }) async {
     final saved =
         await (database.select(database.bookmarks)
           ..orderBy([(table) => OrderingTerm.desc(table.createdAtMs)])).get();
@@ -1734,6 +1738,9 @@ class StudyRepository {
       ..where((table) => table.id.isIn(ids));
     if (subjectId != null) {
       query.where((table) => table.subjectId.equals(subjectId));
+    }
+    if (topic != null) {
+      query.where((table) => table.topic.equals(topic));
     }
     final rows = await query.get();
     final rowById = {for (final row in rows) row.id: row};
@@ -1754,6 +1761,15 @@ class StudyRepository {
   Future<List<String>> bookmarkSubjectIds() async {
     final entries = await loadBookmarks();
     return entries.map((entry) => entry.question.subjectId).toSet().toList()
+      ..sort();
+  }
+
+  /// Distinct topic IDs among bookmarks. Pass [subjectId] to restrict the
+  /// result to topics that appear within that subject; when [subjectId] is null
+  /// topics across all bookmarks are returned. Mirrors [flashcardTopicIds].
+  Future<List<String>> bookmarkTopicIds({String? subjectId}) async {
+    final entries = await loadBookmarks(subjectId: subjectId);
+    return entries.map((entry) => entry.question.topic).toSet().toList()
       ..sort();
   }
 

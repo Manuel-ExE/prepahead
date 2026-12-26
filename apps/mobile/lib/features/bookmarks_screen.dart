@@ -21,11 +21,16 @@ class BookmarksScreen extends StatefulWidget {
 }
 
 typedef _BookmarksData =
-    ({List<BookmarkEntry> entries, List<String> subjectIds});
+    ({
+      List<BookmarkEntry> entries,
+      List<String> subjectIds,
+      List<String> topicIds,
+    });
 
 class _BookmarksScreenState extends State<BookmarksScreen> {
   late Future<_BookmarksData> _bookmarks;
   String? _selectedSubjectId;
+  String? _selectedTopic;
   bool _busy = false;
 
   @override
@@ -36,12 +41,17 @@ class _BookmarksScreenState extends State<BookmarksScreen> {
 
   Future<_BookmarksData> _loadBookmarks() async {
     final results = await Future.wait<Object>([
-      widget.repository.loadBookmarks(subjectId: _selectedSubjectId),
+      widget.repository.loadBookmarks(
+        subjectId: _selectedSubjectId,
+        topic: _selectedTopic,
+      ),
       widget.repository.bookmarkSubjectIds(),
+      widget.repository.bookmarkTopicIds(subjectId: _selectedSubjectId),
     ]);
     return (
       entries: results[0] as List<BookmarkEntry>,
       subjectIds: results[1] as List<String>,
+      topicIds: results[2] as List<String>,
     );
   }
 
@@ -97,6 +107,38 @@ class _BookmarksScreenState extends State<BookmarksScreen> {
     }
   }
 
+  /// Starts a normal practice session containing exactly the currently
+  /// filtered bookmarks, in the order shown on screen.
+  Future<void> _practiseFiltered(List<BookmarkEntry> entries) async {
+    if (_busy || entries.isEmpty) return;
+    setState(() => _busy = true);
+    try {
+      final session = await widget.repository.startSessionForQuestions(
+        questionIds: entries
+            .map((entry) => entry.question.id)
+            .toList(growable: false),
+      );
+      if (!mounted) return;
+      await Navigator.of(context).push<void>(
+        MaterialPageRoute<void>(
+          builder:
+              (_) => PracticeSessionScreen(
+                repository: widget.repository,
+                sessionId: session.id,
+              ),
+        ),
+      );
+      if (mounted) _refresh();
+    } catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Could not start practice: $error')),
+      );
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -115,9 +157,12 @@ class _BookmarksScreenState extends State<BookmarksScreen> {
           final data = snapshot.data!;
           final entries = data.entries;
           final subjectIds = data.subjectIds;
-          if (entries.isEmpty && subjectIds.isEmpty) {
+          final topicIds = data.topicIds;
+          if (subjectIds.isEmpty) {
             return const _EmptyBookmarks();
           }
+          final hasFilter =
+              _selectedSubjectId != null || _selectedTopic != null;
 
           return Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -138,15 +183,9 @@ class _BookmarksScreenState extends State<BookmarksScreen> {
                           ),
                         ),
                         const Spacer(),
-                        if (_selectedSubjectId != null)
+                        if (hasFilter)
                           TextButton(
-                            onPressed:
-                                _busy
-                                    ? null
-                                    : () {
-                                      _selectedSubjectId = null;
-                                      _refresh();
-                                    },
+                            onPressed: _busy ? null : _clearFilters,
                             child: const Text('Clear'),
                           ),
                       ],
@@ -161,12 +200,7 @@ class _BookmarksScreenState extends State<BookmarksScreen> {
                             label: 'All',
                             selected: _selectedSubjectId == null,
                             onPressed:
-                                _busy
-                                    ? null
-                                    : () {
-                                      _selectedSubjectId = null;
-                                      _refresh();
-                                    },
+                                _busy ? null : () => _selectSubject(null),
                           ),
                           ...subjectIds.map(
                             (subjectId) => _SubjectChip(
@@ -175,13 +209,56 @@ class _BookmarksScreenState extends State<BookmarksScreen> {
                               onPressed:
                                   _busy
                                       ? null
-                                      : () {
-                                        _selectedSubjectId = subjectId;
-                                        _refresh();
-                                      },
+                                      : () => _selectSubject(subjectId),
                             ),
                           ),
                         ],
+                      ),
+                    ),
+                    if (topicIds.isNotEmpty) ...[
+                      const SizedBox(height: 16),
+                      const Text(
+                        'Filter by topic',
+                        style: TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w700,
+                          color: AppPalette.mutedInk,
+                        ),
+                      ),
+                      const SizedBox(height: 10),
+                      SizedBox(
+                        height: 40,
+                        child: ListView(
+                          scrollDirection: Axis.horizontal,
+                          children: [
+                            _SubjectChip(
+                              label: 'All topics',
+                              selected: _selectedTopic == null,
+                              onPressed:
+                                  _busy ? null : () => _selectTopic(null),
+                            ),
+                            ...topicIds.map(
+                              (topic) => _SubjectChip(
+                                label: topic,
+                                selected: _selectedTopic == topic,
+                                onPressed:
+                                    _busy ? null : () => _selectTopic(topic),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                    const SizedBox(height: 16),
+                    SizedBox(
+                      width: double.infinity,
+                      child: FilledButton.icon(
+                        onPressed:
+                            _busy || entries.isEmpty
+                                ? null
+                                : () => _practiseFiltered(entries),
+                        icon: const Icon(Icons.play_arrow_rounded, size: 18),
+                        label: Text(_practiseLabel(entries.length)),
                       ),
                     ),
                   ],
@@ -190,7 +267,9 @@ class _BookmarksScreenState extends State<BookmarksScreen> {
               Expanded(
                 child:
                     entries.isEmpty
-                        ? const _EmptyBookmarks()
+                        ? _EmptyFilteredBookmarks(
+                          onClear: _busy ? null : _clearFilters,
+                        )
                         : ListView.separated(
                           padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
                           itemCount: entries.length,
@@ -213,6 +292,30 @@ class _BookmarksScreenState extends State<BookmarksScreen> {
         },
       ),
     );
+  }
+
+  /// Selects a subject and clears the topic filter, because a topic belongs to
+  /// a subject and would otherwise point at the wrong question set.
+  void _selectSubject(String? subjectId) {
+    _selectedSubjectId = subjectId;
+    _selectedTopic = null;
+    _refresh();
+  }
+
+  void _selectTopic(String? topic) {
+    _selectedTopic = topic;
+    _refresh();
+  }
+
+  void _clearFilters() {
+    _selectedSubjectId = null;
+    _selectedTopic = null;
+    _refresh();
+  }
+
+  String _practiseLabel(int count) {
+    if (count == 0) return 'No filtered bookmarks to practise';
+    return 'Practise $count filtered bookmark${count == 1 ? '' : 's'}';
   }
 
   String _subjectName(String subjectId) {
@@ -472,6 +575,57 @@ class _EmptyBookmarks extends StatelessWidget {
                 height: 1.4,
               ),
               textAlign: TextAlign.center,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Shown when bookmarks exist but none match the active subject/topic filters.
+class _EmptyFilteredBookmarks extends StatelessWidget {
+  const _EmptyFilteredBookmarks({required this.onClear});
+
+  final VoidCallback? onClear;
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(32),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Icon(
+              Icons.filter_alt_off_rounded,
+              size: 64,
+              color: AppPalette.mutedInk,
+            ),
+            const SizedBox(height: 16),
+            const Text(
+              'No bookmarks match these filters',
+              style: TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.w700,
+                color: AppPalette.ink,
+              ),
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: 8),
+            const Text(
+              'Try a different subject or topic, or clear the filters to see every bookmark.',
+              style: TextStyle(
+                fontSize: 14,
+                color: AppPalette.mutedInk,
+                height: 1.4,
+              ),
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: 16),
+            OutlinedButton(
+              onPressed: onClear,
+              child: const Text('Clear filters'),
             ),
           ],
         ),
