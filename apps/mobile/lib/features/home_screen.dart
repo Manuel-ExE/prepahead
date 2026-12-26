@@ -7,11 +7,13 @@ import '../data/achievements_repository.dart';
 import '../data/cloud_sync_service.dart';
 import '../data/firestore_leaderboard_service.dart';
 import '../data/offline_policy.dart';
+import '../data/pomodoro_repository.dart';
 import '../data/revision_repository.dart';
 import '../data/study_dashboard_repository.dart';
 import '../data/study_repository.dart';
 import '../data/study_tools_repository.dart';
 import '../models/achievements.dart';
+import '../models/pomodoro.dart';
 import '../models/study_models.dart';
 import '../models/student_progress.dart';
 import 'achievements.dart';
@@ -65,6 +67,9 @@ class _PrepAheadHomeState extends State<PrepAheadHome> {
   /// Home refresh. Never runs during a widget build.
   late final AchievementsRepository _achievementsRepository;
 
+  /// Reads focused study-time totals for the Pomodoro summary card.
+  late final PomodoroRepository _pomodoroRepository;
+
   @override
   void initState() {
     super.initState();
@@ -76,6 +81,7 @@ class _PrepAheadHomeState extends State<PrepAheadHome> {
       widget.repository.database,
       studies: widget.repository,
     );
+    _pomodoroRepository = PomodoroRepository(widget.repository.database);
     _refresh();
   }
 
@@ -141,6 +147,7 @@ class _PrepAheadHomeState extends State<PrepAheadHome> {
     final progress = widget.repository.loadStudyProgress();
     final weakTopics = widget.repository.topicPerformance();
     final dashboard = _dashboardRepository.loadSummary();
+    final focusSummary = _pomodoroRepository.summary();
     // Evaluated after the dashboard so the mastery snapshot this reads is the
     // one the dashboard just rebuilt, and reusing the same progress future so
     // study progress is computed only once.
@@ -166,6 +173,7 @@ class _PrepAheadHomeState extends State<PrepAheadHome> {
           (values[4] as Map<String, TopicConfidence>).values
               .where((status) => status == TopicConfidence.needsWork)
               .length,
+      focusSummary: focusSummary,
     );
   }
 
@@ -218,7 +226,7 @@ class _PrepAheadHomeState extends State<PrepAheadHome> {
     required bool resume,
     String? subjectId,
     String? sessionId,
-    PomodoroPreset? pomodoroPreset,
+    PomodoroLaunch? pomodoroLaunch,
   }) async {
     setState(() => _starting = true);
     try {
@@ -229,9 +237,17 @@ class _PrepAheadHomeState extends State<PrepAheadHome> {
                   : await widget.repository.loadSession(sessionId)
               : await widget.repository.startSession(
                 subjectId: subjectId,
-                questionLimit: pomodoroPreset?.questionLimit ?? 10,
-                pomodoroPreset: pomodoroPreset,
+                subjectIds: pomodoroLaunch?.normalizedSubjectIds,
+                questionLimit: pomodoroLaunch?.questionLimit ?? 10,
+                pomodoroConfig: pomodoroLaunch?.config,
               );
+      // Remember the chosen rhythm so the timer can restore it exactly after a
+      // restart, including long-break length and the long-break cadence.
+      if (!resume && pomodoroLaunch != null && session != null) {
+        await PomodoroRepository(
+          widget.repository.database,
+        ).saveConfig(pomodoroLaunch.config);
+      }
       if (session == null || !mounted) return;
       await Navigator.of(context).push(
         MaterialPageRoute<void>(
@@ -332,11 +348,13 @@ class _PrepAheadHomeState extends State<PrepAheadHome> {
   }
 
   Future<void> _chooseStudyRhythm() async {
-    final preset = await Navigator.of(context).push<PomodoroPreset>(
-      MaterialPageRoute(builder: (_) => const StudySessionSetupScreen()),
+    final launch = await Navigator.of(context).push<PomodoroLaunch>(
+      MaterialPageRoute(
+        builder: (_) => StudySessionSetupScreen(repository: widget.repository),
+      ),
     );
-    if (preset != null && mounted) {
-      await _start(resume: false, pomodoroPreset: preset);
+    if (launch != null && mounted) {
+      await _start(resume: false, pomodoroLaunch: launch);
     }
   }
 
@@ -771,6 +789,16 @@ class _PrepAheadHomeState extends State<PrepAheadHome> {
                         ),
                   ),
                   const SizedBox(height: 20),
+                  FutureBuilder<PomodoroFocusSummary>(
+                    future: home.focusSummary,
+                    builder: (context, snapshot) {
+                      if (snapshot.hasError) return const SizedBox.shrink();
+                      return _PomodoroSummaryCard(
+                        summary: snapshot.data ?? PomodoroFocusSummary.empty,
+                      );
+                    },
+                  ),
+                  const SizedBox(height: 11),
                   _MixedPracticeCard(
                     onTap:
                         _starting || activeSessions.isNotEmpty
@@ -1044,6 +1072,7 @@ class _HomeState {
     required this.progress,
     required this.confidentTopics,
     required this.needsWorkTopics,
+    required this.focusSummary,
   });
 
   final int questionCount;
@@ -1056,6 +1085,7 @@ class _HomeState {
   final Future<StudyProgress> progress;
   final int confidentTopics;
   final int needsWorkTopics;
+  final Future<PomodoroFocusSummary> focusSummary;
 }
 
 /// Placeholder shown while the Study Dashboard summary loads. The summary is
@@ -1638,6 +1668,92 @@ class _ContinueCard extends StatelessWidget {
           ],
         ),
       ),
+    ),
+  );
+}
+
+/// Daily focused study-time summary. Only completed focus blocks are counted,
+/// so break time never inflates the total.
+class _PomodoroSummaryCard extends StatelessWidget {
+  const _PomodoroSummaryCard({required this.summary});
+
+  final PomodoroFocusSummary summary;
+
+  static String _format(int minutes) {
+    if (minutes <= 0) return '0m';
+    final hours = minutes ~/ 60;
+    final mins = minutes % 60;
+    if (hours == 0) return '${mins}m';
+    if (mins == 0) return '${hours}h';
+    return '${hours}h ${mins}m';
+  }
+
+  @override
+  Widget build(BuildContext context) => Card(
+    child: Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Row(
+            children: [
+              Icon(Icons.timer_rounded, color: AppPalette.oliveInk),
+              SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  'Focused study time',
+                  style: TextStyle(fontWeight: FontWeight.w800, fontSize: 16),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              _FocusStat(label: 'Today', value: _format(summary.todayMinutes)),
+              _FocusStat(
+                label: 'Last 7 days',
+                value: _format(summary.windowMinutes),
+              ),
+            ],
+          ),
+          if (!summary.hasHistory) ...[
+            const SizedBox(height: 8),
+            const Text(
+              'Finish a Pomodoro focus block and your focused time shows up here.',
+              style: TextStyle(fontSize: 12, color: AppPalette.mutedInk),
+            ),
+          ],
+        ],
+      ),
+    ),
+  );
+}
+
+class _FocusStat extends StatelessWidget {
+  const _FocusStat({required this.label, required this.value});
+
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) => Expanded(
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          value,
+          style: const TextStyle(
+            fontSize: 24,
+            fontWeight: FontWeight.w800,
+            color: AppPalette.oliveInk,
+          ),
+        ),
+        Text(
+          label,
+          style: const TextStyle(fontSize: 12, color: AppPalette.mutedInk),
+        ),
+      ],
     ),
   );
 }

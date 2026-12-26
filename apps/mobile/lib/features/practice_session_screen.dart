@@ -3,7 +3,9 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../app_palette.dart';
+import '../data/pomodoro_repository.dart';
 import '../data/study_repository.dart';
+import '../models/pomodoro.dart';
 import '../models/study_models.dart';
 import '../widgets/academic_review_notice.dart';
 import '../widgets/question_renderer.dart';
@@ -26,28 +28,38 @@ class _PracticeSessionScreenState extends State<PracticeSessionScreen>
     with WidgetsBindingObserver {
   late Future<SessionSnapshot?> _future;
   Timer? _pomodoroTicker;
+
+  /// Drives the improved Pomodoro timer. It reuses the persisted session
+  /// columns for History, but keeps the live timer itself in `AppSettings` so
+  /// pause state, long breaks and custom rhythms survive a restart without a
+  /// schema migration.
+  PomodoroRepository? _pomodoro;
+  PomodoroTimerState? _timer;
+  int _displayedRemaining = -1;
   SessionSnapshot? _loadedSession;
-  int _pomodoroRemaining = 0;
   bool _busy = false;
   bool _bookmarkBusy = false;
-  bool _changingPomodoroPhase = false;
+  bool _pomodoroBusy = false;
+  bool _reconciling = false;
   bool? _bookmarked;
   String? _pomodoroError;
+  String? _pomodoroNotice;
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    _pomodoro = PomodoroRepository(widget.repository.database);
     _reload();
     _pomodoroTicker = Timer.periodic(
       const Duration(seconds: 1),
-      (_) => _refreshPomodoroCountdown(),
+      (_) => _pomodoroTick(),
     );
   }
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.resumed) _refreshPomodoroCountdown();
+    if (state == AppLifecycleState.resumed) _pomodoroTick();
   }
 
   @override
@@ -66,11 +78,118 @@ class _PracticeSessionScreenState extends State<PracticeSessionScreen>
           .then((session) {
             if (!mounted || session == null) return;
             _loadedSession = session;
-            _refreshPomodoroCountdown();
+            unawaited(_bootstrapTimer(session));
             _loadBookmarkStatus(session);
           })
           .catchError((Object _) {}),
     );
+  }
+
+  /// Seeds the live timer for this session, or adopts the one already stored
+  /// for it. A session created before the improved timer still opens because
+  /// the rhythm is read back from the persisted session columns.
+  Future<void> _bootstrapTimer(SessionSnapshot session) async {
+    final repo = _pomodoro;
+    if (repo == null || !session.hasPomodoro) return;
+    if (_timer?.sessionId == session.id) return;
+    try {
+      final timer = await repo.bootstrapFromSession(session);
+      if (!mounted || timer == null) return;
+      setState(() {
+        _timer = timer;
+        _displayedRemaining = -1;
+      });
+      _pomodoroTick();
+    } catch (error) {
+      if (mounted)
+        setState(() => _pomodoroError = 'Timer could not start: $error');
+    }
+  }
+
+  /// Wall-clock driven tick. Remaining time is computed from the timer's own
+  /// last-known instant, never from the number of ticks, so the countdown stays
+  /// correct after the app is backgrounded or reopened.
+  void _pomodoroTick() {
+    if (!mounted) return;
+    final timer = _timer;
+    if (timer == null || !timer.isRunning) return;
+    final now = DateTime.now().millisecondsSinceEpoch;
+    if (timer.isExpiredAt(now)) {
+      unawaited(_reconcile(now));
+      return;
+    }
+    final remaining = (timer.remainingAt(now) + 999) ~/ 1000;
+    if (remaining != _displayedRemaining) {
+      setState(() => _displayedRemaining = remaining);
+    }
+  }
+
+  /// Completes an expired stage exactly once, credits focused time once, then
+  /// leaves the following stage paused until the student starts it.
+  Future<void> _reconcile(int nowMs) async {
+    final repo = _pomodoro;
+    if (repo == null || _reconciling) return;
+    _reconciling = true;
+    try {
+      final result = await repo.sync(nowMs: nowMs);
+      if (!mounted) return;
+      final completed = result.justCompleted;
+      setState(() {
+        if (result.state != null) _timer = result.state;
+        _displayedRemaining = -1;
+        _pomodoroError = null;
+        if (completed == PomodoroStage.focus) {
+          _pomodoroNotice =
+              'Focus block complete — start your break when you are ready.';
+        } else if (completed != null) {
+          _pomodoroNotice =
+              'Break over — start the next focus block when you are ready.';
+        }
+      });
+      if (completed != null && mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              completed == PomodoroStage.focus
+                  ? 'Focus block complete. Time for a break.'
+                  : 'Break over. Ready to focus again.',
+            ),
+          ),
+        );
+      }
+    } catch (error) {
+      if (mounted) {
+        setState(() => _pomodoroError = 'Timer could not update: $error');
+      }
+    } finally {
+      _reconciling = false;
+    }
+  }
+
+  Future<void> _pomodoroControl(
+    Future<PomodoroTimerState> Function(PomodoroRepository repo) action,
+  ) async {
+    final repo = _pomodoro;
+    if (repo == null) return;
+    setState(() {
+      _pomodoroBusy = true;
+      _pomodoroError = null;
+    });
+    try {
+      final next = await action(repo);
+      if (!mounted) return;
+      setState(() {
+        _timer = next;
+        _displayedRemaining = -1;
+        _pomodoroNotice = null;
+      });
+    } catch (error) {
+      if (mounted) {
+        setState(() => _pomodoroError = 'Timer could not update: $error');
+      }
+    } finally {
+      if (mounted) setState(() => _pomodoroBusy = false);
+    }
   }
 
   Future<void> _loadBookmarkStatus(SessionSnapshot session) async {
@@ -114,53 +233,59 @@ class _PracticeSessionScreenState extends State<PracticeSessionScreen>
     }
   }
 
-  bool _isOnPomodoroBreak(SessionSnapshot session) =>
-      session.hasPomodoro && session.pomodoroPhase == PomodoroPhase.breakTime;
-
-  void _refreshPomodoroCountdown() {
-    final session = _loadedSession;
-    if (!mounted || session == null || !session.hasPomodoro) return;
-    final deadline = session.deadlineAt;
-    if (deadline == null) return;
-    final milliseconds = deadline.difference(DateTime.now()).inMilliseconds;
-    final remaining = milliseconds <= 0 ? 0 : (milliseconds + 999) ~/ 1000;
-    if (remaining == 0) {
-      if (_pomodoroRemaining != 0) {
-        setState(() => _pomodoroRemaining = 0);
-      }
-      unawaited(_advancePomodoroPhase(session.id));
-      return;
-    }
-    if (_pomodoroRemaining != remaining) {
-      setState(() => _pomodoroRemaining = remaining);
-    }
+  /// True while the live timer is in any break stage (short or long), or when
+  /// an older session without a live timer is persisted mid-break.
+  bool _isOnPomodoroBreak(SessionSnapshot session) {
+    final timer = _timer;
+    if (timer != null) return timer.stage.isBreak;
+    return session.hasPomodoro &&
+        session.pomodoroPhase == PomodoroPhase.breakTime;
   }
 
-  Future<void> _advancePomodoroPhase(
-    String sessionId, {
-    bool skipBreak = false,
-  }) async {
-    if (_changingPomodoroPhase) return;
-    setState(() => _changingPomodoroPhase = true);
-    try {
-      await widget.repository.advancePomodoroPhase(
-        sessionId: sessionId,
-        skipBreak: skipBreak,
-      );
-      if (!mounted) return;
-      setState(() {
-        _loadedSession = null;
-        _pomodoroRemaining = 0;
-        _pomodoroError = null;
-        _reload();
-      });
-    } catch (error) {
-      if (mounted) {
-        setState(() => _pomodoroError = 'Timer could not update: $error');
-      }
-    } finally {
-      if (mounted) setState(() => _changingPomodoroPhase = false);
+  Widget _buildPomodoroBanner(SessionSnapshot session) {
+    final timer = _timer;
+    final stage =
+        timer?.stage ??
+        (session.pomodoroPhase == PomodoroPhase.breakTime
+            ? PomodoroStage.shortBreak
+            : PomodoroStage.focus);
+    final completed = timer?.cyclesCompleted ?? session.pomodoroCyclesCompleted;
+    final now = DateTime.now().millisecondsSinceEpoch;
+    final int remainingSeconds;
+    if (timer != null) {
+      remainingSeconds =
+          _displayedRemaining >= 0
+              ? _displayedRemaining
+              : (timer.remainingAt(now) + 999) ~/ 1000;
+    } else {
+      final deadline = session.deadlineAt;
+      remainingSeconds =
+          deadline == null
+              ? 0
+              : ((deadline.difference(DateTime.now()).inMilliseconds).clamp(
+                        0,
+                        1 << 62,
+                      ) +
+                      999) ~/
+                  1000;
     }
+    return _PomodoroBanner(
+      stage: stage,
+      remainingSeconds: remainingSeconds,
+      completedBlocks: completed,
+      running: timer?.isRunning ?? true,
+      awaitingStart: timer?.awaitingStart ?? false,
+      busy: _pomodoroBusy || timer == null,
+      error: _pomodoroError,
+      notice: _pomodoroNotice,
+      onPause: () => _pomodoroControl((repo) => repo.pause()),
+      onResume: () => _pomodoroControl((repo) => repo.resume()),
+      onReset: () => _pomodoroControl((repo) => repo.reset()),
+      onSkipBreak:
+          stage.isBreak
+              ? () => _pomodoroControl((repo) => repo.skipToFocus())
+              : null,
+    );
   }
 
   Future<void> _answer(
@@ -168,7 +293,7 @@ class _PracticeSessionScreenState extends State<PracticeSessionScreen>
     StudyQuestion question,
     String optionId,
   ) async {
-    if (_isOnPomodoroBreak(session) || _changingPomodoroPhase) return;
+    if (_isOnPomodoroBreak(session) || _pomodoroBusy) return;
     setState(() => _busy = true);
     try {
       await widget.repository.saveAnswer(
@@ -197,7 +322,7 @@ class _PracticeSessionScreenState extends State<PracticeSessionScreen>
         nextIndex >= session.questions.length ||
         _busy ||
         _isOnPomodoroBreak(session) ||
-        _changingPomodoroPhase) {
+        _pomodoroBusy) {
       return;
     }
     setState(() => _busy = true);
@@ -344,19 +469,7 @@ class _PracticeSessionScreenState extends State<PracticeSessionScreen>
                 ],
               ),
             ),
-            if (session.hasPomodoro)
-              _PomodoroBanner(
-                phase: session.pomodoroPhase!,
-                remainingSeconds: _pomodoroRemaining,
-                completedBlocks: session.pomodoroCyclesCompleted,
-                busy: _changingPomodoroPhase,
-                error: _pomodoroError,
-                onSkipBreak:
-                    session.pomodoroPhase == PomodoroPhase.breakTime
-                        ? () =>
-                            _advancePomodoroPhase(session.id, skipBreak: true)
-                        : null,
-              ),
+            if (session.hasPomodoro) _buildPomodoroBanner(session),
             Expanded(
               child: ListView(
                 padding: const EdgeInsets.fromLTRB(20, 6, 20, 16),
@@ -392,9 +505,7 @@ class _PracticeSessionScreenState extends State<PracticeSessionScreen>
                   RadioGroup<String>(
                     groupValue: selected,
                     onChanged:
-                        _busy ||
-                                _changingPomodoroPhase ||
-                                _isOnPomodoroBreak(session)
+                        _busy || _pomodoroBusy || _isOnPomodoroBreak(session)
                             ? (_) {}
                             : (value) {
                               if (value != null) {
@@ -509,7 +620,7 @@ class _PracticeSessionScreenState extends State<PracticeSessionScreen>
                       onPressed:
                           index > 0 &&
                                   !_busy &&
-                                  !_changingPomodoroPhase &&
+                                  !_pomodoroBusy &&
                                   !_isOnPomodoroBreak(session)
                               ? () => _move(session, index - 1)
                               : null,
@@ -521,7 +632,7 @@ class _PracticeSessionScreenState extends State<PracticeSessionScreen>
                             ? FilledButton.icon(
                               onPressed:
                                   _busy ||
-                                          _changingPomodoroPhase ||
+                                          _pomodoroBusy ||
                                           _isOnPomodoroBreak(session)
                                       ? null
                                       : () => _move(session, index + 1),
@@ -561,97 +672,171 @@ class _PracticeSessionScreenState extends State<PracticeSessionScreen>
 
 class _PomodoroBanner extends StatelessWidget {
   const _PomodoroBanner({
-    required this.phase,
+    required this.stage,
     required this.remainingSeconds,
     required this.completedBlocks,
+    required this.running,
+    required this.awaitingStart,
     required this.busy,
     required this.error,
+    required this.notice,
+    required this.onPause,
+    required this.onResume,
+    required this.onReset,
     required this.onSkipBreak,
   });
 
-  final PomodoroPhase phase;
+  final PomodoroStage stage;
   final int remainingSeconds;
   final int completedBlocks;
+  final bool running;
+  final bool awaitingStart;
   final bool busy;
   final String? error;
+  final String? notice;
+  final VoidCallback onPause;
+  final VoidCallback onResume;
+  final VoidCallback onReset;
   final VoidCallback? onSkipBreak;
 
   @override
   Widget build(BuildContext context) {
-    final onBreak = phase == PomodoroPhase.breakTime;
-    final color = onBreak ? AppPalette.regentBlue : AppPalette.oliveInk;
+    final onBreak = stage.isBreak;
+    final longBreak = stage == PomodoroStage.longBreak;
+    final color =
+        onBreak
+            ? (longBreak ? AppPalette.deepBlue : AppPalette.regentBlue)
+            : AppPalette.oliveInk;
     final background = onBreak ? AppPalette.blueTint : AppPalette.oliveTint;
     final minutes = remainingSeconds ~/ 60;
     final seconds = remainingSeconds % 60;
+    final phaseLabel =
+        onBreak
+            ? 'Break time · $completedBlocks focus blocks complete'
+            : 'Focus block ${completedBlocks + 1}';
+    final paused = !running;
     return Card(
       color: background,
       margin: const EdgeInsets.fromLTRB(20, 0, 20, 12),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-        child: Row(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Icon(
-              onBreak
-                  ? Icons.coffee_rounded
-                  : Icons.center_focus_strong_rounded,
-              color: color,
-            ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    onBreak
-                        ? 'Break time · $completedBlocks focus blocks complete'
-                        : 'Focus block ${completedBlocks + 1}',
-                    style: TextStyle(
-                      fontWeight: FontWeight.w800,
-                      color: color,
-                      fontSize: 12,
-                    ),
-                  ),
-                  Text(
-                    onBreak
-                        ? 'Questions pause while you reset. Your answers are saved.'
-                        : 'Stay with your practice; the timer keeps running in the background.',
-                    style: const TextStyle(
-                      color: AppPalette.mutedInk,
-                      fontSize: 10,
-                    ),
-                  ),
-                  if (error != null)
-                    Text(
-                      error!,
-                      style: const TextStyle(
-                        color: AppPalette.orangeInk,
-                        fontSize: 10,
-                      ),
-                    ),
-                  if (onSkipBreak != null)
-                    TextButton(
-                      onPressed: busy ? null : onSkipBreak,
-                      style: TextButton.styleFrom(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 12,
-                          vertical: 12,
+            Row(
+              children: [
+                Icon(
+                  onBreak
+                      ? Icons.coffee_rounded
+                      : Icons.center_focus_strong_rounded,
+                  color: color,
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        phaseLabel,
+                        style: TextStyle(
+                          fontWeight: FontWeight.w800,
+                          color: color,
+                          fontSize: 12,
                         ),
-                        minimumSize: const Size(48, 48),
-                        tapTargetSize: MaterialTapTargetSize.padded,
                       ),
-                      child: const Text('Skip break and focus'),
-                    ),
-                ],
-              ),
+                      Text(
+                        onBreak
+                            ? 'Questions pause while you reset. Your answers are saved.'
+                            : 'Stay with your practice; the timer keeps running in the background.',
+                        style: const TextStyle(
+                          color: AppPalette.mutedInk,
+                          fontSize: 10,
+                        ),
+                      ),
+                      if (paused)
+                        const Text(
+                          'Paused — start again to keep this block counting.',
+                          style: TextStyle(
+                            color: AppPalette.mutedInk,
+                            fontSize: 10,
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Text(
+                  '$minutes:${seconds.toString().padLeft(2, '0')}',
+                  style: TextStyle(
+                    color: color,
+                    fontSize: 21,
+                    fontWeight: FontWeight.w900,
+                  ),
+                ),
+              ],
             ),
-            const SizedBox(width: 8),
-            Text(
-              '$minutes:${seconds.toString().padLeft(2, '0')}',
-              style: TextStyle(
-                color: color,
-                fontSize: 21,
-                fontWeight: FontWeight.w900,
+            if (notice != null)
+              Padding(
+                padding: const EdgeInsets.only(top: 6),
+                child: Text(
+                  notice!,
+                  style: TextStyle(
+                    color: color,
+                    fontSize: 11,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
               ),
+            if (error != null)
+              Padding(
+                padding: const EdgeInsets.only(top: 6),
+                child: Text(
+                  error!,
+                  style: const TextStyle(
+                    color: AppPalette.orangeInk,
+                    fontSize: 10,
+                  ),
+                ),
+              ),
+            Wrap(
+              spacing: 4,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                if (running)
+                  TextButton.icon(
+                    onPressed: busy ? null : onPause,
+                    icon: const Icon(Icons.pause_rounded, size: 18),
+                    label: const Text('Pause'),
+                  )
+                else
+                  TextButton.icon(
+                    onPressed: busy ? null : onResume,
+                    icon: const Icon(Icons.play_arrow_rounded, size: 18),
+                    label: Text(
+                      awaitingStart
+                          ? (onBreak ? 'Start break' : 'Start focus')
+                          : 'Resume',
+                    ),
+                  ),
+                TextButton.icon(
+                  onPressed: busy ? null : onReset,
+                  icon: const Icon(Icons.restart_alt_rounded, size: 18),
+                  label: const Text('Reset'),
+                ),
+                if (onSkipBreak != null)
+                  TextButton(
+                    onPressed: busy ? null : onSkipBreak,
+                    style: TextButton.styleFrom(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 12,
+                      ),
+                      minimumSize: const Size(48, 48),
+                      tapTargetSize: MaterialTapTargetSize.padded,
+                    ),
+                    child: const Text('Skip break and focus'),
+                  ),
+              ],
             ),
           ],
         ),

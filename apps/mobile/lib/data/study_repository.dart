@@ -4,6 +4,7 @@ import 'package:drift/drift.dart';
 import 'package:uuid/uuid.dart';
 
 import '../models/onboarding.dart';
+import '../models/pomodoro.dart';
 import '../models/study_models.dart';
 import '../models/student_progress.dart';
 import 'academic_quarantine.dart';
@@ -1490,16 +1491,33 @@ class StudyRepository {
   Future<SessionSnapshot> startSession({
     int? questionLimit,
     String? subjectId,
+    List<String>? subjectIds,
     Map<String, Set<String>>? topicsBySubject,
     Map<String, int>? subjectQuotas,
     SessionMode mode = SessionMode.practice,
     Duration? timeLimit,
     PomodoroPreset? pomodoroPreset,
+    PomodoroConfig? pomodoroConfig,
   }) async {
+    if (subjectIds != null && subjectId != null) {
+      throw ArgumentError.value(
+        subjectIds,
+        'subjectIds',
+        'Provide either subjectId or subjectIds, not both.',
+      );
+    }
+    if (pomodoroConfig != null && pomodoroPreset != null) {
+      throw ArgumentError.value(
+        pomodoroConfig,
+        'pomodoroConfig',
+        'Provide either pomodoroPreset or pomodoroConfig, not both.',
+      );
+    }
     if (subjectQuotas != null) {
       if (questionLimit != null ||
           subjectId != null ||
-          topicsBySubject != null) {
+          topicsBySubject != null ||
+          (subjectIds != null && subjectIds.isNotEmpty)) {
         throw ArgumentError.value(
           subjectQuotas,
           'subjectQuotas',
@@ -1536,11 +1554,12 @@ class StudyRepository {
         'Practice sessions cannot have a time limit.',
       );
     }
-    if (pomodoroPreset != null && mode != SessionMode.practice) {
+    if ((pomodoroPreset != null || pomodoroConfig != null) &&
+        mode != SessionMode.practice) {
       throw ArgumentError.value(
-        pomodoroPreset,
-        'pomodoroPreset',
-        'Pomodoro presets are only available for practice sessions.',
+        pomodoroPreset ?? pomodoroConfig,
+        pomodoroPreset != null ? 'pomodoroPreset' : 'pomodoroConfig',
+        'Pomodoro rhythms are only available for practice sessions.',
       );
     }
 
@@ -1584,6 +1603,8 @@ class StudyRepository {
       }
       if (subjectId != null) {
         idQuery.where(database.questions.subjectId.equals(subjectId));
+      } else if (subjectIds != null && subjectIds.isNotEmpty) {
+        idQuery.where(database.questions.subjectId.isIn(subjectIds));
       }
       if (topicsBySubject != null) {
         final topicFilters = <Expression<bool>>[
@@ -1634,12 +1655,19 @@ class StudyRepository {
 
     final id = _uuid.v4();
     final now = DateTime.now().millisecondsSinceEpoch;
+    // A Pomodoro rhythm may arrive as a built-in preset or as a custom config.
+    // Both resolve to the same persisted session columns, so History and
+    // analytics keep reading the session unchanged.
+    final resolvedFocusSeconds =
+        pomodoroPreset?.focusSeconds ?? pomodoroConfig?.focusSeconds;
+    final resolvedBreakSeconds =
+        pomodoroPreset?.breakSeconds ?? pomodoroConfig?.shortBreakSeconds;
     final deadlineAtMs =
         timeLimit != null
             ? now + timeLimit.inMilliseconds
-            : pomodoroPreset == null
+            : resolvedFocusSeconds == null
             ? null
-            : now + pomodoroPreset.focusSeconds * 1000;
+            : now + resolvedFocusSeconds * 1000;
     await database.transaction(() async {
       final activeSession =
           await (database.select(database.studySessions)
@@ -1660,10 +1688,10 @@ class StudyRepository {
               updatedAtMs: now,
               mode: Value(mode.name),
               deadlineAtMs: Value(deadlineAtMs),
-              pomodoroFocusSeconds: Value(pomodoroPreset?.focusSeconds),
-              pomodoroBreakSeconds: Value(pomodoroPreset?.breakSeconds),
+              pomodoroFocusSeconds: Value(resolvedFocusSeconds),
+              pomodoroBreakSeconds: Value(resolvedBreakSeconds),
               pomodoroPhase: Value(
-                pomodoroPreset == null ? null : PomodoroPhase.focus.name,
+                resolvedFocusSeconds == null ? null : PomodoroPhase.focus.name,
               ),
             ),
           );
