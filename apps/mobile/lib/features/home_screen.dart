@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../app_palette.dart';
+import '../data/achievements_repository.dart';
 import '../data/cloud_sync_service.dart';
 import '../data/firestore_leaderboard_service.dart';
 import '../data/offline_policy.dart';
@@ -10,8 +11,10 @@ import '../data/revision_repository.dart';
 import '../data/study_dashboard_repository.dart';
 import '../data/study_repository.dart';
 import '../data/study_tools_repository.dart';
+import '../models/achievements.dart';
 import '../models/study_models.dart';
 import '../models/student_progress.dart';
+import 'achievements.dart';
 import 'coverage_screen.dart';
 import 'leaderboard_screen.dart';
 import 'mock_exam_screen.dart';
@@ -50,14 +53,26 @@ class _PrepAheadHomeState extends State<PrepAheadHome> {
   final ScrollController _homeScrollController = ScrollController();
   bool _starting = false;
 
+  /// Achievement ids already shown in an unlock notice, so a notice is only
+  /// ever raised once per award.
+  final Set<String> _announcedAchievements = <String>{};
+
   /// Reuses the existing repositories to assemble the Study Dashboard summary.
   /// The summary is loaded once per Home refresh, never during a widget build.
   late final StudyDashboardRepository _dashboardRepository;
+
+  /// Evaluates permanent achievements from the same repositories, once per
+  /// Home refresh. Never runs during a widget build.
+  late final AchievementsRepository _achievementsRepository;
 
   @override
   void initState() {
     super.initState();
     _dashboardRepository = StudyDashboardRepository(
+      widget.repository.database,
+      studies: widget.repository,
+    );
+    _achievementsRepository = AchievementsRepository(
       widget.repository.database,
       studies: widget.repository,
     );
@@ -78,6 +93,34 @@ class _PrepAheadHomeState extends State<PrepAheadHome> {
 
   void _refresh() {
     _state = _loadHomeState();
+    unawaited(_announceNewAchievements(_state));
+  }
+
+  /// Shows the restrained unlock notice once a refresh resolves. De-duplicated
+  /// per set of newly unlocked ids, so repeated frames or refreshes never
+  /// re-announce an award.
+  Future<void> _announceNewAchievements(Future<_HomeState> state) async {
+    final _HomeState home;
+    try {
+      home = await state;
+    } on Object {
+      return;
+    }
+    final AchievementsSummary summary;
+    try {
+      summary = await home.achievements;
+    } on Object {
+      return;
+    }
+    final fresh = summary.newlyUnlocked;
+    if (fresh.isEmpty) return;
+    final ids = {for (final achievement in fresh) achievement.id};
+    if (ids.every(_announcedAchievements.contains)) return;
+    _announcedAchievements.addAll(ids);
+    if (!mounted) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) showAchievementUnlockedNotice(context, fresh);
+    });
   }
 
   Future<_HomeState> _loadHomeState() async {
@@ -98,6 +141,13 @@ class _PrepAheadHomeState extends State<PrepAheadHome> {
     final progress = widget.repository.loadStudyProgress();
     final weakTopics = widget.repository.topicPerformance();
     final dashboard = _dashboardRepository.loadSummary();
+    // Evaluated after the dashboard so the mastery snapshot this reads is the
+    // one the dashboard just rebuilt, and reusing the same progress future so
+    // study progress is computed only once.
+    final achievements = dashboard.then((_) async {
+      final resolved = await progress;
+      return _achievementsRepository.evaluate(progress: resolved);
+    });
     unawaited(_syncLeaderboardWhenReady(progress));
     return _HomeState(
       questionCount: values[0] as int,
@@ -105,6 +155,7 @@ class _PrepAheadHomeState extends State<PrepAheadHome> {
       subjectCount: (values[2] as List<SubjectInfo>).length,
       weakTopics: weakTopics,
       dashboard: dashboard,
+      achievements: achievements,
       goals: values[3] as StudentGoals,
       progress: progress,
       confidentTopics:
@@ -691,6 +742,19 @@ class _PrepAheadHomeState extends State<PrepAheadHome> {
                     },
                   ),
                   const SizedBox(height: 11),
+                  FutureBuilder<AchievementsSummary>(
+                    future: home.achievements,
+                    builder: (context, snapshot) {
+                      if (snapshot.hasData) {
+                        return AchievementsCard(summary: snapshot.data!);
+                      }
+                      if (snapshot.hasError) {
+                        return const SizedBox.shrink();
+                      }
+                      return const _AchievementsLoadingCard();
+                    },
+                  ),
+                  const SizedBox(height: 11),
                   if (AppFeatures.online) ...[
                     _LeaderboardShortcutCard(
                       onlineReady: widget.leaderboardService != null,
@@ -975,6 +1039,7 @@ class _HomeState {
     required this.subjectCount,
     required this.weakTopics,
     required this.dashboard,
+    required this.achievements,
     required this.goals,
     required this.progress,
     required this.confidentTopics,
@@ -986,6 +1051,7 @@ class _HomeState {
   final int subjectCount;
   final Future<List<TopicStat>> weakTopics;
   final Future<StudyDashboardSummary> dashboard;
+  final Future<AchievementsSummary> achievements;
   final StudentGoals goals;
   final Future<StudyProgress> progress;
   final int confidentTopics;
@@ -1008,6 +1074,36 @@ class _DashboardLoadingCard extends StatelessWidget {
           Expanded(
             child: Text(
               'Building your study dashboard…',
+              style: TextStyle(fontSize: 13, color: AppPalette.mutedInk),
+            ),
+          ),
+          SizedBox(
+            width: 14,
+            height: 14,
+            child: CircularProgressIndicator(strokeWidth: 2),
+          ),
+        ],
+      ),
+    ),
+  );
+}
+
+/// Placeholder shown while achievements are evaluated, mirroring the dashboard
+/// loading card. Evaluated once by [_PrepAheadHomeState._loadHomeState].
+class _AchievementsLoadingCard extends StatelessWidget {
+  const _AchievementsLoadingCard();
+
+  @override
+  Widget build(BuildContext context) => const Card(
+    child: Padding(
+      padding: EdgeInsets.all(16),
+      child: Row(
+        children: [
+          Icon(Icons.emoji_events_rounded, color: AppPalette.oliveInk),
+          SizedBox(width: 10),
+          Expanded(
+            child: Text(
+              'Checking your achievements…',
               style: TextStyle(fontSize: 13, color: AppPalette.mutedInk),
             ),
           ),
