@@ -6,6 +6,8 @@ import '../app_palette.dart';
 import '../data/cloud_sync_service.dart';
 import '../data/firestore_leaderboard_service.dart';
 import '../data/offline_policy.dart';
+import '../data/revision_repository.dart';
+import '../data/study_dashboard_repository.dart';
 import '../data/study_repository.dart';
 import '../data/study_tools_repository.dart';
 import '../models/study_models.dart';
@@ -15,8 +17,10 @@ import 'leaderboard_screen.dart';
 import 'mock_exam_screen.dart';
 import 'mock_setup_screen.dart';
 import 'practice_session_screen.dart';
+import 'revision_screen.dart';
 import 'session_review_screen.dart';
 import 'student_goals_screen.dart';
+import 'study_dashboard.dart';
 import 'study_session_setup_screen.dart';
 import 'subject_picker_screen.dart';
 import 'settings_screen.dart';
@@ -46,9 +50,17 @@ class _PrepAheadHomeState extends State<PrepAheadHome> {
   final ScrollController _homeScrollController = ScrollController();
   bool _starting = false;
 
+  /// Reuses the existing repositories to assemble the Study Dashboard summary.
+  /// The summary is loaded once per Home refresh, never during a widget build.
+  late final StudyDashboardRepository _dashboardRepository;
+
   @override
   void initState() {
     super.initState();
+    _dashboardRepository = StudyDashboardRepository(
+      widget.repository.database,
+      studies: widget.repository,
+    );
     _refresh();
   }
 
@@ -85,12 +97,14 @@ class _PrepAheadHomeState extends State<PrepAheadHome> {
     ]);
     final progress = widget.repository.loadStudyProgress();
     final weakTopics = widget.repository.topicPerformance();
+    final dashboard = _dashboardRepository.loadSummary();
     unawaited(_syncLeaderboardWhenReady(progress));
     return _HomeState(
       questionCount: values[0] as int,
       activeSessions: values[1] as List<SessionSnapshot>,
       subjectCount: (values[2] as List<SubjectInfo>).length,
       weakTopics: weakTopics,
+      dashboard: dashboard,
       goals: values[3] as StudentGoals,
       progress: progress,
       confidentTopics:
@@ -350,6 +364,36 @@ class _PrepAheadHomeState extends State<PrepAheadHome> {
     if (mounted) {
       setState(_refresh);
     }
+  }
+
+  /// Opens the existing smart-revision screen. No separate Revision tab is
+  /// introduced — the dashboard's recommended-focus and revision actions are
+  /// the only entry points from Home.
+  Future<void> _openRevision() async {
+    final activeSessions = await widget.repository.findActiveSessions();
+    if (!mounted) return;
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute<void>(
+        builder:
+            (_) => RevisionScreen(
+              studies: widget.repository,
+              revision: RevisionRepository(widget.repository.database),
+              canStartSession: activeSessions.isEmpty,
+            ),
+      ),
+    );
+    if (mounted) {
+      setState(_refresh);
+    }
+  }
+
+  /// Practises a single recommended weak topic, reusing the existing
+  /// weak-topic session launcher.
+  Future<void> _practiseTopic(String subjectId, String topic) async {
+    if (_starting) return;
+    await _practiseWeakTopics([
+      TopicStat(topic: topic, subjectId: subjectId, attempted: 0, correct: 0),
+    ]);
   }
 
   Future<void> _openCoverage({required bool canStartSession}) async {
@@ -623,6 +667,27 @@ class _PrepAheadHomeState extends State<PrepAheadHome> {
                                 ? 'Progress is temporarily unavailable.'
                                 : 'Loading your study progress…',
                       );
+                    },
+                  ),
+                  const SizedBox(height: 11),
+                  FutureBuilder<StudyDashboardSummary>(
+                    future: home.dashboard,
+                    builder: (context, snapshot) {
+                      if (snapshot.hasData) {
+                        return StudyDashboard(
+                          summary: snapshot.data!,
+                          busy: _starting,
+                          onOpenRevision: _openRevision,
+                          onOpenFlashcards:
+                              widget.onFlashcards ?? _openFlashcards,
+                          onOpenBookmarks: widget.onBookmarks ?? _openBookmarks,
+                          onPractiseTopic: _practiseTopic,
+                        );
+                      }
+                      if (snapshot.hasError) {
+                        return const SizedBox.shrink();
+                      }
+                      return const _DashboardLoadingCard();
                     },
                   ),
                   const SizedBox(height: 11),
@@ -909,6 +974,7 @@ class _HomeState {
     required this.activeSessions,
     required this.subjectCount,
     required this.weakTopics,
+    required this.dashboard,
     required this.goals,
     required this.progress,
     required this.confidentTopics,
@@ -919,10 +985,41 @@ class _HomeState {
   final List<SessionSnapshot> activeSessions;
   final int subjectCount;
   final Future<List<TopicStat>> weakTopics;
+  final Future<StudyDashboardSummary> dashboard;
   final StudentGoals goals;
   final Future<StudyProgress> progress;
   final int confidentTopics;
   final int needsWorkTopics;
+}
+
+/// Placeholder shown while the Study Dashboard summary loads. The summary is
+/// assembled once by [_PrepAheadHomeState._loadHomeState], not on every frame.
+class _DashboardLoadingCard extends StatelessWidget {
+  const _DashboardLoadingCard();
+
+  @override
+  Widget build(BuildContext context) => const Card(
+    child: Padding(
+      padding: EdgeInsets.all(16),
+      child: Row(
+        children: [
+          Icon(Icons.insights_rounded, color: AppPalette.oliveInk),
+          SizedBox(width: 10),
+          Expanded(
+            child: Text(
+              'Building your study dashboard…',
+              style: TextStyle(fontSize: 13, color: AppPalette.mutedInk),
+            ),
+          ),
+          SizedBox(
+            width: 14,
+            height: 14,
+            child: CircularProgressIndicator(strokeWidth: 2),
+          ),
+        ],
+      ),
+    ),
+  );
 }
 
 class _ExamGoalCard extends StatelessWidget {
