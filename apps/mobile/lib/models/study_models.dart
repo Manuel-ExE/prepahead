@@ -256,22 +256,37 @@ class TopicStat {
 
   double get accuracy => attempted == 0 ? 0 : correct * 100 / attempted;
 
-  TopicStrength get strength {
-    if (attempted < minimumAttemptsForClassification) {
-      return TopicStrength.insufficientData;
-    }
-    final a = accuracy;
-    if (a < 40) return TopicStrength.critical;
-    if (a < 60) return TopicStrength.weak;
-    if (a < 75) return TopicStrength.developing;
-    if (a < 90) return TopicStrength.strong;
-    return TopicStrength.excellent;
-  }
+  TopicStrength get strength => strengthFromAccuracy(
+    accuracy,
+    attempts: attempted,
+    minimumAttempts: minimumAttemptsForClassification,
+  );
 
   /// Legacy helper used by existing home cards. Prefer [strength].
   bool get isWeak => strength.isPriority;
 
   int get incorrect => attempted - correct;
+}
+
+/// Maps an accuracy percentage onto the shared strength bands.
+///
+/// Extracted from [TopicStat.strength] so the measured-mastery engine
+/// (see `mastery.dart`) reuses exactly the same, already-agreed bands instead
+/// of inventing a parallel scale. Behaviour is unchanged: below
+/// [minimumAttempts] the result is [TopicStrength.insufficientData], then
+/// `< 40%` critical, `< 60%` weak, `< 75%` developing, `< 90%` strong and
+/// `>= 90%` excellent.
+TopicStrength strengthFromAccuracy(
+  double accuracyPercent, {
+  required int attempts,
+  required int minimumAttempts,
+}) {
+  if (attempts < minimumAttempts) return TopicStrength.insufficientData;
+  if (accuracyPercent < 40) return TopicStrength.critical;
+  if (accuracyPercent < 60) return TopicStrength.weak;
+  if (accuracyPercent < 75) return TopicStrength.developing;
+  if (accuracyPercent < 90) return TopicStrength.strong;
+  return TopicStrength.excellent;
 }
 
 class SubjectInfo {
